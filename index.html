@@ -698,7 +698,6 @@
     };
   }
 
-  // Paletas contínuas ao longo das 24h (hora decimal de 0 a 24)
   const SKY_KEYFRAMES = [
     { hour: 0.0,  skyTop: '#070B19', skyMid: '#131C36', groundTop: '#162822', groundBot: '#0E1A16', starsOpacity: 1.00 },
     { hour: 4.5,  skyTop: '#0B132B', skyMid: '#1C2541', groundTop: '#192E26', groundBot: '#101F19', starsOpacity: 0.90 },
@@ -1480,6 +1479,14 @@
     syncPetToDB();
   }
 
+  function actionBrushTeethAfterMeal() {
+    spawnParticles('🪥', 3);
+    spawnParticles('✨', 3);
+    pet.higiene = Math.min(100, pet.higiene + 6);
+    pet.felicidade = Math.min(100, pet.felicidade + 4);
+    say('Nham nham! Comi e já escovei os dentinhos! 🪥✨', 3800);
+  }
+
   function actionFeed() {
     if (!pet || !pet.vivo) return;
     if (pet.dormindo) return say('Acorde ele primeiro para comer!', 2500);
@@ -1498,7 +1505,12 @@
       pet.cocozinhos++;
     }
 
-    say('Nham nham! Que delícia! 🤤', 3500);
+    if (Math.random() < 0.45) {
+      actionBrushTeethAfterMeal();
+    } else {
+      say('Nham nham! Que delícia! 🤤', 3500);
+    }
+
     updateUI();
     syncPetToDB();
   }
