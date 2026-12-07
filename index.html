@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Bichinho Peludo Virtual</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
@@ -33,7 +33,7 @@
       background: #1a202c;
       overflow: hidden;
     }
-    
+
     #app {
       width: 100%;
       max-width: 440px;
@@ -49,6 +49,7 @@
       box-shadow: 0 20px 50px rgba(0,0,0,0.5);
       overflow: hidden;
     }
+
     #app.dusk { background: var(--bg-dusk); }
     #app.night { background: var(--bg-night); }
 
@@ -67,6 +68,7 @@
     #app.night .stars { opacity: 1; }
 
     .top-bar {
+      flex-shrink: 0;
       background: var(--card-bg);
       border-radius: 24px;
       padding: 12px 16px;
@@ -78,14 +80,31 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .pet-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .pet-name {
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       font-weight: 700;
       color: var(--text-main);
       margin: 0;
+    }
+
+    .stage-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: #EBF8FF;
+      color: #2B6CB0;
     }
 
     .code-badge {
@@ -96,6 +115,7 @@
       border-radius: 12px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .stats-grid {
@@ -129,6 +149,7 @@
 
     .stage {
       flex: 1;
+      min-height: 0;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -138,12 +159,25 @@
     }
 
     #pet-container {
-      width: 260px;
-      height: 260px;
+      width: 250px;
+      height: 250px;
       cursor: pointer;
       position: relative;
-      transition: transform 0.2s;
+      transition: transform 0.35s ease;
       animation: breathe 3s ease-in-out infinite;
+    }
+
+    #pet-container.stage-bebe {
+      transform: scale(0.76);
+    }
+
+    #pet-container.stage-adulto {
+      transform: scale(1);
+    }
+
+    #pet-container.stage-idoso {
+      transform: scale(0.95);
+      animation: elderSway 5s ease-in-out infinite;
     }
 
     #pet-container.tired-slow {
@@ -151,12 +185,17 @@
     }
 
     #pet-container:active {
-      transform: scale(0.92);
+      filter: brightness(0.96);
     }
 
     @keyframes breathe {
       0%, 100% { transform: translateY(0) scaleY(1); }
       50% { transform: translateY(-6px) scaleY(1.03); }
+    }
+
+    @keyframes elderSway {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(3px) rotate(1deg); }
     }
 
     @keyframes sleepySway {
@@ -170,10 +209,9 @@
 
     @keyframes jump {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-30px) scale(1.05); }
+      50% { transform: translateY(-28px) scale(1.05); }
     }
 
-    /* Fumacinhas verdes de fedor / sujeira */
     .stink-cloud {
       position: absolute;
       pointer-events: none;
@@ -185,21 +223,10 @@
     }
 
     @keyframes stinkRise {
-      0% {
-        opacity: 0;
-        transform: translateY(10px) translateX(0) scale(0.7);
-      }
-      25% {
-        opacity: 0.85;
-      }
-      70% {
-        opacity: 0.65;
-        transform: translateY(-45px) translateX(8px) scale(1.1);
-      }
-      100% {
-        opacity: 0;
-        transform: translateY(-85px) translateX(-6px) scale(1.3);
-      }
+      0% { opacity: 0; transform: translateY(10px) translateX(0) scale(0.7); }
+      25% { opacity: 0.85; }
+      70% { opacity: 0.65; transform: translateY(-45px) translateX(8px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-85px) translateX(-6px) scale(1.3); }
     }
 
     .speech-bubble {
@@ -209,7 +236,7 @@
       font-weight: 600;
       color: #2D3748;
       box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       position: relative;
       animation: float 2s ease-in-out infinite;
       text-align: center;
@@ -235,7 +262,7 @@
 
     .poop-area {
       position: absolute;
-      bottom: 20px;
+      bottom: 14px;
       width: 100%;
       display: flex;
       justify-content: space-around;
@@ -243,7 +270,7 @@
     }
 
     .poop {
-      font-size: 2.2rem;
+      font-size: 2.1rem;
       filter: drop-shadow(0 4px 4px rgba(0,0,0,0.2));
       animation: popIn 0.3s ease;
     }
@@ -296,13 +323,13 @@
       background: #EDF2F7;
     }
 
-    .action-btn span.icon { font-size: 1.6rem; }
-    .action-btn span.label { font-size: 0.72rem; font-weight: 700; color: #4A5568; }
+    .action-btn span.icon { font-size: 1.55rem; }
+    .action-btn span.label { font-size: 0.7rem; font-weight: 700; color: #4A5568; }
 
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(6px);
       z-index: 50;
       display: flex;
@@ -387,7 +414,10 @@
 
   <div class="top-bar">
     <div class="pet-header">
-      <h1 class="pet-name" id="ui-name">Carregando...</h1>
+      <div class="pet-title-wrap">
+        <h1 class="pet-name" id="ui-name">Carregando...</h1>
+        <span class="stage-pill" id="ui-stage">Bebê</span>
+      </div>
       <div class="code-badge" id="ui-code" onclick="openSwitchModal()" title="Clique para trocar ou salvar código">---</div>
     </div>
     <div class="stats-grid">
@@ -470,7 +500,16 @@
     <button class="primary-btn" onclick="createPetInDB()">Começar Aventura!</button>
   </div>
 
-  <!-- TELA 3: TROCAR / RECUPERAR CÓDIGO -->
+  <!-- TELA 3: DESPEDIDA / RENASCIMENTO DO MESMO BICHINHO -->
+  <div id="screen-death" class="overlay hidden">
+    <div id="death-preview" style="width:150px; height:150px; opacity:0.85;"></div>
+    <h2 id="death-title" style="margin-top:10px;">Hora de descansar...</h2>
+    <p id="death-reason" style="max-width:300px; color:#E2E8F0; line-height:1.4;"></p>
+    <p style="font-size:0.9rem; color:#90CDF4;">Seu bichinho vai nascer de novo com o mesmo visual e nome!</p>
+    <button class="primary-btn" style="margin-top:12px;" onclick="reviveSamePet()">Renascer Bebê 🌱</button>
+  </div>
+
+  <!-- TELA 4: TROCAR / RECUPERAR CÓDIGO -->
   <div id="screen-code" class="overlay hidden">
     <h2>Código do Bichinho</h2>
     <p style="font-size:0.9rem; max-width:300px;">Anote este código para abrir seu bichinho em outro celular ou tablet:</p>
@@ -487,11 +526,18 @@
 
 <script>
   // ==========================================
-  // 1. CONFIGURAÇÃO DO SUPABASE
+  // 1. CONFIGURAÇÃO DO SUPABASE E DURAÇÃO DAS FASES
   // ==========================================
   const SUPABASE_URL = 'https://sstpbkravohvnzqxrdud.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_vJHiTZ655g6HpFIpe-ncXQ_BbvJPfRi';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // Duração de cada fase em MINUTOS (ajuste aqui quando quiser mais longo, ex: 60, 180, 360)
+  const PHASE_CONFIG = {
+    bebêParaAdultoMin: 5,   // vira adulto após 5 min de vida
+    adultoParaIdosoMin: 12, // vira idoso após 12 min de vida
+    idosoParaFimVidaMin: 18 // chega ao fim da vida idosa após 18 min
+  };
 
   let pet = null;
   let generatedDNA = null;
@@ -500,49 +546,119 @@
   let stinkInterval = null;
 
   // ==========================================
-  // 2. AVALIAÇÃO DE EXPRESSÕES GRADUAIS
+  // 2. CICLO DE VIDA (BEBÊ -> ADULTO -> IDOSO -> FIM)
+  // ==========================================
+  function getLifeStageInfo(p) {
+    const startRef = new Date(p.criado_em || p.ultima_atualizacao);
+    const ageMinutes = Math.max(0, (Date.now() - startRef.getTime()) / 60000);
+
+    if (ageMinutes >= PHASE_CONFIG.idosoParaFimVidaMin) {
+      return { stage: 'fim_vida', label: 'Idoso', ageMinutes };
+    }
+    if (ageMinutes >= PHASE_CONFIG.adultoParaIdosoMin) {
+      return { stage: 'idoso', label: 'Idoso 👓', ageMinutes };
+    }
+    if (ageMinutes >= PHASE_CONFIG.bebêParaAdultoMin) {
+      return { stage: 'adulto', label: 'Adulto ⭐', ageMinutes };
+    }
+    return { stage: 'bebe', label: 'Bebê 🌱', ageMinutes };
+  }
+
+  function triggerDeath(reasonText, isOldAge = false) {
+    pet.vivo = false;
+    pet.dormindo = false;
+    pet.motivo_morte = reasonText;
+
+    document.getElementById('death-title').innerText = isOldAge
+      ? `${pet.nome} viveu uma longa vida! 🌟`
+      : `${pet.nome} precisava de cuidados... 😢`;
+    document.getElementById('death-reason').innerText = reasonText;
+    document.getElementById('death-preview').innerHTML = renderPetSVG(pet.dna, {
+      dormindo: true,
+      doente: !isOldAge,
+      estagio: isOldAge ? 'idoso' : 'adulto',
+      mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: isOldAge ? 0 : 2 }
+    });
+    document.getElementById('screen-death').classList.remove('hidden');
+    syncPetToDB();
+  }
+
+  async function reviveSamePet() {
+    if (!pet) return;
+    // Mantém exatamente o mesmo DNA e o mesmo nome!
+    pet.vivo = true;
+    pet.estagio = 'bebe';
+    pet.motivo_morte = null;
+    pet.fome = 90;
+    pet.felicidade = 90;
+    pet.higiene = 95;
+    pet.energia = 95;
+    pet.saude = 100;
+    pet.doente = false;
+    pet.dormindo = false;
+    pet.cocozinhos = 0;
+    pet.ciclos = (pet.ciclos || 1) + 1;
+    pet.criado_em = new Date().toISOString();
+    pet.ultima_atualizacao = new Date().toISOString();
+
+    await db
+      .from('tamagotchi_pets')
+      .update({
+        vivo: true,
+        estagio: 'bebe',
+        motivo_morte: null,
+        fome: pet.fome,
+        felicidade: pet.felicidade,
+        higiene: pet.higiene,
+        energia: pet.energia,
+        saude: pet.saude,
+        doente: false,
+        dormindo: false,
+        cocozinhos: 0,
+        ciclos: pet.ciclos,
+        criado_em: pet.criado_em,
+        ultima_atualizacao: pet.ultima_atualizacao
+      })
+      .eq('id', pet.id);
+
+    document.getElementById('screen-death').classList.add('hidden');
+    updateUI();
+    say(`Nasceu de novo! Sou o ${pet.nome} de novo! 🎉`);
+  }
+
+  // ==========================================
+  // 3. EXPRESSÕES GRADUAIS
   // ==========================================
   function getMoodState(p) {
     const hour = new Date().getHours();
     const isEndOfDay = hour >= 19 || hour < 6;
     const isLateNight = hour >= 21 || hour < 5;
 
-    // Nível de sujeira (0 = limpo, 1 = levemente sujo, 2 = sujo/cheirinho, 3 = muito sujo/fedendo)
     let dirtLevel = 0;
     if (p.higiene < 18 || p.cocozinhos >= 3) dirtLevel = 3;
     else if (p.higiene < 45 || p.cocozinhos === 2) dirtLevel = 2;
     else if (p.higiene < 70 || p.cocozinhos === 1) dirtLevel = 1;
 
-    // Nível de fome (0 = satisfeito, 1 = com fominha, 2 = com fome, 3 = morrendo de fome)
     let hungerLevel = 0;
     if (p.fome < 18) hungerLevel = 3;
     else if (p.fome < 40) hungerLevel = 2;
     else if (p.fome < 65) hungerLevel = 1;
 
-    // Nível de cansaço (0 = descansado, 1 = fim do dia / cansadinho, 2 = bem cansado / exausto)
     let tiredLevel = 0;
     if (!p.dormindo) {
       if (p.energia < 18 || (isLateNight && p.energia < 55)) tiredLevel = 2;
       else if (p.energia < 45 || isEndOfDay) tiredLevel = 1;
     }
 
-    // Nível de doença (0 = saudável, 1 = mal-estar, 2 = doente)
     let sickLevel = 0;
     if (p.doente || p.saude < 45) sickLevel = 2;
     else if (p.saude < 75) sickLevel = 1;
 
-    return {
-      dirtLevel,
-      hungerLevel,
-      tiredLevel,
-      sickLevel,
-      isEndOfDay,
-      isLateNight
-    };
+    return { dirtLevel, hungerLevel, tiredLevel, sickLevel, isEndOfDay, isLateNight };
   }
 
   // ==========================================
-  // 3. GERADOR PROCEDURAL DE BICHINHO CABELUDO
+  // 4. GERADOR PROCEDURAL DE BICHINHO CABELUDO
   // ==========================================
   function generateRandomDNA() {
     const colors = [
@@ -570,13 +686,13 @@
     };
   }
 
-  function renderPetSVG(dna, state = { dormindo: false, doente: false, mood: {} }) {
+  function renderPetSVG(dna, state = { dormindo: false, doente: false, estagio: 'bebe', mood: {} }) {
     const { palette, shape, eyes, mouth, accessory, hairLength } = dna;
     const mood = state.mood || { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0 };
+    const isElder = state.estagio === 'idoso';
 
-    // Cor do corpo muda gradualmente quando doente ou muito sujo
     let bodyColor = palette.body;
-    let furColor = palette.fur;
+    let furColor = isElder ? '#CBD5E0' : palette.fur;
     if (mood.sickLevel === 2 || state.doente) {
       bodyColor = '#9ACD32';
       furColor = '#7BA02B';
@@ -585,7 +701,6 @@
       furColor = '#9FB848';
     }
 
-    // Pelos espetados ao redor do corpo
     let furPaths = '';
     const numSpikes = 44;
     for (let i = 0; i < numSpikes; i++) {
@@ -601,7 +716,6 @@
       furPaths += `<polygon points="${x1},${y1} ${x2},${y2} ${x3},${y3}" fill="${furColor}" />`;
     }
 
-    // Acessórios no topo da cabeça
     let accSVG = '';
     if (accessory === 'antennas') {
       accSVG = `
@@ -624,11 +738,8 @@
       accSVG = `<path d="M85,35 Q75,2 95,12 Q100,-5 110,12 Q125,2 115,35 Z" fill="${furColor}"/>`;
     }
 
-    // Manchas de sujeira acumulativas
     let dirtSpotsSVG = '';
-    if (mood.dirtLevel >= 1) {
-      dirtSpotsSVG += `<circle cx="62" cy="138" r="7" fill="#6D4C41" opacity="0.45"/>`;
-    }
+    if (mood.dirtLevel >= 1) dirtSpotsSVG += `<circle cx="62" cy="138" r="7" fill="#6D4C41" opacity="0.45"/>`;
     if (mood.dirtLevel >= 2) {
       dirtSpotsSVG += `
         <circle cx="136" cy="128" r="9" fill="#5D4037" opacity="0.55"/>
@@ -643,8 +754,8 @@
       `;
     }
 
-    // Olhos (dormindo, cansado com pálpebra pesada, ou acordado)
     let eyesSVG = '';
+    let glassesSVG = '';
     const eyePositions = eyes === 1 ? [{ x: 100, y: 85, r: 22 }] :
                          eyes === 2 ? [{ x: 76, y: 85, r: 16 }, { x: 124, y: 85, r: 16 }] :
                                       [{ x: 68, y: 88, r: 13 }, { x: 100, y: 78, r: 15 }, { x: 132, y: 88, r: 13 }];
@@ -658,16 +769,21 @@
           <circle cx="${e.x + 2}" cy="${e.y + (mood.tiredLevel > 0 ? 3 : 0)}" r="${e.r * 0.48}" fill="#2D3748"/>
           <circle cx="${e.x + 5}" cy="${e.y - 4}" r="${e.r * 0.18}" fill="#FFFFFF"/>
         `;
-        // Pálpebra caindo quando cansado
         if (mood.tiredLevel === 1) {
           eyesSVG += `<path d="M${e.x - e.r},${e.y - 2} Q${e.x},${e.y - e.r + 4} ${e.x + e.r},${e.y - 2} Z" fill="${bodyColor}" stroke="#2D3748" stroke-width="2"/>`;
         } else if (mood.tiredLevel >= 2) {
           eyesSVG += `<path d="M${e.x - e.r},${e.y + 2} Q${e.x},${e.y - e.r + 10} ${e.x + e.r},${e.y + 2} Z" fill="${bodyColor}" stroke="#2D3748" stroke-width="2.5"/>`;
         }
       }
+      if (isElder) {
+        glassesSVG += `<circle cx="${e.x}" cy="${e.y}" r="${e.r + 4}" fill="none" stroke="#E2E8F0" stroke-width="2.5"/>`;
+      }
     });
 
-    // Boca expressiva conforme doente, fome, sujeira ou cansaço
+    if (isElder && eyes >= 2) {
+      glassesSVG += `<line x1="${eyePositions[0].x + eyePositions[0].r + 4}" y1="${eyePositions[0].y}" x2="${eyePositions[1].x - eyePositions[1].r - 4}" y2="${eyePositions[1].y}" stroke="#E2E8F0" stroke-width="2.5"/>`;
+    }
+
     let mouthSVG = '';
     if (mood.sickLevel === 2 || state.doente) {
       mouthSVG = `
@@ -678,26 +794,21 @@
     } else if (mood.sickLevel === 1) {
       mouthSVG = `<path d="M82,130 Q100,122 118,130" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>`;
     } else if (mood.hungerLevel >= 3) {
-      // Com muita fome: boca aberta pedindo comida e barriga roncando
       mouthSVG = `
         <ellipse cx="100" cy="130" rx="18" ry="15" fill="#742A2A" stroke="#2D3748" stroke-width="3"/>
         <ellipse cx="100" cy="138" rx="10" ry="6" fill="#FF7675"/>
         <text x="128" y="152" font-size="18" fill="#2D3748" font-weight="bold">~</text>
       `;
     } else if (mood.hungerLevel === 2) {
-      // Com fome: carinha triste/chorosa
       mouthSVG = `
         <path d="M80,134 Q100,118 120,134" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
         <circle cx="62" cy="98" r="4" fill="#63B3ED"/>
       `;
     } else if (mood.hungerLevel === 1) {
-      // Fominha leve
       mouthSVG = `<path d="M84,128 Q100,121 116,128" stroke="#2D3748" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
     } else if (mood.dirtLevel >= 3) {
-      // Fedendo muito: careta engraçada
       mouthSVG = `<path d="M78,128 Q90,120 100,128 Q110,136 122,126" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>`;
     } else if (mood.tiredLevel >= 2 && !state.dormindo) {
-      // Exausto bocejando
       mouthSVG = `<ellipse cx="100" cy="129" rx="11" ry="12" fill="#742A2A" stroke="#2D3748" stroke-width="3"/>`;
     } else if (mouth === 'toothy') {
       mouthSVG = `
@@ -723,6 +834,11 @@
       `;
     }
 
+    // Bigodinho branco quando idoso
+    const mustacheSVG = isElder
+      ? `<path d="M78,118 Q89,112 100,118 Q111,112 122,118" stroke="#F8FAFC" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+      : '';
+
     let bodyShapeSVG = `<ellipse cx="100" cy="110" rx="75" ry="75" fill="${bodyColor}"/>`;
     if (shape === 'pear') {
       bodyShapeSVG = `<path d="M100,32 C142,32 178,80 178,135 C178,175 145,190 100,190 C55,190 22,175 22,135 C22,80 58,32 100,32 Z" fill="${bodyColor}"/>`;
@@ -742,14 +858,16 @@
         <circle cx="58" cy="108" r="9" fill="#FF7675" opacity="0.5"/>
         <circle cx="142" cy="108" r="9" fill="#FF7675" opacity="0.5"/>
         ${eyesSVG}
+        ${glassesSVG}
         ${mouthSVG}
+        ${mustacheSVG}
         ${state.dormindo ? '<text x="145" y="45" font-size="24" fill="#FFF" font-weight="bold">Zzz...</text>' : ''}
       </svg>
     `;
   }
 
   // ==========================================
-  // 4. INICIALIZAÇÃO E PASSAGEM DO TEMPO
+  // 5. INICIALIZAÇÃO, TEMPO E CONDIÇÃO DE MORTE
   // ==========================================
   async function init() {
     const savedCode = localStorage.getItem('tamagotchi_code');
@@ -780,14 +898,14 @@
   }
 
   function calculateTimeDecay(p) {
+    if (p.vivo === false) return p;
+
     const now = new Date();
     const last = new Date(p.ultima_atualizacao);
     const diffMinutes = Math.floor((now - last) / 60000);
 
-    if (diffMinutes < 2) return p;
-
-    const ticks = Math.floor(diffMinutes / 10);
-    if (ticks > 0) {
+    if (diffMinutes >= 1) {
+      const ticks = Math.max(1, Math.floor(diffMinutes / 2));
       p.fome = Math.max(0, p.fome - ticks * 4);
       p.higiene = Math.max(0, p.higiene - ticks * 3);
       p.felicidade = Math.max(0, p.felicidade - ticks * 2);
@@ -803,14 +921,32 @@
         p.cocozinhos = Math.min(3, p.cocozinhos + 1);
       }
 
-      if (p.fome < 20 || p.higiene < 20 || p.cocozinhos >= 3) {
+      if (p.fome === 0 || p.higiene === 0) {
+        p.saude = Math.max(0, p.saude - ticks * 12);
+        if (p.saude <= 35) p.doente = true;
+      } else if (p.fome < 20 || p.higiene < 20 || p.cocozinhos >= 3) {
         p.saude = Math.max(0, p.saude - ticks * 5);
-        if (p.saude <= 40 || p.cocozinhos >= 3) {
-          p.doente = true;
-        }
+        if (p.saude <= 40 || p.cocozinhos >= 3) p.doente = true;
       }
     }
+
+    const life = getLifeStageInfo(p);
+    p.estagio = life.stage === 'fim_vida' ? 'idoso' : life.stage;
     return p;
+  }
+
+  function checkDeathConditions() {
+    if (!pet || pet.vivo === false) return;
+
+    const life = getLifeStageInfo(pet);
+    if (life.stage === 'fim_vida') {
+      triggerDeath(`${pet.nome} completou seu ciclo como idoso com muito carinho e agora vai descansar.`, true);
+      return;
+    }
+
+    if (pet.saude <= 0 || (pet.fome === 0 && pet.higiene === 0)) {
+      triggerDeath(`${pet.nome} ficou muito tempo sem comer e sem higiene e não aguentou...`, false);
+    }
   }
 
   async function syncPetToDB() {
@@ -827,13 +963,16 @@
         doente: pet.doente,
         dormindo: pet.dormindo,
         cocozinhos: pet.cocozinhos,
+        estagio: pet.estagio,
+        vivo: pet.vivo,
+        motivo_morte: pet.motivo_morte,
         ultima_atualizacao: pet.ultima_atualizacao
       })
       .eq('id', pet.id);
   }
 
   // ==========================================
-  // 5. NASCIMENTO DO OVO E CRIAÇÃO
+  // 6. NASCIMENTO DO OVO E CRIAÇÃO
   // ==========================================
   function tapEgg() {
     eggTaps++;
@@ -852,7 +991,7 @@
       generatedDNA = generateRandomDNA();
       document.getElementById('screen-egg').classList.add('hidden');
       document.getElementById('screen-name').classList.remove('hidden');
-      document.getElementById('newborn-preview').innerHTML = renderPetSVG(generatedDNA);
+      document.getElementById('newborn-preview').innerHTML = renderPetSVG(generatedDNA, { estagio: 'bebe' });
     }
   }
 
@@ -865,6 +1004,9 @@
       codigo_acesso: randomCode,
       nome: petName,
       dna: generatedDNA,
+      estagio: 'bebe',
+      vivo: true,
+      ciclos: 1,
       fome: 85,
       felicidade: 90,
       higiene: 95,
@@ -882,7 +1024,7 @@
       .single();
 
     if (error) {
-      alert('Erro ao salvar no Supabase. Verifique suas chaves no código!');
+      alert('Erro ao salvar no Supabase. Verifique suas chaves e colunas!');
       console.error(error);
       return;
     }
@@ -895,7 +1037,7 @@
   }
 
   // ==========================================
-  // 6. INTERAÇÕES E FUMACINHAS VERDES
+  // 7. INTERAÇÕES E FUMACINHAS VERDES
   // ==========================================
   function spawnParticles(emoji, count = 5) {
     const stage = document.getElementById('stage');
@@ -922,7 +1064,7 @@
     const cloudsCount = dirtLevel === 3 ? 2 : 1;
 
     stinkInterval = setInterval(() => {
-      if (!pet || pet.dormindo) return;
+      if (!pet || !pet.vivo || pet.dormindo) return;
       const stage = document.getElementById('stage');
       for (let i = 0; i < cloudsCount; i++) {
         const cloud = document.createElement('div');
@@ -942,6 +1084,7 @@
   }
 
   function petTickle() {
+    if (!pet || !pet.vivo) return;
     if (pet.dormindo) {
       say('Shhh... estou dormindo! 💤');
       return;
@@ -957,6 +1100,7 @@
   }
 
   function actionFeed() {
+    if (!pet || !pet.vivo) return;
     if (pet.dormindo) return say('Acorde ele primeiro para comer!');
     if (pet.fome >= 100) return say('Barriguinha cheia! Não aguento mais 😋');
 
@@ -965,6 +1109,7 @@
     spawnParticles(chosenFood, 5);
 
     pet.fome = Math.min(100, pet.fome + 22);
+    pet.saude = Math.min(100, pet.saude + 5);
     pet.energia = Math.min(100, pet.energia + 5);
     pet.higiene = Math.max(0, pet.higiene - 5);
 
@@ -978,10 +1123,12 @@
   }
 
   function actionBath() {
+    if (!pet || !pet.vivo) return;
     if (pet.dormindo) return say('Não pode dar banho dormindo!');
     spawnParticles('🫧', 8);
     pet.higiene = 100;
     pet.cocozinhos = 0;
+    pet.saude = Math.min(100, pet.saude + 6);
     pet.felicidade = Math.min(100, pet.felicidade + 10);
     say('Cheirosinho e limpinho! ✨');
     updateUI();
@@ -989,17 +1136,15 @@
   }
 
   function actionSleep() {
+    if (!pet || !pet.vivo) return;
     pet.dormindo = !pet.dormindo;
-    if (pet.dormindo) {
-      say('Boa noite... Zzz... 🌙');
-    } else {
-      say('Bom dia! Já acordei! ☀️');
-    }
+    say(pet.dormindo ? 'Boa noite... Zzz... 🌙' : 'Bom dia! Já acordei! ☀️');
     updateUI();
     syncPetToDB();
   }
 
   function actionHeal() {
+    if (!pet || !pet.vivo) return;
     if (!pet.doente && pet.saude >= 95) {
       return say('Já estou super saudável! 💪');
     }
@@ -1013,6 +1158,7 @@
   }
 
   function startMiniGame() {
+    if (!pet || !pet.vivo) return;
     if (pet.dormindo) return say('Ele está dormindo agora!');
     if (pet.energia < 15) return say('Estou muito cansado para brincar... 😴');
     if (miniGameActive) return;
@@ -1048,7 +1194,7 @@
   }
 
   // ==========================================
-  // 7. ATUALIZAÇÃO DA INTERFACE E CÓDIGO
+  // 8. ATUALIZAÇÃO DA INTERFACE E CÓDIGO
   // ==========================================
   function setBar(id, value) {
     const el = document.getElementById(id);
@@ -1058,9 +1204,28 @@
 
   function updateUI() {
     if (!pet) return;
+
+    if (pet.vivo === false) {
+      document.getElementById('death-title').innerText = pet.motivo_morte?.includes('idoso')
+        ? `${pet.nome} viveu uma longa vida! 🌟`
+        : `${pet.nome} precisava de cuidados... 😢`;
+      document.getElementById('death-reason').innerText = pet.motivo_morte || `${pet.nome} partiu.`;
+      document.getElementById('death-preview').innerHTML = renderPetSVG(pet.dna, {
+        dormindo: true,
+        doente: true,
+        estagio: 'idoso',
+        mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 2 }
+      });
+      document.getElementById('screen-death').classList.remove('hidden');
+      return;
+    }
+
+    const life = getLifeStageInfo(pet);
+    pet.estagio = life.stage === 'fim_vida' ? 'idoso' : life.stage;
     const mood = getMoodState(pet);
 
     document.getElementById('ui-name').innerText = pet.nome;
+    document.getElementById('ui-stage').innerText = `${life.label}${pet.ciclos > 1 ? ` · #${pet.ciclos}` : ''}`;
     document.getElementById('ui-code').innerText = pet.codigo_acesso;
 
     setBar('bar-fome', pet.fome);
@@ -1068,7 +1233,6 @@
     setBar('bar-higiene', pet.higiene);
     setBar('bar-energia', pet.energia);
 
-    // Cenário de acordo com hora do dia / sono
     const app = document.getElementById('app');
     app.classList.remove('dusk', 'night');
     if (pet.dormindo || mood.isLateNight) {
@@ -1085,23 +1249,22 @@
       document.getElementById('sleep-label').innerText = 'Dormir';
     }
 
-    // Movimento cansado quando sem dormir e com sono
     const container = document.getElementById('pet-container');
+    container.classList.remove('stage-bebe', 'stage-adulto', 'stage-idoso', 'tired-slow');
+    container.classList.add(`stage-${pet.estagio}`);
     if (!pet.dormindo && mood.tiredLevel > 0) {
       container.classList.add('tired-slow');
-    } else {
-      container.classList.remove('tired-slow');
     }
 
     container.innerHTML = renderPetSVG(pet.dna, {
       dormindo: pet.dormindo,
       doente: pet.doente,
+      estagio: pet.estagio,
       mood
     });
 
     updateStinkEffects(mood.dirtLevel);
 
-    // Cocozinhos
     const poopArea = document.getElementById('poop-area');
     poopArea.innerHTML = '';
     for (let i = 0; i < pet.cocozinhos; i++) {
@@ -1111,7 +1274,6 @@
       poopArea.appendChild(p);
     }
 
-    // Fala automática acentuada pela urgência
     if (pet.dormindo) {
       say('Zzz... dormindo feito um anjinho... 💤');
     } else if (mood.sickLevel === 2 || pet.doente) {
@@ -1154,7 +1316,8 @@
 
   // Loop passivo enquanto a tela está aberta (a cada 20 segundos)
   setInterval(() => {
-    if (!pet) return;
+    if (!pet || pet.vivo === false) return;
+
     if (pet.dormindo) {
       pet.energia = Math.min(100, pet.energia + 4);
       if (pet.energia >= 100) {
@@ -1167,11 +1330,16 @@
       pet.energia = Math.max(0, pet.energia - 1);
       pet.felicidade = Math.max(0, pet.felicidade - 1);
 
-      if (pet.fome < 15 || pet.higiene < 15) {
+      if (pet.fome === 0 || pet.higiene === 0) {
+        pet.saude = Math.max(0, pet.saude - 6);
+        if (pet.saude <= 35) pet.doente = true;
+      } else if (pet.fome < 15 || pet.higiene < 15) {
         pet.saude = Math.max(0, pet.saude - 2);
         if (pet.saude <= 35) pet.doente = true;
       }
     }
+
+    checkDeathConditions();
     updateUI();
     syncPetToDB();
   }, 20000);
