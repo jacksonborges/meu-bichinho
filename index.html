@@ -9,6 +9,7 @@
   <style>
     :root {
       --bg-day: linear-gradient(180deg, #87CEEB 0%, #E0F7FA 70%, #A5D6A7 70%, #81C784 100%);
+      --bg-dusk: linear-gradient(180deg, #F6AD55 0%, #FEB2B2 68%, #68D391 68%, #48BB78 100%);
       --bg-night: linear-gradient(180deg, #0F172A 0%, #1E293B 70%, #1E3A2F 70%, #14281D 100%);
       --card-bg: rgba(255, 255, 255, 0.92);
       --text-main: #2D3748;
@@ -48,11 +49,9 @@
       overflow: hidden;
     }
 
-    #app.night {
-      background: var(--bg-night);
-    }
+    #app.dusk { background: var(--bg-dusk); }
+    #app.night { background: var(--bg-night); }
 
-    /* Estrelas no modo noturno */
     .stars {
       position: absolute;
       top: 0; left: 0; right: 0; height: 65%;
@@ -67,7 +66,6 @@
     }
     #app.night .stars { opacity: 1; }
 
-    /* Cabeçalho e Status */
     .top-bar {
       background: var(--card-bg);
       border-radius: 24px;
@@ -129,7 +127,6 @@
       transition: width 0.4s ease, background-color 0.4s ease;
     }
 
-    /* Palco Central do Bichinho */
     .stage {
       flex: 1;
       position: relative;
@@ -149,6 +146,10 @@
       animation: breathe 3s ease-in-out infinite;
     }
 
+    #pet-container.tired-slow {
+      animation: sleepySway 4.5s ease-in-out infinite;
+    }
+
     #pet-container:active {
       transform: scale(0.92);
     }
@@ -156,6 +157,11 @@
     @keyframes breathe {
       0%, 100% { transform: translateY(0) scaleY(1); }
       50% { transform: translateY(-6px) scaleY(1.03); }
+    }
+
+    @keyframes sleepySway {
+      0%, 100% { transform: translateY(2px) rotate(-1.5deg) scaleY(0.98); }
+      50% { transform: translateY(5px) rotate(1.5deg) scaleY(0.96); }
     }
 
     .bounce-happy {
@@ -167,7 +173,35 @@
       50% { transform: translateY(-30px) scale(1.05); }
     }
 
-    /* Balão de Fala / Status */
+    /* Fumacinhas verdes de fedor / sujeira */
+    .stink-cloud {
+      position: absolute;
+      pointer-events: none;
+      font-size: 1.5rem;
+      opacity: 0;
+      z-index: 15;
+      filter: hue-rotate(65deg) saturate(1.8);
+      animation: stinkRise 2.4s ease-out infinite;
+    }
+
+    @keyframes stinkRise {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) translateX(0) scale(0.7);
+      }
+      25% {
+        opacity: 0.85;
+      }
+      70% {
+        opacity: 0.65;
+        transform: translateY(-45px) translateX(8px) scale(1.1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-85px) translateX(-6px) scale(1.3);
+      }
+    }
+
     .speech-bubble {
       background: white;
       padding: 8px 16px;
@@ -180,6 +214,7 @@
       animation: float 2s ease-in-out infinite;
       text-align: center;
       min-height: 36px;
+      max-width: 92%;
     }
 
     .speech-bubble::after {
@@ -198,7 +233,6 @@
       50% { transform: translateY(-4px); }
     }
 
-    /* Cocozinhos na tela */
     .poop-area {
       position: absolute;
       bottom: 20px;
@@ -207,13 +241,18 @@
       justify-content: space-around;
       pointer-events: none;
     }
+
     .poop {
       font-size: 2.2rem;
       filter: drop-shadow(0 4px 4px rgba(0,0,0,0.2));
       animation: popIn 0.3s ease;
     }
 
-    /* Bolhas de sabão e efeitos */
+    @keyframes popIn {
+      from { transform: scale(0); }
+      to { transform: scale(1); }
+    }
+
     .fx-particle {
       position: absolute;
       pointer-events: none;
@@ -227,7 +266,6 @@
       100% { opacity: 0; transform: translateY(-100px) scale(1.4); }
     }
 
-    /* Barra de Ações Inferior */
     .actions-bar {
       background: var(--card-bg);
       border-radius: 28px;
@@ -260,7 +298,6 @@
     .action-btn span.icon { font-size: 1.6rem; }
     .action-btn span.label { font-size: 0.72rem; font-weight: 700; color: #4A5568; }
 
-    /* Telas Modais (Ovo, Nome, Minigame, Carregar) */
     .overlay {
       position: absolute;
       inset: 0;
@@ -325,7 +362,6 @@
       box-shadow: 0 2px 0 #2F855A;
     }
 
-    /* Minigame de Bolhas */
     .bubble-game {
       position: absolute;
       width: 60px;
@@ -348,7 +384,6 @@
 <div id="app">
   <div class="stars"></div>
 
-  <!-- Barra Superior -->
   <div class="top-bar">
     <div class="pet-header">
       <h1 class="pet-name" id="ui-name">Carregando...</h1>
@@ -374,14 +409,12 @@
     </div>
   </div>
 
-  <!-- Palco do Bichinho -->
   <div class="stage" id="stage">
     <div class="speech-bubble" id="ui-speech">Oi! Vamos brincar?</div>
     <div id="pet-container" onclick="petTickle()"></div>
     <div class="poop-area" id="poop-area"></div>
   </div>
 
-  <!-- Botões de Ação -->
   <div class="actions-bar">
     <button class="action-btn" onclick="actionFeed()">
       <span class="icon">🍔</span>
@@ -453,33 +486,75 @@
 
 <script>
   // ==========================================
-  // 1. CONFIGURAÇÃO DO SUPABASE (PREENCHA AQUI)
+  // 1. CONFIGURAÇÃO DO SUPABASE
   // ==========================================
   const SUPABASE_URL = 'https://sstpbkravohvnzqxrdud.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_vJHiTZ655g6HpFIpe-ncXQ_BbvJPfRi';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // Estado global do jogo
   let pet = null;
   let generatedDNA = null;
   let eggTaps = 0;
   let miniGameActive = false;
+  let stinkInterval = null;
 
   // ==========================================
-  // 2. GERADOR PROCEDURAL DE BICHINHO CABELUDO
+  // 2. AVALIAÇÃO DE EXPRESSÕES GRADUAIS
+  // ==========================================
+  function getMoodState(p) {
+    const hour = new Date().getHours();
+    const isEndOfDay = hour >= 19 || hour < 6;
+    const isLateNight = hour >= 21 || hour < 5;
+
+    // Nível de sujeira (0 = limpo, 1 = levemente sujo, 2 = sujo/cheirinho, 3 = muito sujo/fedendo)
+    let dirtLevel = 0;
+    if (p.higiene < 18 || p.cocozinhos >= 3) dirtLevel = 3;
+    else if (p.higiene < 45 || p.cocozinhos === 2) dirtLevel = 2;
+    else if (p.higiene < 70 || p.cocozinhos === 1) dirtLevel = 1;
+
+    // Nível de fome (0 = satisfeito, 1 = com fominha, 2 = com fome, 3 = morrendo de fome)
+    let hungerLevel = 0;
+    if (p.fome < 18) hungerLevel = 3;
+    else if (p.fome < 40) hungerLevel = 2;
+    else if (p.fome < 65) hungerLevel = 1;
+
+    // Nível de cansaço (0 = descansado, 1 = fim do dia / cansadinho, 2 = bem cansado / exausto)
+    let tiredLevel = 0;
+    if (!p.dormindo) {
+      if (p.energia < 18 || (isLateNight && p.energia < 55)) tiredLevel = 2;
+      else if (p.energia < 45 || isEndOfDay) tiredLevel = 1;
+    }
+
+    // Nível de doença (0 = saudável, 1 = mal-estar, 2 = doente)
+    let sickLevel = 0;
+    if (p.doente || p.saude < 45) sickLevel = 2;
+    else if (p.saude < 75) sickLevel = 1;
+
+    return {
+      dirtLevel,
+      hungerLevel,
+      tiredLevel,
+      sickLevel,
+      isEndOfDay,
+      isLateNight
+    };
+  }
+
+  // ==========================================
+  // 3. GERADOR PROCEDURAL DE BICHINHO CABELUDO
   // ==========================================
   function generateRandomDNA() {
     const colors = [
-      { body: '#FF6B6B', belly: '#FFE66D', fur: '#EE5253' }, // Vermelho Coral
-      { body: '#4ECDC4', belly: '#F7FFF7', fur: '#1DD1A1' }, // Turquesa
-      { body: '#A29BFE', belly: '#FFEAA7', fur: '#6C5CE7' }, // Roxo Lavanda
-      { body: '#FF9FF3', belly: '#FFF200', fur: '#F368E0' }, // Rosa Chiclete
-      { body: '#FFA502', belly: '#FFF200', fur: '#E67E22' }, // Laranja Monstrinho
-      { body: '#7BED9F', belly: '#ECCC68', fur: '#2ED573' }, // Verde Limão
-      { body: '#54A0FF', belly: '#C8D6E5', fur: '#2E86DE' }  // Azul Céu
+      { body: '#FF6B6B', belly: '#FFE66D', fur: '#EE5253' },
+      { body: '#4ECDC4', belly: '#F7FFF7', fur: '#1DD1A1' },
+      { body: '#A29BFE', belly: '#FFEAA7', fur: '#6C5CE7' },
+      { body: '#FF9FF3', belly: '#FFF200', fur: '#F368E0' },
+      { body: '#FFA502', belly: '#FFF200', fur: '#E67E22' },
+      { body: '#7BED9F', belly: '#ECCC68', fur: '#2ED573' },
+      { body: '#54A0FF', belly: '#C8D6E5', fur: '#2E86DE' }
     ];
     const shapes = ['round', 'pear', 'bean', 'square'];
-    const eyesCount = [1, 2, 2, 3]; // Mais chance de ter 2 olhos, mas pode ter 1 ou 3!
+    const eyesCount = [1, 2, 2, 3];
     const mouths = ['toothy', 'derp', 'smile', 'vampire'];
     const accessories = ['antennas', 'horns', 'tuft', 'ears'];
 
@@ -490,16 +565,26 @@
       eyes: eyesCount[Math.floor(Math.random() * eyesCount.length)],
       mouth: mouths[Math.floor(Math.random() * mouths.length)],
       accessory: accessories[Math.floor(Math.random() * accessories.length)],
-      hairLength: 10 + Math.floor(Math.random() * 14) // Comprimento dos pelos
+      hairLength: 10 + Math.floor(Math.random() * 14)
     };
   }
 
-  function renderPetSVG(dna, state = { dormindo: false, doente: false, eating: false }) {
+  function renderPetSVG(dna, state = { dormindo: false, doente: false, mood: {} }) {
     const { palette, shape, eyes, mouth, accessory, hairLength } = dna;
-    const bodyColor = state.doente ? '#A3CB38' : palette.body;
-    const furColor = state.doente ? '#82A827' : palette.fur;
+    const mood = state.mood || { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0 };
 
-    // Gera pontos de pelos espetados ao redor do corpo
+    // Cor do corpo muda gradualmente quando doente ou muito sujo
+    let bodyColor = palette.body;
+    let furColor = palette.fur;
+    if (mood.sickLevel === 2 || state.doente) {
+      bodyColor = '#9ACD32';
+      furColor = '#7BA02B';
+    } else if (mood.sickLevel === 1) {
+      bodyColor = '#C5D86D';
+      furColor = '#9FB848';
+    }
+
+    // Pelos espetados ao redor do corpo
     let furPaths = '';
     const numSpikes = 44;
     for (let i = 0; i < numSpikes; i++) {
@@ -535,13 +620,29 @@
         <ellipse cx="155" cy="55" rx="14" ry="28" transform="rotate(30 155 55)" fill="${furColor}"/>
       `;
     } else {
-      // Topete cabeludo gigante
-      accSVG = `
-        <path d="M85,35 Q75,2 95,12 Q100,-5 110,12 Q125,2 115,35 Z" fill="${furColor}"/>
+      accSVG = `<path d="M85,35 Q75,2 95,12 Q100,-5 110,12 Q125,2 115,35 Z" fill="${furColor}"/>`;
+    }
+
+    // Manchas de sujeira acumulativas
+    let dirtSpotsSVG = '';
+    if (mood.dirtLevel >= 1) {
+      dirtSpotsSVG += `<circle cx="62" cy="138" r="7" fill="#6D4C41" opacity="0.45"/>`;
+    }
+    if (mood.dirtLevel >= 2) {
+      dirtSpotsSVG += `
+        <circle cx="136" cy="128" r="9" fill="#5D4037" opacity="0.55"/>
+        <circle cx="82" cy="160" r="6" fill="#4E342E" opacity="0.5"/>
+      `;
+    }
+    if (mood.dirtLevel >= 3) {
+      dirtSpotsSVG += `
+        <circle cx="122" cy="158" r="10" fill="#4E342E" opacity="0.65"/>
+        <circle cx="52" cy="96" r="8" fill="#5D4037" opacity="0.55"/>
+        <circle cx="148" cy="95" r="7" fill="#4E342E" opacity="0.55"/>
       `;
     }
 
-    // Olhos (Abertos ou Fechados se estiver dormindo)
+    // Olhos (dormindo, cansado com pálpebra pesada, ou acordado)
     let eyesSVG = '';
     const eyePositions = eyes === 1 ? [{ x: 100, y: 85, r: 22 }] :
                          eyes === 2 ? [{ x: 76, y: 85, r: 16 }, { x: 124, y: 85, r: 16 }] :
@@ -553,17 +654,50 @@
       } else {
         eyesSVG += `
           <circle cx="${e.x}" cy="${e.y}" r="${e.r}" fill="#FFFFFF" stroke="#2D3748" stroke-width="3"/>
-          <circle cx="${e.x + 2}" cy="${e.y}" r="${e.r * 0.5}" fill="#2D3748"/>
-          <circle cx="${e.x + 5}" cy="${e.y - 4}" r="${e.r * 0.2}" fill="#FFFFFF"/>
+          <circle cx="${e.x + 2}" cy="${e.y + (mood.tiredLevel > 0 ? 3 : 0)}" r="${e.r * 0.48}" fill="#2D3748"/>
+          <circle cx="${e.x + 5}" cy="${e.y - 4}" r="${e.r * 0.18}" fill="#FFFFFF"/>
         `;
+        // Pálpebra caindo quando cansado
+        if (mood.tiredLevel === 1) {
+          eyesSVG += `<path d="M${e.x - e.r},${e.y - 2} Q${e.x},${e.y - e.r + 4} ${e.x + e.r},${e.y - 2} Z" fill="${bodyColor}" stroke="#2D3748" stroke-width="2"/>`;
+        } else if (mood.tiredLevel >= 2) {
+          eyesSVG += `<path d="M${e.x - e.r},${e.y + 2} Q${e.x},${e.y - e.r + 10} ${e.x + e.r},${e.y + 2} Z" fill="${bodyColor}" stroke="#2D3748" stroke-width="2.5"/>`;
+        }
       }
     });
 
-    // Boca engraçada
+    // Boca expressiva conforme doente, fome, sujeira ou cansaço
     let mouthSVG = '';
-    if (state.doente) {
-      mouthSVG = `<path d="M80,130 Q100,118 120,130" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
-                  <rect x="108" y="122" width="28" height="6" rx="3" transform="rotate(20 108 122)" fill="#FFF" stroke="#E53E3E" stroke-width="1.5"/>`;
+    if (mood.sickLevel === 2 || state.doente) {
+      mouthSVG = `
+        <path d="M78,132 Q89,122 100,132 Q111,142 122,132" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <rect x="108" y="122" width="28" height="6" rx="3" transform="rotate(20 108 122)" fill="#FFF" stroke="#E53E3E" stroke-width="1.5"/>
+        <path d="M148,75 Q154,86 148,92 Q142,86 148,75 Z" fill="#63B3ED"/>
+      `;
+    } else if (mood.sickLevel === 1) {
+      mouthSVG = `<path d="M82,130 Q100,122 118,130" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    } else if (mood.hungerLevel >= 3) {
+      // Com muita fome: boca aberta pedindo comida e barriga roncando
+      mouthSVG = `
+        <ellipse cx="100" cy="130" rx="18" ry="15" fill="#742A2A" stroke="#2D3748" stroke-width="3"/>
+        <ellipse cx="100" cy="138" rx="10" ry="6" fill="#FF7675"/>
+        <text x="128" y="152" font-size="18" fill="#2D3748" font-weight="bold">~</text>
+      `;
+    } else if (mood.hungerLevel === 2) {
+      // Com fome: carinha triste/chorosa
+      mouthSVG = `
+        <path d="M80,134 Q100,118 120,134" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="62" cy="98" r="4" fill="#63B3ED"/>
+      `;
+    } else if (mood.hungerLevel === 1) {
+      // Fominha leve
+      mouthSVG = `<path d="M84,128 Q100,121 116,128" stroke="#2D3748" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+    } else if (mood.dirtLevel >= 3) {
+      // Fedendo muito: careta engraçada
+      mouthSVG = `<path d="M78,128 Q90,120 100,128 Q110,136 122,126" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    } else if (mood.tiredLevel >= 2 && !state.dormindo) {
+      // Exausto bocejando
+      mouthSVG = `<ellipse cx="100" cy="129" rx="11" ry="12" fill="#742A2A" stroke="#2D3748" stroke-width="3"/>`;
     } else if (mouth === 'toothy') {
       mouthSVG = `
         <path d="M75,122 Q100,145 125,122 Z" fill="#742A2A"/>
@@ -582,11 +716,12 @@
         <polygon points="106,127 111,137 116,126" fill="#FFFFFF"/>
       `;
     } else {
-      mouthSVG = `<path d="M75,120 Q100,148 125,120 Z" fill="#E53E3E"/>
-                  <path d="M85,134 Q100,126 115,134 Z" fill="#FEB2B2"/>`;
+      mouthSVG = `
+        <path d="M75,120 Q100,148 125,120 Z" fill="#E53E3E"/>
+        <path d="M85,134 Q100,126 115,134 Z" fill="#FEB2B2"/>
+      `;
     }
 
-    // Formato do corpo
     let bodyShapeSVG = `<ellipse cx="100" cy="110" rx="75" ry="75" fill="${bodyColor}"/>`;
     if (shape === 'pear') {
       bodyShapeSVG = `<path d="M100,32 C142,32 178,80 178,135 C178,175 145,190 100,190 C55,190 22,175 22,135 C22,80 58,32 100,32 Z" fill="${bodyColor}"/>`;
@@ -596,20 +731,15 @@
 
     return `
       <svg viewBox="0 0 200 210" width="100%" height="100%">
-        <!-- Pezinhos -->
         <ellipse cx="70" cy="186" rx="18" ry="10" fill="${furColor}"/>
         <ellipse cx="130" cy="186" rx="18" ry="10" fill="${furColor}"/>
-        <!-- Acessórios e Pelos -->
         ${accSVG}
         ${furPaths}
-        <!-- Corpo Principal -->
         ${bodyShapeSVG}
-        <!-- Barriguinha -->
         <ellipse cx="100" cy="142" rx="46" ry="34" fill="${palette.belly}" opacity="0.65"/>
-        <!-- Bochechas -->
+        ${dirtSpotsSVG}
         <circle cx="58" cy="108" r="9" fill="#FF7675" opacity="0.5"/>
         <circle cx="142" cy="108" r="9" fill="#FF7675" opacity="0.5"/>
-        <!-- Rosto -->
         ${eyesSVG}
         ${mouthSVG}
         ${state.dormindo ? '<text x="145" y="45" font-size="24" fill="#FFF" font-weight="bold">Zzz...</text>' : ''}
@@ -618,7 +748,7 @@
   }
 
   // ==========================================
-  // 3. INICIALIZAÇÃO E PASSAGEM DO TEMPO
+  // 4. INICIALIZAÇÃO E PASSAGEM DO TEMPO
   // ==========================================
   async function init() {
     const savedCode = localStorage.getItem('tamagotchi_code');
@@ -648,7 +778,6 @@
     updateUI();
   }
 
-  // Calcula fome, sujeira e energia pelo tempo que o site ficou fechado
   function calculateTimeDecay(p) {
     const now = new Date();
     const last = new Date(p.ultima_atualizacao);
@@ -656,28 +785,28 @@
 
     if (diffMinutes < 2) return p;
 
-    // A cada 10 minutos fora, perde um pouco de status (ritmo suave para crianças)
     const ticks = Math.floor(diffMinutes / 10);
     if (ticks > 0) {
-      p.fome = Math.max(0, p.fome - ticks * 3);
-      p.higiene = Math.max(0, p.higiene - ticks * 2);
+      p.fome = Math.max(0, p.fome - ticks * 4);
+      p.higiene = Math.max(0, p.higiene - ticks * 3);
       p.felicidade = Math.max(0, p.felicidade - ticks * 2);
 
       if (p.dormindo) {
         p.energia = Math.min(100, p.energia + ticks * 8);
         if (p.energia >= 100) p.dormindo = false;
       } else {
-        p.energia = Math.max(0, p.energia - ticks * 2);
+        p.energia = Math.max(0, p.energia - ticks * 3);
       }
 
-      // Chance de fazer cocô se comeu e ficou tempo fora
-      if (ticks >= 3 && p.cocozinhos < 3) {
+      if (ticks >= 2 && p.cocozinhos < 3) {
         p.cocozinhos = Math.min(3, p.cocozinhos + 1);
       }
 
-      // Fica doente se passar muita fome ou sujeira
-      if (p.fome === 0 || p.higiene === 0 || p.cocozinhos >= 3) {
-        p.doente = true;
+      if (p.fome < 20 || p.higiene < 20 || p.cocozinhos >= 3) {
+        p.saude = Math.max(0, p.saude - ticks * 5);
+        if (p.saude <= 40 || p.cocozinhos >= 3) {
+          p.doente = true;
+        }
       }
     }
     return p;
@@ -703,14 +832,14 @@
   }
 
   // ==========================================
-  // 4. NASCIMENTO DO OVO E CRIAÇÃO
+  // 5. NASCIMENTO DO OVO E CRIAÇÃO
   // ==========================================
   function tapEgg() {
     eggTaps++;
     const eggSvg = document.getElementById('egg-svg');
     const crack = document.getElementById('egg-crack');
     eggSvg.classList.remove('shake');
-    void eggSvg.offsetWidth; // Reinicia animação
+    void eggSvg.offsetWidth;
     eggSvg.classList.add('shake');
 
     document.getElementById('egg-progress').innerText = `Toques: ${eggTaps} / 8`;
@@ -765,7 +894,7 @@
   }
 
   // ==========================================
-  // 5. INTERAÇÕES DA CRIANÇA COM O BICHINHO
+  // 6. INTERAÇÕES E FUMACINHAS VERDES
   // ==========================================
   function spawnParticles(emoji, count = 5) {
     const stage = document.getElementById('stage');
@@ -778,6 +907,33 @@
       stage.appendChild(el);
       setTimeout(() => el.remove(), 1200);
     }
+  }
+
+  function updateStinkEffects(dirtLevel) {
+    if (stinkInterval) {
+      clearInterval(stinkInterval);
+      stinkInterval = null;
+    }
+
+    if (dirtLevel < 2) return;
+
+    const intervalTime = dirtLevel === 3 ? 750 : 1400;
+    const cloudsCount = dirtLevel === 3 ? 2 : 1;
+
+    stinkInterval = setInterval(() => {
+      if (!pet || pet.dormindo) return;
+      const stage = document.getElementById('stage');
+      for (let i = 0; i < cloudsCount; i++) {
+        const cloud = document.createElement('div');
+        cloud.className = 'stink-cloud';
+        cloud.innerText = '💨';
+        cloud.style.left = (32 + Math.random() * 36) + '%';
+        cloud.style.top = (42 + Math.random() * 18) + '%';
+        cloud.style.fontSize = dirtLevel === 3 ? '1.85rem' : '1.45rem';
+        stage.appendChild(cloud);
+        setTimeout(() => cloud.remove(), 2400);
+      }
+    }, intervalTime);
   }
 
   function say(text) {
@@ -807,11 +963,10 @@
     const chosenFood = foods[Math.floor(Math.random() * foods.length)];
     spawnParticles(chosenFood, 5);
 
-    pet.fome = Math.min(100, pet.fome + 20);
+    pet.fome = Math.min(100, pet.fome + 22);
     pet.energia = Math.min(100, pet.energia + 5);
     pet.higiene = Math.max(0, pet.higiene - 5);
 
-    // Chance de fazer cocozinho depois de comer
     if (Math.random() < 0.35 && pet.cocozinhos < 3) {
       pet.cocozinhos++;
     }
@@ -844,7 +999,7 @@
   }
 
   function actionHeal() {
-    if (!pet.doente && pet.saude >= 100) {
+    if (!pet.doente && pet.saude >= 95) {
       return say('Já estou super saudável! 💪');
     }
     spawnParticles('💖', 6);
@@ -856,7 +1011,6 @@
     syncPetToDB();
   }
 
-  // Minigame de Estourar Bolhas para Brincar
   function startMiniGame() {
     if (pet.dormindo) return say('Ele está dormindo agora!');
     if (pet.energia < 15) return say('Estou muito cansado para brincar... 😴');
@@ -893,7 +1047,7 @@
   }
 
   // ==========================================
-  // 6. ATUALIZAÇÃO DA INTERFACE E CÓDIGO
+  // 7. ATUALIZAÇÃO DA INTERFACE E CÓDIGO
   // ==========================================
   function setBar(id, value) {
     const el = document.getElementById(id);
@@ -903,6 +1057,8 @@
 
   function updateUI() {
     if (!pet) return;
+    const mood = getMoodState(pet);
+
     document.getElementById('ui-name').innerText = pet.nome;
     document.getElementById('ui-code').innerText = pet.codigo_acesso;
 
@@ -911,25 +1067,40 @@
     setBar('bar-higiene', pet.higiene);
     setBar('bar-energia', pet.energia);
 
-    // Tema Dia / Noite
+    // Cenário de acordo com hora do dia / sono
     const app = document.getElementById('app');
-    if (pet.dormindo) {
+    app.classList.remove('dusk', 'night');
+    if (pet.dormindo || mood.isLateNight) {
       app.classList.add('night');
+    } else if (mood.isEndOfDay) {
+      app.classList.add('dusk');
+    }
+
+    if (pet.dormindo) {
       document.getElementById('sleep-icon').innerText = '☀️';
       document.getElementById('sleep-label').innerText = 'Acordar';
     } else {
-      app.classList.remove('night');
       document.getElementById('sleep-icon').innerText = '🌙';
       document.getElementById('sleep-label').innerText = 'Dormir';
     }
 
-    // Renderiza o SVG do bichinho
-    document.getElementById('pet-container').innerHTML = renderPetSVG(pet.dna, {
+    // Movimento cansado quando sem dormir e com sono
+    const container = document.getElementById('pet-container');
+    if (!pet.dormindo && mood.tiredLevel > 0) {
+      container.classList.add('tired-slow');
+    } else {
+      container.classList.remove('tired-slow');
+    }
+
+    container.innerHTML = renderPetSVG(pet.dna, {
       dormindo: pet.dormindo,
-      doente: pet.doente
+      doente: pet.doente,
+      mood
     });
 
-    // Renderiza cocozinhos
+    updateStinkEffects(mood.dirtLevel);
+
+    // Cocozinhos
     const poopArea = document.getElementById('poop-area');
     poopArea.innerHTML = '';
     for (let i = 0; i < pet.cocozinhos; i++) {
@@ -939,10 +1110,28 @@
       poopArea.appendChild(p);
     }
 
-    // Avisos automáticos de estado
-    if (pet.doente) say('Ai ai... estou dodói! Me dá remédio? 🤒');
-    else if (pet.fome < 25) say('Minha barriga está roncando! 🍎');
-    else if (pet.cocozinhos > 0) say('Eca! Tem sujeira aqui, preciso de banho! 🛁');
+    // Fala automática acentuada pela urgência
+    if (pet.dormindo) {
+      say('Zzz... dormindo feito um anjinho... 💤');
+    } else if (mood.sickLevel === 2 || pet.doente) {
+      say('Ai ai... estou dodói! Me dá remédio! 🤒');
+    } else if (mood.dirtLevel === 3) {
+      say('Eca!! Estou fedendo demais! Preciso de banho já! 💨🛁');
+    } else if (mood.hungerLevel === 3) {
+      say('Estou morrendo de fome!! Minha barriga tá roncando! 🍎😫');
+    } else if (mood.tiredLevel === 2) {
+      say('Bocejo... o dia acabou e estou exausto... 🥱🌙');
+    } else if (mood.dirtLevel === 2) {
+      say('Hum... tá subindo um cheirinho estranho... 💨');
+    } else if (mood.hungerLevel === 2) {
+      say('Tô com fome... me dá uma comidinha? 🥺🍔');
+    } else if (mood.tiredLevel === 1) {
+      say('O dia tá acabando... já tô ficando cansadinho 😪');
+    } else if (mood.hungerLevel === 1) {
+      say('Humm... bateu uma fominha leve 😋');
+    } else if (mood.dirtLevel === 1) {
+      say('Peguei uma poeirinha brincando...');
+    }
   }
 
   function openSwitchModal() {
@@ -962,25 +1151,29 @@
     document.getElementById('screen-egg').classList.add('hidden');
   }
 
-  // Loop passivo enquanto a tela está aberta (a cada 30 segundos)
+  // Loop passivo enquanto a tela está aberta (a cada 20 segundos)
   setInterval(() => {
     if (!pet) return;
     if (pet.dormindo) {
-      pet.energia = Math.min(100, pet.energia + 3);
+      pet.energia = Math.min(100, pet.energia + 4);
       if (pet.energia >= 100) {
         pet.dormindo = false;
         say('Energia carregada! Vamos brincar! ⚡');
       }
     } else {
-      pet.fome = Math.max(0, pet.fome - 1);
+      pet.fome = Math.max(0, pet.fome - 2);
+      pet.higiene = Math.max(0, pet.higiene - 2);
+      pet.energia = Math.max(0, pet.energia - 1);
       pet.felicidade = Math.max(0, pet.felicidade - 1);
-      if (pet.cocozinhos > 0) {
-        pet.higiene = Math.max(0, pet.higiene - 2);
+
+      if (pet.fome < 15 || pet.higiene < 15) {
+        pet.saude = Math.max(0, pet.saude - 2);
+        if (pet.saude <= 35) pet.doente = true;
       }
     }
     updateUI();
     syncPetToDB();
-  }, 30000);
+  }, 20000);
 
   init();
 </script>
