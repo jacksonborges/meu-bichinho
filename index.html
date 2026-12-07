@@ -168,7 +168,6 @@
       animation: breathe 3s ease-in-out infinite;
     }
 
-    /* Tamanho cresce até a fase adulta e fica fixo até o fim da vida */
     #pet-container.stage-bebe { transform: scale(0.54); }
     #pet-container.stage-crianca { transform: scale(0.74); }
     #pet-container.stage-adolescente { transform: scale(0.90); }
@@ -531,7 +530,7 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_vJHiTZ655g6HpFIpe-ncXQ_BbvJPfRi';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // Ciclo total de 7 dias: Bebê -> Criança -> Adolescente -> Adulto (tamanho definitivo) -> Idoso (mesmo tamanho) -> Descanso
+  // Ciclo total de 7 dias: Bebê -> Criança -> Adolescente -> Adulto -> Idoso -> Descanso
   const TEST_SPEED_MULTIPLIER = 1;
   const LIFE_SCHEDULE_DAYS = {
     crianca: 1.0,
@@ -541,6 +540,19 @@
     fimVida: 7.0
   };
 
+  // Regras de sono por fase:
+  // - Bebê: soneca automática a cada 20 min (dura até 5 min ou 100% energia)
+  // - Criança: soneca automática a cada 60 min (dura até 10 min ou 100% energia)
+  // - Adolescente, Adulto e Idoso: sono automático a partir das 18h, acordando automaticamente às 8h
+  const SLEEP_CONFIG = {
+    bebeIntervalMin: 20,
+    bebeNapDurationMin: 5,
+    criancaIntervalMin: 60,
+    criancaNapDurationMin: 10,
+    nightStartHour: 18,
+    morningWakeHour: 8
+  };
+
   let pet = null;
   let generatedDNA = null;
   let eggTaps = 0;
@@ -548,6 +560,11 @@
   let stinkInterval = null;
   let speechTimer = null;
   let actionSpeechActive = false;
+
+  // Controle local de soneca/despertar para evitar colocar para dormir imediatamente após o dono acordar
+  let lastWakeTimestamp = 0;
+  let autoSleepStartedAt = 0;
+  let lastAutoWakeSlotKey = '';
 
   function say(text, durationMs = 0) {
     document.getElementById('ui-speech').innerText = text;
@@ -566,6 +583,84 @@
     } else {
       actionSpeechActive = false;
     }
+  }
+
+  function isNightSleepWindow(hour) {
+    return hour >= SLEEP_CONFIG.nightStartHour || hour < SLEEP_CONFIG.morningWakeHour;
+  }
+
+  function applySleepSchedule(p, now = new Date()) {
+    if (!p || p.vivo === false) return false;
+
+    const stage = p.estagio || 'bebe';
+    const hour = now.getHours();
+    const minute = now.getMinutes();
+    const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    let changed = false;
+
+    if (stage === 'bebe') {
+      if (p.dormindo) {
+        const napMinutes = autoSleepStartedAt ? (now.getTime() - autoSleepStartedAt) / 60000 : 0;
+        if (p.energia >= 100 || napMinutes >= SLEEP_CONFIG.bebeNapDurationMin) {
+          p.dormindo = false;
+          autoSleepStartedAt = 0;
+          lastWakeTimestamp = now.getTime();
+          changed = true;
+        }
+      } else {
+        const minutesSinceWake = lastWakeTimestamp ? (now.getTime() - lastWakeTimestamp) / 60000 : SLEEP_CONFIG.bebeIntervalMin;
+        if (minutesSinceWake >= SLEEP_CONFIG.bebeIntervalMin) {
+          p.dormindo = true;
+          autoSleepStartedAt = now.getTime();
+          changed = true;
+        }
+      }
+      return changed;
+    }
+
+    if (stage === 'crianca') {
+      if (p.dormindo) {
+        const napMinutes = autoSleepStartedAt ? (now.getTime() - autoSleepStartedAt) / 60000 : 0;
+        if (p.energia >= 100 || napMinutes >= SLEEP_CONFIG.criancaNapDurationMin) {
+          p.dormindo = false;
+          autoSleepStartedAt = 0;
+          lastWakeTimestamp = now.getTime();
+          changed = true;
+        }
+      } else {
+        const minutesSinceWake = lastWakeTimestamp ? (now.getTime() - lastWakeTimestamp) / 60000 : SLEEP_CONFIG.criancaIntervalMin;
+        if (minutesSinceWake >= SLEEP_CONFIG.criancaIntervalMin) {
+          p.dormindo = true;
+          autoSleepStartedAt = now.getTime();
+          changed = true;
+        }
+      }
+      return changed;
+    }
+
+    // Adolescente, Adulto e Idoso: dormem a partir das 18h e acordam automaticamente às 8h
+    const wakeSlotKey = `${dateKey}-8`;
+    if (hour === SLEEP_CONFIG.morningWakeHour && minute === 0 && wakeSlotKey !== lastAutoWakeSlotKey) {
+      lastAutoWakeSlotKey = wakeSlotKey;
+      if (p.dormindo) {
+        p.dormindo = false;
+        autoSleepStartedAt = 0;
+        lastWakeTimestamp = now.getTime();
+        changed = true;
+      }
+      return changed;
+    }
+
+    if (isNightSleepWindow(hour)) {
+      const minutesSinceWake = lastWakeTimestamp ? (now.getTime() - lastWakeTimestamp) / 60000 : 9999;
+      if (!p.dormindo && minutesSinceWake >= 1) {
+        p.dormindo = true;
+        autoSleepStartedAt = now.getTime();
+        changed = true;
+      }
+    }
+
+    return changed;
   }
 
   function getEffectiveHairLength(p, dna) {
@@ -636,6 +731,8 @@
     pet.ciclos = (pet.ciclos || 1) + 1;
     pet.criado_em = new Date().toISOString();
     pet.ultima_atualizacao = new Date().toISOString();
+    lastWakeTimestamp = Date.now();
+    autoSleepStartedAt = 0;
 
     await db
       .from('tamagotchi_pets')
@@ -665,8 +762,8 @@
 
   function getMoodState(p) {
     const hour = new Date().getHours();
-    const isEndOfDay = hour >= 19 || hour < 6;
-    const isLateNight = hour >= 21 || hour < 5;
+    const isEndOfDay = hour >= 18 || hour < 8;
+    const isLateNight = hour >= 18 || hour < 8;
 
     let dirtLevel = 0;
     if (p.higiene < 18 || p.cocozinhos >= 3) dirtLevel = 3;
@@ -766,7 +863,6 @@
       furPaths += `<polygon points="${x1},${y1} ${x2},${y2} ${x3},${y3}" fill="${furColor}" />`;
     }
 
-    // Acessório base do DNA (aparece a partir de criança para não competir com o chapeuzinho de bebê, exceto se for bebê sem chapeuzinho)
     let accSVG = '';
     const showBaseAcc = !isBaby || babyItem !== 'baby_hat';
     if (showBaseAcc) {
@@ -792,7 +888,6 @@
       }
     }
 
-    // Itens de bebê: chapeuzinho de bebê ou babador
     let babyHatSVG = '';
     let babyBibSVG = '';
     if (isBaby) {
@@ -809,7 +904,6 @@
       }
     }
 
-    // Traços de criança: boné ou laço
     let kidWearSVG = '';
     if (isKid) {
       if (kidItem === 'cap') {
@@ -826,7 +920,6 @@
       }
     }
 
-    // Traços de adolescente: fone ou moicano estiloso
     let teenWearSVG = '';
     if (isTeen) {
       if (teenItem === 'headset') {
@@ -892,7 +985,6 @@
       ? `<path d="M68,42 Q80,58 92,42 Q100,56 108,42 Q120,58 132,42 Q115,30 100,30 Q85,30 68,42 Z" fill="${furColor}" opacity="0.75"/>`
       : '';
 
-    // Boca e dentes de acordo com a fase (bebê não tem dentes; criança ganha dentinhos)
     let mouthSVG = '';
     if (mood.sickLevel === 2 || state.doente) {
       mouthSVG = `
@@ -925,10 +1017,8 @@
         <circle cx="100" cy="130" r="5" fill="#B2F5EA"/>
       `;
     } else if (isBaby) {
-      // Bebê banguela sorrindo
       mouthSVG = `<path d="M84,124 Q100,138 116,124" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>`;
     } else if (isKid) {
-      // Criança com dentinhos recém-nascidos
       mouthSVG = `
         <path d="M78,122 Q100,144 122,122 Z" fill="#742A2A" stroke="#2D3748" stroke-width="2"/>
         <rect x="91" y="123" width="8" height="8" rx="1.5" fill="#FFFFFF"/>
@@ -1017,6 +1107,7 @@
     }
 
     pet = calculateTimeDecay(data);
+    applySleepSchedule(pet, new Date());
     localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
     checkDeathConditions();
     await syncPetToDB();
@@ -1039,7 +1130,6 @@
 
       if (p.dormindo) {
         p.energia = Math.min(100, p.energia + ticks * 8);
-        if (p.energia >= 100) p.dormindo = false;
       } else {
         p.energia = Math.max(0, p.energia - ticks * 2);
       }
@@ -1156,6 +1246,8 @@
     }
 
     pet = data;
+    lastWakeTimestamp = Date.now();
+    autoSleepStartedAt = 0;
     localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
     document.getElementById('screen-name').classList.add('hidden');
     updateUI();
@@ -1278,8 +1370,18 @@
 
   function actionSleep() {
     if (!pet || !pet.vivo) return;
+    const nowMs = Date.now();
     pet.dormindo = !pet.dormindo;
-    say(pet.dormindo ? 'Boa noite... Zzz... 🌙' : 'Bom dia! Já acordei! ☀️', 3500);
+
+    if (pet.dormindo) {
+      autoSleepStartedAt = nowMs;
+      say('Boa noite... Zzz... 🌙', 3500);
+    } else {
+      autoSleepStartedAt = 0;
+      lastWakeTimestamp = nowMs;
+      say('Bom dia! Já acordei! ☀️', 3500);
+    }
+
     updateUI();
     syncPetToDB();
   }
@@ -1465,14 +1567,14 @@
   setInterval(() => {
     if (!pet || pet.vivo === false) return;
 
+    const now = new Date();
+    const life = getLifeStageInfo(pet);
+    pet.estagio = life.stage === 'fim_vida' ? 'idoso' : life.stage;
+
     pet.crescimento_pelo = Math.min(100, (pet.crescimento_pelo || 0) + (2 * TEST_SPEED_MULTIPLIER));
 
     if (pet.dormindo) {
       pet.energia = Math.min(100, pet.energia + 4);
-      if (pet.energia >= 100) {
-        pet.dormindo = false;
-        say('Energia carregada! Vamos brincar! ⚡', 3500);
-      }
     } else {
       pet.fome = Math.max(0, pet.fome - 2);
       pet.higiene = Math.max(0, pet.higiene - 2);
@@ -1486,6 +1588,14 @@
         pet.saude = Math.max(0, pet.saude - 2);
         if (pet.saude <= 35) pet.doente = true;
       }
+    }
+
+    const wasSleeping = pet.dormindo;
+    applySleepSchedule(pet, now);
+    if (wasSleeping && !pet.dormindo) {
+      say('Bom dia! Energia carregada! ☀️', 3500);
+    } else if (!wasSleeping && pet.dormindo) {
+      say('Hora de dormir... Zzz... 🌙', 3500);
     }
 
     checkDeathConditions();
