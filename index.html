@@ -45,27 +45,23 @@
       flex-direction: column;
       justify-content: space-between;
       padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
-      transition: background 0.8s ease;
+      transition: background 1.2s ease;
       box-shadow: 0 20px 50px rgba(0,0,0,0.5);
       overflow: hidden;
     }
-
-    #app.dusk { background: var(--bg-dusk); }
-    #app.night { background: var(--bg-night); }
 
     .stars {
       position: absolute;
       top: 0; left: 0; right: 0; height: 65%;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.8s;
+      transition: opacity 1.2s ease;
       background-image: radial-gradient(2px 2px at 40px 60px, #fff, rgba(0,0,0,0)),
                         radial-gradient(2px 2px at 120px 30px, #fff, rgba(0,0,0,0)),
                         radial-gradient(3px 3px at 250px 90px, #fef08a, rgba(0,0,0,0)),
                         radial-gradient(2px 2px at 320px 40px, #fff, rgba(0,0,0,0)),
                         radial-gradient(2px 2px at 180px 140px, #fff, rgba(0,0,0,0));
     }
-    #app.night .stars { opacity: 1; }
 
     .top-bar {
       flex-shrink: 0;
@@ -387,7 +383,6 @@
       box-shadow: 0 2px 0 #2F855A;
     }
 
-    /* Minigame 1: Balões coloridos */
     .balloon-item {
       position: absolute;
       width: 58px;
@@ -420,7 +415,6 @@
       to { bottom: 102%; opacity: 0.85; }
     }
 
-    /* Minigame 2: Alvos / Estrelas */
     .target-item {
       position: absolute;
       width: 54px;
@@ -447,7 +441,6 @@
       50% { transform: scale(1.1); }
     }
 
-    /* Minigame 3 & 4: Card flutuante de Jogo da Velha ou JoKenPô */
     .minigame-card {
       position: absolute;
       top: 50%;
@@ -518,7 +511,7 @@
 <body>
 
 <div id="app">
-  <div class="stars"></div>
+  <div class="stars" id="sky-stars"></div>
 
   <div class="top-bar">
     <div class="pet-header">
@@ -671,6 +664,77 @@
   let lastWakeTimestamp = 0;
   let autoSleepStartedAt = 0;
   let lastAutoWakeSlotKey = '';
+
+  function lerp(a, b, t) {
+    return a + (b - a) * Math.max(0, Math.min(1, t));
+  }
+
+  function hexToRgb(hex) {
+    const clean = hex.replace('#', '');
+    return {
+      r: parseInt(clean.substring(0, 2), 16),
+      g: parseInt(clean.substring(2, 4), 16),
+      b: parseInt(clean.substring(4, 6), 16)
+    };
+  }
+
+  function lerpHex(hexA, hexB, t) {
+    const c1 = hexToRgb(hexA);
+    const c2 = hexToRgb(hexB);
+    const r = Math.round(lerp(c1.r, c2.r, t));
+    const g = Math.round(lerp(c1.g, c2.g, t));
+    const b = Math.round(lerp(c1.b, c2.b, t));
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  function blendSkyPalettes(p1, p2, t) {
+    const skyTop = lerpHex(p1.skyTop, p2.skyTop, t);
+    const skyMid = lerpHex(p1.skyMid, p2.skyMid, t);
+    const groundTop = lerpHex(p1.groundTop, p2.groundTop, t);
+    const groundBot = lerpHex(p1.groundBot, p2.groundBot, t);
+    return {
+      gradient: `linear-gradient(180deg, ${skyTop} 0%, ${skyMid} 69%, ${groundTop} 69%, ${groundBot} 100%)`,
+      starsOpacity: lerp(p1.starsOpacity, p2.starsOpacity, t)
+    };
+  }
+
+  // Paletas contínuas ao longo das 24h (hora decimal de 0 a 24)
+  const SKY_KEYFRAMES = [
+    { hour: 0.0,  skyTop: '#070B19', skyMid: '#131C36', groundTop: '#162822', groundBot: '#0E1A16', starsOpacity: 1.00 },
+    { hour: 4.5,  skyTop: '#0B132B', skyMid: '#1C2541', groundTop: '#192E26', groundBot: '#101F19', starsOpacity: 0.90 },
+    { hour: 5.5,  skyTop: '#2D3A6E', skyMid: '#E5989B', groundTop: '#355E4B', groundBot: '#244234', starsOpacity: 0.45 },
+    { hour: 6.5,  skyTop: '#6BA4D8', skyMid: '#FCE1A8', groundTop: '#7EC488', groundBot: '#5CA66B', starsOpacity: 0.10 },
+    { hour: 8.0,  skyTop: '#7CC6FE', skyMid: '#D8F3FF', groundTop: '#9EE09E', groundBot: '#74C67A', starsOpacity: 0.00 },
+    { hour: 12.5, skyTop: '#5BB5F8', skyMid: '#E6F7FF', groundTop: '#A5E39B', groundBot: '#76C775', starsOpacity: 0.00 },
+    { hour: 16.0, skyTop: '#64A8E8', skyMid: '#FDE6B8', groundTop: '#8ED18C', groundBot: '#62B368', starsOpacity: 0.00 },
+    { hour: 17.5, skyTop: '#E07A5F', skyMid: '#F7B267', groundTop: '#6FA876', groundBot: '#4A7C59', starsOpacity: 0.15 },
+    { hour: 18.5, skyTop: '#4A3F7A', skyMid: '#D97268', groundTop: '#3C5E4E', groundBot: '#274035', starsOpacity: 0.55 },
+    { hour: 20.0, skyTop: '#141D38', skyMid: '#24325A', groundTop: '#1D332A', groundBot: '#12211B', starsOpacity: 0.90 },
+    { hour: 24.0, skyTop: '#070B19', skyMid: '#131C36', groundTop: '#162822', groundBot: '#0E1A16', starsOpacity: 1.00 }
+  ];
+
+  function updateSkyByTime(now = new Date()) {
+    const h = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+    let prev = SKY_KEYFRAMES[0];
+    let next = SKY_KEYFRAMES[SKY_KEYFRAMES.length - 1];
+
+    for (let i = 0; i < SKY_KEYFRAMES.length - 1; i++) {
+      if (h >= SKY_KEYFRAMES[i].hour && h <= SKY_KEYFRAMES[i + 1].hour) {
+        prev = SKY_KEYFRAMES[i];
+        next = SKY_KEYFRAMES[i + 1];
+        break;
+      }
+    }
+
+    const span = Math.max(0.0001, next.hour - prev.hour);
+    const t = (h - prev.hour) / span;
+    const blended = blendSkyPalettes(prev, next, t);
+
+    const appEl = document.getElementById('app');
+    const starsEl = document.getElementById('sky-stars');
+    if (appEl) appEl.style.background = blended.gradient;
+    if (starsEl) starsEl.style.opacity = blended.starsOpacity.toFixed(2);
+  }
 
   function say(text, durationMs = 0) {
     document.getElementById('ui-speech').innerText = text;
@@ -1190,6 +1254,7 @@
   }
 
   async function init() {
+    updateSkyByTime();
     const savedCode = localStorage.getItem('tamagotchi_code');
     if (!savedCode) {
       document.getElementById('screen-egg').classList.remove('hidden');
@@ -1544,7 +1609,6 @@
     }
   }
 
-  // 1. Estourar Balões Coloridos
   function playBalloonsGame() {
     say('Estoure os balões coloridos! 🎈', 6500);
     const stage = document.getElementById('stage');
@@ -1578,7 +1642,6 @@
     }, 6500);
   }
 
-  // 2. Pegar Estrelinhas / Alvos
   function playTargetCatchGame() {
     say('Toque rápido nas estrelinhas! ⭐', 6500);
     const stage = document.getElementById('stage');
@@ -1611,7 +1674,6 @@
     }, 6500);
   }
 
-  // 3. Jogo da Velha contra o bichinho
   function playTicTacToeGame() {
     say('Vamos jogar Jogo da Velha! Você é ❌', 12000);
     const stage = document.getElementById('stage');
@@ -1697,7 +1759,6 @@
     }, 15000);
   }
 
-  // 4. Pedra, Papel ou Tesoura
   function playRockPaperScissorsGame() {
     say('Pedra, papel ou tesoura? Escolha uma opção! ✊✋✌️', 10000);
     const stage = document.getElementById('stage');
@@ -1766,6 +1827,7 @@
   }
 
   function updateUI() {
+    updateSkyByTime();
     if (!pet) return;
 
     if (pet.vivo === false) {
@@ -1796,14 +1858,6 @@
     setBar('bar-felicidade', pet.felicidade);
     setBar('bar-higiene', pet.higiene);
     setBar('bar-energia', pet.energia);
-
-    const app = document.getElementById('app');
-    app.classList.remove('dusk', 'night');
-    if (pet.dormindo || mood.isLateNight) {
-      app.classList.add('night');
-    } else if (mood.isEndOfDay) {
-      app.classList.add('dusk');
-    }
 
     if (pet.dormindo) {
       document.getElementById('sleep-icon').innerText = '☀️';
@@ -1886,6 +1940,10 @@
     closeSwitchModal();
     document.getElementById('screen-egg').classList.add('hidden');
   }
+
+  setInterval(() => {
+    updateSkyByTime();
+  }, 1000);
 
   setInterval(() => {
     if (!pet || pet.vivo === false) return;
