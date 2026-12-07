@@ -292,8 +292,8 @@
       border-radius: 28px;
       padding: 8px;
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
       box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
       z-index: 10;
     }
@@ -302,7 +302,7 @@
       background: #F7FAFC;
       border: 2px solid #E2E8F0;
       border-radius: 16px;
-      padding: 8px 2px;
+      padding: 8px 1px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -316,8 +316,8 @@
       background: #EDF2F7;
     }
 
-    .action-btn span.icon { font-size: 1.4rem; }
-    .action-btn span.label { font-size: 0.65rem; font-weight: 700; color: #4A5568; }
+    .action-btn span.icon { font-size: 1.3rem; }
+    .action-btn span.label { font-size: 0.6rem; font-weight: 700; color: #4A5568; }
 
     .overlay {
       position: absolute;
@@ -551,6 +551,10 @@
     <button class="action-btn" onclick="actionFeed()">
       <span class="icon">🍔</span>
       <span class="label">Comer</span>
+    </button>
+    <button class="action-btn" onclick="actionBrushTeeth()">
+      <span class="icon">🪥</span>
+      <span class="label">Escovar</span>
     </button>
     <button class="action-btn" onclick="actionBath()">
       <span class="icon">🧼</span>
@@ -1479,12 +1483,30 @@
     syncPetToDB();
   }
 
+  function performBrushTeeth(hygieneGain = 6, happinessGain = 4, customMessage = null) {
+    spawnParticles('🪥', 4);
+    spawnParticles('✨', 4);
+    pet.higiene = Math.min(100, pet.higiene + hygieneGain);
+    pet.felicidade = Math.min(100, pet.felicidade + happinessGain);
+    say(customMessage || 'Escovei os dentinhos e ficaram brilhando! 🪥✨', 3800);
+  }
+
+  function actionBrushTeeth() {
+    if (!pet || !pet.vivo) return;
+    if (pet.dormindo) return say('Acorde ele primeiro para escovar os dentes!', 2500);
+
+    const needsBrushing = pet.higiene < 100 || pet.fome < 95;
+    if (!needsBrushing) {
+      return say('Meus dentinhos já estão limpinhos! ✨😄', 2500);
+    }
+
+    performBrushTeeth(8, 5, 'Escova-escova! Dentinhos limpinhos e brilhando! 🪥✨');
+    updateUI();
+    syncPetToDB();
+  }
+
   function actionBrushTeethAfterMeal() {
-    spawnParticles('🪥', 3);
-    spawnParticles('✨', 3);
-    pet.higiene = Math.min(100, pet.higiene + 6);
-    pet.felicidade = Math.min(100, pet.felicidade + 4);
-    say('Nham nham! Comi e já escovei os dentinhos! 🪥✨', 3800);
+    performBrushTeeth(6, 4, 'Nham nham! Comi e já escovei os dentinhos! 🪥✨');
   }
 
   function actionFeed() {
@@ -1505,7 +1527,8 @@
       pet.cocozinhos++;
     }
 
-    if (Math.random() < 0.45) {
+    const needsBrushingAfterMeal = pet.higiene < 100;
+    if (needsBrushingAfterMeal && Math.random() < 0.45) {
       actionBrushTeethAfterMeal();
     } else {
       say('Nham nham! Que delícia! 🤤', 3500);
