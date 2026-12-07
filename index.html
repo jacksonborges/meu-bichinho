@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Bichinho Peludo Virtual</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-day: linear-gradient(180deg, #87CEEB 0%, #E0F7FA 70%, #A5D6A7 70%, #81C784 100%);
+      --bg-night: linear-gradient(180deg, #0F172A 0%, #1E293B 70%, #1E3A2F 70%, #14281D 100%);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --text-main: #2D3748;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #1a202c;
+      overflow: hidden;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 440px;
+      height: 100vh;
+      max-height: 850px;
+      background: var(--bg-day);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      transition: background 0.8s ease;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      overflow: hidden;
+    }
+
+    #app.night {
+      background: var(--bg-night);
+    }
+
+    /* Estrelas no modo noturno */
+    .stars {
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 65%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s;
+      background-image: radial-gradient(2px 2px at 40px 60px, #fff, rgba(0,0,0,0)),
+                        radial-gradient(2px 2px at 120px 30px, #fff, rgba(0,0,0,0)),
+                        radial-gradient(3px 3px at 250px 90px, #fef08a, rgba(0,0,0,0)),
+                        radial-gradient(2px 2px at 320px 40px, #fff, rgba(0,0,0,0)),
+                        radial-gradient(2px 2px at 180px 140px, #fff, rgba(0,0,0,0));
+    }
+    #app.night .stars { opacity: 1; }
+
+    /* Cabeçalho e Status */
+    .top-bar {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 12px 16px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .pet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .pet-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .code-badge {
+      background: #EDF2F7;
+      color: #4A5568;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #4A5568;
+    }
+
+    .progress-bg {
+      flex: 1;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.4s ease, background-color 0.4s ease;
+    }
+
+    /* Palco Central do Bichinho */
+    .stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 5;
+    }
+
+    #pet-container {
+      width: 260px;
+      height: 260px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s;
+      animation: breathe 3s ease-in-out infinite;
+    }
+
+    #pet-container:active {
+      transform: scale(0.92);
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-6px) scaleY(1.03); }
+    }
+
+    .bounce-happy {
+      animation: jump 0.5s ease infinite !important;
+    }
+
+    @keyframes jump {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-30px) scale(1.05); }
+    }
+
+    /* Balão de Fala / Status */
+    .speech-bubble {
+      background: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+      color: #2D3748;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      margin-bottom: 12px;
+      position: relative;
+      animation: float 2s ease-in-out infinite;
+      text-align: center;
+      min-height: 36px;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8px 8px 0;
+      border-style: solid;
+      border-color: white transparent transparent;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* Cocozinhos na tela */
+    .poop-area {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      pointer-events: none;
+    }
+    .poop {
+      font-size: 2.2rem;
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.2));
+      animation: popIn 0.3s ease;
+    }
+
+    /* Bolhas de sabão e efeitos */
+    .fx-particle {
+      position: absolute;
+      pointer-events: none;
+      font-size: 2rem;
+      animation: riseUp 1.2s ease-out forwards;
+      z-index: 20;
+    }
+
+    @keyframes riseUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-100px) scale(1.4); }
+    }
+
+    /* Barra de Ações Inferior */
+    .actions-bar {
+      background: var(--card-bg);
+      border-radius: 28px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .action-btn {
+      background: #F7FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .action-btn:active {
+      transform: scale(0.9);
+      background: #EDF2F7;
+    }
+
+    .action-btn span.icon { font-size: 1.6rem; }
+    .action-btn span.label { font-size: 0.72rem; font-weight: 700; color: #4A5568; }
+
+    /* Telas Modais (Ovo, Nome, Minigame, Carregar) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+      color: white;
+    }
+
+    .hidden { display: none !important; }
+
+    .egg-svg {
+      width: 180px;
+      height: 220px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .shake {
+      animation: eggShake 0.4s ease;
+    }
+
+    @keyframes eggShake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-12deg); }
+      75% { transform: rotate(12deg); }
+    }
+
+    input.cute-input {
+      padding: 14px 20px;
+      border-radius: 16px;
+      border: none;
+      font-size: 1.2rem;
+      text-align: center;
+      width: 100%;
+      max-width: 280px;
+      margin: 16px 0;
+      font-weight: 700;
+      color: #2D3748;
+    }
+
+    button.primary-btn {
+      background: #48BB78;
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 18px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #2F855A;
+      transition: transform 0.1s;
+    }
+    button.primary-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #2F855A;
+    }
+
+    /* Minigame de Bolhas */
+    .bubble-game {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(135,206,250,0.4));
+      border: 2px solid rgba(255,255,255,0.8);
+      cursor: pointer;
+      animation: floatBubble 3s linear forwards;
+    }
+
+    @keyframes floatBubble {
+      from { bottom: -60px; opacity: 1; }
+      to { bottom: 100%; opacity: 0.7; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <div class="stars"></div>
+
+  <!-- Barra Superior -->
+  <div class="top-bar">
+    <div class="pet-header">
+      <h1 class="pet-name" id="ui-name">Carregando...</h1>
+      <div class="code-badge" id="ui-code" onclick="openSwitchModal()" title="Clique para trocar ou salvar código">---</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span>🍎</span>
+        <div class="progress-bg"><div class="progress-fill" id="bar-fome"></div></div>
+      </div>
+      <div class="stat-item">
+        <span>😄</span>
+        <div class="progress-bg"><div class="progress-fill" id="bar-felicidade"></div></div>
+      </div>
+      <div class="stat-item">
+        <span>🛁</span>
+        <div class="progress-bg"><div class="progress-fill" id="bar-higiene"></div></div>
+      </div>
+      <div class="stat-item">
+        <span>⚡</span>
+        <div class="progress-bg"><div class="progress-fill" id="bar-energia"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Palco do Bichinho -->
+  <div class="stage" id="stage">
+    <div class="speech-bubble" id="ui-speech">Oi! Vamos brincar?</div>
+    <div id="pet-container" onclick="petTickle()"></div>
+    <div class="poop-area" id="poop-area"></div>
+  </div>
+
+  <!-- Botões de Ação -->
+  <div class="actions-bar">
+    <button class="action-btn" onclick="actionFeed()">
+      <span class="icon">🍔</span>
+      <span class="label">Comer</span>
+    </button>
+    <button class="action-btn" onclick="actionBath()">
+      <span class="icon">🧼</span>
+      <span class="label">Banho</span>
+    </button>
+    <button class="action-btn" onclick="startMiniGame()">
+      <span class="icon">🎈</span>
+      <span class="label">Brincar</span>
+    </button>
+    <button class="action-btn" onclick="actionSleep()">
+      <span class="icon" id="sleep-icon">🌙</span>
+      <span class="label" id="sleep-label">Dormir</span>
+    </button>
+    <button class="action-btn" onclick="actionHeal()">
+      <span class="icon">💊</span>
+      <span class="label">Remédio</span>
+    </button>
+  </div>
+
+  <!-- TELA 1: OVO MISTERIOSO -->
+  <div id="screen-egg" class="overlay hidden">
+    <h2>Um ovo misterioso apareceu!</h2>
+    <p>Toque várias vezes no ovo para ajudar seu bichinho a nascer!</p>
+    <svg class="egg-svg" id="egg-svg" viewBox="0 0 200 240" onclick="tapEgg()">
+      <defs>
+        <radialGradient id="eggGrad" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#FFF9C4"/>
+          <stop offset="60%" stop-color="#F48FB1"/>
+          <stop offset="100%" stop-color="#CE93D8"/>
+        </radialGradient>
+      </defs>
+      <path d="M100,15 C145,15 175,85 175,145 C175,195 142,225 100,225 C58,225 25,195 25,145 C25,85 55,15 100,15 Z" fill="url(#eggGrad)" stroke="#FFF" stroke-width="4"/>
+      <circle cx="70" cy="90" r="14" fill="#FFF" opacity="0.5"/>
+      <circle cx="130" cy="140" r="18" fill="#FFF" opacity="0.4"/>
+      <circle cx="85" cy="175" r="10" fill="#FFF" opacity="0.5"/>
+      <polyline id="egg-crack" points="" fill="none" stroke="#4A5568" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <p id="egg-progress" style="font-weight:700; margin-top:16px;">Toques: 0 / 8</p>
+    <button style="background:none; border:none; color:#A0AEC0; text-decoration:underline; margin-top:24px; cursor:pointer;" onclick="openSwitchModal()">Já tenho um código de bichinho</button>
+  </div>
+
+  <!-- TELA 2: DAR NOME AO BICHINHO -->
+  <div id="screen-name" class="overlay hidden">
+    <h2>Ele nasceu! 🎉</h2>
+    <div id="newborn-preview" style="width:180px; height:180px;"></div>
+    <p>Qual será o nome do seu novo amiguinho?</p>
+    <input type="text" id="input-pet-name" class="cute-input" placeholder="Ex: Fofucho, Bolota..." maxlength="15">
+    <button class="primary-btn" onclick="createPetInDB()">Começar Aventura!</button>
+  </div>
+
+  <!-- TELA 3: TROCAR / RECUPERAR CÓDIGO -->
+  <div id="screen-code" class="overlay hidden">
+    <h2>Código do Bichinho</h2>
+    <p style="font-size:0.9rem; max-width:300px;">Anote este código para abrir seu bichinho em outro celular ou tablet:</p>
+    <div id="display-current-code" style="font-size:1.6rem; font-weight:700; background:#2D3748; padding:10px 20px; border-radius:12px; margin:8px 0; color:#68D391;">---</div>
+    <hr style="width:80%; border-color:#4A5568; margin:16px 0;">
+    <p style="font-size:0.9rem;">Ou digite um código existente para carregar:</p>
+    <input type="text" id="input-load-code" class="cute-input" placeholder="Ex: BIXO-1234" style="text-transform:uppercase;">
+    <div style="display:flex; gap:10px;">
+      <button class="primary-btn" onclick="loadPetByCode()">Carregar</button>
+      <button class="primary-btn" style="background:#718096; box-shadow:0 6px 0 #4A5568;" onclick="closeSwitchModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // 1. CONFIGURAÇÃO DO SUPABASE (PREENCHA AQUI)
+  // ==========================================
+  const SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
+  const SUPABASE_ANON_KEY = 'SUA-CHAVE-ANON-PUBLICA';
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // Estado global do jogo
+  let pet = null;
+  let generatedDNA = null;
+  let eggTaps = 0;
+  let miniGameActive = false;
+
+  // ==========================================
+  // 2. GERADOR PROCEDURAL DE BICHINHO CABELUDO
+  // ==========================================
+  function generateRandomDNA() {
+    const colors = [
+      { body: '#FF6B6B', belly: '#FFE66D', fur: '#EE5253' }, // Vermelho Coral
+      { body: '#4ECDC4', belly: '#F7FFF7', fur: '#1DD1A1' }, // Turquesa
+      { body: '#A29BFE', belly: '#FFEAA7', fur: '#6C5CE7' }, // Roxo Lavanda
+      { body: '#FF9FF3', belly: '#FFF200', fur: '#F368E0' }, // Rosa Chiclete
+      { body: '#FFA502', belly: '#FFF200', fur: '#E67E22' }, // Laranja Monstrinho
+      { body: '#7BED9F', belly: '#ECCC68', fur: '#2ED573' }, // Verde Limão
+      { body: '#54A0FF', belly: '#C8D6E5', fur: '#2E86DE' }  // Azul Céu
+    ];
+    const shapes = ['round', 'pear', 'bean', 'square'];
+    const eyesCount = [1, 2, 2, 3]; // Mais chance de ter 2 olhos, mas pode ter 1 ou 3!
+    const mouths = ['toothy', 'derp', 'smile', 'vampire'];
+    const accessories = ['antennas', 'horns', 'tuft', 'ears'];
+
+    const palette = colors[Math.floor(Math.random() * colors.length)];
+    return {
+      palette,
+      shape: shapes[Math.floor(Math.random() * shapes.length)],
+      eyes: eyesCount[Math.floor(Math.random() * eyesCount.length)],
+      mouth: mouths[Math.floor(Math.random() * mouths.length)],
+      accessory: accessories[Math.floor(Math.random() * accessories.length)],
+      hairLength: 10 + Math.floor(Math.random() * 14) // Comprimento dos pelos
+    };
+  }
+
+  function renderPetSVG(dna, state = { dormindo: false, doente: false, eating: false }) {
+    const { palette, shape, eyes, mouth, accessory, hairLength } = dna;
+    const bodyColor = state.doente ? '#A3CB38' : palette.body;
+    const furColor = state.doente ? '#82A827' : palette.fur;
+
+    // Gera pontos de pelos espetados ao redor do corpo
+    let furPaths = '';
+    const numSpikes = 44;
+    for (let i = 0; i < numSpikes; i++) {
+      const angle = (i / numSpikes) * Math.PI * 2;
+      const rx = shape === 'square' ? 78 : 74;
+      const ry = shape === 'pear' ? 84 : 74;
+      const x1 = 100 + Math.cos(angle - 0.08) * (rx - 6);
+      const y1 = 110 + Math.sin(angle - 0.08) * (ry - 6);
+      const x2 = 100 + Math.cos(angle) * (rx + hairLength);
+      const y2 = 110 + Math.sin(angle) * (ry + hairLength);
+      const x3 = 100 + Math.cos(angle + 0.08) * (rx - 6);
+      const y3 = 110 + Math.sin(angle + 0.08) * (ry - 6);
+      furPaths += `<polygon points="${x1},${y1} ${x2},${y2} ${x3},${y3}" fill="${furColor}" />`;
+    }
+
+    // Acessórios no topo da cabeça
+    let accSVG = '';
+    if (accessory === 'antennas') {
+      accSVG = `
+        <path d="M75,40 Q60,10 50,15" stroke="${furColor}" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <circle cx="50" cy="15" r="7" fill="${palette.belly}"/>
+        <path d="M125,40 Q140,10 150,15" stroke="${furColor}" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <circle cx="150" cy="15" r="7" fill="${palette.belly}"/>
+      `;
+    } else if (accessory === 'horns') {
+      accSVG = `
+        <path d="M65,45 Q45,15 60,10 Q75,20 80,40 Z" fill="#FFF59D" stroke="#FBC02D" stroke-width="2"/>
+        <path d="M135,45 Q155,15 140,10 Q125,20 120,40 Z" fill="#FFF59D" stroke="#FBC02D" stroke-width="2"/>
+      `;
+    } else if (accessory === 'ears') {
+      accSVG = `
+        <ellipse cx="45" cy="55" rx="14" ry="28" transform="rotate(-30 45 55)" fill="${furColor}"/>
+        <ellipse cx="155" cy="55" rx="14" ry="28" transform="rotate(30 155 55)" fill="${furColor}"/>
+      `;
+    } else {
+      // Topete cabeludo gigante
+      accSVG = `
+        <path d="M85,35 Q75,2 95,12 Q100,-5 110,12 Q125,2 115,35 Z" fill="${furColor}"/>
+      `;
+    }
+
+    // Olhos (Abertos ou Fechados se estiver dormindo)
+    let eyesSVG = '';
+    const eyePositions = eyes === 1 ? [{ x: 100, y: 85, r: 22 }] :
+                         eyes === 2 ? [{ x: 76, y: 85, r: 16 }, { x: 124, y: 85, r: 16 }] :
+                                      [{ x: 68, y: 88, r: 13 }, { x: 100, y: 78, r: 15 }, { x: 132, y: 88, r: 13 }];
+
+    eyePositions.forEach(e => {
+      if (state.dormindo) {
+        eyesSVG += `<path d="M${e.x - e.r + 4},${e.y} Q${e.x},${e.y + 8} ${e.x + e.r - 4},${e.y}" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+      } else {
+        eyesSVG += `
+          <circle cx="${e.x}" cy="${e.y}" r="${e.r}" fill="#FFFFFF" stroke="#2D3748" stroke-width="3"/>
+          <circle cx="${e.x + 2}" cy="${e.y}" r="${e.r * 0.5}" fill="#2D3748"/>
+          <circle cx="${e.x + 5}" cy="${e.y - 4}" r="${e.r * 0.2}" fill="#FFFFFF"/>
+        `;
+      }
+    });
+
+    // Boca engraçada
+    let mouthSVG = '';
+    if (state.doente) {
+      mouthSVG = `<path d="M80,130 Q100,118 120,130" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
+                  <rect x="108" y="122" width="28" height="6" rx="3" transform="rotate(20 108 122)" fill="#FFF" stroke="#E53E3E" stroke-width="1.5"/>`;
+    } else if (mouth === 'toothy') {
+      mouthSVG = `
+        <path d="M75,122 Q100,145 125,122 Z" fill="#742A2A"/>
+        <rect x="88" y="123" width="10" height="10" rx="2" fill="#FFFFFF"/>
+        <rect x="102" y="123" width="10" height="10" rx="2" fill="#FFFFFF"/>
+      `;
+    } else if (mouth === 'derp') {
+      mouthSVG = `
+        <path d="M78,125 Q100,138 122,125" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M98,131 Q105,148 114,130" fill="#FF7675" stroke="#D63031" stroke-width="2"/>
+      `;
+    } else if (mouth === 'vampire') {
+      mouthSVG = `
+        <path d="M78,125 Q100,140 122,125" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <polygon points="84,126 89,137 94,127" fill="#FFFFFF"/>
+        <polygon points="106,127 111,137 116,126" fill="#FFFFFF"/>
+      `;
+    } else {
+      mouthSVG = `<path d="M75,120 Q100,148 125,120 Z" fill="#E53E3E"/>
+                  <path d="M85,134 Q100,126 115,134 Z" fill="#FEB2B2"/>`;
+    }
+
+    // Formato do corpo
+    let bodyShapeSVG = `<ellipse cx="100" cy="110" rx="75" ry="75" fill="${bodyColor}"/>`;
+    if (shape === 'pear') {
+      bodyShapeSVG = `<path d="M100,32 C142,32 178,80 178,135 C178,175 145,190 100,190 C55,190 22,175 22,135 C22,80 58,32 100,32 Z" fill="${bodyColor}"/>`;
+    } else if (shape === 'square') {
+      bodyShapeSVG = `<rect x="25" y="35" width="150" height="150" rx="45" fill="${bodyColor}"/>`;
+    }
+
+    return `
+      <svg viewBox="0 0 200 210" width="100%" height="100%">
+        <!-- Pezinhos -->
+        <ellipse cx="70" cy="186" rx="18" ry="10" fill="${furColor}"/>
+        <ellipse cx="130" cy="186" rx="18" ry="10" fill="${furColor}"/>
+        <!-- Acessórios e Pelos -->
+        ${accSVG}
+        ${furPaths}
+        <!-- Corpo Principal -->
+        ${bodyShapeSVG}
+        <!-- Barriguinha -->
+        <ellipse cx="100" cy="142" rx="46" ry="34" fill="${palette.belly}" opacity="0.65"/>
+        <!-- Bochechas -->
+        <circle cx="58" cy="108" r="9" fill="#FF7675" opacity="0.5"/>
+        <circle cx="142" cy="108" r="9" fill="#FF7675" opacity="0.5"/>
+        <!-- Rosto -->
+        ${eyesSVG}
+        ${mouthSVG}
+        ${state.dormindo ? '<text x="145" y="45" font-size="24" fill="#FFF" font-weight="bold">Zzz...</text>' : ''}
+      </svg>
+    `;
+  }
+
+  // ==========================================
+  // 3. INICIALIZAÇÃO E PASSAGEM DO TEMPO
+  // ==========================================
+  async function init() {
+    const savedCode = localStorage.getItem('tamagotchi_code');
+    if (!savedCode) {
+      document.getElementById('screen-egg').classList.remove('hidden');
+      return;
+    }
+    await fetchPet(savedCode);
+  }
+
+  async function fetchPet(code) {
+    const { data, error } = await db
+      .from('tamagotchi_pets')
+      .select('*')
+      .eq('codigo_acesso', code.toUpperCase())
+      .single();
+
+    if (error || !data) {
+      localStorage.removeItem('tamagotchi_code');
+      document.getElementById('screen-egg').classList.remove('hidden');
+      return;
+    }
+
+    pet = calculateTimeDecay(data);
+    localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
+    await syncPetToDB();
+    updateUI();
+  }
+
+  // Calcula fome, sujeira e energia pelo tempo que o site ficou fechado
+  function calculateTimeDecay(p) {
+    const now = new Date();
+    const last = new Date(p.ultima_atualizacao);
+    const diffMinutes = Math.floor((now - last) / 60000);
+
+    if (diffMinutes < 2) return p;
+
+    // A cada 10 minutos fora, perde um pouco de status (ritmo suave para crianças)
+    const ticks = Math.floor(diffMinutes / 10);
+    if (ticks > 0) {
+      p.fome = Math.max(0, p.fome - ticks * 3);
+      p.higiene = Math.max(0, p.higiene - ticks * 2);
+      p.felicidade = Math.max(0, p.felicidade - ticks * 2);
+
+      if (p.dormindo) {
+        p.energia = Math.min(100, p.energia + ticks * 8);
+        if (p.energia >= 100) p.dormindo = false;
+      } else {
+        p.energia = Math.max(0, p.energia - ticks * 2);
+      }
+
+      // Chance de fazer cocô se comeu e ficou tempo fora
+      if (ticks >= 3 && p.cocozinhos < 3) {
+        p.cocozinhos = Math.min(3, p.cocozinhos + 1);
+      }
+
+      // Fica doente se passar muita fome ou sujeira
+      if (p.fome === 0 || p.higiene === 0 || p.cocozinhos >= 3) {
+        p.doente = true;
+      }
+    }
+    return p;
+  }
+
+  async function syncPetToDB() {
+    if (!pet) return;
+    pet.ultima_atualizacao = new Date().toISOString();
+    await db
+      .from('tamagotchi_pets')
+      .update({
+        fome: pet.fome,
+        felicidade: pet.felicidade,
+        higiene: pet.higiene,
+        energia: pet.energia,
+        saude: pet.saude,
+        doente: pet.doente,
+        dormindo: pet.dormindo,
+        cocozinhos: pet.cocozinhos,
+        ultima_atualizacao: pet.ultima_atualizacao
+      })
+      .eq('id', pet.id);
+  }
+
+  // ==========================================
+  // 4. NASCIMENTO DO OVO E CRIAÇÃO
+  // ==========================================
+  function tapEgg() {
+    eggTaps++;
+    const eggSvg = document.getElementById('egg-svg');
+    const crack = document.getElementById('egg-crack');
+    eggSvg.classList.remove('shake');
+    void eggSvg.offsetWidth; // Reinicia animação
+    eggSvg.classList.add('shake');
+
+    document.getElementById('egg-progress').innerText = `Toques: ${eggTaps} / 8`;
+
+    if (eggTaps === 3) crack.setAttribute('points', '95,70 105,95 90,115');
+    if (eggTaps === 6) crack.setAttribute('points', '95,70 105,95 90,115 115,140 95,165');
+
+    if (eggTaps >= 8) {
+      generatedDNA = generateRandomDNA();
+      document.getElementById('screen-egg').classList.add('hidden');
+      document.getElementById('screen-name').classList.remove('hidden');
+      document.getElementById('newborn-preview').innerHTML = renderPetSVG(generatedDNA);
+    }
+  }
+
+  async function createPetInDB() {
+    const nameInput = document.getElementById('input-pet-name').value.trim();
+    const petName = nameInput || 'Peludinho';
+    const randomCode = 'BIXO-' + Math.floor(1000 + Math.random() * 9000);
+
+    const newPet = {
+      codigo_acesso: randomCode,
+      nome: petName,
+      dna: generatedDNA,
+      fome: 85,
+      felicidade: 90,
+      higiene: 95,
+      energia: 95,
+      saude: 100,
+      doente: false,
+      dormindo: false,
+      cocozinhos: 0
+    };
+
+    const { data, error } = await db
+      .from('tamagotchi_pets')
+      .insert([newPet])
+      .select()
+      .single();
+
+    if (error) {
+      alert('Erro ao salvar no Supabase. Verifique suas chaves no código!');
+      console.error(error);
+      return;
+    }
+
+    pet = data;
+    localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
+    document.getElementById('screen-name').classList.add('hidden');
+    updateUI();
+    say(`Oi! Eu sou o ${pet.nome}! 💖`);
+  }
+
+  // ==========================================
+  // 5. INTERAÇÕES DA CRIANÇA COM O BICHINHO
+  // ==========================================
+  function spawnParticles(emoji, count = 5) {
+    const stage = document.getElementById('stage');
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      el.className = 'fx-particle';
+      el.innerText = emoji;
+      el.style.left = (30 + Math.random() * 40) + '%';
+      el.style.top = (40 + Math.random() * 20) + '%';
+      stage.appendChild(el);
+      setTimeout(() => el.remove(), 1200);
+    }
+  }
+
+  function say(text) {
+    document.getElementById('ui-speech').innerText = text;
+  }
+
+  function petTickle() {
+    if (pet.dormindo) {
+      say('Shhh... estou dormindo! 💤');
+      return;
+    }
+    pet.felicidade = Math.min(100, pet.felicidade + 4);
+    spawnParticles('❤️', 3);
+    const container = document.getElementById('pet-container');
+    container.classList.add('bounce-happy');
+    setTimeout(() => container.classList.remove('bounce-happy'), 600);
+    say(pet.doente ? 'Estou dodói... preciso de remédio 🤒' : 'Hihihi! Faz cócegas! 😄');
+    updateUI();
+    syncPetToDB();
+  }
+
+  function actionFeed() {
+    if (pet.dormindo) return say('Acorde ele primeiro para comer!');
+    if (pet.fome >= 100) return say('Barriguinha cheia! Não aguento mais 😋');
+
+    const foods = ['🍎', '🍓', '🍔', '🍕', '🍉', '🧁'];
+    const chosenFood = foods[Math.floor(Math.random() * foods.length)];
+    spawnParticles(chosenFood, 5);
+
+    pet.fome = Math.min(100, pet.fome + 20);
+    pet.energia = Math.min(100, pet.energia + 5);
+    pet.higiene = Math.max(0, pet.higiene - 5);
+
+    // Chance de fazer cocozinho depois de comer
+    if (Math.random() < 0.35 && pet.cocozinhos < 3) {
+      pet.cocozinhos++;
+    }
+
+    say('Nham nham! Que delícia! 🤤');
+    updateUI();
+    syncPetToDB();
+  }
+
+  function actionBath() {
+    if (pet.dormindo) return say('Não pode dar banho dormindo!');
+    spawnParticles('🫧', 8);
+    pet.higiene = 100;
+    pet.cocozinhos = 0;
+    pet.felicidade = Math.min(100, pet.felicidade + 10);
+    say('Cheirosinho e limpinho! ✨');
+    updateUI();
+    syncPetToDB();
+  }
+
+  function actionSleep() {
+    pet.dormindo = !pet.dormindo;
+    if (pet.dormindo) {
+      say('Boa noite... Zzz... 🌙');
+    } else {
+      say('Bom dia! Já acordei! ☀️');
+    }
+    updateUI();
+    syncPetToDB();
+  }
+
+  function actionHeal() {
+    if (!pet.doente && pet.saude >= 100) {
+      return say('Já estou super saudável! 💪');
+    }
+    spawnParticles('💖', 6);
+    pet.doente = false;
+    pet.saude = 100;
+    pet.felicidade = Math.min(100, pet.felicidade + 10);
+    say('Eba! Já melhorei! Obrigado! 🌟');
+    updateUI();
+    syncPetToDB();
+  }
+
+  // Minigame de Estourar Bolhas para Brincar
+  function startMiniGame() {
+    if (pet.dormindo) return say('Ele está dormindo agora!');
+    if (pet.energia < 15) return say('Estou muito cansado para brincar... 😴');
+    if (miniGameActive) return;
+
+    miniGameActive = true;
+    say('Estoure as bolhas de sabão! 🫧');
+    const stage = document.getElementById('stage');
+    let popped = 0;
+
+    const interval = setInterval(() => {
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble-game';
+      bubble.style.left = (10 + Math.random() * 75) + '%';
+      bubble.onclick = () => {
+        popped++;
+        spawnParticles('✨', 2);
+        bubble.remove();
+      };
+      stage.appendChild(bubble);
+      setTimeout(() => bubble.remove(), 3000);
+    }, 550);
+
+    setTimeout(() => {
+      clearInterval(interval);
+      miniGameActive = false;
+      pet.felicidade = Math.min(100, pet.felicidade + 15 + popped * 2);
+      pet.energia = Math.max(0, pet.energia - 12);
+      pet.fome = Math.max(0, pet.fome - 8);
+      say(`Uau! Você estourou ${popped} bolhas! 🎉`);
+      updateUI();
+      syncPetToDB();
+    }, 6500);
+  }
+
+  // ==========================================
+  // 6. ATUALIZAÇÃO DA INTERFACE E CÓDIGO
+  // ==========================================
+  function setBar(id, value) {
+    const el = document.getElementById(id);
+    el.style.width = value + '%';
+    el.style.backgroundColor = value > 50 ? '#48BB78' : value > 25 ? '#ECC94B' : '#F56565';
+  }
+
+  function updateUI() {
+    if (!pet) return;
+    document.getElementById('ui-name').innerText = pet.nome;
+    document.getElementById('ui-code').innerText = pet.codigo_acesso;
+
+    setBar('bar-fome', pet.fome);
+    setBar('bar-felicidade', pet.felicidade);
+    setBar('bar-higiene', pet.higiene);
+    setBar('bar-energia', pet.energia);
+
+    // Tema Dia / Noite
+    const app = document.getElementById('app');
+    if (pet.dormindo) {
+      app.classList.add('night');
+      document.getElementById('sleep-icon').innerText = '☀️';
+      document.getElementById('sleep-label').innerText = 'Acordar';
+    } else {
+      app.classList.remove('night');
+      document.getElementById('sleep-icon').innerText = '🌙';
+      document.getElementById('sleep-label').innerText = 'Dormir';
+    }
+
+    // Renderiza o SVG do bichinho
+    document.getElementById('pet-container').innerHTML = renderPetSVG(pet.dna, {
+      dormindo: pet.dormindo,
+      doente: pet.doente
+    });
+
+    // Renderiza cocozinhos
+    const poopArea = document.getElementById('poop-area');
+    poopArea.innerHTML = '';
+    for (let i = 0; i < pet.cocozinhos; i++) {
+      const p = document.createElement('div');
+      p.className = 'poop';
+      p.innerText = '💩';
+      poopArea.appendChild(p);
+    }
+
+    // Avisos automáticos de estado
+    if (pet.doente) say('Ai ai... estou dodói! Me dá remédio? 🤒');
+    else if (pet.fome < 25) say('Minha barriga está roncando! 🍎');
+    else if (pet.cocozinhos > 0) say('Eca! Tem sujeira aqui, preciso de banho! 🛁');
+  }
+
+  function openSwitchModal() {
+    document.getElementById('display-current-code').innerText = pet ? pet.codigo_acesso : 'Nenhum';
+    document.getElementById('screen-code').classList.remove('hidden');
+  }
+
+  function closeSwitchModal() {
+    document.getElementById('screen-code').classList.add('hidden');
+  }
+
+  async function loadPetByCode() {
+    const code = document.getElementById('input-load-code').value.trim().toUpperCase();
+    if (!code) return;
+    await fetchPet(code);
+    closeSwitchModal();
+    document.getElementById('screen-egg').classList.add('hidden');
+  }
+
+  // Loop passivo enquanto a tela está aberta (a cada 30 segundos)
+  setInterval(() => {
+    if (!pet) return;
+    if (pet.dormindo) {
+      pet.energia = Math.min(100, pet.energia + 3);
+      if (pet.energia >= 100) {
+        pet.dormindo = false;
+        say('Energia carregada! Vamos brincar! ⚡');
+      }
+    } else {
+      pet.fome = Math.max(0, pet.fome - 1);
+      pet.felicidade = Math.max(0, pet.felicidade - 1);
+      if (pet.cocozinhos > 0) {
+        pet.higiene = Math.max(0, pet.higiene - 2);
+      }
+    }
+    updateUI();
+    syncPetToDB();
+  }, 30000);
+
+  init();
+</script>
+</body>
+</html>
