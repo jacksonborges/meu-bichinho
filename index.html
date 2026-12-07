@@ -387,20 +387,131 @@
       box-shadow: 0 2px 0 #2F855A;
     }
 
-    .bubble-game {
+    /* Minigame 1: Balões coloridos */
+    .balloon-item {
       position: absolute;
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(135,206,250,0.4));
-      border: 2px solid rgba(255,255,255,0.8);
+      width: 58px;
+      height: 68px;
+      border-radius: 50% 50% 48% 48%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.9);
+      border: 2px solid rgba(255,255,255,0.75);
+      box-shadow: inset -6px -8px 14px rgba(0,0,0,0.14), 0 6px 12px rgba(0,0,0,0.15);
       cursor: pointer;
-      animation: floatBubble 3s linear forwards;
+      z-index: 25;
+      animation: floatBalloon 3.1s linear forwards;
     }
 
-    @keyframes floatBubble {
-      from { bottom: -60px; opacity: 1; }
-      to { bottom: 100%; opacity: 0.7; }
+    .balloon-item::after {
+      content: '〰';
+      position: absolute;
+      bottom: -16px;
+      font-size: 0.9rem;
+      color: #718096;
+      transform: rotate(90deg);
+    }
+
+    @keyframes floatBalloon {
+      from { bottom: -75px; opacity: 1; }
+      to { bottom: 102%; opacity: 0.85; }
+    }
+
+    /* Minigame 2: Alvos / Estrelas */
+    .target-item {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.8rem;
+      cursor: pointer;
+      z-index: 25;
+      animation: popTarget 0.25s ease, pulseTarget 1s ease-in-out infinite;
+    }
+
+    @keyframes popTarget {
+      from { transform: scale(0); }
+      to { transform: scale(1); }
+    }
+
+    @keyframes pulseTarget {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* Minigame 3 & 4: Card flutuante de Jogo da Velha ou JoKenPô */
+    .minigame-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 340px;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.35);
+      z-index: 30;
+      color: #2D3748;
+      text-align: center;
+    }
+
+    .ttt-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .ttt-cell {
+      height: 68px;
+      background: #EDF2F7;
+      border: 2px solid #CBD5E0;
+      border-radius: 14px;
+      font-size: 1.8rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .ttt-cell:active {
+      background: #E2E8F0;
+    }
+
+    .jkp-choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .jkp-btn {
+      background: #F7FAFC;
+      border: 2px solid #CBD5E0;
+      border-radius: 16px;
+      padding: 12px 6px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+      color: #2D3748;
+    }
+
+    .jkp-btn span.txt {
+      font-size: 0.75rem;
     }
   </style>
 </head>
@@ -530,7 +641,6 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_vJHiTZ655g6HpFIpe-ncXQ_BbvJPfRi';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // Ciclo total de 7 dias: Bebê -> Criança -> Adolescente -> Adulto -> Idoso -> Descanso
   const TEST_SPEED_MULTIPLIER = 1;
   const LIFE_SCHEDULE_DAYS = {
     crianca: 1.0,
@@ -540,10 +650,6 @@
     fimVida: 7.0
   };
 
-  // Regras de sono por fase:
-  // - Bebê: soneca automática a cada 20 min (dura até 5 min ou 100% energia)
-  // - Criança: soneca automática a cada 60 min (dura até 10 min ou 100% energia)
-  // - Adolescente, Adulto e Idoso: sono automático a partir das 18h, acordando automaticamente às 8h
   const SLEEP_CONFIG = {
     bebeIntervalMin: 20,
     bebeNapDurationMin: 5,
@@ -557,11 +663,11 @@
   let generatedDNA = null;
   let eggTaps = 0;
   let miniGameActive = false;
+  let lastGameType = '';
   let stinkInterval = null;
   let speechTimer = null;
   let actionSpeechActive = false;
 
-  // Controle local de soneca/despertar para evitar colocar para dormir imediatamente após o dono acordar
   let lastWakeTimestamp = 0;
   let autoSleepStartedAt = 0;
   let lastAutoWakeSlotKey = '';
@@ -638,7 +744,6 @@
       return changed;
     }
 
-    // Adolescente, Adulto e Idoso: dormem a partir das 18h e acordam automaticamente às 8h
     const wakeSlotKey = `${dateKey}-8`;
     if (hour === SLEEP_CONFIG.morningWakeHour && minute === 0 && wakeSlotKey !== lastAutoWakeSlotKey) {
       lastAutoWakeSlotKey = wakeSlotKey;
@@ -1400,40 +1505,258 @@
     syncPetToDB();
   }
 
+  function cleanupMiniGameArtifacts() {
+    const stage = document.getElementById('stage');
+    stage.querySelectorAll('.balloon-item, .target-item, .minigame-card').forEach(el => el.remove());
+  }
+
+  function finishMiniGame(bonusHappiness, speechText) {
+    cleanupMiniGameArtifacts();
+    miniGameActive = false;
+    pet.felicidade = Math.min(100, pet.felicidade + bonusHappiness);
+    pet.energia = Math.max(0, pet.energia - 12);
+    pet.fome = Math.max(0, pet.fome - 8);
+    say(speechText, 4000);
+    updateUI();
+    syncPetToDB();
+  }
+
   function startMiniGame() {
     if (!pet || !pet.vivo) return;
     if (pet.dormindo) return say('Ele está dormindo agora!', 2500);
     if (pet.energia < 15) return say('Estou muito cansado para brincar... 😴', 2500);
     if (miniGameActive) return;
 
+    const games = ['baloes', 'velha', 'alvo', 'jokenpo'];
+    const candidates = games.filter(g => g !== lastGameType);
+    const chosenGame = candidates[Math.floor(Math.random() * candidates.length)];
+    lastGameType = chosenGame;
     miniGameActive = true;
-    say('Estoure as bolhas de sabão! 🫧', 6500);
+
+    if (chosenGame === 'baloes') {
+      playBalloonsGame();
+    } else if (chosenGame === 'velha') {
+      playTicTacToeGame();
+    } else if (chosenGame === 'alvo') {
+      playTargetCatchGame();
+    } else {
+      playRockPaperScissorsGame();
+    }
+  }
+
+  // 1. Estourar Balões Coloridos
+  function playBalloonsGame() {
+    say('Estoure os balões coloridos! 🎈', 6500);
     const stage = document.getElementById('stage');
+    const palette = ['#FF6B6B', '#4ECDC4', '#FFD93D', '#A29BFE', '#FF85A1', '#54A0FF'];
     let popped = 0;
 
-    const interval = setInterval(() => {
-      const bubble = document.createElement('div');
-      bubble.className = 'bubble-game';
-      bubble.style.left = (10 + Math.random() * 75) + '%';
-      bubble.onclick = () => {
+    const spawnInterval = setInterval(() => {
+      if (!miniGameActive) return;
+      const balloon = document.createElement('div');
+      balloon.className = 'balloon-item';
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      balloon.style.background = `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.65), ${color})`;
+      balloon.style.left = (8 + Math.random() * 76) + '%';
+      balloon.innerText = 'POP';
+      balloon.onclick = () => {
         popped++;
-        spawnParticles('✨', 2);
-        bubble.remove();
+        spawnParticles('💥', 2);
+        balloon.remove();
       };
-      stage.appendChild(bubble);
-      setTimeout(() => bubble.remove(), 3000);
-    }, 550);
+      stage.appendChild(balloon);
+      setTimeout(() => balloon.remove(), 3100);
+    }, 520);
 
     setTimeout(() => {
-      clearInterval(interval);
-      miniGameActive = false;
-      pet.felicidade = Math.min(100, pet.felicidade + 15 + popped * 2);
-      pet.energia = Math.max(0, pet.energia - 12);
-      pet.fome = Math.max(0, pet.fome - 8);
-      say(`Uau! Você estourou ${popped} bolhas! 🎉`, 4000);
-      updateUI();
-      syncPetToDB();
+      clearInterval(spawnInterval);
+      if (!miniGameActive) return;
+      finishMiniGame(
+        14 + popped * 2,
+        `Que show! Você estourou ${popped} balões coloridos! 🎈🎉`
+      );
     }, 6500);
+  }
+
+  // 2. Pegar Estrelinhas / Alvos
+  function playTargetCatchGame() {
+    say('Toque rápido nas estrelinhas! ⭐', 6500);
+    const stage = document.getElementById('stage');
+    const icons = ['⭐', '🌟', '🍭', '💎'];
+    let caught = 0;
+
+    const spawnInterval = setInterval(() => {
+      if (!miniGameActive) return;
+      const target = document.createElement('div');
+      target.className = 'target-item';
+      target.innerText = icons[Math.floor(Math.random() * icons.length)];
+      target.style.left = (12 + Math.random() * 72) + '%';
+      target.style.top = (16 + Math.random() * 62) + '%';
+      target.onclick = () => {
+        caught++;
+        spawnParticles('✨', 2);
+        target.remove();
+      };
+      stage.appendChild(target);
+      setTimeout(() => target.remove(), 1500);
+    }, 650);
+
+    setTimeout(() => {
+      clearInterval(spawnInterval);
+      if (!miniGameActive) return;
+      finishMiniGame(
+        14 + caught * 2,
+        `Mandou bem! Você pegou ${caught} estrelinhas! ⭐😄`
+      );
+    }, 6500);
+  }
+
+  // 3. Jogo da Velha contra o bichinho
+  function playTicTacToeGame() {
+    say('Vamos jogar Jogo da Velha! Você é ❌', 12000);
+    const stage = document.getElementById('stage');
+    const board = Array(9).fill('');
+    let gameOver = false;
+
+    const card = document.createElement('div');
+    card.className = 'minigame-card';
+    stage.appendChild(card);
+
+    function checkWinner(b) {
+      const lines = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6]
+      ];
+      for (const [a, c, d] of lines) {
+        if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+      }
+      return b.every(cell => cell !== '') ? 'empate' : null;
+    }
+
+    function petMove() {
+      const emptyIndices = board.map((v, idx) => v === '' ? idx : -1).filter(i => i !== -1);
+      if (emptyIndices.length === 0) return;
+      const pick = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+      board[pick] = '⭕';
+    }
+
+    function renderBoard(statusText = 'Sua vez de jogar (❌)') {
+      card.innerHTML = `
+        <div style="font-weight:700; font-size:1.05rem;">Jogo da Velha</div>
+        <div style="font-size:0.85rem; color:#4A5568; margin-top:2px;">${statusText}</div>
+        <div class="ttt-board">
+          ${board.map((val, idx) => `<div class="ttt-cell" data-idx="${idx}">${val}</div>`).join('')}
+        </div>
+      `;
+
+      card.querySelectorAll('.ttt-cell').forEach(cell => {
+        cell.onclick = () => {
+          if (gameOver) return;
+          const idx = Number(cell.dataset.idx);
+          if (board[idx] !== '') return;
+
+          board[idx] = '❌';
+          let res = checkWinner(board);
+
+          if (!res) {
+            petMove();
+            res = checkWinner(board);
+          }
+
+          if (res) {
+            gameOver = true;
+            renderBoard(
+              res === '❌' ? 'Você venceu! 🏆' :
+              res === '⭕' ? `${pet.nome} ganhou essa! 😄` :
+              'Deu velha! Empate! 🤝'
+            );
+            setTimeout(() => {
+              if (!miniGameActive) return;
+              const msg = res === '❌'
+                ? 'Você ganhou no Jogo da Velha! Que craque! 🏆'
+                : res === '⭕'
+                ? 'Hihi! Eu ganhei no Jogo da Velha! 😄'
+                : 'Deu velha! Foi super disputado! 🤝';
+              finishMiniGame(res === '❌' ? 22 : 16, msg);
+            }, 1100);
+          } else {
+            renderBoard('Sua vez de jogar (❌)');
+          }
+        };
+      });
+    }
+
+    renderBoard();
+
+    setTimeout(() => {
+      if (miniGameActive && !gameOver) {
+        gameOver = true;
+        finishMiniGame(14, 'Adorei jogar Jogo da Velha com você! 🎮');
+      }
+    }, 15000);
+  }
+
+  // 4. Pedra, Papel ou Tesoura
+  function playRockPaperScissorsGame() {
+    say('Pedra, papel ou tesoura? Escolha uma opção! ✊✋✌️', 10000);
+    const stage = document.getElementById('stage');
+
+    const options = [
+      { id: 'pedra', icon: '✊', label: 'Pedra' },
+      { id: 'papel', icon: '✋', label: 'Papel' },
+      { id: 'tesoura', icon: '✌️', label: 'Tesoura' }
+    ];
+
+    const card = document.createElement('div');
+    card.className = 'minigame-card';
+    card.innerHTML = `
+      <div style="font-weight:700; font-size:1.05rem;">Pedra, Papel ou Tesoura</div>
+      <div style="font-size:0.85rem; color:#4A5568; margin-top:4px;">Toque na sua jogada:</div>
+      <div class="jkp-choices">
+        ${options.map(o => `
+          <button class="jkp-btn" data-pick="${o.id}">
+            <span>${o.icon}</span>
+            <span class="txt">${o.label}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    stage.appendChild(card);
+
+    card.querySelectorAll('.jkp-btn').forEach(btn => {
+      btn.onclick = () => {
+        if (!miniGameActive) return;
+        const userPick = btn.dataset.pick;
+        const petPickObj = options[Math.floor(Math.random() * options.length)];
+        const userPickObj = options.find(o => o.id === userPick);
+
+        let outcome = 'draw';
+        if (
+          (userPick === 'pedra' && petPickObj.id === 'tesoura') ||
+          (userPick === 'papel' && petPickObj.id === 'pedra') ||
+          (userPick === 'tesoura' && petPickObj.id === 'papel')
+        ) {
+          outcome = 'win';
+        } else if (userPick !== petPickObj.id) {
+          outcome = 'lose';
+        }
+
+        const msg = outcome === 'win'
+          ? `Você escolheu ${userPickObj.icon} e eu ${petPickObj.icon}! Você venceu! 🎉`
+          : outcome === 'lose'
+          ? `Eu joguei ${petPickObj.icon} contra seu ${userPickObj.icon}! Ganhei essa! 😎`
+          : `Empate! Nós dois escolhemos ${userPickObj.icon}! 🤝`;
+
+        finishMiniGame(outcome === 'win' ? 20 : 15, msg);
+      };
+    });
+
+    setTimeout(() => {
+      if (miniGameActive) {
+        finishMiniGame(12, 'Deixamos para a próxima rodada de JoKenPô! 😄');
+      }
+    }, 12000);
   }
 
   function setBar(id, value) {
