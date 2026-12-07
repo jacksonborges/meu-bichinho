@@ -159,22 +159,16 @@
     }
 
     #pet-container {
-      width: 250px;
-      height: 250px;
+      width: 260px;
+      height: 260px;
       cursor: pointer;
       position: relative;
       transition: transform 0.35s ease;
       animation: breathe 3s ease-in-out infinite;
     }
 
-    #pet-container.stage-bebe {
-      transform: scale(0.76);
-    }
-
-    #pet-container.stage-adulto {
-      transform: scale(1);
-    }
-
+    #pet-container.stage-bebe { transform: scale(0.76); }
+    #pet-container.stage-adulto { transform: scale(1); }
     #pet-container.stage-idoso {
       transform: scale(0.95);
       animation: elderSway 5s ease-in-out infinite;
@@ -297,10 +291,10 @@
       flex-shrink: 0;
       background: var(--card-bg);
       border-radius: 28px;
-      padding: 10px;
+      padding: 8px;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
       box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
       z-index: 10;
     }
@@ -308,12 +302,12 @@
     .action-btn {
       background: #F7FAFC;
       border: 2px solid #E2E8F0;
-      border-radius: 18px;
-      padding: 10px 4px;
+      border-radius: 16px;
+      padding: 8px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       cursor: pointer;
       transition: all 0.15s;
     }
@@ -323,8 +317,8 @@
       background: #EDF2F7;
     }
 
-    .action-btn span.icon { font-size: 1.55rem; }
-    .action-btn span.label { font-size: 0.7rem; font-weight: 700; color: #4A5568; }
+    .action-btn span.icon { font-size: 1.4rem; }
+    .action-btn span.label { font-size: 0.65rem; font-weight: 700; color: #4A5568; }
 
     .overlay {
       position: absolute;
@@ -455,6 +449,10 @@
       <span class="icon">🧼</span>
       <span class="label">Banho</span>
     </button>
+    <button class="action-btn" onclick="actionHaircut()">
+      <span class="icon">✂️</span>
+      <span class="label">Cortar</span>
+    </button>
     <button class="action-btn" onclick="startMiniGame()">
       <span class="icon">🎈</span>
       <span class="label">Brincar</span>
@@ -525,18 +523,14 @@
 </div>
 
 <script>
-  // ==========================================
-  // 1. CONFIGURAÇÃO DO SUPABASE E DURAÇÃO DAS FASES
-  // ==========================================
   const SUPABASE_URL = 'https://sstpbkravohvnzqxrdud.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_vJHiTZ655g6HpFIpe-ncXQ_BbvJPfRi';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // Duração de cada fase em MINUTOS (ajuste aqui quando quiser mais longo, ex: 60, 180, 360)
   const PHASE_CONFIG = {
-    bebêParaAdultoMin: 5,   // vira adulto após 5 min de vida
-    adultoParaIdosoMin: 12, // vira idoso após 12 min de vida
-    idosoParaFimVidaMin: 18 // chega ao fim da vida idosa após 18 min
+    bebêParaAdultoMin: 5,
+    adultoParaIdosoMin: 12,
+    idosoParaFimVidaMin: 18
   };
 
   let pet = null;
@@ -545,9 +539,14 @@
   let miniGameActive = false;
   let stinkInterval = null;
 
-  // ==========================================
-  // 2. CICLO DE VIDA (BEBÊ -> ADULTO -> IDOSO -> FIM)
-  // ==========================================
+  function getEffectiveHairLength(p, dna) {
+    const base = dna?.hairLength ?? 10;
+    const growth = p?.crescimento_pelo ?? 0;
+    // Cresce até +22px de pelo espetado ao redor do corpo
+    const extra = Math.round((growth / 100) * 22);
+    return base + extra;
+  }
+
   function getLifeStageInfo(p) {
     const startRef = new Date(p.criado_em || p.ultima_atualizacao);
     const ageMinutes = Math.max(0, (Date.now() - startRef.getTime()) / 60000);
@@ -577,6 +576,7 @@
       dormindo: true,
       doente: !isOldAge,
       estagio: isOldAge ? 'idoso' : 'adulto',
+      hairLength: getEffectiveHairLength(pet, pet.dna),
       mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: isOldAge ? 0 : 2 }
     });
     document.getElementById('screen-death').classList.remove('hidden');
@@ -585,10 +585,10 @@
 
   async function reviveSamePet() {
     if (!pet) return;
-    // Mantém exatamente o mesmo DNA e o mesmo nome!
     pet.vivo = true;
     pet.estagio = 'bebe';
     pet.motivo_morte = null;
+    pet.crescimento_pelo = 0;
     pet.fome = 90;
     pet.felicidade = 90;
     pet.higiene = 95;
@@ -607,6 +607,7 @@
         vivo: true,
         estagio: 'bebe',
         motivo_morte: null,
+        crescimento_pelo: 0,
         fome: pet.fome,
         felicidade: pet.felicidade,
         higiene: pet.higiene,
@@ -626,9 +627,6 @@
     say(`Nasceu de novo! Sou o ${pet.nome} de novo! 🎉`);
   }
 
-  // ==========================================
-  // 3. EXPRESSÕES GRADUAIS
-  // ==========================================
   function getMoodState(p) {
     const hour = new Date().getHours();
     const isEndOfDay = hour >= 19 || hour < 6;
@@ -654,12 +652,12 @@
     if (p.doente || p.saude < 45) sickLevel = 2;
     else if (p.saude < 75) sickLevel = 1;
 
-    return { dirtLevel, hungerLevel, tiredLevel, sickLevel, isEndOfDay, isLateNight };
+    const hairGrowth = p.crescimento_pelo || 0;
+    const hairLevel = hairGrowth >= 75 ? 2 : hairGrowth >= 40 ? 1 : 0;
+
+    return { dirtLevel, hungerLevel, tiredLevel, sickLevel, hairLevel, isEndOfDay, isLateNight };
   }
 
-  // ==========================================
-  // 4. GERADOR PROCEDURAL DE BICHINHO CABELUDO
-  // ==========================================
   function generateRandomDNA() {
     const colors = [
       { body: '#FF6B6B', belly: '#FFE66D', fur: '#EE5253' },
@@ -682,13 +680,14 @@
       eyes: eyesCount[Math.floor(Math.random() * eyesCount.length)],
       mouth: mouths[Math.floor(Math.random() * mouths.length)],
       accessory: accessories[Math.floor(Math.random() * accessories.length)],
-      hairLength: 10 + Math.floor(Math.random() * 14)
+      hairLength: 9 + Math.floor(Math.random() * 6)
     };
   }
 
-  function renderPetSVG(dna, state = { dormindo: false, doente: false, estagio: 'bebe', mood: {} }) {
-    const { palette, shape, eyes, mouth, accessory, hairLength } = dna;
-    const mood = state.mood || { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0 };
+  function renderPetSVG(dna, state = { dormindo: false, doente: false, estagio: 'bebe', hairLength: null, mood: {} }) {
+    const { palette, shape, eyes, mouth, accessory } = dna;
+    const hairLength = state.hairLength ?? dna.hairLength;
+    const mood = state.mood || { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 };
     const isElder = state.estagio === 'idoso';
 
     let bodyColor = palette.body;
@@ -702,17 +701,18 @@
     }
 
     let furPaths = '';
-    const numSpikes = 44;
+    const numSpikes = mood.hairLevel === 2 ? 64 : mood.hairLevel === 1 ? 54 : 44;
     for (let i = 0; i < numSpikes; i++) {
       const angle = (i / numSpikes) * Math.PI * 2;
       const rx = shape === 'square' ? 78 : 74;
       const ry = shape === 'pear' ? 84 : 74;
-      const x1 = 100 + Math.cos(angle - 0.08) * (rx - 6);
-      const y1 = 110 + Math.sin(angle - 0.08) * (ry - 6);
+      const spread = mood.hairLevel === 2 ? 0.11 : 0.08;
+      const x1 = 100 + Math.cos(angle - spread) * (rx - 6);
+      const y1 = 110 + Math.sin(angle - spread) * (ry - 6);
       const x2 = 100 + Math.cos(angle) * (rx + hairLength);
       const y2 = 110 + Math.sin(angle) * (ry + hairLength);
-      const x3 = 100 + Math.cos(angle + 0.08) * (rx - 6);
-      const y3 = 110 + Math.sin(angle + 0.08) * (ry - 6);
+      const x3 = 100 + Math.cos(angle + spread) * (rx - 6);
+      const y3 = 110 + Math.sin(angle + spread) * (ry - 6);
       furPaths += `<polygon points="${x1},${y1} ${x2},${y2} ${x3},${y3}" fill="${furColor}" />`;
     }
 
@@ -784,6 +784,13 @@
       glassesSVG += `<line x1="${eyePositions[0].x + eyePositions[0].r + 4}" y1="${eyePositions[0].y}" x2="${eyePositions[1].x - eyePositions[1].r - 4}" y2="${eyePositions[1].y}" stroke="#E2E8F0" stroke-width="2.5"/>`;
     }
 
+    // Franja cabeluda quando o pelo cresce muito
+    const bangsSVG = mood.hairLevel >= 2
+      ? `<path d="M55,48 Q70,74 84,54 Q100,78 116,54 Q130,74 145,48 Q125,30 100,30 Q75,30 55,48 Z" fill="${furColor}" opacity="0.92"/>`
+      : mood.hairLevel === 1
+      ? `<path d="M68,42 Q80,58 92,42 Q100,56 108,42 Q120,58 132,42 Q115,30 100,30 Q85,30 68,42 Z" fill="${furColor}" opacity="0.75"/>`
+      : '';
+
     let mouthSVG = '';
     if (mood.sickLevel === 2 || state.doente) {
       mouthSVG = `
@@ -834,7 +841,6 @@
       `;
     }
 
-    // Bigodinho branco quando idoso
     const mustacheSVG = isElder
       ? `<path d="M78,118 Q89,112 100,118 Q111,112 122,118" stroke="#F8FAFC" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
       : '';
@@ -858,6 +864,7 @@
         <circle cx="58" cy="108" r="9" fill="#FF7675" opacity="0.5"/>
         <circle cx="142" cy="108" r="9" fill="#FF7675" opacity="0.5"/>
         ${eyesSVG}
+        ${bangsSVG}
         ${glassesSVG}
         ${mouthSVG}
         ${mustacheSVG}
@@ -866,9 +873,6 @@
     `;
   }
 
-  // ==========================================
-  // 5. INICIALIZAÇÃO, TEMPO E CONDIÇÃO DE MORTE
-  // ==========================================
   async function init() {
     const savedCode = localStorage.getItem('tamagotchi_code');
     if (!savedCode) {
@@ -909,6 +913,7 @@
       p.fome = Math.max(0, p.fome - ticks * 4);
       p.higiene = Math.max(0, p.higiene - ticks * 3);
       p.felicidade = Math.max(0, p.felicidade - ticks * 2);
+      p.crescimento_pelo = Math.min(100, (p.crescimento_pelo || 0) + ticks * 6);
 
       if (p.dormindo) {
         p.energia = Math.min(100, p.energia + ticks * 8);
@@ -963,6 +968,7 @@
         doente: pet.doente,
         dormindo: pet.dormindo,
         cocozinhos: pet.cocozinhos,
+        crescimento_pelo: pet.crescimento_pelo || 0,
         estagio: pet.estagio,
         vivo: pet.vivo,
         motivo_morte: pet.motivo_morte,
@@ -971,9 +977,6 @@
       .eq('id', pet.id);
   }
 
-  // ==========================================
-  // 6. NASCIMENTO DO OVO E CRIAÇÃO
-  // ==========================================
   function tapEgg() {
     eggTaps++;
     const eggSvg = document.getElementById('egg-svg');
@@ -1007,6 +1010,7 @@
       estagio: 'bebe',
       vivo: true,
       ciclos: 1,
+      crescimento_pelo: 0,
       fome: 85,
       felicidade: 90,
       higiene: 95,
@@ -1036,9 +1040,6 @@
     say(`Oi! Eu sou o ${pet.nome}! 💖`);
   }
 
-  // ==========================================
-  // 7. INTERAÇÕES E FUMACINHAS VERDES
-  // ==========================================
   function spawnParticles(emoji, count = 5) {
     const stage = document.getElementById('stage');
     for (let i = 0; i < count; i++) {
@@ -1135,6 +1136,28 @@
     syncPetToDB();
   }
 
+  function actionHaircut() {
+    if (!pet || !pet.vivo) return;
+    if (pet.dormindo) return say('Espere ele acordar para cortar o cabelo!');
+    if ((pet.crescimento_pelo || 0) < 10) {
+      return say('Meu cabelinho ainda está curtinho! 💇‍♂️');
+    }
+
+    spawnParticles('✂️', 5);
+    spawnParticles('💈', 3);
+    pet.crescimento_pelo = 0;
+    pet.felicidade = Math.min(100, pet.felicidade + 10);
+    pet.higiene = Math.min(100, pet.higiene + 5);
+
+    const container = document.getElementById('pet-container');
+    container.classList.add('bounce-happy');
+    setTimeout(() => container.classList.remove('bounce-happy'), 500);
+
+    say('Tic-tac! Cortei o cabelo e fiquei estiloso! ✂️😎');
+    updateUI();
+    syncPetToDB();
+  }
+
   function actionSleep() {
     if (!pet || !pet.vivo) return;
     pet.dormindo = !pet.dormindo;
@@ -1193,9 +1216,6 @@
     }, 6500);
   }
 
-  // ==========================================
-  // 8. ATUALIZAÇÃO DA INTERFACE E CÓDIGO
-  // ==========================================
   function setBar(id, value) {
     const el = document.getElementById(id);
     el.style.width = value + '%';
@@ -1214,7 +1234,8 @@
         dormindo: true,
         doente: true,
         estagio: 'idoso',
-        mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 2 }
+        hairLength: getEffectiveHairLength(pet, pet.dna),
+        mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 2, hairLevel: 0 }
       });
       document.getElementById('screen-death').classList.remove('hidden');
       return;
@@ -1260,6 +1281,7 @@
       dormindo: pet.dormindo,
       doente: pet.doente,
       estagio: pet.estagio,
+      hairLength: getEffectiveHairLength(pet, pet.dna),
       mood
     });
 
@@ -1282,12 +1304,16 @@
       say('Eca!! Estou fedendo demais! Preciso de banho já! 💨🛁');
     } else if (mood.hungerLevel === 3) {
       say('Estou morrendo de fome!! Minha barriga tá roncando! 🍎😫');
+    } else if (mood.hairLevel === 2) {
+      say('Meu cabelo tá gigante e caindo nos olhos! Corta pra mim? ✂️😅');
     } else if (mood.tiredLevel === 2) {
       say('Bocejo... o dia acabou e estou exausto... 🥱🌙');
     } else if (mood.dirtLevel === 2) {
       say('Hum... tá subindo um cheirinho estranho... 💨');
     } else if (mood.hungerLevel === 2) {
       say('Tô com fome... me dá uma comidinha? 🥺🍔');
+    } else if (mood.hairLevel === 1) {
+      say('Meu cabelinho já cresceu bastante... 💇‍♂️');
     } else if (mood.tiredLevel === 1) {
       say('O dia tá acabando... já tô ficando cansadinho 😪');
     } else if (mood.hungerLevel === 1) {
@@ -1314,9 +1340,10 @@
     document.getElementById('screen-egg').classList.add('hidden');
   }
 
-  // Loop passivo enquanto a tela está aberta (a cada 20 segundos)
   setInterval(() => {
     if (!pet || pet.vivo === false) return;
+
+    pet.crescimento_pelo = Math.min(100, (pet.crescimento_pelo || 0) + 4);
 
     if (pet.dormindo) {
       pet.energia = Math.min(100, pet.energia + 4);
