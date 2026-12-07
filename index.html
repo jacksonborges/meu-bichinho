@@ -167,10 +167,12 @@
       animation: breathe 3s ease-in-out infinite;
     }
 
-    #pet-container.stage-bebe { transform: scale(0.76); }
-    #pet-container.stage-adulto { transform: scale(1); }
+    #pet-container.stage-bebe { transform: scale(0.68); }
+    #pet-container.stage-crianca { transform: scale(0.82); }
+    #pet-container.stage-adolescente { transform: scale(0.93); }
+    #pet-container.stage-adulto { transform: scale(1.02); }
     #pet-container.stage-idoso {
-      transform: scale(0.95);
+      transform: scale(0.96);
       animation: elderSway 5s ease-in-out infinite;
     }
 
@@ -410,7 +412,7 @@
     <div class="pet-header">
       <div class="pet-title-wrap">
         <h1 class="pet-name" id="ui-name">Carregando...</h1>
-        <span class="stage-pill" id="ui-stage">Bebê</span>
+        <span class="stage-pill" id="ui-stage">Bebê 🌱</span>
       </div>
       <div class="code-badge" id="ui-code" onclick="openSwitchModal()" title="Clique para trocar ou salvar código">---</div>
     </div>
@@ -527,10 +529,15 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_vJHiTZ655g6HpFIpe-ncXQ_BbvJPfRi';
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  const PHASE_CONFIG = {
-    bebêParaAdultoMin: 5,
-    adultoParaIdosoMin: 12,
-    idosoParaFimVidaMin: 18
+  // Ciclo total de 7 dias (em dias corridos desde o nascimento/renascimento)
+  // Deixe 1 para 7 dias reais; use 1440 se quiser simular 1 dia por minuto durante testes
+  const TEST_SPEED_MULTIPLIER = 1;
+  const LIFE_SCHEDULE_DAYS = {
+    crianca: 1.0,      // Dia 1: vira Criança
+    adolescente: 2.5,  // Dia 2.5: vira Adolescente
+    adulto: 4.5,       // Dia 4.5: vira Adulto
+    idoso: 6.0,        // Dia 6: vira Idoso
+    fimVida: 7.0       // Dia 7: completa a semana e descansa
   };
 
   let pet = null;
@@ -569,18 +576,26 @@
 
   function getLifeStageInfo(p) {
     const startRef = new Date(p.criado_em || p.ultima_atualizacao);
-    const ageMinutes = Math.max(0, (Date.now() - startRef.getTime()) / 60000);
+    const elapsedMs = Math.max(0, Date.now() - startRef.getTime()) * TEST_SPEED_MULTIPLIER;
+    const ageDays = elapsedMs / (1000 * 60 * 60 * 24);
+    const dayNumber = Math.min(7, Math.floor(ageDays) + 1);
 
-    if (ageMinutes >= PHASE_CONFIG.idosoParaFimVidaMin) {
-      return { stage: 'fim_vida', label: 'Idoso', ageMinutes };
+    if (ageDays >= LIFE_SCHEDULE_DAYS.fimVida) {
+      return { stage: 'fim_vida', label: 'Idoso · Dia 7', ageDays, dayNumber };
     }
-    if (ageMinutes >= PHASE_CONFIG.adultoParaIdosoMin) {
-      return { stage: 'idoso', label: 'Idoso 👓', ageMinutes };
+    if (ageDays >= LIFE_SCHEDULE_DAYS.idoso) {
+      return { stage: 'idoso', label: `Idoso 👓 · Dia ${dayNumber}`, ageDays, dayNumber };
     }
-    if (ageMinutes >= PHASE_CONFIG.bebêParaAdultoMin) {
-      return { stage: 'adulto', label: 'Adulto ⭐', ageMinutes };
+    if (ageDays >= LIFE_SCHEDULE_DAYS.adulto) {
+      return { stage: 'adulto', label: `Adulto ⭐ · Dia ${dayNumber}`, ageDays, dayNumber };
     }
-    return { stage: 'bebe', label: 'Bebê 🌱', ageMinutes };
+    if (ageDays >= LIFE_SCHEDULE_DAYS.adolescente) {
+      return { stage: 'adolescente', label: `Adolescente 😎 · Dia ${dayNumber}`, ageDays, dayNumber };
+    }
+    if (ageDays >= LIFE_SCHEDULE_DAYS.crianca) {
+      return { stage: 'crianca', label: `Criança 🎈 · Dia ${dayNumber}`, ageDays, dayNumber };
+    }
+    return { stage: 'bebe', label: `Bebê 🌱 · Dia ${dayNumber}`, ageDays, dayNumber };
   }
 
   function triggerDeath(reasonText, isOldAge = false) {
@@ -589,15 +604,15 @@
     pet.motivo_morte = reasonText;
 
     document.getElementById('death-title').innerText = isOldAge
-      ? `${pet.nome} viveu uma longa vida! 🌟`
+      ? `${pet.nome} completou seus 7 dias com muito carinho! 🌟`
       : `${pet.nome} precisava de cuidados... 😢`;
     document.getElementById('death-reason').innerText = reasonText;
     document.getElementById('death-preview').innerHTML = renderPetSVG(pet.dna, {
       dormindo: true,
       doente: !isOldAge,
-      estagio: isOldAge ? 'idoso' : 'adulto',
+      estagio: isOldAge ? 'idoso' : (pet.estagio || 'bebe'),
       hairLength: getEffectiveHairLength(pet, pet.dna),
-      mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: isOldAge ? 0 : 2 }
+      mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: isOldAge ? 0 : 2, hairLevel: 0 }
     });
     document.getElementById('screen-death').classList.remove('hidden');
     syncPetToDB();
@@ -708,7 +723,9 @@
     const { palette, shape, eyes, mouth, accessory } = dna;
     const hairLength = state.hairLength ?? dna.hairLength;
     const mood = state.mood || { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 };
-    const isElder = state.estagio === 'idoso';
+    const stage = state.estagio || 'bebe';
+    const isElder = stage === 'idoso';
+    const isTeen = stage === 'adolescente';
 
     let bodyColor = palette.body;
     let furColor = isElder ? '#CBD5E0' : palette.fur;
@@ -810,6 +827,10 @@
       ? `<path d="M68,42 Q80,58 92,42 Q100,56 108,42 Q120,58 132,42 Q115,30 100,30 Q85,30 68,42 Z" fill="${furColor}" opacity="0.75"/>`
       : '';
 
+    const teenCrestSVG = isTeen
+      ? `<polygon points="88,36 100,6 112,36" fill="${palette.belly}" stroke="#2D3748" stroke-width="2"/>`
+      : '';
+
     let mouthSVG = '';
     if (mood.sickLevel === 2 || state.doente) {
       mouthSVG = `
@@ -876,6 +897,7 @@
         <ellipse cx="70" cy="186" rx="18" ry="10" fill="${furColor}"/>
         <ellipse cx="130" cy="186" rx="18" ry="10" fill="${furColor}"/>
         ${accSVG}
+        ${teenCrestSVG}
         ${furPaths}
         ${bodyShapeSVG}
         <ellipse cx="100" cy="142" rx="46" ry="34" fill="${palette.belly}" opacity="0.65"/>
@@ -916,6 +938,7 @@
 
     pet = calculateTimeDecay(data);
     localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
+    checkDeathConditions();
     await syncPetToDB();
     updateUI();
   }
@@ -925,31 +948,31 @@
 
     const now = new Date();
     const last = new Date(p.ultima_atualizacao);
-    const diffMinutes = Math.floor((now - last) / 60000);
+    const diffMinutes = Math.floor(((now - last) / 60000) * TEST_SPEED_MULTIPLIER);
 
     if (diffMinutes >= 1) {
-      const ticks = Math.max(1, Math.floor(diffMinutes / 2));
-      p.fome = Math.max(0, p.fome - ticks * 4);
-      p.higiene = Math.max(0, p.higiene - ticks * 3);
+      const ticks = Math.max(1, Math.floor(diffMinutes / 10));
+      p.fome = Math.max(0, p.fome - ticks * 3);
+      p.higiene = Math.max(0, p.higiene - ticks * 2);
       p.felicidade = Math.max(0, p.felicidade - ticks * 2);
-      p.crescimento_pelo = Math.min(100, (p.crescimento_pelo || 0) + ticks * 6);
+      p.crescimento_pelo = Math.min(100, (p.crescimento_pelo || 0) + ticks * 2);
 
       if (p.dormindo) {
         p.energia = Math.min(100, p.energia + ticks * 8);
         if (p.energia >= 100) p.dormindo = false;
       } else {
-        p.energia = Math.max(0, p.energia - ticks * 3);
+        p.energia = Math.max(0, p.energia - ticks * 2);
       }
 
-      if (ticks >= 2 && p.cocozinhos < 3) {
+      if (ticks >= 3 && p.cocozinhos < 3) {
         p.cocozinhos = Math.min(3, p.cocozinhos + 1);
       }
 
       if (p.fome === 0 || p.higiene === 0) {
-        p.saude = Math.max(0, p.saude - ticks * 12);
+        p.saude = Math.max(0, p.saude - ticks * 8);
         if (p.saude <= 35) p.doente = true;
       } else if (p.fome < 20 || p.higiene < 20 || p.cocozinhos >= 3) {
-        p.saude = Math.max(0, p.saude - ticks * 5);
+        p.saude = Math.max(0, p.saude - ticks * 4);
         if (p.saude <= 40 || p.cocozinhos >= 3) p.doente = true;
       }
     }
@@ -964,7 +987,7 @@
 
     const life = getLifeStageInfo(pet);
     if (life.stage === 'fim_vida') {
-      triggerDeath(`${pet.nome} completou seu ciclo como idoso com muito carinho e agora vai descansar.`, true);
+      triggerDeath(`${pet.nome} completou a semana inteira até a fase idosa e agora vai descansar.`, true);
       return;
     }
 
@@ -1241,8 +1264,8 @@
     if (!pet) return;
 
     if (pet.vivo === false) {
-      document.getElementById('death-title').innerText = pet.motivo_morte?.includes('idoso')
-        ? `${pet.nome} viveu uma longa vida! 🌟`
+      document.getElementById('death-title').innerText = pet.motivo_morte?.includes('7 dias')
+        ? `${pet.nome} completou seus 7 dias com muito carinho! 🌟`
         : `${pet.nome} precisava de cuidados... 😢`;
       document.getElementById('death-reason').innerText = pet.motivo_morte || `${pet.nome} partiu.`;
       document.getElementById('death-preview').innerHTML = renderPetSVG(pet.dna, {
@@ -1286,7 +1309,7 @@
     }
 
     const container = document.getElementById('pet-container');
-    container.classList.remove('stage-bebe', 'stage-adulto', 'stage-idoso', 'tired-slow');
+    container.classList.remove('stage-bebe', 'stage-crianca', 'stage-adolescente', 'stage-adulto', 'stage-idoso', 'tired-slow');
     container.classList.add(`stage-${pet.estagio}`);
     if (!pet.dormindo && mood.tiredLevel > 0) {
       container.classList.add('tired-slow');
@@ -1362,7 +1385,7 @@
   setInterval(() => {
     if (!pet || pet.vivo === false) return;
 
-    pet.crescimento_pelo = Math.min(100, (pet.crescimento_pelo || 0) + 4);
+    pet.crescimento_pelo = Math.min(100, (pet.crescimento_pelo || 0) + (2 * TEST_SPEED_MULTIPLIER));
 
     if (pet.dormindo) {
       pet.energia = Math.min(100, pet.energia + 4);
