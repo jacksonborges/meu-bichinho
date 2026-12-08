@@ -1,0 +1,36 @@
+{
+  "name": "Bichinho Peludo Virtual",
+  "short_name": "Bichinho Peludo",
+  "description": "Cuide do seu bichinho peludo: alimente, brinque, cumpra missões e desbloqueie cenários.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#ec4899",
+  "background_color": "#e0f7fa",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "./icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "./icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "./icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ]
+}
