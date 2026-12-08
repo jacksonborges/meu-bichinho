@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Bichinho Peludo Virtual</title>
+  <meta name="description" content="Cuide do seu bichinho peludo: alimente, brinque, cumpra missões e desbloqueie cenários.">
+  <meta name="theme-color" content="#ec4899">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Bichinho Peludo">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
@@ -720,7 +729,7 @@
 
     /* ---------- Moedas, missões e lojinha ---------- */
     .economy-bar {
-      display: grid; grid-template-columns: auto 1.15fr .85fr;
+      display: grid; grid-template-columns: auto 1fr 1fr;
       align-items: center; gap: 6px;
       margin: 2px 0 9px;
     }
@@ -746,7 +755,26 @@
       transition: transform .12s ease, box-shadow .12s ease, filter .15s ease;
     }
     .feature-btn.shop { background: linear-gradient(160deg, #FFFFFF, #D9F6FF); color: #166B7A; box-shadow: 0 5px 0 #8FD3E3, 0 9px 16px rgba(40,110,130,.16), inset 0 1.5px 0 #fff; }
-    .feature-btn.scenes { grid-column: 1 / -1; min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #E4DEFF); color: #5B3FA8; box-shadow: 0 5px 0 #B7A6EA, 0 9px 16px rgba(90,65,160,.16), inset 0 1.5px 0 #fff; }
+    .feature-btn.scenes { grid-column: 1 / 3; min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #E4DEFF); color: #5B3FA8; box-shadow: 0 5px 0 #B7A6EA, 0 9px 16px rgba(90,65,160,.16), inset 0 1.5px 0 #fff; }
+    .feature-btn.install { min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #FFE3F0); color: #B8326E; box-shadow: 0 5px 0 #F2A7C3, 0 9px 16px rgba(180,60,110,.16), inset 0 1.5px 0 #fff; }
+    .feature-btn.install[hidden] { display: none; }
+    .economy-bar.install-hidden .feature-btn.scenes { grid-column: 1 / -1; }
+    .install-hero { display: flex; align-items: center; gap: 14px; margin: 14px 0 4px; }
+    .install-hero img { width: 76px; height: 76px; border-radius: 20px; box-shadow: 0 10px 22px rgba(180,60,110,.28); }
+    .install-hero p { margin: 0; color: #475569; font-size: .92rem; line-height: 1.4; font-weight: 600; }
+    .install-steps { margin: 14px 0 4px; padding: 0; list-style: none; display: grid; gap: 9px; }
+    .install-steps li {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 11px 13px; border-radius: 17px; line-height: 1.4; font-weight: 600; color: #334155;
+      background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(255,240,246,.9));
+      border: 1.5px solid rgba(255,255,255,.95);
+      box-shadow: 0 6px 14px rgba(180,90,130,.10), inset 0 1.5px 0 #fff;
+    }
+    .install-step-num {
+      flex: 0 0 auto; width: 26px; height: 26px; display: grid; place-items: center;
+      border-radius: 50%; background: linear-gradient(160deg, #F9A8D4, #EC4899);
+      color: #fff; font-weight: 700; font-size: .85rem;
+    }
     .feature-btn:hover { filter: brightness(1.04); }
     .feature-btn:active { transform: translateY(3px) scale(.98); box-shadow: 0 2px 0 rgba(120,90,110,.35), inset 0 1.5px 0 #fff; }
     .feature-badge {
@@ -1193,6 +1221,9 @@
       <button type="button" class="feature-btn scenes" onclick="openScenesModal()" aria-label="Abrir cenários desbloqueáveis">
         <span aria-hidden="true">🌄</span> Cenários
       </button>
+      <button type="button" class="feature-btn install" id="btn-install-app" onclick="installApp()" aria-label="Instalar o jogo como aplicativo no celular">
+        <span aria-hidden="true">📲</span> Instalar app
+      </button>
     </div>
     <div class="stats-grid">
       <div class="stat-item">
@@ -1370,6 +1401,26 @@
       <div class="scene-grid" id="scene-grid"></div>
       <p class="scene-feedback" id="scenes-feedback" role="status" aria-live="polite"></p>
       <p class="feature-note">O Campinho é gratuito. Depois de desbloquear, trocar de cenário não custa moedas.</p>
+    </section>
+  </div>
+
+  <!-- TELA 8: INSTALAR COMO APP (PWA) -->
+  <div id="screen-install" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="install-title">
+      <div class="feature-header">
+        <div>
+          <h2 id="install-title">📲 Instalar o app</h2>
+          <p class="feature-subtitle">Coloque o bichinho na tela inicial do celular e abra como um aplicativo, em tela cheia.</p>
+        </div>
+        <button type="button" class="feature-close" onclick="closeInstallModal()" aria-label="Fechar instalação">✕</button>
+      </div>
+      <div class="install-hero">
+        <img src="./icon-192.png" alt="Ícone do Bichinho Peludo" width="76" height="76">
+        <p>Depois de instalar, é só tocar neste ícone na tela inicial para cuidar do seu bichinho.</p>
+      </div>
+      <ol class="install-steps" id="install-steps"></ol>
+      <p class="feature-note">Para carregar e salvar o bichinho no Supabase, o jogo precisa de internet. Sem conexão, ele abre a última versão guardada no aparelho.</p>
+      <button type="button" class="primary-btn" style="width:100%; margin-top:14px;" onclick="closeInstallModal()">Entendi!</button>
     </section>
   </div>
 </div>
@@ -5081,6 +5132,157 @@
     updateUI();
     syncPetToDB();
   }, 20000);
+
+
+  /* ============================================================
+     PWA: instalar como app no celular.
+     Caminhos sempre relativos, para funcionar na raiz ou em
+     subpasta do GitHub Pages. Nada aqui altera a lógica do jogo.
+     ============================================================ */
+  let deferredInstallPrompt = null;
+
+  function isStandaloneApp() {
+    return window.matchMedia('(display-mode: standalone)').matches ||
+           window.matchMedia('(display-mode: fullscreen)').matches ||
+           window.matchMedia('(display-mode: minimal-ui)').matches ||
+           window.navigator.standalone === true;
+  }
+
+  function updateInstallButtonVisibility() {
+    const btn = document.getElementById('btn-install-app');
+    if (!btn) return;
+    const installed = isStandaloneApp();
+    btn.hidden = installed;
+    const bar = btn.closest('.economy-bar');
+    if (bar) bar.classList.toggle('install-hidden', installed);
+  }
+
+  function detectInstallPlatform() {
+    const ua = window.navigator.userAgent || '';
+    const isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+      (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+    if (isIOS) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    return 'desktop';
+  }
+
+  function installStepsFor(platform) {
+    if (platform === 'ios') {
+      return [
+        'Abra este jogo no Safari (a instalação no iPhone/iPad só funciona por ele).',
+        'Toque no botão Compartilhar, o quadradinho com a setinha para cima.',
+        'Role a lista e toque em “Adicionar à Tela de Início”.',
+        'Confirme em “Adicionar”. Pronto: o bichinho vira um app na sua tela! 💖'
+      ];
+    }
+    if (platform === 'android') {
+      return [
+        'Abra este jogo no Chrome do celular.',
+        'Toque no menu ⋮ no canto superior do navegador.',
+        'Toque em “Instalar app” ou “Adicionar à tela inicial”.',
+        'Confirme a instalação. Pronto: o bichinho vira um app na sua tela! 💖'
+      ];
+    }
+    return [
+      'No celular, abra o link do jogo no Chrome (Android) ou no Safari (iPhone).',
+      'No computador, use o ícone de instalar na barra de endereço do Chrome/Edge, se aparecer.',
+      'Confirme a instalação para abrir o jogo como aplicativo.'
+    ];
+  }
+
+  function openInstallModal() {
+    const list = document.getElementById('install-steps');
+    if (list) {
+      list.innerHTML = '';
+      installStepsFor(detectInstallPlatform()).forEach((step, index) => {
+        const li = document.createElement('li');
+        const num = document.createElement('span');
+        num.className = 'install-step-num';
+        num.textContent = String(index + 1);
+        const text = document.createElement('span');
+        text.textContent = step;
+        li.appendChild(num);
+        li.appendChild(text);
+        list.appendChild(li);
+      });
+    }
+    document.getElementById('screen-install').classList.remove('hidden');
+  }
+
+  function closeInstallModal() {
+    document.getElementById('screen-install').classList.add('hidden');
+  }
+
+  function celebrateInstall() {
+    updateInstallButtonVisibility();
+    showRewardToast('App instalado! 📲💖');
+    if (typeof personalizePhrase === 'function' && typeof say === 'function') {
+      say(personalizePhrase('Agora eu moro no seu celular, {nome}! 📲💖'), 4500);
+    }
+  }
+
+  async function installApp() {
+    if (isStandaloneApp()) {
+      updateInstallButtonVisibility();
+      showRewardToast('Você já está usando o app! 📲');
+      return;
+    }
+    if (deferredInstallPrompt) {
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') celebrateInstall();
+      } catch (error) {
+        openInstallModal();
+      }
+      return;
+    }
+    openInstallModal();
+  }
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    updateInstallButtonVisibility();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    closeInstallModal();
+    celebrateInstall();
+  });
+
+  window.addEventListener('offline', () => {
+    showRewardToast('Sem internet por aqui 📴 Para salvar o bichinho, precisa de conexão.');
+  });
+
+  window.addEventListener('online', () => {
+    showRewardToast('Internet voltou! 🌐💖');
+  });
+
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then((registration) => {
+          registration.addEventListener('updatefound', () => {
+            const newWorker = registration.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                showRewardToast('Tem uma versão novinha do jogo! Feche e abra de novo para atualizar ✨');
+              }
+            });
+          });
+        })
+        .catch(() => {
+          // Sem service worker o jogo continua funcionando normalmente.
+        });
+    });
+  }
+
+  updateInstallButtonVisibility();
 
   init();
 </script>
