@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     /* ============================================================
-       Visual fofo + missões diárias, moedas e lojinha.
+       Visual fofo + missões, lojinha, interação pelo nome e cenários.
        A lógica original de cuidados foi preservada.
        ============================================================ */
     :root {
@@ -152,6 +152,44 @@
         linear-gradient(180deg, rgba(255,255,255,.14), transparent 22%, transparent 78%, rgba(10,40,25,.16)),
         radial-gradient(120% 90% at 50% 42%, transparent 58%, rgba(15,35,55,.20) 100%);
     }
+
+    /* ---------- Cenários desbloqueáveis ---------- */
+    .campinho-only { transition: opacity .65s ease; }
+    #app:not([data-scene="campinho"]) .campinho-only { opacity: 0; }
+    .scene-layer {
+      inset: -2%; opacity: 0; overflow: hidden;
+      transform: translate(calc(var(--px) * 10px), calc(var(--py) * 4px));
+      transition: opacity .65s ease;
+    }
+    .scene-layer svg { width: 100%; height: 100%; display: block; transition: filter 1.2s ease; }
+    #app[data-scene="praia"] .scene-praia,
+    #app[data-scene="parque-corrida"] .scene-parque-corrida,
+    #app[data-scene="floresta-magica"] .scene-floresta-magica,
+    #app[data-scene="neve-fofa"] .scene-neve-fofa { opacity: 1; }
+    #app[data-phase="dawn"] .scene-layer svg { filter: brightness(.97) saturate(1.05); }
+    #app[data-phase="dusk"] .scene-layer svg { filter: brightness(.88) saturate(1.12) sepia(.16); }
+    #app[data-phase="night"] .scene-layer svg { filter: brightness(.58) saturate(.82) hue-rotate(8deg); }
+    #app[data-scene="praia"][data-phase="day"] { --celestial-x: 78%; --celestial-y: 37%; --celestial-core: #FFD166; --celestial-glow: rgba(255,145,80,.95); --butterfly-opacity: .25; }
+    #app[data-scene="praia"][data-phase="dusk"] { --celestial-x: 72%; --celestial-y: 45%; }
+    #app[data-scene="floresta-magica"] .celestial { opacity: .55; }
+    #app[data-scene="floresta-magica"][data-phase="day"],
+    #app[data-scene="floresta-magica"][data-phase="dawn"] { --firefly-opacity: .55; --butterfly-opacity: .45; }
+    #app[data-scene="floresta-magica"][data-phase="dusk"],
+    #app[data-scene="floresta-magica"][data-phase="night"] { --firefly-opacity: 1; --butterfly-opacity: 0; }
+    #app[data-scene="neve-fofa"] { --butterfly-opacity: 0; --firefly-opacity: 0; }
+    #app[data-scene="praia"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(120,72,30,.34), rgba(120,72,30,0) 70%); }
+    #app[data-scene="parque-corrida"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(80,28,20,.42), rgba(80,28,20,0) 70%); }
+    #app[data-scene="floresta-magica"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(8,45,38,.5), rgba(8,45,38,0) 70%); }
+    #app[data-scene="neve-fofa"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(70,110,160,.34), rgba(70,110,160,0) 70%); }
+    .wave-drift { animation: waveDrift 5.5s ease-in-out infinite alternate; }
+    .wave-drift.slow { animation-duration: 8s; animation-direction: alternate-reverse; }
+    @keyframes waveDrift { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+    .magic-glow { transform-box: fill-box; transform-origin: center; animation: magicGlow 3.2s ease-in-out infinite; }
+    @keyframes magicGlow { 0%,100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.08); } }
+    .snow-dot { animation: snowfall 6s linear infinite; }
+    @keyframes snowfall { 0% { transform: translate(0,-28px); opacity: 0; } 18% { opacity: .95; } 82% { opacity: .9; } 100% { transform: translate(-18px,58px); opacity: 0; } }
+    .flag-wave { transform-box: fill-box; transform-origin: left center; animation: flagWave 2.6s ease-in-out infinite alternate; }
+    @keyframes flagWave { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
     .tap-sparkle {
       position: absolute; pointer-events: none; z-index: 26; font-size: 1.05rem;
       animation: tapSparkle .85s ease-out forwards; text-shadow: 0 2px 8px rgba(255,190,80,.8);
@@ -682,7 +720,8 @@
 
     /* ---------- Moedas, missões e lojinha ---------- */
     .economy-bar {
-      display: flex; align-items: center; gap: 7px;
+      display: grid; grid-template-columns: auto 1.15fr .85fr;
+      align-items: center; gap: 6px;
       margin: 2px 0 9px;
     }
     .coin-pill {
@@ -697,16 +736,17 @@
     .coin-pill.coin-pop { animation: coinPop .45s cubic-bezier(.34,1.56,.64,1); }
     @keyframes coinPop { 0% { transform: scale(1); } 45% { transform: scale(1.16) rotate(-2deg); } 100% { transform: scale(1); } }
     .feature-btn {
-      flex: 1; min-height: 34px; padding: 6px 8px;
+      min-width: 0; min-height: 34px; padding: 6px 5px;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       border-radius: 999px; cursor: pointer; touch-action: manipulation;
       border: 1.5px solid rgba(255,255,255,.95);
       background: linear-gradient(160deg, #FFFFFF, #FFE3F0);
-      color: #8A2D5B; font-weight: 700; font-size: .82rem;
+      color: #8A2D5B; font-weight: 700; font-size: .78rem; white-space: nowrap;
       box-shadow: 0 5px 0 #E8A9C6, 0 9px 16px rgba(120,60,100,.16), inset 0 1.5px 0 #fff;
       transition: transform .12s ease, box-shadow .12s ease, filter .15s ease;
     }
     .feature-btn.shop { background: linear-gradient(160deg, #FFFFFF, #D9F6FF); color: #166B7A; box-shadow: 0 5px 0 #8FD3E3, 0 9px 16px rgba(40,110,130,.16), inset 0 1.5px 0 #fff; }
+    .feature-btn.scenes { grid-column: 1 / -1; min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #E4DEFF); color: #5B3FA8; box-shadow: 0 5px 0 #B7A6EA, 0 9px 16px rgba(90,65,160,.16), inset 0 1.5px 0 #fff; }
     .feature-btn:hover { filter: brightness(1.04); }
     .feature-btn:active { transform: translateY(3px) scale(.98); box-shadow: 0 2px 0 rgba(120,90,110,.35), inset 0 1.5px 0 #fff; }
     .feature-badge {
@@ -716,7 +756,7 @@
       box-shadow: inset 0 0 0 1px rgba(190,140,20,.18);
     }
     .reward-toast {
-      position: absolute; left: 50%; top: 148px; z-index: 45;
+      position: absolute; left: 50%; top: 240px; z-index: 90;
       transform: translate(-50%, -10px) scale(.94);
       max-width: calc(100% - 36px); padding: 9px 16px; border-radius: 999px;
       background: linear-gradient(160deg, rgba(255,248,214,.97), rgba(255,229,138,.96));
@@ -816,10 +856,46 @@
     .shop-action.equipped { background: linear-gradient(160deg, #BBF7D0, #4ADE80); color: #14532D; box-shadow: 0 4px 0 #22A85A, inset 0 1.5px 0 #fff; }
     .shop-action:disabled { cursor: not-allowed; filter: grayscale(.35); opacity: .62; box-shadow: 0 2px 0 rgba(120,110,90,.35); }
     .shop-action:not(:disabled):active { transform: translateY(3px) scale(.98); box-shadow: 0 1px 0 rgba(120,90,40,.4); }
+
+    .scene-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .scene-card {
+      overflow: hidden; border-radius: 22px; text-align: center;
+      background: linear-gradient(165deg, rgba(255,255,255,.98), rgba(240,246,255,.94));
+      border: 1.5px solid rgba(255,255,255,.95);
+      box-shadow: 0 8px 18px rgba(70,80,140,.14), inset 0 1.5px 0 #fff;
+    }
+    .scene-card.selected { outline: 3px solid rgba(74,222,128,.65); background: linear-gradient(165deg, #F0FFF5, #E4F8EA); }
+    .scene-card.locked .scene-preview svg { filter: saturate(.72) brightness(.9); }
+    .scene-preview { position: relative; height: 82px; overflow: hidden; background: #DFF3FF; }
+    .scene-preview svg { width: 100%; height: 100%; display: block; }
+    .scene-lock {
+      position: absolute; right: 7px; top: 7px; width: 30px; height: 30px;
+      display: grid; place-items: center; border-radius: 50%;
+      background: rgba(255,255,255,.92); box-shadow: 0 4px 10px rgba(40,50,80,.25);
+      font-size: .95rem;
+    }
+    .scene-card-body { padding: 10px 9px 11px; }
+    .scene-name { font-weight: 700; line-height: 1.16; min-height: 2.3em; display: grid; place-items: center; }
+    .scene-desc { color: #64748B; font-size: .74rem; line-height: 1.3; min-height: 2.6em; margin: 3px 0 7px; }
+    .scene-status { color: #7A4A00; font-size: .76rem; font-weight: 700; min-height: 1.25em; margin-bottom: 8px; }
+    .scene-card.selected .scene-status { color: #166534; }
+    .scene-action {
+      width: 100%; min-height: 38px; padding: 8px 6px; border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,.95); cursor: pointer;
+      background: linear-gradient(160deg, #FFE58A, #FFC93D); color: #7A4A00;
+      font-weight: 700; font-size: .8rem; touch-action: manipulation;
+      box-shadow: 0 4px 0 #D99A16, inset 0 1.5px 0 rgba(255,255,255,.8);
+      transition: transform .12s ease, box-shadow .12s ease, filter .15s ease;
+    }
+    .scene-action.owned { background: linear-gradient(160deg, #E4DEFF, #B7A6EA); color: #452B86; box-shadow: 0 4px 0 #8E76D6, inset 0 1.5px 0 #fff; }
+    .scene-action.selected { background: linear-gradient(160deg, #BBF7D0, #4ADE80); color: #14532D; box-shadow: 0 4px 0 #22A85A, inset 0 1.5px 0 #fff; cursor: default; }
+    .scene-action:not(:disabled):active { transform: translateY(3px) scale(.98); box-shadow: 0 1px 0 rgba(120,90,40,.4); }
+    .scene-feedback { min-height: 1.35em; margin: 12px 2px 0; color: #9A6200; font-size: .84rem; font-weight: 700; line-height: 1.35; text-align: center; }
     @media (max-width: 380px) {
       .economy-bar { gap: 5px; }
       .coin-pill { padding-inline: 9px; font-size: .88rem; }
-      .feature-btn { font-size: .76rem; padding-inline: 5px; }
+      .economy-bar { gap: 5px; }
+      .feature-btn { font-size: .76rem; padding-inline: 4px; gap: 4px; }
       .feature-badge { min-width: 27px; padding-inline: 4px; }
       .feature-card { padding: 15px; border-radius: 26px; }
       .mission-row { grid-template-columns: 38px 1fr auto; gap: 8px; padding: 10px; }
@@ -832,50 +908,255 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
-      .cloud, .butterfly, .fireflies i, .sparkle-field i { animation: none !important; }
+      .cloud, .butterfly, .fireflies i, .sparkle-field i, .wave-drift, .magic-glow, .snow-dot, .flag-wave { animation: none !important; }
     }
   </style>
 </head>
 <body>
 
-<div id="app" data-phase="day">
+<div id="app" data-phase="day" data-scene="campinho">
   <!-- Cenário decorativo em camadas (não interfere nos controles) -->
   <div class="scenery" aria-hidden="true">
-    <div class="rainbow"></div>
+    <div class="rainbow campinho-only"></div>
     <div class="celestial"></div>
-    <div class="hills">
+    <div class="hills campinho-only">
       <svg viewBox="0 0 500 220" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0,120 C80,60 160,95 250,70 C340,45 420,90 500,65 L500,220 L0,220 Z" fill="var(--hill-far)"/>
         <path d="M0,165 C90,115 190,150 285,128 C380,106 440,140 500,125 L500,220 L0,220 Z" fill="var(--hill-near)"/>
         <path d="M0,198 C120,168 260,192 380,178 C440,171 475,182 500,178 L500,220 L0,220 Z" fill="var(--grass)" opacity="0.85"/>
       </svg>
     </div>
-    <svg class="tree tree-left" width="92" height="150" viewBox="0 0 92 150" aria-hidden="true">
+    <svg class="tree tree-left campinho-only" width="92" height="150" viewBox="0 0 92 150" aria-hidden="true">
       <path d="M42,150 C44,118 43,98 40,80 L52,80 C49,100 49,122 51,150 Z" fill="#8A5A3B"/>
       <circle cx="46" cy="52" r="38" fill="#3E9A5C"/><circle cx="24" cy="70" r="25" fill="#57B96B"/>
       <circle cx="68" cy="70" r="26" fill="#4CAF6D"/><circle cx="46" cy="34" r="26" fill="#6CCB7E"/>
       <circle cx="34" cy="48" r="4" fill="#FF9EC4"/><circle cx="58" cy="62" r="4" fill="#FFD93D"/><circle cx="46" cy="80" r="4" fill="#FF85A1"/>
     </svg>
-    <svg class="tree tree-right" width="84" height="138" viewBox="0 0 92 150" aria-hidden="true">
+    <svg class="tree tree-right campinho-only" width="84" height="138" viewBox="0 0 92 150" aria-hidden="true">
       <path d="M42,150 C44,118 43,98 40,80 L52,80 C49,100 49,122 51,150 Z" fill="#8A5A3B"/>
       <circle cx="46" cy="52" r="38" fill="#35945A"/><circle cx="24" cy="70" r="25" fill="#4CAF6D"/>
       <circle cx="68" cy="70" r="26" fill="#57B96B"/><circle cx="46" cy="34" r="26" fill="#7BD88F"/>
       <circle cx="36" cy="58" r="4" fill="#FFD93D"/><circle cx="60" cy="44" r="4" fill="#FF9EC4"/>
     </svg>
-    <svg class="bush bush-left" width="104" height="54" viewBox="0 0 104 54" aria-hidden="true">
+    <svg class="bush bush-left campinho-only" width="104" height="54" viewBox="0 0 104 54" aria-hidden="true">
       <circle cx="26" cy="36" r="20" fill="#3E9A5C"/><circle cx="52" cy="28" r="24" fill="#57B96B"/><circle cx="78" cy="37" r="19" fill="#4CAF6D"/>
       <circle cx="40" cy="28" r="3.5" fill="#FF9EC4"/><circle cx="64" cy="22" r="3.5" fill="#fff"/><circle cx="52" cy="40" r="3.5" fill="#FFD93D"/>
     </svg>
-    <svg class="bush bush-right" width="104" height="54" viewBox="0 0 104 54" aria-hidden="true">
+    <svg class="bush bush-right campinho-only" width="104" height="54" viewBox="0 0 104 54" aria-hidden="true">
       <circle cx="26" cy="36" r="20" fill="#35945A"/><circle cx="52" cy="28" r="24" fill="#4CAF6D"/><circle cx="78" cy="37" r="19" fill="#57B96B"/>
       <circle cx="42" cy="24" r="3.5" fill="#FF85A1"/><circle cx="66" cy="34" r="3.5" fill="#FFD93D"/>
     </svg>
+
+    <!-- Praia ao Pôr do Sol -->
+    <div class="scene-layer scene-praia">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="beachSea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#35B6C9"/><stop offset=".55" stop-color="#1597B8"/><stop offset="1" stop-color="#0E7490"/>
+          </linearGradient>
+          <linearGradient id="beachSand" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFE7B3"/><stop offset="1" stop-color="#F4C978"/>
+          </linearGradient>
+        </defs>
+        <path d="M0,408 C80,392 150,414 235,402 C320,390 380,408 440,398 L440,650 L0,650 Z" fill="url(#beachSea)"/>
+        <path d="M0,438 C70,424 130,444 205,432 C285,420 355,442 440,430" fill="none" stroke="#BFF3FF" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+        <g class="wave-drift" fill="none" stroke="#E0FAFF" stroke-width="6" stroke-linecap="round" opacity=".8">
+          <path d="M-20,492 q35,-18 70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0"/>
+          <path d="M-35,552 q35,-16 70,0 t70,0 t70,0 t70,0 t70,0 t70,0 t70,0" opacity=".65"/>
+        </g>
+        <g class="wave-drift slow" fill="none" stroke="#FFF7D6" stroke-width="5" stroke-linecap="round" opacity=".75">
+          <path d="M-15,610 q38,-18 76,0 t76,0 t76,0 t76,0 t76,0 t76,0"/>
+        </g>
+        <g opacity=".92">
+          <path d="M318,402 L318,352 L352,402 Z" fill="#FFF7ED"/>
+          <path d="M312,402 L312,366 L292,402 Z" fill="#FFD6E6"/>
+          <path d="M286,404 L360,404 L346,420 L300,420 Z" fill="#8A5A3B"/>
+        </g>
+        <path d="M0,628 C90,602 175,632 265,618 C345,606 395,626 440,614 L440,850 L0,850 Z" fill="url(#beachSand)"/>
+        <path d="M0,632 C95,608 180,636 268,622 C348,610 398,628 440,618" fill="none" stroke="#FFFDF2" stroke-width="10" stroke-linecap="round" opacity=".9"/>
+        <g>
+          <path d="M28,682 C38,590 48,505 72,438" fill="none" stroke="#8A5A3B" stroke-width="17" stroke-linecap="round"/>
+          <g fill="none" stroke="#1F9D68" stroke-width="13" stroke-linecap="round">
+            <path d="M72,438 C35,405 5,405 -22,428"/><path d="M72,438 C48,398 18,386 -12,392"/>
+            <path d="M72,438 C78,395 105,378 138,384"/><path d="M72,438 C105,410 138,410 164,432"/>
+            <path d="M72,438 C58,402 62,376 84,356"/>
+          </g>
+          <circle cx="62" cy="452" r="11" fill="#7C4A2D"/><circle cx="84" cy="455" r="10" fill="#96613C"/>
+        </g>
+        <g>
+          <path d="M414,690 C408,615 402,545 390,488" fill="none" stroke="#8A5A3B" stroke-width="14" stroke-linecap="round"/>
+          <g fill="none" stroke="#27AE60" stroke-width="11" stroke-linecap="round">
+            <path d="M390,488 C360,458 328,455 302,474"/><path d="M390,488 C392,450 414,432 444,438"/>
+            <path d="M390,488 C420,462 450,462 472,482"/><path d="M390,488 C372,452 376,428 398,410"/>
+          </g>
+        </g>
+        <g>
+          <path d="M352,646 L386,772" stroke="#FFF7ED" stroke-width="8" stroke-linecap="round"/>
+          <path d="M278,650 C306,596 388,596 420,650 C392,632 368,646 350,626 C332,646 306,632 278,650 Z" fill="#FF7BAC"/>
+          <path d="M315,650 C330,618 350,606 350,626 C350,606 372,618 386,650 C368,634 350,642 350,626 C350,642 332,634 315,650 Z" fill="#FFF7ED"/>
+          <rect x="318" y="764" width="92" height="42" rx="10" transform="rotate(-7 364 785)" fill="#38BDF8"/>
+          <path d="M326,772 L402,758 M330,790 L406,776" stroke="#FFF" stroke-width="7" opacity=".75"/>
+        </g>
+        <g>
+          <circle cx="58" cy="770" r="27" fill="#FFF7ED"/><path d="M58,743 A27,27 0 0 1 82,786 L58,770 Z" fill="#FF7BAC"/><path d="M58,743 A27,27 0 0 0 34,786 L58,770 Z" fill="#38BDF8"/>
+          <path d="M118,724 l7,15 16,2 -12,11 3,16 -14,-8 -14,8 3,-16 -12,-11 16,-2 Z" fill="#FF9F68"/>
+          <ellipse cx="166" cy="792" rx="17" ry="10" fill="#FFD6E6"/><path d="M152,792 q14,-12 28,0" fill="none" stroke="#E58BB1" stroke-width="3"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Parque da Corrida -->
+    <div class="scene-layer scene-parque-corrida">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="parkGrass" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7BD88F"/><stop offset="1" stop-color="#3E9A5C"/>
+          </linearGradient>
+          <linearGradient id="parkTrack" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#D96C4A"/><stop offset="1" stop-color="#B94A32"/>
+          </linearGradient>
+        </defs>
+        <g>
+          <circle cx="28" cy="438" r="48" fill="#2F8F57"/><circle cx="92" cy="420" r="42" fill="#3E9A5C"/>
+          <circle cx="352" cy="420" r="44" fill="#35945A"/><circle cx="414" cy="440" r="50" fill="#2F8F57"/>
+          <rect x="22" y="455" width="13" height="72" rx="6" fill="#8A5A3B"/><rect x="86" y="445" width="12" height="70" rx="6" fill="#8A5A3B"/>
+          <rect x="346" y="445" width="12" height="70" rx="6" fill="#8A5A3B"/><rect x="408" y="458" width="13" height="72" rx="6" fill="#8A5A3B"/>
+        </g>
+        <path d="M0,492 C90,462 170,486 250,470 C330,455 390,478 440,466 L440,850 L0,850 Z" fill="url(#parkGrass)"/>
+        <g>
+          <rect x="58" y="314" width="16" height="350" rx="8" fill="#0E7490"/>
+          <rect x="366" y="314" width="16" height="350" rx="8" fill="#0E7490"/>
+          <rect x="54" y="268" width="332" height="46" rx="23" fill="#FFF7ED" stroke="#0E7490" stroke-width="6"/>
+          <text x="220" y="299" text-anchor="middle" font-size="26" font-weight="700" fill="#0E7490" letter-spacing="3">CHEGADA</text>
+          <g class="flag-wave">
+            <path d="M74,322 l32,11 -32,12 Z" fill="#FF7BAC"/><path d="M366,322 l-32,11 32,12 Z" fill="#FFC93D"/>
+          </g>
+        </g>
+        <polygon points="72,850 368,850 292,522 148,522" fill="url(#parkTrack)"/>
+        <g stroke="#FFF7ED" stroke-width="6" stroke-linecap="round" opacity=".92">
+          <path d="M126,850 L178,522"/><path d="M190,850 L207,522"/><path d="M254,850 L237,522"/><path d="M316,850 L266,522"/>
+        </g>
+        <g>
+          <polygon points="86,786 354,786 342,746 98,746" fill="#FFF7ED"/>
+          <g fill="#243447">
+            <polygon points="116,786 146,786 143,746 124,746"/><polygon points="176,786 206,786 204,746 183,746"/>
+            <polygon points="236,786 266,786 263,746 243,746"/><polygon points="296,786 326,786 320,746 302,746"/>
+          </g>
+        </g>
+        <g>
+          <polygon points="48,706 78,706 63,650" fill="#FF7A45"/><path d="M55,684 L71,684 L67,668 L59,668 Z" fill="#FFF"/>
+          <polygon points="362,706 392,706 377,650" fill="#FF7A45"/><path d="M369,684 L385,684 L381,668 L373,668 Z" fill="#FFF"/>
+          <polygon points="28,790 66,790 47,718" fill="#FF7A45"/><path d="M37,760 L57,760 L52,740 L42,740 Z" fill="#FFF"/>
+          <polygon points="374,790 412,790 393,718" fill="#FF7A45"/><path d="M383,760 L403,760 L398,740 L388,740 Z" fill="#FFF"/>
+        </g>
+        <g>
+          <rect x="68" y="590" width="8" height="62" fill="#8A5A3B"/>
+          <circle cx="72" cy="572" r="29" fill="#FFF7ED" stroke="#0E7490" stroke-width="6"/>
+          <text x="72" y="583" text-anchor="middle" font-size="23" font-weight="700" fill="#0E7490">5K</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Floresta Mágica -->
+    <div class="scene-layer scene-floresta-magica">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="forestGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2F7D62"/><stop offset="1" stop-color="#174C3B"/>
+          </linearGradient>
+          <radialGradient id="magicAura" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#A7F3D0" stop-opacity=".55"/><stop offset="1" stop-color="#A7F3D0" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="220" cy="560" rx="220" ry="230" fill="url(#magicAura)"/>
+        <g fill="#14532D" opacity=".72">
+          <circle cx="42" cy="402" r="72"/><circle cx="122" cy="382" r="58"/><circle cx="326" cy="382" r="60"/><circle cx="404" cy="404" r="74"/>
+        </g>
+        <g fill="#0F766E">
+          <circle cx="18" cy="452" r="66"/><circle cx="86" cy="430" r="54"/><circle cx="360" cy="430" r="56"/><circle cx="426" cy="454" r="68"/>
+        </g>
+        <path d="M18,850 C24,700 22,560 34,452 L66,452 C58,580 62,720 72,850 Z" fill="#4A3428"/>
+        <path d="M368,850 C378,720 382,580 374,452 L406,452 C418,560 416,700 422,850 Z" fill="#4A3428"/>
+        <g fill="none" stroke="#2F9E73" stroke-width="6" stroke-linecap="round">
+          <path d="M72,430 C58,500 82,548 62,622"/><path d="M368,430 C384,500 358,548 378,622"/>
+          <path d="M118,402 C108,462 128,505 112,570"/><path d="M324,402 C334,462 314,505 330,570"/>
+        </g>
+        <path d="M0,620 C90,584 170,616 255,598 C335,582 390,606 440,594 L440,850 L0,850 Z" fill="url(#forestGround)"/>
+        <path d="M150,850 C178,760 196,690 220,626 C244,690 264,760 292,850 Z" fill="#8B7355" opacity=".72"/>
+        <g>
+          <path d="M38,742 L66,742 L58,700 L46,700 Z" fill="#FFF1D6"/><path d="M18,706 C30,664 76,664 88,706 C66,694 40,694 18,706 Z" fill="#E85D75"/>
+          <circle cx="42" cy="688" r="6" fill="#FFF"/><circle cx="64" cy="696" r="4" fill="#FFF"/>
+          <path d="M356,758 L382,758 L375,720 L363,720 Z" fill="#FFF1D6"/><path d="M338,724 C348,688 390,688 400,724 C380,714 358,714 338,724 Z" fill="#8B5CF6"/>
+          <circle cx="362" cy="708" r="5" fill="#FFF"/><circle cx="382" cy="714" r="3.5" fill="#FFF"/>
+          <path d="M92,792 L112,792 L106,762 L98,762 Z" fill="#FFF1D6"/><path d="M78,766 C86,738 120,738 128,766 C112,758 94,758 78,766 Z" fill="#38BDF8"/>
+        </g>
+        <g class="magic-glow">
+          <polygon points="112,724 132,660 152,724 132,748" fill="#67E8F9" opacity=".9"/>
+          <polygon points="132,724 148,682 164,724 148,742" fill="#A5B4FC" opacity=".9"/>
+          <polygon points="292,744 314,674 336,744 314,770" fill="#C4B5FD" opacity=".92"/>
+          <polygon points="314,744 330,700 346,744 330,762" fill="#67E8F9" opacity=".9"/>
+        </g>
+        <g fill="#FFF6A5">
+          <circle cx="92" cy="520" r="5"/><circle cx="348" cy="512" r="5"/><circle cx="132" cy="592" r="4"/>
+          <circle cx="312" cy="596" r="4"/><circle cx="62" cy="626" r="4"/><circle cx="382" cy="630" r="4"/>
+        </g>
+        <g fill="#F9A8D4"><circle cx="82" cy="806" r="6"/><circle cx="352" cy="812" r="6"/><circle cx="126" cy="826" r="5"/><circle cx="318" cy="828" r="5"/></g>
+      </svg>
+    </div>
+
+    <!-- Neve Fofa -->
+    <div class="scene-layer scene-neve-fofa">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="snowGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCEEFF"/>
+          </linearGradient>
+        </defs>
+        <path d="M0,520 C80,470 155,516 235,492 C320,468 385,506 440,486 L440,850 L0,850 Z" fill="#EAF6FF"/>
+        <path d="M0,620 C95,578 180,620 268,600 C345,584 398,612 440,598 L440,850 L0,850 Z" fill="url(#snowGround)"/>
+        <g>
+          <rect x="48" y="610" width="16" height="76" rx="7" fill="#7C4A2D"/>
+          <polygon points="56,392 8,512 104,512" fill="#1F7A5C"/><polygon points="56,448 0,578 112,578" fill="#238763"/><polygon points="56,510 -8,650 120,650" fill="#2B9A6E"/>
+          <path d="M28,462 Q56,442 84,462 L72,478 Q56,468 40,478 Z" fill="#FFF"/><path d="M18,540 Q56,516 94,540 L80,558 Q56,544 32,558 Z" fill="#FFF"/><path d="M8,614 Q56,588 104,614 L88,634 Q56,616 24,634 Z" fill="#FFF"/>
+        </g>
+        <g>
+          <rect x="376" y="596" width="15" height="70" rx="7" fill="#7C4A2D"/>
+          <polygon points="384,398 340,508 428,508" fill="#1F7A5C"/><polygon points="384,452 332,574 436,574" fill="#238763"/><polygon points="384,512 326,642 442,642" fill="#2B9A6E"/>
+          <path d="M358,464 Q384,446 410,464 L398,478 Q384,468 370,478 Z" fill="#FFF"/><path d="M348,538 Q384,516 420,538 L406,554 Q384,542 362,554 Z" fill="#FFF"/><path d="M340,610 Q384,586 428,610 L412,628 Q384,612 356,628 Z" fill="#FFF"/>
+        </g>
+        <g>
+          <path d="M28,770 C28,706 70,676 112,676 C154,676 188,708 188,770 Z" fill="#F8FCFF" stroke="#B9D9F2" stroke-width="5"/>
+          <path d="M42,724 Q108,700 174,724 M58,690 Q108,672 158,690 M76,676 L76,770 M140,676 L140,770" fill="none" stroke="#B9D9F2" stroke-width="4"/>
+          <path d="M88,770 C88,736 128,736 128,770 Z" fill="#9CC8EA"/>
+        </g>
+        <g>
+          <circle cx="354" cy="756" r="48" fill="#FFF" stroke="#C7E2F5" stroke-width="4"/>
+          <circle cx="354" cy="684" r="34" fill="#FFF" stroke="#C7E2F5" stroke-width="4"/>
+          <circle cx="342" cy="676" r="4" fill="#243447"/><circle cx="366" cy="676" r="4" fill="#243447"/>
+          <polygon points="354,684 386,690 354,696" fill="#FF8C42"/>
+          <path d="M326,710 Q354,724 382,710 L378,730 Q354,742 330,730 Z" fill="#E85D75"/>
+          <rect x="366" y="724" width="17" height="48" rx="8" transform="rotate(-12 374 748)" fill="#E85D75"/>
+          <circle cx="354" cy="752" r="5" fill="#243447"/><circle cx="354" cy="776" r="5" fill="#243447"/>
+          <path d="M322,742 L282,716 M386,742 L420,714" stroke="#7C4A2D" stroke-width="7" stroke-linecap="round"/>
+        </g>
+        <g fill="#B9D9F2" opacity=".75">
+          <ellipse cx="176" cy="800" rx="13" ry="6" transform="rotate(-18 176 800)"/><ellipse cx="210" cy="822" rx="13" ry="6" transform="rotate(14 210 822)"/>
+          <ellipse cx="246" cy="800" rx="13" ry="6" transform="rotate(-18 246 800)"/>
+        </g>
+        <g fill="#FFF">
+          <circle class="snow-dot" cx="52" cy="356" r="5"/><circle class="snow-dot" cx="128" cy="318" r="4" style="animation-delay:-1.4s"/>
+          <circle class="snow-dot" cx="206" cy="368" r="5" style="animation-delay:-2.6s"/><circle class="snow-dot" cx="292" cy="326" r="4" style="animation-delay:-.8s"/>
+          <circle class="snow-dot" cx="382" cy="364" r="5" style="animation-delay:-3.4s"/><circle class="snow-dot" cx="88" cy="468" r="4" style="animation-delay:-4.2s"/>
+          <circle class="snow-dot" cx="338" cy="474" r="4" style="animation-delay:-2s"/><circle class="snow-dot" cx="238" cy="452" r="3.5" style="animation-delay:-5s"/>
+        </g>
+      </svg>
+    </div>
     <div class="ground-glow"></div>
     <div class="pet-shadow"></div>
-    <div class="flowers" id="decor-flowers"></div>
-    <div class="grass-blades" id="decor-grass"></div>
-    <div class="butterfly b1"></div>
-    <div class="butterfly b2"></div>
+    <div class="flowers campinho-only" id="decor-flowers"></div>
+    <div class="grass-blades campinho-only" id="decor-grass"></div>
+    <div class="butterfly b1 campinho-only"></div>
+    <div class="butterfly b2 campinho-only"></div>
     <div class="fireflies" id="decor-fireflies"></div>
     <div class="sparkle-field" id="decor-sparkles"></div>
     <div class="vignette"></div>
@@ -908,6 +1189,9 @@
       </button>
       <button type="button" class="feature-btn shop" onclick="openShopModal()" aria-label="Abrir lojinha de acessórios">
         <span aria-hidden="true">🛍️</span> Lojinha
+      </button>
+      <button type="button" class="feature-btn scenes" onclick="openScenesModal()" aria-label="Abrir cenários desbloqueáveis">
+        <span aria-hidden="true">🌄</span> Cenários
       </button>
     </div>
     <div class="stats-grid">
@@ -1068,6 +1352,26 @@
       <p class="feature-note">Complete as missões todos os dias para juntar até 100 moedas por dia.</p>
     </section>
   </div>
+
+  <!-- TELA 7: CENÁRIOS DESBLOQUEÁVEIS -->
+  <div id="screen-scenes" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="scenes-title">
+      <div class="feature-header">
+        <div>
+          <h2 id="scenes-title">🌄 Cenários</h2>
+          <p class="feature-subtitle">Desbloqueie lugares novos com as moedas das missões e troque quando quiser.</p>
+        </div>
+        <button type="button" class="feature-close" onclick="closeScenesModal()" aria-label="Fechar cenários">✕</button>
+      </div>
+      <div class="feature-balance">
+        <span>Seu saldo</span>
+        <span>🪙 <span id="scenes-balance">50</span> moedas</span>
+      </div>
+      <div class="scene-grid" id="scene-grid"></div>
+      <p class="scene-feedback" id="scenes-feedback" role="status" aria-live="polite"></p>
+      <p class="feature-note">O Campinho é gratuito. Depois de desbloquear, trocar de cenário não custa moedas.</p>
+    </section>
+  </div>
 </div>
 
 <script>
@@ -1112,6 +1416,38 @@
     { id: 'cachecol', nome: 'Cachecol quentinho', icon: '🧣', preco: 120, descricao: 'Aconchego para os dias fresquinhos.' },
     { id: 'medalha-corrida', nome: 'Medalha de corrida', icon: '🏅', preco: 150, descricao: 'Medalha de quem não desiste.' },
     { id: 'coroa', nome: 'Coroa real', icon: '👑', preco: 200, descricao: 'Para o bichinho mais majestoso.' }
+  ];
+
+  const SCENES = [
+    {
+      id: 'campinho', nome: 'Campinho', icon: '🌳', preco: 0,
+      descricao: 'O cantinho verde de sempre, com flores e borboletas.',
+      fraseUso: 'Voltamos pro Campinho, {nome}! Adoro esse cheirinho de grama 🌳'
+    },
+    {
+      id: 'praia', nome: 'Praia ao Pôr do Sol', icon: '🏖️', preco: 150,
+      descricao: 'Mar, areia quentinha, palmeiras e guarda-sol.',
+      fraseDesbloqueio: '{nome}, desbloqueamos a praia! Olha esse mar... vamos molhar as patinhas? 🏖️',
+      fraseUso: 'Praia de novo, {nome}! Sente essa brisa gostosa? 🌊'
+    },
+    {
+      id: 'parque-corrida', nome: 'Parque da Corrida', icon: '👟', preco: 200,
+      descricao: 'Pista, cones e arco de chegada para treinar juntinhos.',
+      fraseDesbloqueio: '{nome}, chegamos ao Parque da Corrida! Bora cruzar essa chegada juntinhos? 👟🏁',
+      fraseUso: 'Parque da Corrida, {nome}! Um passo de cada vez, sem desistir! 👟'
+    },
+    {
+      id: 'floresta-magica', nome: 'Floresta Mágica', icon: '🍄', preco: 300,
+      descricao: 'Cogumelos, cristais brilhantes e vagalumes.',
+      fraseDesbloqueio: '{nome}, a Floresta Mágica abriu pra gente! Olha os cristais brilhando! 🍄✨',
+      fraseUso: 'Voltamos à Floresta Mágica, {nome}! Tudo brilha por aqui ✨'
+    },
+    {
+      id: 'neve-fofa', nome: 'Neve Fofa', icon: '⛄', preco: 400,
+      descricao: 'Neve macia, pinheiros, iglu e um boneco de neve.',
+      fraseDesbloqueio: '{nome}, desbloqueamos a Neve Fofa! Brrr... mas é tão linda! ⛄❄️',
+      fraseUso: 'Neve Fofa, {nome}! Vou deixar pegadinhas na neve ❄️'
+    }
   ];
 
   // Motor de efeitos sonoros com Web Audio API (sem necessidade de arquivos externos)
@@ -1313,6 +1649,7 @@
   let actionSpeechActive = false;
   let economyColumnsAvailable = false;
   let ownerNameColumnAvailable = false;
+  let sceneColumnsAvailable = false;
   let lastKnownStage = null;
   let rewardToastTimer = null;
 
@@ -1366,15 +1703,54 @@
     { hour: 24.0, skyTop: '#070B19', skyMid: '#131C36', groundTop: '#162822', groundBot: '#0E1A16', starsOpacity: 1.00 }
   ];
 
+  function makeSceneSkyKeyframes(night, dawn, day, dusk) {
+    return [
+      { hour: 0.0, ...night }, { hour: 4.5, ...dawn }, { hour: 5.0, ...day },
+      { hour: 12.5, ...day }, { hour: 16.5, ...day }, { hour: 17.5, ...dusk },
+      { hour: 18.0, ...night }, { hour: 24.0, ...night }
+    ];
+  }
+
+  const SCENE_SKY_KEYFRAMES = {
+    campinho: SKY_KEYFRAMES,
+    praia: makeSceneSkyKeyframes(
+      { skyTop: '#101735', skyMid: '#2B2A55', groundTop: '#0B3B4F', groundBot: '#7A5A38', starsOpacity: 1 },
+      { skyTop: '#6D6BB5', skyMid: '#FFB38A', groundTop: '#16849B', groundBot: '#E9B978', starsOpacity: .25 },
+      { skyTop: '#4FB6E8', skyMid: '#FFE0B8', groundTop: '#1597B8', groundBot: '#F4C978', starsOpacity: 0 },
+      { skyTop: '#7C4DA0', skyMid: '#FF9E7A', groundTop: '#116B87', groundBot: '#D99A5B', starsOpacity: .3 }
+    ),
+    'parque-corrida': makeSceneSkyKeyframes(
+      { skyTop: '#0B132B', skyMid: '#1C2A4A', groundTop: '#173D2B', groundBot: '#102A1E', starsOpacity: 1 },
+      { skyTop: '#5B7FC0', skyMid: '#FFD3A6', groundTop: '#4E9A62', groundBot: '#35754A', starsOpacity: .2 },
+      { skyTop: '#5BB5F8', skyMid: '#E6F7FF', groundTop: '#7BD88F', groundBot: '#3E9A5C', starsOpacity: 0 },
+      { skyTop: '#C96F4A', skyMid: '#F7B267', groundTop: '#4E8A5C', groundBot: '#356B47', starsOpacity: .25 }
+    ),
+    'floresta-magica': makeSceneSkyKeyframes(
+      { skyTop: '#071A24', skyMid: '#123B35', groundTop: '#0E352B', groundBot: '#071F1A', starsOpacity: .7 },
+      { skyTop: '#2F6B63', skyMid: '#BFE8C9', groundTop: '#2F7D62', groundBot: '#1B5442', starsOpacity: .15 },
+      { skyTop: '#79C7B2', skyMid: '#D9F7E8', groundTop: '#2F7D62', groundBot: '#174C3B', starsOpacity: 0 },
+      { skyTop: '#315C6B', skyMid: '#E8A87C', groundTop: '#245C49', groundBot: '#143D30', starsOpacity: .35 }
+    ),
+    'neve-fofa': makeSceneSkyKeyframes(
+      { skyTop: '#101B38', skyMid: '#26365E', groundTop: '#BFD8EE', groundBot: '#8FB4D6', starsOpacity: 1 },
+      { skyTop: '#7D8FC4', skyMid: '#FFD9C9', groundTop: '#EFF7FF', groundBot: '#CBDEF2', starsOpacity: .2 },
+      { skyTop: '#8ECDF2', skyMid: '#EFF9FF', groundTop: '#FFFFFF', groundBot: '#DCEEFF', starsOpacity: 0 },
+      { skyTop: '#7D7BC0', skyMid: '#FFC4B8', groundTop: '#EAF2FF', groundBot: '#C9DDF2', starsOpacity: .3 }
+    )
+  };
+
   function updateSkyByTime(now = new Date()) {
     const h = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
-    let prev = SKY_KEYFRAMES[0];
-    let next = SKY_KEYFRAMES[SKY_KEYFRAMES.length - 1];
+    const appForScene = document.getElementById('app');
+    const sceneId = pet?.cenario_atual || appForScene?.dataset.scene || 'campinho';
+    const keyframes = SCENE_SKY_KEYFRAMES[sceneId] || SKY_KEYFRAMES;
+    let prev = keyframes[0];
+    let next = keyframes[keyframes.length - 1];
 
-    for (let i = 0; i < SKY_KEYFRAMES.length - 1; i++) {
-      if (h >= SKY_KEYFRAMES[i].hour && h <= SKY_KEYFRAMES[i + 1].hour) {
-        prev = SKY_KEYFRAMES[i];
-        next = SKY_KEYFRAMES[i + 1];
+    for (let i = 0; i < keyframes.length - 1; i++) {
+      if (h >= keyframes[i].hour && h <= keyframes[i + 1].hour) {
+        prev = keyframes[i];
+        next = keyframes[i + 1];
         break;
       }
     }
@@ -1848,6 +2224,132 @@
     };
   }
 
+  /* ============================================================
+     Cenários desbloqueáveis: validação, fallback local por
+     código e payload somente quando as colunas existem.
+     ============================================================ */
+  const SCENE_COLUMNS = ['cenarios_desbloqueados', 'cenario_atual'];
+
+  function hasSceneColumns(record) {
+    return !!record && SCENE_COLUMNS.every((column) =>
+      Object.prototype.hasOwnProperty.call(record, column));
+  }
+
+  function sanitizeUnlockedScenes(value) {
+    let parsed = value;
+    if (typeof parsed === 'string') {
+      try { parsed = JSON.parse(parsed); } catch (error) { parsed = []; }
+    }
+    const validIds = new Set(SCENES.map((scene) => scene.id));
+    const found = new Set(Array.isArray(parsed)
+      ? parsed.filter((id) => typeof id === 'string' && validIds.has(id))
+      : []);
+    found.add('campinho');
+    return SCENES.map((scene) => scene.id).filter((id) => found.has(id));
+  }
+
+  function sanitizeCurrentScene(value, unlockedScenes) {
+    const unlocked = sanitizeUnlockedScenes(unlockedScenes);
+    return unlocked.includes(value) ? value : 'campinho';
+  }
+
+  function normalizePetScenes(p) {
+    if (!p) return p;
+    p.cenarios_desbloqueados = sanitizeUnlockedScenes(p.cenarios_desbloqueados);
+    p.cenario_atual = sanitizeCurrentScene(p.cenario_atual, p.cenarios_desbloqueados);
+    return p;
+  }
+
+  function sceneStorageKey(code) {
+    return `tamagotchi_cenarios_${String(code || '').trim().toUpperCase()}`;
+  }
+
+  function readLocalScenes(code) {
+    if (!code) return null;
+    try {
+      const raw = localStorage.getItem(sceneStorageKey(code));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      const unlocked = sanitizeUnlockedScenes(parsed.cenarios_desbloqueados);
+      return {
+        cenarios_desbloqueados: unlocked,
+        cenario_atual: sanitizeCurrentScene(parsed.cenario_atual, unlocked),
+        pendente_sql: parsed.pendente_sql === true
+      };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function saveLocalScenes(p, pendenteSql) {
+    if (!p?.codigo_acesso) return;
+    normalizePetScenes(p);
+    try {
+      localStorage.setItem(sceneStorageKey(p.codigo_acesso), JSON.stringify({
+        cenarios_desbloqueados: [...p.cenarios_desbloqueados],
+        cenario_atual: p.cenario_atual,
+        pendente_sql: pendenteSql === true
+      }));
+    } catch (error) {
+      // O jogo continua funcionando mesmo se o navegador bloquear o storage.
+    }
+  }
+
+  function applyScenesFromRecord(record) {
+    sceneColumnsAvailable = hasSceneColumns(record);
+    if (!record) return record;
+    const local = readLocalScenes(record.codigo_acesso);
+
+    if (sceneColumnsAvailable) {
+      const databaseUnlocked = sanitizeUnlockedScenes(record.cenarios_desbloqueados);
+      const databaseCurrent = sanitizeCurrentScene(record.cenario_atual, databaseUnlocked);
+      if (local?.pendente_sql) {
+        // Desbloqueios feitos antes do SQL não se perdem: unem com o banco
+        // uma única vez e depois o banco volta a ser a fonte principal.
+        record.cenarios_desbloqueados = sanitizeUnlockedScenes([
+          ...databaseUnlocked,
+          ...local.cenarios_desbloqueados
+        ]);
+        record.cenario_atual = local.cenario_atual !== 'campinho'
+          ? sanitizeCurrentScene(local.cenario_atual, record.cenarios_desbloqueados)
+          : databaseCurrent;
+      } else {
+        record.cenarios_desbloqueados = databaseUnlocked;
+        record.cenario_atual = databaseCurrent;
+      }
+      normalizePetScenes(record);
+      saveLocalScenes(record, false);
+    } else if (local) {
+      record.cenarios_desbloqueados = local.cenarios_desbloqueados;
+      record.cenario_atual = local.cenario_atual;
+      normalizePetScenes(record);
+    } else {
+      record.cenarios_desbloqueados = ['campinho'];
+      record.cenario_atual = 'campinho';
+      saveLocalScenes(record, true);
+    }
+    return record;
+  }
+
+  function scenePayload(p = pet) {
+    if (!p || !sceneColumnsAvailable) return {};
+    normalizePetScenes(p);
+    return {
+      cenarios_desbloqueados: [...p.cenarios_desbloqueados],
+      cenario_atual: p.cenario_atual
+    };
+  }
+
+  function applySceneVisual() {
+    const app = document.getElementById('app');
+    if (!app) return;
+    if (pet) normalizePetScenes(pet);
+    const sceneId = pet?.cenario_atual || 'campinho';
+    if (app.dataset.scene !== sceneId) app.dataset.scene = sceneId;
+    updateSkyByTime();
+  }
+
   function showRewardToast(text) {
     const toast = document.getElementById('reward-toast');
     if (!toast) return;
@@ -1952,15 +2454,20 @@
     const badgeEl = document.getElementById('ui-missions-badge');
     const missionsBalance = document.getElementById('missions-balance');
     const shopBalance = document.getElementById('shop-balance');
+    const scenesBalance = document.getElementById('scenes-balance');
     if (coinEl) coinEl.textContent = String(coins);
     if (badgeEl) badgeEl.textContent = `${pet ? completedMissionsCount(pet) : 0}/${DAILY_MISSIONS.length}`;
     if (missionsBalance) missionsBalance.textContent = String(coins);
     if (shopBalance) shopBalance.textContent = String(coins);
+    if (scenesBalance) scenesBalance.textContent = String(coins);
+    if (pet) applySceneVisual();
 
     const missionsScreen = document.getElementById('screen-missions');
     const shopScreen = document.getElementById('screen-shop');
+    const scenesScreen = document.getElementById('screen-scenes');
     if (missionsScreen && !missionsScreen.classList.contains('hidden')) renderMissionsModal();
     if (shopScreen && !shopScreen.classList.contains('hidden')) renderShopModal();
+    if (scenesScreen && !scenesScreen.classList.contains('hidden')) renderScenesModal();
   }
 
   function registerMissionProgress(missionId, amount = 1) {
@@ -2013,6 +2520,7 @@
     if (!pet) return;
     const changedDay = ensureDailyMissions(pet);
     document.getElementById('screen-shop')?.classList.add('hidden');
+    document.getElementById('screen-scenes')?.classList.add('hidden');
     document.getElementById('screen-missions')?.classList.remove('hidden');
     renderEconomyUI();
     renderMissionsModal();
@@ -2027,6 +2535,7 @@
     if (!pet) return;
     normalizePetEconomy(pet);
     document.getElementById('screen-missions')?.classList.add('hidden');
+    document.getElementById('screen-scenes')?.classList.add('hidden');
     document.getElementById('screen-shop')?.classList.remove('hidden');
     renderEconomyUI();
     renderShopModal();
@@ -2069,6 +2578,172 @@
     renderEconomyUI();
     renderShopModal();
     updateUI();
+    syncPetToDB();
+  }
+
+  function scenePreviewSVG(sceneId) {
+    const previews = {
+      campinho: `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#BDEBFF"/><circle cx="148" cy="24" r="15" fill="#FFD93D"/>
+        <path d="M0,64 C35,44 70,58 105,48 C140,38 162,52 180,46 L180,100 L0,100 Z" fill="#57B96B"/>
+        <rect x="24" y="48" width="8" height="34" fill="#8A5A3B"/><circle cx="28" cy="38" r="24" fill="#3E9A5C"/>
+        <circle cx="132" cy="76" r="4" fill="#FF9EC4"/><circle cx="112" cy="84" r="4" fill="#FFF"/><circle cx="76" cy="80" r="4" fill="#FFD93D"/>
+      </svg>`,
+      praia: `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#FFD9B8"/><circle cx="142" cy="28" r="17" fill="#FF9E5E"/>
+        <path d="M0,48 C35,40 70,52 108,46 C140,41 162,48 180,44 L180,76 L0,76 Z" fill="#1597B8"/>
+        <path d="M0,72 C45,62 95,76 180,68 L180,100 L0,100 Z" fill="#F4C978"/>
+        <path d="M24,82 C28,58 34,42 44,30" fill="none" stroke="#8A5A3B" stroke-width="7" stroke-linecap="round"/>
+        <path d="M44,30 C28,16 10,16 0,26 M44,30 C52,12 70,8 84,16 M44,30 C62,20 78,24 88,36" fill="none" stroke="#1F9D68" stroke-width="7" stroke-linecap="round"/>
+        <path d="M112,76 C124,54 156,54 168,76 C154,66 142,72 140,60 C138,72 124,66 112,76 Z" fill="#FF7BAC"/>
+      </svg>`,
+      'parque-corrida': `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#BDEBFF"/><circle cx="24" cy="48" r="24" fill="#3E9A5C"/><circle cx="158" cy="48" r="25" fill="#35945A"/>
+        <path d="M0,62 L180,62 L180,100 L0,100 Z" fill="#57B96B"/>
+        <polygon points="48,100 132,100 112,62 68,62" fill="#C45336"/>
+        <path d="M72,100 L82,62 M94,100 L94,62 M116,100 L104,62" stroke="#FFF" stroke-width="3"/>
+        <rect x="38" y="24" width="104" height="20" rx="10" fill="#FFF7ED" stroke="#0E7490" stroke-width="4"/>
+        <text x="90" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="#0E7490">CHEGADA</text>
+        <polygon points="28,92 44,92 36,70" fill="#FF7A45"/><polygon points="138,92 154,92 146,70" fill="#FF7A45"/>
+      </svg>`,
+      'floresta-magica': `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#123B35"/><circle cx="22" cy="42" r="34" fill="#0F766E"/><circle cx="160" cy="42" r="36" fill="#14532D"/>
+        <path d="M0,74 C45,62 95,76 180,68 L180,100 L0,100 Z" fill="#174C3B"/>
+        <path d="M34,92 L48,92 L44,74 L38,74 Z" fill="#FFF1D6"/><path d="M22,76 C28,56 56,56 62,76 C48,68 36,68 22,76 Z" fill="#E85D75"/>
+        <polygon points="118,92 132,56 146,92 132,100" fill="#67E8F9"/><polygon points="142,94 154,68 166,94 154,100" fill="#C4B5FD"/>
+        <circle cx="82" cy="42" r="3.5" fill="#FFF6A5"/><circle cx="104" cy="62" r="3" fill="#FFF6A5"/><circle cx="66" cy="64" r="3" fill="#FFF6A5"/>
+      </svg>`,
+      'neve-fofa': `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#BFE3FF"/>
+        <path d="M0,68 C45,54 95,72 180,60 L180,100 L0,100 Z" fill="#FFF"/>
+        <polygon points="34,18 8,66 60,66" fill="#238763"/><polygon points="34,42 2,88 66,88" fill="#2B9A6E"/>
+        <path d="M14,52 Q34,40 54,52 L46,60 Q34,52 22,60 Z" fill="#FFF"/>
+        <circle cx="132" cy="82" r="17" fill="#FFF" stroke="#C7E2F5" stroke-width="3"/><circle cx="132" cy="58" r="12" fill="#FFF" stroke="#C7E2F5" stroke-width="3"/>
+        <polygon points="132,58 146,61 132,64" fill="#FF8C42"/><path d="M120,68 Q132,74 144,68 L142,76 Q132,80 122,76 Z" fill="#E85D75"/>
+        <circle cx="76" cy="28" r="3" fill="#FFF"/><circle cx="104" cy="42" r="2.5" fill="#FFF"/><circle cx="158" cy="24" r="3" fill="#FFF"/>
+      </svg>`
+    };
+    return previews[sceneId] || previews.campinho;
+  }
+
+  function renderScenesModal() {
+    const grid = document.getElementById('scene-grid');
+    if (!grid || !pet) return;
+    normalizePetEconomy(pet);
+    normalizePetScenes(pet);
+
+    grid.innerHTML = SCENES.map((scene) => {
+      const unlocked = pet.cenarios_desbloqueados.includes(scene.id);
+      const selected = pet.cenario_atual === scene.id;
+      const missing = Math.max(0, scene.preco - pet.moedas);
+      let status;
+      let buttonText;
+      let buttonClass = 'scene-action';
+      let disabled = '';
+
+      if (selected) {
+        status = '✅ Cenário em uso';
+        buttonText = 'Em uso';
+        buttonClass += ' selected';
+        disabled = 'disabled';
+      } else if (unlocked) {
+        status = '🔓 Desbloqueado';
+        buttonText = 'Usar';
+        buttonClass += ' owned';
+      } else if (missing > 0) {
+        status = `🔒 Bloqueado · faltam 🪙 ${missing}`;
+        buttonText = `Desbloquear · 🪙 ${scene.preco}`;
+      } else {
+        status = `🔒 Bloqueado · 🪙 ${scene.preco}`;
+        buttonText = `Desbloquear · 🪙 ${scene.preco}`;
+      }
+
+      return `
+        <article class="scene-card ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}">
+          <div class="scene-preview" aria-hidden="true">
+            ${scenePreviewSVG(scene.id)}
+            ${unlocked ? '' : '<span class="scene-lock">🔒</span>'}
+          </div>
+          <div class="scene-card-body">
+            <div class="scene-name">${scene.icon} ${scene.nome}</div>
+            <div class="scene-desc">${scene.descricao}</div>
+            <div class="scene-status">${status}</div>
+            <button type="button" class="${buttonClass}" ${disabled}
+              onclick="selectOrUnlockScene('${scene.id}')"
+              aria-label="${selected ? `${scene.nome} em uso` : unlocked ? `Usar ${scene.nome}` : `Desbloquear ${scene.nome} por ${scene.preco} moedas`}">
+              ${buttonText}
+            </button>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  function openScenesModal() {
+    if (!pet) return;
+    normalizePetEconomy(pet);
+    normalizePetScenes(pet);
+    document.getElementById('screen-missions')?.classList.add('hidden');
+    document.getElementById('screen-shop')?.classList.add('hidden');
+    document.getElementById('screen-scenes')?.classList.remove('hidden');
+    const feedback = document.getElementById('scenes-feedback');
+    if (feedback) feedback.textContent = '';
+    renderEconomyUI();
+    renderScenesModal();
+  }
+
+  function closeScenesModal() {
+    document.getElementById('screen-scenes')?.classList.add('hidden');
+  }
+
+  function selectOrUnlockScene(sceneId) {
+    if (!pet || pet.vivo === false) return;
+    normalizePetEconomy(pet);
+    normalizePetScenes(pet);
+    const scene = SCENES.find((candidate) => candidate.id === sceneId);
+    if (!scene) return;
+    const feedback = document.getElementById('scenes-feedback');
+    const unlocked = pet.cenarios_desbloqueados.includes(scene.id);
+
+    if (unlocked && pet.cenario_atual === scene.id) {
+      if (feedback) feedback.textContent = `${scene.icon} ${scene.nome} já está em uso.`;
+      return;
+    }
+
+    let phrase;
+    if (!unlocked) {
+      const missing = scene.preco - pet.moedas;
+      if (missing > 0) {
+        soundFX.lose();
+        const message = `🪙 Faltam ${missing} moedas para desbloquear ${scene.nome}.`;
+        if (feedback) feedback.textContent = message;
+        showRewardToast(message);
+        renderEconomyUI();
+        renderScenesModal();
+        return;
+      }
+      pet.moedas -= scene.preco;
+      pet.cenarios_desbloqueados = sanitizeUnlockedScenes([
+        ...pet.cenarios_desbloqueados,
+        scene.id
+      ]);
+      phrase = scene.fraseDesbloqueio || scene.fraseUso;
+      soundFX.win();
+      popCoinPill();
+    } else {
+      phrase = scene.fraseUso;
+      soundFX.pop();
+    }
+
+    pet.cenario_atual = scene.id;
+    normalizePetScenes(pet);
+    saveLocalScenes(pet, !sceneColumnsAvailable);
+    closeScenesModal();
+    updateUI();
+    spawnParticles(scene.icon, 6);
+    showRewardToast(unlocked
+      ? `${scene.icon} Cenário alterado para ${scene.nome}!`
+      : `${scene.icon} ${scene.nome} desbloqueado!`);
+    say(personalizePhrase(phrase), 4500);
     syncPetToDB();
   }
 
@@ -2181,6 +2856,7 @@
     lastWakeTimestamp = Date.now();
     autoSleepStartedAt = 0;
     normalizePetEconomy(pet);
+    normalizePetScenes(pet);
 
     await db
       .from('tamagotchi_pets')
@@ -2201,7 +2877,8 @@
         criado_em: pet.criado_em,
         ultima_atualizacao: pet.ultima_atualizacao,
         ...economyPayload(pet),
-        ...ownerNamePayload(pet)
+        ...ownerNamePayload(pet),
+        ...scenePayload(pet)
       })
       .eq('id', pet.id);
 
@@ -2760,6 +3437,7 @@
 
     economyColumnsAvailable = hasEconomyColumns(data);
     pet = applyOwnerNameFromRecord(data);
+    pet = applyScenesFromRecord(pet);
     pet = normalizePetEconomy(pet);
     pet = calculateTimeDecay(pet);
     applySleepSchedule(pet, new Date());
@@ -2843,7 +3521,8 @@
         motivo_morte: pet.motivo_morte,
         ultima_atualizacao: pet.ultima_atualizacao,
         ...economyPayload(pet),
-        ...ownerNamePayload(pet)
+        ...ownerNamePayload(pet),
+        ...scenePayload(pet)
       })
       .eq('id', pet.id);
   }
@@ -2899,36 +3578,45 @@
       acessorio_equipado: null,
       missoes_diarias: createDailyMissionsState(),
       missoes_data: getLocalDateKey(),
-      nome_dono: ownerNameValue || null
+      nome_dono: ownerNameValue || null,
+      cenarios_desbloqueados: ['campinho'],
+      cenario_atual: 'campinho'
     };
 
-    // Compatibilidade: tenta preservar economia e nome_dono de forma
-    // independente. Se algum SQL ainda não foi rodado, remove só o
-    // grupo de colunas ausente e tenta de novo, sem travar o nascimento.
-    const withoutOwnerName = { ...newPet };
-    delete withoutOwnerName.nome_dono;
-    const withoutEconomy = { ...newPet };
-    ECONOMY_COLUMNS.forEach((column) => delete withoutEconomy[column]);
-    const legacyPet = { ...withoutEconomy };
-    delete legacyPet.nome_dono;
-    const insertAttempts = [newPet, withoutOwnerName, withoutEconomy, legacyPet];
-
+    // Compatibilidade: economia, nome_dono e cenários são grupos
+    // independentes. Se algum SQL ainda não foi rodado, o erro do
+    // Supabase indica a coluna ausente; removemos só esse grupo e
+    // tentamos de novo, sem travar o nascimento nem perder os demais.
+    const optionalColumnGroups = [
+      SCENE_COLUMNS,
+      ['nome_dono'],
+      ECONOMY_COLUMNS
+    ];
+    let insertAttempt = { ...newPet };
     let data = null;
     let error = null;
-    let usedAttempt = null;
-    for (const attempt of insertAttempts) {
+    for (let attemptIndex = 0; attemptIndex < 5; attemptIndex++) {
       const result = await db
         .from('tamagotchi_pets')
-        .insert([attempt])
+        .insert([insertAttempt])
         .select()
         .single();
       if (!result.error && result.data) {
         data = result.data;
         error = null;
-        usedAttempt = attempt;
         break;
       }
       error = result.error;
+      const errorText = `${error?.message || ''} ${error?.details || ''} ${error?.hint || ''}`.toLowerCase();
+      let removedGroup = false;
+      optionalColumnGroups.forEach((columns) => {
+        if (columns.some((column) => errorText.includes(column) &&
+            Object.prototype.hasOwnProperty.call(insertAttempt, column))) {
+          columns.forEach((column) => delete insertAttempt[column]);
+          removedGroup = true;
+        }
+      });
+      if (!removedGroup) break;
     }
 
     if (error || !data) {
@@ -2950,7 +3638,9 @@
       };
     }
     saveLocalOwnerName(randomCode, ownerNameValue);
-    pet = normalizePetEconomy(data);
+    data.nome_dono = ownerNameValue || null;
+    pet = applyScenesFromRecord(data);
+    pet = normalizePetEconomy(pet);
     pet.nome_dono = ownerNameValue || null;
     lastWakeTimestamp = Date.now();
     autoSleepStartedAt = 0;
@@ -4119,6 +4809,7 @@
     updateSkyByTime();
     if (!pet) return;
     normalizePetEconomy(pet);
+    normalizePetScenes(pet);
     renderEconomyUI();
 
     if (pet.vivo === false) {
