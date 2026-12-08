@@ -63,116 +63,6 @@
                         radial-gradient(2px 2px at 180px 140px, #fff, rgba(0,0,0,0));
     }
 
-    .clouds-layer {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 62%;
-      pointer-events: none;
-      opacity: 0.85;
-      transition: opacity 1.2s ease;
-      z-index: 2;
-      overflow: hidden;
-    }
-
-    .cloud {
-      position: absolute;
-      background: rgba(255, 255, 255, 0.86);
-      border-radius: 999px;
-      box-shadow: 0 6px 16px rgba(255, 255, 255, 0.35);
-      filter: drop-shadow(0 4px 8px rgba(148, 163, 184, 0.16));
-      animation: driftCloud linear infinite;
-    }
-
-    .cloud::before,
-    .cloud::after {
-      content: '';
-      position: absolute;
-      background: rgba(255, 255, 255, 0.9);
-      border-radius: 50%;
-    }
-
-    .cloud-1 {
-      width: 84px;
-      height: 26px;
-      top: 16%;
-      left: -120px;
-      animation-duration: 58s;
-      animation-delay: -12s;
-    }
-
-    .cloud-1::before {
-      width: 38px;
-      height: 38px;
-      top: -17px;
-      left: 12px;
-    }
-
-    .cloud-1::after {
-      width: 28px;
-      height: 28px;
-      top: -11px;
-      left: 42px;
-    }
-
-    .cloud-2 {
-      width: 104px;
-      height: 30px;
-      top: 31%;
-      left: -140px;
-      transform: scale(0.85);
-      animation-duration: 74s;
-      animation-delay: -38s;
-    }
-
-    .cloud-2::before {
-      width: 44px;
-      height: 44px;
-      top: -20px;
-      left: 16px;
-    }
-
-    .cloud-2::after {
-      width: 34px;
-      height: 34px;
-      top: -14px;
-      left: 50px;
-    }
-
-    .cloud-3 {
-      width: 72px;
-      height: 22px;
-      top: 46%;
-      left: -110px;
-      transform: scale(0.72);
-      animation-duration: 66s;
-      animation-delay: -22s;
-    }
-
-    .cloud-3::before {
-      width: 32px;
-      height: 32px;
-      top: -14px;
-      left: 10px;
-    }
-
-    .cloud-3::after {
-      width: 24px;
-      height: 24px;
-      top: -10px;
-      left: 34px;
-    }
-
-    @keyframes driftCloud {
-      0% {
-        transform: translateX(-40px);
-      }
-      100% {
-        transform: translateX(580px);
-      }
-    }
-
     .top-bar {
       flex-shrink: 0;
       background: var(--card-bg);
@@ -211,33 +101,6 @@
       border-radius: 10px;
       background: #EBF8FF;
       color: #2B6CB0;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .sound-btn {
-      background: #EDF2F7;
-      color: #2D3748;
-      border: none;
-      width: 30px;
-      height: 28px;
-      border-radius: 11px;
-      font-size: 0.9rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.12s, background 0.15s;
-    }
-
-    .sound-btn:active {
-      transform: scale(0.9);
-      background: #E2E8F0;
     }
 
     .code-badge {
@@ -292,18 +155,17 @@
     }
 
     #pet-container {
-      width: 270px;
-      height: 270px;
+      width: 260px;
+      height: 260px;
       cursor: pointer;
       position: relative;
       transform-origin: center bottom;
       transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
       animation: breathe 3s ease-in-out infinite;
-      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.22));
     }
 
-    #pet-container.stage-bebe { transform: scale(0.56); }
-    #pet-container.stage-crianca { transform: scale(0.75); }
+    #pet-container.stage-bebe { transform: scale(0.54); }
+    #pet-container.stage-crianca { transform: scale(0.74); }
     #pet-container.stage-adolescente { transform: scale(0.90); }
     #pet-container.stage-adulto { transform: scale(1.04); }
     #pet-container.stage-idoso {
@@ -316,7 +178,7 @@
     }
 
     #pet-container:active {
-      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.25)) brightness(0.97);
+      filter: brightness(0.96);
     }
 
     @keyframes breathe {
@@ -644,17 +506,140 @@
     .jkp-btn span.txt {
       font-size: 0.75rem;
     }
+
+
+    /* ===== Renovação visual: mundo de pelúcia (somente apresentação) ===== */
+    :root {
+      --card-bg: rgba(255, 250, 255, .88);
+      --text-main: #59465f;
+    }
+
+    body { background: radial-gradient(circle at 50% 20%, #d8f6f3, #a7c8d9 72%, #8da8bf); }
+
+    #app {
+      isolation: isolate;
+      max-width: 1080px;
+      border-radius: 30px;
+      background-color: #b9e8f1;
+      box-shadow: 0 24px 70px rgba(42, 66, 90, .28);
+    }
+
+    #app::before {
+      content: '';
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+      left: -8%; right: -8%; bottom: -8%; height: 34%;
+      background:
+        radial-gradient(ellipse at 12% 100%, #8bd49b 0 34%, transparent 35%),
+        radial-gradient(ellipse at 78% 100%, #79c98e 0 38%, transparent 39%),
+        linear-gradient(180deg, transparent 0%, rgba(143, 216, 155, .82) 34%, #75c58b 100%);
+      border-radius: 50% 50% 0 0 / 24% 24% 0 0;
+      filter: drop-shadow(0 -8px 18px rgba(255,255,255,.16));
+    }
+
+    #app::after {
+      content: '☁️';
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+      top: 15%; left: 8%;
+      font-size: clamp(2.4rem, 7vw, 5rem);
+      opacity: .5;
+      filter: blur(.2px);
+      animation: cloudDrift 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes cloudDrift { from { transform: translateX(0); } to { transform: translateX(42px); } }
+
+    .stars { z-index: 1; }
+    .top-bar, .stage, .actions-bar { position: relative; z-index: 2; }
+
+    .top-bar, .actions-bar {
+      background: rgba(255, 250, 255, .86);
+      border: 1px solid rgba(255,255,255,.78);
+      box-shadow: 0 12px 30px rgba(74, 91, 112, .14), inset 0 1px 0 rgba(255,255,255,.9);
+      backdrop-filter: blur(14px);
+    }
+
+    .top-bar { border-radius: 26px; padding: 14px 18px; }
+    .pet-name { color: #59465f; letter-spacing: -.4px; }
+    .stage-pill { background: #fce7f3; color: #a34d7a; border-radius: 999px; padding: 5px 11px; }
+    .code-badge { background: #f0eafa; color: #75618a; border-radius: 999px; }
+
+    .stats-grid { gap: 10px 14px; }
+    .stat-item { color: #705d76; }
+    .progress-bg { height: 12px; background: #eee8f1; border: 2px solid rgba(255,255,255,.8); box-shadow: inset 0 2px 4px rgba(80,60,90,.08); }
+    .progress-fill { box-shadow: inset 0 2px 3px rgba(255,255,255,.35); }
+
+    .stage { overflow: visible; }
+    #pet-container {
+      width: min( min(72vw, 360px), 42vh );
+      height: min( min(72vw, 360px), 42vh );
+      filter: drop-shadow(0 18px 16px rgba(66, 78, 103, .16));
+      animation: plushFloat 3.6s ease-in-out infinite;
+    }
+    #pet-container.stage-bebe { transform: scale(.78); }
+    #pet-container.stage-crianca { transform: scale(.86); }
+    #pet-container.stage-adolescente { transform: scale(.94); }
+    #pet-container.stage-adulto, #pet-container.stage-idoso { transform: scale(1); }
+    @keyframes plushFloat { 0%,100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+
+    .speech-bubble {
+      color: #66516c;
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 22px;
+      padding: 10px 18px;
+      box-shadow: 0 9px 22px rgba(70, 67, 95, .13);
+    }
+    .speech-bubble::after { border-color: rgba(255,255,255,.94) transparent transparent; }
+
+    .actions-bar { border-radius: 26px; padding: 10px; gap: 7px; }
+    .action-btn {
+      background: linear-gradient(180deg, #fff 0%, #fff5fb 100%);
+      border: 1px solid #f1dce9;
+      border-radius: 18px;
+      box-shadow: 0 4px 9px rgba(112, 78, 112, .07), inset 0 1px 0 #fff;
+      padding: 9px 2px;
+    }
+    .action-btn:active { background: #fce7f3; transform: translateY(2px) scale(.97); }
+    .action-btn span.icon { font-size: 1.45rem; filter: drop-shadow(0 2px 2px rgba(0,0,0,.08)); }
+    .action-btn span.label { color: #765c78; font-size: .66rem; }
+
+    .overlay { background: rgba(63, 55, 84, .78); backdrop-filter: blur(14px); }
+    .overlay h2 { text-shadow: 0 3px 12px rgba(30,20,45,.2); }
+    input.cute-input { border: 2px solid #f4d9e9; box-shadow: 0 8px 20px rgba(30,20,45,.12); }
+    button.primary-btn { background: linear-gradient(180deg, #83d8b1, #52b98e); box-shadow: 0 6px 0 #398f6c; }
+
+    @media (min-width: 700px) {
+      #app { padding: 22px 28px calc(22px + env(safe-area-inset-bottom)); }
+      .top-bar { width: min(100%, 820px); align-self: center; }
+      .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .stage { width: 100%; }
+      #pet-container { width: min(38vh, 410px); height: min(38vh, 410px); }
+      .actions-bar { width: min(100%, 820px); align-self: center; gap: 12px; padding: 12px; }
+      .action-btn { min-height: 76px; justify-content: center; }
+      .action-btn span.icon { font-size: 1.7rem; }
+      .action-btn span.label { font-size: .78rem; }
+    }
+
+    @media (max-width: 380px) {
+      #app { padding: 9px 9px calc(9px + env(safe-area-inset-bottom)); }
+      .top-bar { padding: 10px 12px; }
+      .pet-name { font-size: 1.15rem; }
+      .actions-bar { gap: 2px; padding: 6px; }
+      .action-btn { border-radius: 14px; padding: 7px 0; }
+      .action-btn span.icon { font-size: 1.18rem; }
+      .action-btn span.label { font-size: .55rem; }
+    }
+
   </style>
 </head>
 <body>
 
 <div id="app">
   <div class="stars" id="sky-stars"></div>
-  <div class="clouds-layer" id="sky-clouds" aria-hidden="true">
-    <div class="cloud cloud-1"></div>
-    <div class="cloud cloud-2"></div>
-    <div class="cloud cloud-3"></div>
-  </div>
 
   <div class="top-bar">
     <div class="pet-header">
@@ -662,10 +647,7 @@
         <h1 class="pet-name" id="ui-name">Carregando...</h1>
         <span class="stage-pill" id="ui-stage">Bebê 🌱</span>
       </div>
-      <div class="header-actions">
-        <button class="sound-btn" id="btn-sound" onclick="toggleSoundMute()" title="Ativar ou silenciar sons" aria-label="Ativar ou silenciar sons">🔊</button>
-        <div class="code-badge" id="ui-code" onclick="openSwitchModal()" title="Clique para trocar ou salvar código">---</div>
-      </div>
+      <div class="code-badge" id="ui-code" onclick="openSwitchModal()" title="Clique para trocar ou salvar código">---</div>
     </div>
     <div class="stats-grid">
       <div class="stat-item">
@@ -798,194 +780,6 @@
     morningWakeHour: 7
   };
 
-  // Motor de efeitos sonoros com Web Audio API (sem necessidade de arquivos externos)
-  const soundFX = (() => {
-    let ctx = null;
-    let muted = localStorage.getItem('tamagotchi_muted') === '1';
-
-    function getCtx() {
-      if (muted) return null;
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return null;
-      if (!ctx) ctx = new AudioContextClass();
-      if (ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
-      }
-      return ctx;
-    }
-
-    function playTone({ freq = 440, endFreq = null, duration = 0.14, type = 'sine', gain = 0.12, delay = 0 }) {
-      const audioCtx = getCtx();
-      if (!audioCtx) return;
-
-      const start = audioCtx.currentTime + delay;
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, start);
-      if (endFreq !== null) {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), start + duration);
-      }
-
-      g.gain.setValueAtTime(0.0001, start);
-      g.gain.linearRampToValueAtTime(gain, start + Math.min(0.02, duration * 0.25));
-      g.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-
-      osc.connect(g);
-      g.connect(audioCtx.destination);
-
-      osc.start(start);
-      osc.stop(start + duration + 0.02);
-    }
-
-    function playNoiseBurst({ duration = 0.08, gain = 0.08, filterFreq = 1800, filterType = 'bandpass', delay = 0 }) {
-      const audioCtx = getCtx();
-      if (!audioCtx) return;
-
-      const start = audioCtx.currentTime + delay;
-      const length = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
-      const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < length; i++) {
-        data[i] = Math.random() * 2 - 1;
-      }
-
-      const src = audioCtx.createBufferSource();
-      src.buffer = buffer;
-
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = filterType;
-      filter.frequency.setValueAtTime(filterFreq, start);
-
-      const g = audioCtx.createGain();
-      g.gain.setValueAtTime(0.0001, start);
-      g.gain.linearRampToValueAtTime(gain, start + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-
-      src.connect(filter);
-      filter.connect(g);
-      g.connect(audioCtx.destination);
-
-      src.start(start);
-      src.stop(start + duration + 0.02);
-    }
-
-    return {
-      isMuted() {
-        return muted;
-      },
-      setMuted(value) {
-        muted = Boolean(value);
-        localStorage.setItem('tamagotchi_muted', muted ? '1' : '0');
-        if (!muted) {
-          getCtx();
-          playTone({ freq: 660, endFreq: 880, duration: 0.09, type: 'triangle', gain: 0.09 });
-        }
-      },
-      unlock() {
-        if (!muted) getCtx();
-      },
-      eggTap(cracked = false) {
-        playTone({ freq: cracked ? 320 : 250, endFreq: cracked ? 520 : 340, duration: 0.09, type: 'triangle', gain: 0.13 });
-        if (cracked) {
-          playNoiseBurst({ duration: 0.06, gain: 0.08, filterFreq: 2400, delay: 0.02 });
-        }
-      },
-      hatch() {
-        [523.25, 659.25, 783.99, 1046.5].forEach((note, i) => {
-          playTone({ freq: note, duration: 0.16, type: 'triangle', gain: 0.13, delay: i * 0.09 });
-        });
-      },
-      tickle(sleeping = false) {
-        if (sleeping) {
-          playNoiseBurst({ duration: 0.22, gain: 0.05, filterFreq: 2800, filterType: 'bandpass' });
-          return;
-        }
-        playTone({ freq: 580, endFreq: 860, duration: 0.09, type: 'sine', gain: 0.11, delay: 0 });
-        playTone({ freq: 720, endFreq: 1020, duration: 0.11, type: 'sine', gain: 0.11, delay: 0.09 });
-      },
-      eat() {
-        [420, 520, 460].forEach((f, i) => {
-          playTone({ freq: f, endFreq: f * 1.15, duration: 0.09, type: 'sine', gain: 0.12, delay: i * 0.1 });
-        });
-      },
-      brushTeeth() {
-        for (let i = 0; i < 4; i++) {
-          playNoiseBurst({
-            duration: 0.07,
-            gain: 0.09,
-            filterFreq: i % 2 === 0 ? 2200 : 2700,
-            filterType: 'bandpass',
-            delay: i * 0.09
-          });
-        }
-        playTone({ freq: 880, endFreq: 1174.66, duration: 0.16, type: 'sine', gain: 0.1, delay: 0.36 });
-      },
-      bath() {
-        for (let i = 0; i < 5; i++) {
-          const base = 360 + i * 95;
-          playTone({ freq: base, endFreq: base * 1.35, duration: 0.08, type: 'sine', gain: 0.09, delay: i * 0.07 });
-        }
-      },
-      haircut() {
-        playNoiseBurst({ duration: 0.05, gain: 0.11, filterFreq: 3400, filterType: 'highpass', delay: 0 });
-        playNoiseBurst({ duration: 0.05, gain: 0.11, filterFreq: 3800, filterType: 'highpass', delay: 0.11 });
-        playTone({ freq: 660, endFreq: 880, duration: 0.1, type: 'triangle', gain: 0.09, delay: 0.2 });
-      },
-      sleep(goingToSleep) {
-        if (goingToSleep) {
-          [587.33, 523.25, 440, 392].forEach((note, i) => {
-            playTone({ freq: note, duration: 0.2, type: 'sine', gain: 0.09, delay: i * 0.14 });
-          });
-        } else {
-          [440, 554.37, 659.25, 880].forEach((note, i) => {
-            playTone({ freq: note, duration: 0.14, type: 'triangle', gain: 0.11, delay: i * 0.08 });
-          });
-        }
-      },
-      heal() {
-        [523.25, 659.25, 783.99, 1046.5].forEach((note, i) => {
-          playTone({ freq: note, duration: 0.14, type: 'sine', gain: 0.11, delay: i * 0.07 });
-        });
-      },
-      pop() {
-        playTone({ freq: 300, endFreq: 760, duration: 0.08, type: 'sine', gain: 0.13 });
-      },
-      starCatch() {
-        playTone({ freq: 987.77, endFreq: 1318.51, duration: 0.11, type: 'triangle', gain: 0.11 });
-      },
-      gameMove() {
-        playTone({ freq: 480, endFreq: 560, duration: 0.07, type: 'triangle', gain: 0.1 });
-      },
-      win() {
-        [587.33, 783.99, 987.77, 1174.66].forEach((note, i) => {
-          playTone({ freq: note, duration: 0.15, type: 'triangle', gain: 0.12, delay: i * 0.08 });
-        });
-      },
-      lose() {
-        [392, 349.23, 311.13].forEach((note, i) => {
-          playTone({ freq: note, duration: 0.16, type: 'sine', gain: 0.1, delay: i * 0.11 });
-        });
-      }
-    };
-  })();
-
-  function updateSoundButtonUI() {
-    const btn = document.getElementById('btn-sound');
-    if (!btn) return;
-    const muted = soundFX.isMuted();
-    btn.innerText = muted ? '🔇' : '🔊';
-    btn.title = muted ? 'Som desligado (clique para ativar)' : 'Som ligado (clique para silenciar)';
-  }
-
-  function toggleSoundMute() {
-    soundFX.setMuted(!soundFX.isMuted());
-    updateSoundButtonUI();
-  }
-
-  document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
-
   let pet = null;
   let generatedDNA = null;
   let eggTaps = 0;
@@ -1064,13 +858,8 @@
 
     const appEl = document.getElementById('app');
     const starsEl = document.getElementById('sky-stars');
-    const cloudsEl = document.getElementById('sky-clouds');
     if (appEl) appEl.style.background = blended.gradient;
     if (starsEl) starsEl.style.opacity = blended.starsOpacity.toFixed(2);
-    if (cloudsEl) {
-      const cloudsOpacity = Math.max(0, Math.min(0.88, (1 - blended.starsOpacity * 1.35) * 0.88));
-      cloudsEl.style.opacity = cloudsOpacity.toFixed(2);
-    }
   }
 
   function say(text, durationMs = 0) {
@@ -1131,7 +920,7 @@
   function getEffectiveHairLength(p, dna) {
     const base = dna?.hairLength ?? 10;
     const growth = p?.crescimento_pelo ?? 0;
-    const extra = Math.round((growth / 100) * 20);
+    const extra = Math.round((growth / 100) * 22);
     return base + extra;
   }
 
@@ -1173,6 +962,7 @@
       doente: !isOldAge,
       estagio: isOldAge ? 'idoso' : (pet.estagio || 'bebe'),
       hairLength: getEffectiveHairLength(pet, pet.dna),
+      hairGrowth: pet.crescimento_pelo || 0,
       mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: isOldAge ? 0 : 2, hairLevel: 0 }
     });
     document.getElementById('screen-death').classList.remove('hidden');
@@ -1181,7 +971,6 @@
 
   async function reviveSamePet() {
     if (!pet) return;
-    soundFX.hatch();
     pet.vivo = true;
     pet.estagio = 'bebe';
     pet.motivo_morte = null;
@@ -1260,17 +1049,18 @@
 
   function generateRandomDNA() {
     const colors = [
-      { body: '#FF9EC4', belly: '#FFD6E6', fur: '#F472A8', light: '#FFC2D9', shadow: '#C94A7C', paw: '#FF85B3' },
-      { body: '#FF8C3B', belly: '#FFB870', fur: '#E06514', light: '#FFAD6B', shadow: '#A84305', paw: '#E86F1E' },
-      { body: '#36C5C8', belly: '#F6B8D0', fur: '#1D9CA0', light: '#6FE3E6', shadow: '#126E72', paw: '#2AB0B3' },
-      { body: '#B59CFF', belly: '#E7DCFF', fur: '#8E6FF7', light: '#D2C2FF', shadow: '#6243C9', paw: '#9F84FC' },
-      { body: '#5CC8FF', belly: '#C2EBFF', fur: '#2EA8EB', light: '#8FDBFF', shadow: '#1976B5', paw: '#43B8F5' },
-      { body: '#63D492', belly: '#C7F5DA', fur: '#37B06A', light: '#93E8B6', shadow: '#1E7D46', paw: '#4AC27D' }
+      { body: '#FF6B6B', belly: '#FFE66D', fur: '#EE5253' },
+      { body: '#4ECDC4', belly: '#F7FFF7', fur: '#1DD1A1' },
+      { body: '#A29BFE', belly: '#FFEAA7', fur: '#6C5CE7' },
+      { body: '#FF9FF3', belly: '#FFF200', fur: '#F368E0' },
+      { body: '#FFA502', belly: '#FFF200', fur: '#E67E22' },
+      { body: '#7BED9F', belly: '#ECCC68', fur: '#2ED573' },
+      { body: '#54A0FF', belly: '#C8D6E5', fur: '#2E86DE' }
     ];
-    const shapes = ['round', 'pear', 'plush'];
-    const eyesCount = [2, 2, 2, 1];
-    const mouths = ['happy', 'smile', 'cute'];
-    const accessories = ['ears', 'horns', 'tuft'];
+    const shapes = ['round', 'pear', 'bean', 'square'];
+    const eyesCount = [1, 2, 2, 3];
+    const mouths = ['toothy', 'derp', 'smile', 'vampire'];
+    const accessories = ['antennas', 'horns', 'tuft', 'ears'];
     const babyItems = ['pacifier', 'bib', 'baby_hat'];
     const kidItems = ['cap', 'bow', 'none'];
     const teenItems = ['headset', 'mohawk', 'none'];
@@ -1285,302 +1075,113 @@
       babyItem: babyItems[Math.floor(Math.random() * babyItems.length)],
       kidItem: kidItems[Math.floor(Math.random() * kidItems.length)],
       teenItem: teenItems[Math.floor(Math.random() * teenItems.length)],
-      hairLength: 12 + Math.floor(Math.random() * 6)
+      hairLength: 9 + Math.floor(Math.random() * 6)
     };
   }
 
   function renderPetSVG(dna, state = { dormindo: false, doente: false, estagio: 'bebe', hairLength: null, mood: {} }) {
-    const { palette, shape, eyes, mouth, accessory } = dna;
-    const babyItem = dna.babyItem || 'pacifier';
-    const kidItem = dna.kidItem || 'cap';
-    const teenItem = dna.teenItem || 'headset';
-    const hairLength = state.hairLength ?? dna.hairLength;
-    const mood = state.mood || { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 };
+    // Renderer exclusivamente visual. Usa o DNA e o crescimento de pelo já existentes.
+    const palette = dna.palette || { body: '#F2B6A0', belly: '#FFF0DD', fur: '#D98F78' };
+    const accessory = dna.accessory || 'ears';
+    const mood = state.mood || {};
     const stage = state.estagio || 'bebe';
+    const isBaby = stage === 'bebe', isKid = stage === 'crianca';
+    const isTeen = stage === 'adolescente', isElder = stage === 'idoso';
+    const growth = Math.max(0, Math.min(100, Number(state.hairGrowth ?? 0)));
+    const ageScale = isBaby ? .88 : isKid ? .95 : isTeen ? 1.03 : isElder ? 1.08 : 1;
+    const furBase = Number(dna.hairLength || 12);
+    const furAmount = Math.max(0, Math.min(1, (furBase * .035) + (growth / 145)));
+    const puff = 4 + furAmount * 9;
+    const bodyColor = state.doente || mood.sickLevel >= 2 ? '#A8B98B' : mood.sickLevel === 1 ? '#C7C995' : palette.body;
+    const furColor = isElder ? '#B8B4B0' : (state.doente || mood.sickLevel >= 2 ? '#879D72' : (palette.fur || palette.body));
+    const bellyColor = palette.belly || '#FFF0DD';
+    const dark = '#493D4B';
+    const species = accessory === 'ears' ? 'bunny' : accessory === 'tuft' ? 'puppy' : accessory === 'antennas' ? 'alien' : 'monster';
+    const headY = isBaby ? 119 : isKid ? 115 : isTeen ? 110 : 112;
+    const headRx = (isBaby ? 70 : isKid ? 67 : 64) * ageScale;
+    const headRy = (isBaby ? 65 : isKid ? 63 : 61) * ageScale;
+    const eyeY = headY - 3 + ((mood.tiredLevel || 0) ? 4 : 0);
+    const eyesClosed = !!state.dormindo;
+    const hungry = (mood.hungerLevel || 0) >= 2;
+    const sad = (mood.sickLevel || 0) > 0 || hungry || (mood.dirtLevel || 0) >= 3;
 
-    const isBaby = stage === 'bebe';
-    const isKid = stage === 'crianca';
-    const isTeen = stage === 'adolescente';
-    const isElder = stage === 'idoso';
-
-    const isCryingSad = !state.dormindo && (mood.sickLevel === 2 || state.doente || (mood.hungerLevel === 3 && mood.dirtLevel >= 2));
-    const isGrumpy = !state.dormindo && !isCryingSad && (mood.hungerLevel >= 2 || mood.dirtLevel >= 2 || mood.tiredLevel >= 2);
-
-    let baseColor = palette.body;
-    let furDark = palette.fur;
-    let furLight = palette.light || palette.body;
-    let furShadow = palette.shadow || palette.fur;
-    let bellyColor = palette.belly;
-
-    if (isElder) {
-      baseColor = '#D8DEE9';
-      furDark = '#A0AEC0';
-      furLight = '#EDF2F7';
-      furShadow = '#718096';
-      bellyColor = '#F7FAFC';
-    } else if (mood.sickLevel === 2 || state.doente) {
-      baseColor = '#8CE08A';
-      furDark = '#5CB85C';
-      furLight = '#BAF2B8';
-      furShadow = '#3B873B';
-      bellyColor = '#E2FBE1';
-    }
-
-    const uid = `pet_${Math.floor(Math.random() * 1000000)}`;
-    const cx = 100;
-    const cy = 114;
-    const rx = shape === 'pear' ? 66 : 64;
-    const ry = shape === 'pear' ? 72 : 64;
-
-    function buildFurRing(radiusX, radiusY, spikesCount, spikeLen, angleOffset, fill, stroke = 'none', strokeW = 0) {
-      let pts = [];
-      for (let i = 0; i < spikesCount * 2; i++) {
-        const theta = (i / (spikesCount * 2)) * Math.PI * 2 + angleOffset;
-        const isTip = i % 2 === 0;
-        const jitter = isTip ? spikeLen * (0.82 + 0.28 * Math.sin(i * 3.7)) : -spikeLen * 0.22;
-        const px = cx + Math.cos(theta) * (radiusX + jitter);
-        const py = cy + Math.sin(theta) * (radiusY + jitter);
-        pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+    // Pequenas mechas arredondadas sobrepostas: criam volume sem a borda serrilhada.
+    function softFur(cx, cy, rx, ry, count, baseR, phase = 0) {
+      let out = '';
+      for (let i = 0; i < count; i++) {
+        const a = phase + (Math.PI * 2 * i / count);
+        const x = cx + Math.cos(a) * rx;
+        const y = cy + Math.sin(a) * ry;
+        const r = baseR * (.82 + ((i * 13) % 5) * .07);
+        out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${furColor}"/>`;
       }
-      return `<polygon points="${pts.join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" stroke-linejoin="round"/>`;
+      return out;
     }
+    const headLocks = softFur(150, headY, headRx - 5, headRy - 4, 26, puff, -Math.PI / 2);
+    const bodyLocks = softFur(150, 201, 48, 39, 20, puff * .78, -Math.PI / 2);
 
-    const outerSpikeLen = hairLength + (mood.hairLevel === 2 ? 7 : mood.hairLevel === 1 ? 3 : 0);
-    const outerFur = buildFurRing(rx + 2, ry + 2, 46, outerSpikeLen, 0.04, furDark, furShadow, 1.2);
-    const midFur = buildFurRing(rx - 4, ry - 4, 42, Math.max(7, outerSpikeLen * 0.72), 0.11, baseColor);
-    const topFurHighlight = buildFurRing(rx - 10, ry - 12, 34, Math.max(5, outerSpikeLen * 0.45), 0.2, furLight);
-
-    const earColor = isElder ? '#CBD5E0' : (palette.paw || furDark);
-    const earInner = isElder ? '#EDF2F7' : '#FFC6DC';
-
-    let earsOrHornsSVG = '';
-    if (accessory === 'horns' && !isBaby) {
-      earsOrHornsSVG = `
-        <path d="M58,54 C46,32 54,20 66,28 C72,33 72,46 68,54 Z" fill="#FBB6CE" stroke="#D53F8C" stroke-width="2"/>
-        <path d="M142,54 C154,32 146,20 134,28 C128,33 128,46 132,54 Z" fill="#FBB6CE" stroke="#D53F8C" stroke-width="2"/>
-      `;
-    } else if (accessory === 'tuft') {
-      earsOrHornsSVG = `
-        <path d="M92,42 C86,18 98,12 102,28 C106,12 118,18 110,42 Z" fill="${furLight}" stroke="${furDark}" stroke-width="2"/>
-      `;
+    let ears = '';
+    if (species === 'bunny') {
+      ears = `<g><path d="M105 83 Q78 13 99 13 Q122 17 129 87Z" fill="${furColor}"/><path d="M108 75 Q91 27 101 27 Q114 31 120 76Z" fill="#F3A9B8"/><path d="M174 84 Q177 13 197 15 Q216 23 190 88Z" fill="${furColor}"/><path d="M182 75 Q187 29 196 29 Q204 35 188 77Z" fill="#F3A9B8"/></g>`;
+    } else if (species === 'puppy') {
+      ears = `<g><path d="M105 80 Q70 51 78 89 Q84 126 117 119Z" fill="${furColor}"/><path d="M195 80 Q230 51 222 89 Q216 126 183 119Z" fill="${furColor}"/><path d="M96 86 Q83 77 91 103 Q98 113 108 111Z" fill="#EAA6B5"/><path d="M204 86 Q217 77 209 103 Q202 113 192 111Z" fill="#EAA6B5"/></g>`;
+    } else if (species === 'monster') {
+      ears = `<path d="M105 83 Q77 60 88 35 Q111 43 126 79Z M195 79 Q210 43 233 35 Q244 60 215 83Z" fill="${furColor}"/>`;
     } else {
-      earsOrHornsSVG = `
-        <ellipse cx="56" cy="54" rx="11" ry="15" transform="rotate(-24 56 54)" fill="${earColor}" stroke="${furShadow}" stroke-width="1.8"/>
-        <ellipse cx="56" cy="55" rx="6" ry="9" transform="rotate(-24 56 55)" fill="${earInner}"/>
-        <ellipse cx="144" cy="54" rx="11" ry="15" transform="rotate(24 144 54)" fill="${earColor}" stroke="${furShadow}" stroke-width="1.8"/>
-        <ellipse cx="144" cy="55" rx="6" ry="9" transform="rotate(24 144 55)" fill="${earInner}"/>
-      `;
+      ears = `<path d="M105 82 Q83 53 96 37 Q117 47 128 78Z M172 78 Q183 47 204 37 Q217 53 195 82Z" fill="${furColor}"/>`;
     }
+    const horns = accessory === 'horns'
+      ? `<path d="M111 69 Q91 35 108 27 Q129 42 130 72Z M170 72 Q171 42 192 27 Q209 35 189 69Z" fill="#F5D276" stroke="#D5A94E" stroke-width="2"/>`
+      : accessory === 'antennas'
+        ? `<path d="M132 61 Q119 23 105 23 M168 61 Q181 23 195 23" fill="none" stroke="${furColor}" stroke-width="8" stroke-linecap="round"/><circle cx="104" cy="21" r="10" fill="#F6D477"/><circle cx="196" cy="21" r="10" fill="#F6D477"/>` : '';
 
-    const pawsSVG = `
-      <g>
-        <ellipse cx="72" cy="184" rx="15" ry="10" fill="${furLight}" stroke="${furShadow}" stroke-width="2"/>
-        <circle cx="65" cy="185" r="3.2" fill="${earInner}"/>
-        <circle cx="72" cy="187" r="3.2" fill="${earInner}"/>
-        <circle cx="79" cy="185" r="3.2" fill="${earInner}"/>
+    const tail = species === 'bunny'
+      ? `<g><circle cx="220" cy="211" r="22" fill="${furColor}"/><circle cx="212" cy="204" r="9" fill="#FFF0E7"/><circle cx="226" cy="205" r="9" fill="#FFF0E7"/><circle cx="219" cy="217" r="9" fill="#FFF0E7"/></g>`
+      : `<path d="M190 207 Q248 224 248 181 Q249 151 225 151 Q239 179 205 185Z" fill="${furColor}" stroke="${furColor}" stroke-width="8" stroke-linecap="round"/>`;
+
+    const body = `<path d="M105 167 Q112 151 150 151 Q190 151 197 174 Q209 208 193 243 Q181 264 151 264 Q119 264 106 242 Q91 208 105 167Z" fill="${bodyColor}"/>`;
+    const legs = `<ellipse cx="119" cy="239" rx="29" ry="24" fill="${bodyColor}"/><ellipse cx="181" cy="239" rx="29" ry="24" fill="${bodyColor}"/><path d="M111 184 Q96 218 108 246 Q119 257 136 247 L143 190Z M157 190 L165 247 Q181 257 192 246 Q204 218 189 184Z" fill="${bodyColor}"/>`;
+    const belly = `<ellipse cx="151" cy="207" rx="31" ry="43" fill="${bellyColor}" opacity=".96"/>`;
+    const headShape = `<path d="M150 ${headY-headRy} C188 ${headY-headRy-2} ${150+headRx+7} ${headY-34} ${150+headRx} ${headY+4} C${150+headRx-3} ${headY+45} 183 ${headY+headRy} 150 ${headY+headRy} C117 ${headY+headRy} ${150-headRx+3} ${headY+45} ${150-headRx} ${headY+4} C${150-headRx-7} ${headY-34} 112 ${headY-headRy-2} 150 ${headY-headRy}Z" fill="${bodyColor}"/>`;
+    const muzzle = species === 'monster'
+      ? `<ellipse cx="150" cy="${headY+39}" rx="34" ry="25" fill="${bellyColor}"/><ellipse cx="150" cy="${headY+49}" rx="21" ry="14" fill="#FFF4E8"/>`
+      : `<ellipse cx="150" cy="${headY+40}" rx="38" ry="25" fill="${bellyColor}"/>`;
+
+    const eyeR = isBaby ? 12 : 10.5;
+    const eyes = eyesClosed
+      ? `<path d="M111 ${eyeY} Q124 ${eyeY+9} 137 ${eyeY} M163 ${eyeY} Q176 ${eyeY+9} 189 ${eyeY}" fill="none" stroke="${dark}" stroke-width="4" stroke-linecap="round"/>`
+      : `<g><ellipse cx="124" cy="${eyeY}" rx="${eyeR+3}" ry="${eyeR+5}" fill="#FFF"/><ellipse cx="176" cy="${eyeY}" rx="${eyeR+3}" ry="${eyeR+5}" fill="#FFF"/><ellipse cx="126" cy="${eyeY+2}" rx="${eyeR*.72}" ry="${eyeR*.88}" fill="#6B9DA9"/><ellipse cx="178" cy="${eyeY+2}" rx="${eyeR*.72}" ry="${eyeR*.88}" fill="#6B9DA9"/><ellipse cx="127" cy="${eyeY+3}" rx="${eyeR*.43}" ry="${eyeR*.59}" fill="#202A35"/><ellipse cx="179" cy="${eyeY+3}" rx="${eyeR*.43}" ry="${eyeR*.59}" fill="#202A35"/><circle cx="131" cy="${eyeY-4}" r="4" fill="#FFF"/><circle cx="183" cy="${eyeY-4}" r="4" fill="#FFF"/></g>`;
+    const brows = sad
+      ? `<path d="M111 ${eyeY-19} Q124 ${eyeY-26} 137 ${eyeY-17} M163 ${eyeY-17} Q176 ${eyeY-26} 189 ${eyeY-19}" stroke="#765866" stroke-width="3" fill="none" stroke-linecap="round"/>`
+      : `<path d="M112 ${eyeY-20} Q124 ${eyeY-25} 136 ${eyeY-19} M164 ${eyeY-19} Q176 ${eyeY-25} 188 ${eyeY-20}" stroke="#765866" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    const nose = `<path d="M143 ${headY+39} Q150 ${headY+33} 157 ${headY+39} Q156 ${headY+47} 150 ${headY+47} Q144 ${headY+47} 143 ${headY+39} Z" fill="#49333A"/><path d="M150 ${headY+47} Q146 ${headY+54} 139 ${headY+51} M150 ${headY+47} Q154 ${headY+54} 161 ${headY+51}" fill="none" stroke="#60434F" stroke-width="2.6" stroke-linecap="round"/>`;
+    const mouth = state.doente || mood.sickLevel >= 2
+      ? `<path d="M141 ${headY+66} Q150 ${headY+59} 159 ${headY+66}" stroke="#70434D" stroke-width="3" fill="none" stroke-linecap="round"/>`
+      : hungry ? `<ellipse cx="150" cy="${headY+65}" rx="6" ry="8" fill="#70404D"/>`
+      : `<path d="M140 ${headY+63} Q150 ${headY+73} 160 ${headY+63}" stroke="#70434D" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+    const cheeks = `<ellipse cx="99" cy="${headY+37}" rx="11" ry="6" fill="#F18DA5" opacity=".48"/><ellipse cx="201" cy="${headY+37}" rx="11" ry="6" fill="#F18DA5" opacity=".48"/>`;
+    const topTuft = `<path d="M132 ${headY-headRy+12} Q150 ${headY-headRy-2-puff} 168 ${headY-headRy+12} Q158 ${headY-headRy+6} 150 ${headY-headRy+12} Q142 ${headY-headRy+6} 132 ${headY-headRy+12} Z" fill="${furColor}"/>`;
+    const ageDetail = isElder ? `<path d="M105 ${headY+17} q9 5 16 0 M179 ${headY+17} q9 5 16 0" stroke="#817B78" stroke-width="2" opacity=".45" fill="none"/>` : '';
+    const accessoryMark = isBaby ? `<path d="M132 55 Q150 39 168 55" stroke="#F4B6CB" stroke-width="7" stroke-linecap="round" fill="none"/>` : isTeen ? `<path d="M111 55 Q150 35 189 55" stroke="#A99AC4" stroke-width="5" fill="none" stroke-linecap="round"/>` : '';
+
+    return `<svg viewBox="0 0 300 290" width="100%" height="100%" role="img" aria-label="Bichinho em fase ${stage}">
+      <defs>
+        <filter id="petSoftShadow" x="-35%" y="-35%" width="170%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".2"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <linearGradient id="petBodyLight" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".17"/><stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#493D4B" stop-opacity=".08"/></linearGradient>
+      </defs>
+      <ellipse cx="151" cy="273" rx="82" ry="9" fill="#425C66" opacity=".15"/>
+      <g filter="url(#petSoftShadow)">
+        ${tail}
+        ${bodyLocks}${body}${legs}${belly}
+        <ellipse cx="119" cy="251" rx="17" ry="8" fill="${bellyColor}"/><ellipse cx="181" cy="251" rx="17" ry="8" fill="${bellyColor}"/>
+        ${ears}${headLocks}${headShape}<path d="M150 ${headY-headRy+2} C188 ${headY-headRy} 216 ${headY-34} 214 ${headY+4} C211 ${headY+43} 184 ${headY+headRy-1} 150 ${headY+headRy-1} C116 ${headY+headRy-1} 89 ${headY+43} 86 ${headY+4} C84 ${headY-34} 112 ${headY-headRy} 150 ${headY-headRy+2} Z" fill="url(#petBodyLight)"/>
+        ${horns}${topTuft}${accessoryMark}${muzzle}${eyes}${brows}${nose}${mouth}${cheeks}${ageDetail}
       </g>
-      <g>
-        <ellipse cx="128" cy="184" rx="15" ry="10" fill="${furLight}" stroke="${furShadow}" stroke-width="2"/>
-        <circle cx="121" cy="185" r="3.2" fill="${earInner}"/>
-        <circle cx="128" cy="187" r="3.2" fill="${earInner}"/>
-        <circle cx="135" cy="185" r="3.2" fill="${earInner}"/>
-      </g>
-    `;
-
-    const sideArmsSVG = `
-      <ellipse cx="32" cy="126" rx="9" ry="14" transform="rotate(18 32 126)" fill="${furLight}" stroke="${furShadow}" stroke-width="1.8"/>
-      <ellipse cx="168" cy="126" rx="9" ry="14" transform="rotate(-18 168 126)" fill="${furLight}" stroke="${furShadow}" stroke-width="1.8"/>
-    `;
-
-    let babyHatSVG = '';
-    let babyBibSVG = '';
-    if (isBaby) {
-      if (babyItem === 'baby_hat') {
-        babyHatSVG = `
-          <path d="M58,56 C62,24 138,24 142,56 Z" fill="#90CDF4" stroke="#3182CE" stroke-width="2.5"/>
-          <circle cx="100" cy="26" r="8" fill="#FFF9C4" stroke="#ECC94B" stroke-width="2"/>
-        `;
-      } else if (babyItem === 'bib') {
-        babyBibSVG = `
-          <path d="M72,158 Q100,186 128,158 L120,180 Q100,192 80,180 Z" fill="#FBB6CE" stroke="#D53F8C" stroke-width="2"/>
-        `;
-      }
-    }
-
-    let kidWearSVG = '';
-    if (isKid) {
-      if (kidItem === 'cap') {
-        kidWearSVG = `
-          <path d="M62,50 C66,22 134,22 138,50 Z" fill="#F6AD55" stroke="#DD6B20" stroke-width="2.2"/>
-          <path d="M84,48 L152,50" stroke="#DD6B20" stroke-width="4.5" stroke-linecap="round"/>
-        `;
-      } else if (kidItem === 'bow') {
-        kidWearSVG = `
-          <polygon points="100,38 82,26 86,46" fill="#F687B3" stroke="#D53F8C" stroke-width="2"/>
-          <polygon points="100,38 118,26 114,46" fill="#F687B3" stroke="#D53F8C" stroke-width="2"/>
-          <circle cx="100" cy="38" r="5.5" fill="#FBB6CE"/>
-        `;
-      }
-    }
-
-    let teenWearSVG = '';
-    if (isTeen) {
-      if (teenItem === 'headset') {
-        teenWearSVG = `
-          <path d="M36,108 C36,38 164,38 164,108" stroke="#4A5568" stroke-width="5.5" fill="none"/>
-          <rect x="24" y="94" width="14" height="28" rx="6" fill="#ED8936" stroke="#2D3748" stroke-width="2"/>
-          <rect x="162" y="94" width="14" height="28" rx="6" fill="#ED8936" stroke="#2D3748" stroke-width="2"/>
-        `;
-      } else if (teenItem === 'mohawk') {
-        teenWearSVG = `<polygon points="90,40 100,10 110,40" fill="#F56565" stroke="#2D3748" stroke-width="2"/>`;
-      }
-    }
-
-    let dirtSpotsSVG = '';
-    if (mood.dirtLevel >= 1) dirtSpotsSVG += `<circle cx="68" cy="142" r="5.5" fill="#6D4C41" opacity="0.38"/>`;
-    if (mood.dirtLevel >= 2) {
-      dirtSpotsSVG += `
-        <circle cx="132" cy="134" r="7" fill="#5D4037" opacity="0.45"/>
-        <circle cx="84" cy="158" r="5" fill="#4E342E" opacity="0.4"/>
-      `;
-    }
-    if (mood.dirtLevel >= 3) {
-      dirtSpotsSVG += `
-        <circle cx="120" cy="156" r="8" fill="#4E342E" opacity="0.55"/>
-        <circle cx="60" cy="108" r="6" fill="#5D4037" opacity="0.42"/>
-      `;
-    }
-
-    let eyesSVG = '';
-    let glassesSVG = '';
-    const eyePositions = eyes === 1
-      ? [{ x: 100, y: 96, r: 19 }]
-      : [{ x: 78, y: 98, r: 15 }, { x: 122, y: 98, r: 15 }];
-
-    eyePositions.forEach((e, idx) => {
-      if (state.dormindo) {
-        eyesSVG += `
-          <path d="M${e.x - e.r + 3},${e.y + 1} Q${e.x},${e.y + 8} ${e.x + e.r - 3},${e.y + 1}" stroke="#2D3748" stroke-width="3.6" fill="none" stroke-linecap="round"/>
-        `;
-      } else if (isCryingSad) {
-        eyesSVG += `
-          <circle cx="${e.x}" cy="${e.y}" r="${e.r + 1.5}" fill="url(#${uid}_cryEye)" stroke="#2D3748" stroke-width="2.4"/>
-          <circle cx="${e.x - 4}" cy="${e.y - 4}" r="4.5" fill="#FFFFFF"/>
-          <circle cx="${e.x + 5}" cy="${e.y + 3}" r="2.5" fill="#FFFFFF"/>
-          <polygon points="${e.x + 2},${e.y - 7} ${e.x + 3.8},${e.y - 3.8} ${e.x + 7},${e.y - 2} ${e.x + 3.8},${e.y - 0.2} ${e.x + 2},${e.y + 3} ${e.x + 0.2},${e.y - 0.2} ${e.x - 3},${e.y - 2} ${e.x + 0.2},${e.y - 3.8}" fill="#FFFFFF"/>
-          <path d="M${e.x + (idx === 0 ? -e.r + 1 : e.r - 1)},${e.y + 5} C${e.x + (idx === 0 ? -e.r - 7 : e.r + 7)},${e.y + 16} ${e.x + (idx === 0 ? -e.r - 5 : e.r + 5)},${e.y + 28} ${e.x + (idx === 0 ? -e.r + 1 : e.r - 1)},${e.y + 29} C${e.x + (idx === 0 ? -e.r + 6 : e.r - 6)},${e.y + 28} ${e.x + (idx === 0 ? -e.r + 7 : e.r - 7)},${e.y + 16} ${e.x + (idx === 0 ? -e.r + 1 : e.r - 1)},${e.y + 5} Z" fill="#A5F3FC" stroke="#38BDF8" stroke-width="1.4" opacity="0.92"/>
-        `;
-      } else if (isGrumpy) {
-        const browTilt = idx === 0 ? 7 : -7;
-        eyesSVG += `
-          <circle cx="${e.x}" cy="${e.y + 1}" r="${e.r - 0.5}" fill="#FFFFFF" stroke="#2D3748" stroke-width="2.4"/>
-          <circle cx="${e.x + (idx === 0 ? 2 : -2)}" cy="${e.y + 2}" r="${e.r * 0.45}" fill="#4A2511"/>
-          <circle cx="${e.x + (idx === 0 ? 4 : 0)}" cy="${e.y - 1}" r="3.2" fill="#FFFFFF"/>
-          <path d="M${e.x - e.r - 1},${e.y - e.r + 2} L${e.x + e.r + 1},${e.y - e.r + 8}" stroke="#2D3748" stroke-width="4.2" stroke-linecap="round" transform="rotate(${browTilt} ${e.x} ${e.y - e.r + 5})"/>
-          <path d="M${e.x - e.r},${e.y - 1} L${e.x + e.r},${e.y + 3} L${e.x + e.r},${e.y - e.r - 3} L${e.x - e.r},${e.y - e.r - 3} Z" fill="${baseColor}"/>
-          <path d="M${e.x - e.r - 1},${e.y - e.r + 2} L${e.x + e.r + 1},${e.y - e.r + 8}" stroke="#2D3748" stroke-width="4" stroke-linecap="round" transform="rotate(${browTilt} ${e.x} ${e.y - e.r + 5})"/>
-        `;
-      } else {
-        eyesSVG += `
-          <circle cx="${e.x}" cy="${e.y}" r="${e.r}" fill="url(#${uid}_iris)" stroke="#2D3748" stroke-width="2.4"/>
-          <circle cx="${e.x}" cy="${e.y + 1}" r="${e.r * 0.44}" fill="#1A202C"/>
-          <circle cx="${e.x - 4.5}" cy="${e.y - 4.5}" r="4.5" fill="#FFFFFF"/>
-          <circle cx="${e.x + 4}" cy="${e.y + 3.5}" r="2.2" fill="#FFFFFF"/>
-        `;
-      }
-
-      if (isElder) {
-        glassesSVG += `<circle cx="${e.x}" cy="${e.y}" r="${e.r + 3.5}" fill="none" stroke="#E2E8F0" stroke-width="2.2"/>`;
-      }
-    });
-
-    if (isElder && eyes >= 2) {
-      glassesSVG += `<line x1="${eyePositions[0].x + eyePositions[0].r + 3.5}" y1="${eyePositions[0].y}" x2="${eyePositions[1].x - eyePositions[1].r - 3.5}" y2="${eyePositions[1].y}" stroke="#E2E8F0" stroke-width="2.2"/>`;
-    }
-
-    let noseAndMouthSVG = '';
-    if (isCryingSad) {
-      noseAndMouthSVG = `
-        <path d="M88,134 Q100,124 112,134" stroke="#2D3748" stroke-width="3.6" fill="none" stroke-linecap="round"/>
-      `;
-    } else if (isGrumpy) {
-      noseAndMouthSVG = `
-        <path d="M87,131 Q100,125 113,131" stroke="#2D3748" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      `;
-    } else if (isBaby && babyItem === 'pacifier') {
-      noseAndMouthSVG = `
-        <ellipse cx="100" cy="116" rx="4.5" ry="3.2" fill="#E87999"/>
-        <circle cx="100" cy="131" r="10" fill="#4FD1C5" stroke="#2C7A7B" stroke-width="2.2"/>
-        <circle cx="100" cy="131" r="4.5" fill="#B2F5EA"/>
-      `;
-    } else {
-      noseAndMouthSVG = `
-        <ellipse cx="100" cy="115" rx="4.5" ry="3" fill="#E87999"/>
-        <path d="M88,121 Q94,126 100,121 Q106,126 112,121" stroke="#2D3748" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        <path d="M83,128 C83,144 117,144 117,128 Z" fill="#C53030" stroke="#2D3748" stroke-width="2.2"/>
-        <ellipse cx="100" cy="138" rx="9" ry="5" fill="#FF85A1"/>
-      `;
-    }
-
-    const cheekColor = isCryingSad ? '#FF9EBB' : '#FF8FAB';
-    const blushSVG = `
-      <ellipse cx="64" cy="116" rx="9" ry="5.5" fill="${cheekColor}" opacity="0.65"/>
-      <ellipse cx="136" cy="116" rx="9" ry="5.5" fill="${cheekColor}" opacity="0.65"/>
-    `;
-
-    const mustacheSVG = isElder
-      ? `<path d="M82,120 Q91,115 100,120 Q109,115 118,120" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round"/>`
-      : '';
-
-    return `
-      <svg viewBox="0 0 200 212" width="100%" height="100%">
-        <defs>
-          <radialGradient id="${uid}_bodyGrad" cx="45%" cy="32%" r="68%">
-            <stop offset="0%" stop-color="${furLight}"/>
-            <stop offset="55%" stop-color="${baseColor}"/>
-            <stop offset="100%" stop-color="${furDark}"/>
-          </radialGradient>
-          <radialGradient id="${uid}_bellyGrad" cx="50%" cy="40%" r="60%">
-            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.7"/>
-            <stop offset="100%" stop-color="${bellyColor}"/>
-          </radialGradient>
-          <radialGradient id="${uid}_iris" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#7DD3FC"/>
-            <stop offset="65%" stop-color="#0284C7"/>
-            <stop offset="100%" stop-color="#0369A1"/>
-          </radialGradient>
-          <radialGradient id="${uid}_cryEye" cx="40%" cy="35%" r="65%">
-            <stop offset="0%" stop-color="#67E8F9"/>
-            <stop offset="55%" stop-color="#06B6D4"/>
-            <stop offset="100%" stop-color="#1E3A8A"/>
-          </radialGradient>
-        </defs>
-
-        ${earsOrHornsSVG}
-        ${pawsSVG}
-        ${sideArmsSVG}
-        ${outerFur}
-        ${midFur}
-        <ellipse cx="${cx}" cy="${cy}" rx="${rx - 8}" ry="${ry - 8}" fill="url(#${uid}_bodyGrad)"/>
-        ${topFurHighlight}
-        <ellipse cx="100" cy="144" rx="40" ry="28" fill="url(#${uid}_bellyGrad)" opacity="0.72"/>
-        ${babyBibSVG}
-        ${dirtSpotsSVG}
-        ${blushSVG}
-        ${eyesSVG}
-        ${noseAndMouthSVG}
-        ${mustacheSVG}
-        ${kidWearSVG}
-        ${teenWearSVG}
-        ${babyHatSVG}
-        ${glassesSVG}
-        ${state.dormindo ? '<text x="144" y="42" font-size="22" fill="#FFF" font-weight="bold">Zzz...</text>' : ''}
-      </svg>
-    `;
+      ${eyesClosed ? '<g fill="#FFF" font-family="Fredoka, sans-serif" font-weight="700"><text x="211" y="47" font-size="22">Z</text><text x="229" y="29" font-size="15">z</text></g>' : ''}
+    </svg>`;
   }
 
   async function init() {
-    updateSoundButtonUI();
     updateSkyByTime();
     const savedCode = localStorage.getItem('tamagotchi_code');
     if (!savedCode) {
@@ -1700,13 +1301,10 @@
     if (eggTaps === 6) crack.setAttribute('points', '95,70 105,95 90,115 115,140 95,165');
 
     if (eggTaps >= 8) {
-      soundFX.hatch();
       generatedDNA = generateRandomDNA();
       document.getElementById('screen-egg').classList.add('hidden');
       document.getElementById('screen-name').classList.remove('hidden');
       document.getElementById('newborn-preview').innerHTML = renderPetSVG(generatedDNA, { estagio: 'bebe' });
-    } else {
-      soundFX.eggTap(eggTaps >= 3);
     }
   }
 
@@ -1797,11 +1395,9 @@
   function petTickle() {
     if (!pet || !pet.vivo) return;
     if (pet.dormindo) {
-      soundFX.tickle(true);
       say('Shhh... estou dormindo! 💤', 2500);
       return;
     }
-    soundFX.tickle(false);
     pet.felicidade = Math.min(100, pet.felicidade + 4);
     spawnParticles('❤️', 3);
     const container = document.getElementById('pet-container');
@@ -1813,7 +1409,6 @@
   }
 
   function performBrushTeeth(hygieneGain = 6, happinessGain = 4, customMessage = null) {
-    soundFX.brushTeeth();
     spawnParticles('🪥', 4);
     spawnParticles('✨', 4);
     pet.higiene = Math.min(100, pet.higiene + hygieneGain);
@@ -1844,7 +1439,6 @@
     if (pet.dormindo) return say('Acorde ele primeiro para comer!', 2500);
     if (pet.fome >= 100) return say('Barriguinha cheia! Não aguento mais 😋', 2500);
 
-    soundFX.eat();
     const foods = ['🍎', '🍓', '🍔', '🍕', '🍉', '🧁'];
     const chosenFood = foods[Math.floor(Math.random() * foods.length)];
     spawnParticles(chosenFood, 5);
@@ -1860,7 +1454,7 @@
 
     const needsBrushingAfterMeal = pet.higiene < 100;
     if (needsBrushingAfterMeal && Math.random() < 0.45) {
-      setTimeout(() => actionBrushTeethAfterMeal(), 280);
+      actionBrushTeethAfterMeal();
     } else {
       say('Nham nham! Que delícia! 🤤', 3500);
     }
@@ -1872,7 +1466,6 @@
   function actionBath() {
     if (!pet || !pet.vivo) return;
     if (pet.dormindo) return say('Não pode dar banho dormindo!', 2500);
-    soundFX.bath();
     spawnParticles('🫧', 8);
     pet.higiene = 100;
     pet.cocozinhos = 0;
@@ -1890,7 +1483,6 @@
       return say('Meu cabelinho ainda está curtinho! 💇‍♂️', 2500);
     }
 
-    soundFX.haircut();
     spawnParticles('✂️', 5);
     spawnParticles('💈', 3);
     pet.crescimento_pelo = 0;
@@ -1910,7 +1502,6 @@
     if (!pet || !pet.vivo) return;
     const nowMs = Date.now();
     pet.dormindo = !pet.dormindo;
-    soundFX.sleep(pet.dormindo);
 
     if (pet.dormindo) {
       autoSleepStartedAt = nowMs;
@@ -1930,7 +1521,6 @@
     if (!pet.doente && pet.saude >= 95) {
       return say('Já estou super saudável! 💪', 2500);
     }
-    soundFX.heal();
     spawnParticles('💖', 6);
     pet.doente = false;
     pet.saude = 100;
@@ -1962,7 +1552,6 @@
     if (pet.energia < 15) return say('Estou muito cansado para brincar... 😴', 2500);
     if (miniGameActive) return;
 
-    soundFX.gameMove();
     const games = ['baloes', 'velha', 'alvo', 'jokenpo'];
     const candidates = games.filter(g => g !== lastGameType);
     const chosenGame = candidates[Math.floor(Math.random() * candidates.length)];
@@ -1996,7 +1585,6 @@
       balloon.innerText = 'POP';
       balloon.onclick = () => {
         popped++;
-        soundFX.pop();
         spawnParticles('💥', 2);
         balloon.remove();
       };
@@ -2007,7 +1595,6 @@
     setTimeout(() => {
       clearInterval(spawnInterval);
       if (!miniGameActive) return;
-      if (popped > 0) soundFX.win();
       finishMiniGame(
         14 + popped * 2,
         `Que show! Você estourou ${popped} balões coloridos! 🎈🎉`
@@ -2030,7 +1617,6 @@
       target.style.top = (16 + Math.random() * 62) + '%';
       target.onclick = () => {
         caught++;
-        soundFX.starCatch();
         spawnParticles('✨', 2);
         target.remove();
       };
@@ -2041,7 +1627,6 @@
     setTimeout(() => {
       clearInterval(spawnInterval);
       if (!miniGameActive) return;
-      if (caught > 0) soundFX.win();
       finishMiniGame(
         14 + caught * 2,
         `Mandou bem! Você pegou ${caught} estrelinhas! ⭐😄`
@@ -2103,10 +1688,6 @@
 
           if (res) {
             gameOver = true;
-            if (res === '❌') soundFX.win();
-            else if (res === '⭕') soundFX.lose();
-            else soundFX.gameMove();
-
             renderBoard(
               res === '❌' ? 'Você venceu! 🏆' :
               res === '⭕' ? `${pet.nome} ganhou essa! 😄` :
@@ -2122,7 +1703,6 @@
               finishMiniGame(res === '❌' ? 22 : 16, msg);
             }, 1100);
           } else {
-            soundFX.gameMove();
             renderBoard('Sua vez de jogar (❌)');
           }
         };
@@ -2182,10 +1762,6 @@
         } else if (userPick !== petPickObj.id) {
           outcome = 'lose';
         }
-
-        if (outcome === 'win') soundFX.win();
-        else if (outcome === 'lose') soundFX.lose();
-        else soundFX.gameMove();
 
         const msg = outcome === 'win'
           ? `Você escolheu ${userPickObj.icon} e eu ${petPickObj.icon}! Você venceu! 🎉`
@@ -2263,6 +1839,7 @@
       doente: pet.doente,
       estagio: pet.estagio,
       hairLength: getEffectiveHairLength(pet, pet.dna),
+      hairGrowth: pet.crescimento_pelo || 0,
       mood
     });
 
@@ -2360,10 +1937,8 @@
     const wasSleeping = pet.dormindo;
     applySleepSchedule(pet, now);
     if (wasSleeping && !pet.dormindo) {
-      soundFX.sleep(false);
       say('Bom dia! Energia carregada! ☀️', 3500);
     } else if (!wasSleeping && pet.dormindo) {
-      soundFX.sleep(true);
       say('Hora de dormir... Zzz... 🌙', 3500);
     }
 
