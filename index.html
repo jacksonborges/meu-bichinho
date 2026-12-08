@@ -1879,6 +1879,11 @@
   // sleepMode distingue cochilo diurno de sono da noite; o mau humor
   // de um despertar manual noturno dura até dormir de novo ou 07:00.
   let sleepMode = '';
+  // sleepOrigin: 'auto-night' somente quando o horario das 19:00
+  // colocou para dormir (ou um cochilo atravessou as 19:00);
+  // 'manual' quando a pessoa tocou em Dormir. E isso que libera
+  // o item aleatorio de dormir de bebe/crianca.
+  let sleepOrigin = '';
   let sleepStartedAt = 0;
   let nightGrumpyUntil = 0;
   let manualNightWakeAt = 0;
@@ -2595,6 +2600,13 @@
     if (p) normalizePetAppearance(p);
     return {
       ...extra,
+      // Sono da noite (não cochilo) só entra no desenho quando o pet
+      // está realmente dormindo; previews acordados não recebem.
+      sleepMode: extra.sleepMode || ((p && p.dormindo === true) ? sleepMode : ''),
+      sleepOrigin: extra.sleepOrigin || ((p && p === pet && p.dormindo === true) ? sleepOrigin : ''),
+      nightSleepItem: extra.nightSleepItem !== undefined
+        ? extra.nightSleepItem
+        : (p && p === pet ? (currentNightSleepItem(p)?.id || '') : ''),
       aparencia: p?.aparencia || null,
       acessoriosEquipados: p?.acessorios_equipados || {},
       acessorioEquipado: p?.acessorio_equipado || null
@@ -3418,8 +3430,74 @@
       isNightAt(now) && nightGrumpyUntil > now.getTime();
   }
 
+  // Item fofo do sono da noite (bebê e criança): um por noite, estável
+  // durante toda a noite das 19h às 07h e sempre diferente da noite
+  // anterior. Determinístico pela data de início da noite — sem SQL,
+  // sem Math.random a cada desenho (não pisca/troca ao reabrir).
+  const NIGHT_SLEEP_ITEMS = [
+    { id: 'chapeuzinho', nome: 'Chapeuzinho de dormir', slotConflitante: 'cabeca' },
+    { id: 'ursinho', nome: 'Ursinho de pelucia', slotConflitante: null },
+    { id: 'pijaminha', nome: 'Pijaminha', slotConflitante: 'roupa' },
+    { id: 'meias', nome: 'Meias listradas', slotConflitante: 'pes' },
+    { id: 'cobertorzinho', nome: 'Cobertinha', slotConflitante: null },
+    { id: 'travesseirinho', nome: 'Travesseirinho', slotConflitante: null },
+    { id: 'pantufinhas', nome: 'Pantufinhas', slotConflitante: 'pes' },
+    { id: 'mascara', nome: 'Mascara de dormir', slotConflitante: 'rosto' }
+  ];
+  function nightSleepHash(text) {
+    let hash = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+  }
+  function nightSleepPermutation(code, block) {
+    const order = NIGHT_SLEEP_ITEMS.map((_, index) => index);
+    let state = nightSleepHash(
+      `${String(code || 'BICHINHO').trim().toUpperCase()}|${block}`) || 1;
+    const random = () => {
+      state = (state + 0x6D2B79F5) >>> 0;
+      let t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    return order;
+  }
+  function nightSleepItemForDate(date = new Date(), code = pet?.codigo_acesso) {
+    const start = currentNightStart(date);
+    const total = NIGHT_SLEEP_ITEMS.length;
+    const days = Math.floor(Date.UTC(
+      start.getFullYear(), start.getMonth(), start.getDate()) / 86400000);
+    // Cada bloco de 8 noites e uma permutacao semeada pelo codigo:
+    // todos os itens aparecem, pets diferentes variam e, ajustando
+    // a virada do bloco, nunca repete o item da noite anterior.
+    const block = Math.floor(days / total);
+    const position = days - block * total;
+    const order = nightSleepPermutation(code, block);
+    if (position === 0) {
+      const previous = nightSleepPermutation(code, block - 1);
+      if (order[0] === previous[total - 1]) {
+        [order[0], order[1]] = [order[1], order[0]];
+      }
+    }
+    return NIGHT_SLEEP_ITEMS[order[position]];
+  }
+  function currentNightSleepItem(p = pet, now = new Date()) {
+    if (!p || p.vivo === false || !p.dormindo) return null;
+    if (!['bebe', 'crianca'].includes(p.estagio)) return null;
+    if (!isNightAt(now) || sleepMode !== 'night' || sleepOrigin !== 'auto-night') return null;
+    return nightSleepItemForDate(now, p.codigo_acesso);
+  }
+
   function resetSleepMetadata() {
     sleepMode = '';
+    sleepOrigin = '';
     sleepStartedAt = 0;
     nightGrumpyUntil = 0;
     manualNightWakeAt = 0;
@@ -3432,9 +3510,10 @@
     manualNightWakeAt = 0;
   }
 
-  function beginSleep(p, mode, now = new Date()) {
+  function beginSleep(p, mode, now = new Date(), origin = null) {
     p.dormindo = true;
     sleepMode = mode;
+    sleepOrigin = origin || (mode === 'night' ? 'auto-night' : 'manual');
     sleepStartedAt = now.getTime();
     autoSleepStartedAt = sleepStartedAt;
     clearNightGrumpy();
@@ -3443,6 +3522,7 @@
   function finishSleep(p, now = new Date()) {
     p.dormindo = false;
     sleepMode = '';
+    sleepOrigin = '';
     sleepStartedAt = 0;
     autoSleepStartedAt = 0;
     lastWakeTimestamp = now.getTime();
@@ -3486,6 +3566,7 @@
 
       if (!p.dormindo) {
         sleepMode = '';
+        sleepOrigin = '';
         sleepStartedAt = 0;
         autoSleepStartedAt = 0;
         return '';
@@ -3502,6 +3583,7 @@
       } else {
         // Dormindo durante o dia = cochilo de recarga.
         sleepMode = 'nap';
+        if (!sleepOrigin) sleepOrigin = 'manual';
         if (!sleepStartedAt) {
           sleepStartedAt = Number.isFinite(stateTimestamp) ? stateTimestamp : nowMs;
           autoSleepStartedAt = sleepStartedAt;
@@ -3519,8 +3601,11 @@
     // Período da noite (19:00–07:00).
     lastAutoSleepSlotKey = keys.sleep;
     if (p.dormindo) {
-      // Cochilo que atravessou as 19:00 vira sono da noite e não
-      // acorda ao encher a energia.
+      // Cochilo que atravessou as 19:00 vira sono automatico da
+      // noite e não acorda ao encher a energia. Sono manual da
+      // noite (acordou e dormiu de novo) continua manual, sem item.
+      if (sleepMode === 'nap') sleepOrigin = 'auto-night';
+      else if (!sleepOrigin) sleepOrigin = 'auto-night';
       sleepMode = 'night';
       if (!sleepStartedAt) {
         sleepStartedAt = Number.isFinite(stateTimestamp) ? stateTimestamp : nowMs;
@@ -3531,6 +3616,7 @@
     }
 
     sleepMode = '';
+    sleepOrigin = '';
     sleepStartedAt = 0;
     autoSleepStartedAt = 0;
 
@@ -3549,7 +3635,7 @@
       return '';
     }
 
-    beginSleep(p, 'night', now);
+    beginSleep(p, 'night', now, 'auto-night');
     event = 'night-sleep';
     lastSleepTransitionEvent = event;
     return event;
@@ -4300,14 +4386,138 @@
     const clothScale = Math.max(0.82, Math.min(1.18, rx / 66));
     const backAccessorySVG = equippedBySlot.extra === 'mochilinha'
       ? shopAccessorySVG('mochilinha') : '';
-    const clothesAccessorySVG = equippedBySlot.roupa
+    let clothesAccessorySVG = equippedBySlot.roupa
       ? `<g transform="translate(110 0) scale(${clothScale.toFixed(3)} 1) translate(-110 0)">${shopAccessorySVG(equippedBySlot.roupa)}</g>` : '';
-    const feetAccessorySVG = equippedBySlot.pes ? shopAccessorySVG(equippedBySlot.pes) : '';
+    let feetAccessorySVG = equippedBySlot.pes ? shopAccessorySVG(equippedBySlot.pes) : '';
     const extraAccessorySVG = equippedBySlot.extra && equippedBySlot.extra !== 'mochilinha'
       ? shopAccessorySVG(equippedBySlot.extra) : '';
-    const faceAccessorySVG = equippedBySlot.rosto ? shopAccessorySVG(equippedBySlot.rosto) : '';
-    const headAccessorySVG = equippedBySlot.cabeca
+    let faceAccessorySVG = equippedBySlot.rosto ? shopAccessorySVG(equippedBySlot.rosto) : '';
+    let headAccessorySVG = equippedBySlot.cabeca
       ? `<g transform="translate(0 ${headDy.toFixed(1)})">${shopAccessorySVG(equippedBySlot.cabeca)}</g>` : '';
+
+    // Sono AUTOMATICO da noite (19h-07h), so bebe e crianca: um item
+    // fofo por noite (ver nightSleepItemForDate). Cochilo diurno,
+    // sono manual noturno, adolescente em diante e pet acordado:
+    // nenhum item. Acessorio comprado conflitante some so durante
+    // a noite e volta ao acordar (nada e desequpado).
+    const isNightSleepForItem = state.dormindo === true &&
+      state.sleepMode === 'night' && state.sleepOrigin === 'auto-night' &&
+      (isBaby || isKid);
+    const nightSleepItemDef = isNightSleepForItem
+      ? (NIGHT_SLEEP_ITEMS.find((item) => item.id === state.nightSleepItem) ||
+         nightSleepItemForDate(new Date(), state.codigo_acesso || pet?.codigo_acesso))
+      : null;
+    const nightSleepItem = nightSleepItemDef ? nightSleepItemDef.id : '';
+    if (nightSleepItemDef?.slotConflitante === 'cabeca') {
+      headAccessorySVG = '';
+      babyHatSVG = '';
+      kidWearSVG = '';
+    } else if (nightSleepItemDef?.slotConflitante === 'rosto') {
+      faceAccessorySVG = '';
+      glassesSVG = '';
+    } else if (nightSleepItemDef?.slotConflitante === 'roupa') {
+      clothesAccessorySVG = '';
+      babyBibSVG = '';
+    } else if (nightSleepItemDef?.slotConflitante === 'pes') {
+      feetAccessorySVG = '';
+    }
+    const nightSleepBackSVG = nightSleepItem === 'travesseirinho' ? `
+      <g data-night-sleep-item="travesseirinho" transform="rotate(-3 110 182)">
+        <rect x="24" y="150" width="172" height="62" rx="30" fill="#DCEBFF" stroke="#8FB8E8" stroke-width="3"/>
+        <rect x="36" y="160" width="148" height="42" rx="21" fill="#FFFFFF" stroke="#B9D4F5" stroke-width="2.4"/>
+        <polygon points="${starPoints(52, 181, 7, 3.3)}" fill="#FFD93D"/>
+        <polygon points="${starPoints(168, 181, 7, 3.3)}" fill="#FFD93D"/>
+        <circle cx="42" cy="164" r="4" fill="#FFB7D5"/><circle cx="178" cy="164" r="4" fill="#FFB7D5"/>
+        <circle cx="42" cy="198" r="4" fill="#FFB7D5"/><circle cx="178" cy="198" r="4" fill="#FFB7D5"/>
+      </g>` : '';
+    const nightSleepSVG = (() => {
+      if (nightSleepItem === 'chapeuzinho') {
+        return `<g transform="translate(0 ${headDy.toFixed(1)}) rotate(-6 110 52)">
+          <path d="M64,64 C64,30 88,12 120,14 C148,16 166,32 178,52 C188,68 182,82 166,82 C148,82 136,70 118,68 L64,64 Z" fill="#8FA8FF" stroke="#5B7FE0" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M84,28 C96,22 110,20 124,22 M76,46 C92,38 112,36 132,40" fill="none" stroke="#C7D6FF" stroke-width="5" stroke-linecap="round"/>
+          <polygon points="${starPoints(102, 52, 7, 3.3)}" fill="#FFF7AE"/>
+          <polygon points="${starPoints(140, 40, 6, 2.8)}" fill="#FFF7AE"/>
+          <ellipse cx="98" cy="66" rx="38" ry="9" fill="#FFD6E8" stroke="#E58BB1" stroke-width="2.4"/>
+          <circle cx="176" cy="60" r="11" fill="#FFFFFF" stroke="#D8DEE9" stroke-width="2.4"/>
+          <circle cx="172" cy="56" r="3" fill="#FFF"/>
+        </g>`;
+      }
+      if (nightSleepItem === 'ursinho') {
+        return `<g transform="translate(168 148) rotate(12)">
+          <circle cx="-13" cy="-20" r="8" fill="#C68B59" stroke="#9A6636" stroke-width="2.2"/>
+          <circle cx="13" cy="-20" r="8" fill="#C68B59" stroke="#9A6636" stroke-width="2.2"/>
+          <circle cx="-13" cy="-20" r="3.5" fill="#FFD9B3"/>
+          <circle cx="13" cy="-20" r="3.5" fill="#FFD9B3"/>
+          <circle cx="0" cy="-12" r="16" fill="#C68B59" stroke="#9A6636" stroke-width="2.4"/>
+          <ellipse cx="0" cy="14" rx="15" ry="17" fill="#C68B59" stroke="#9A6636" stroke-width="2.4"/>
+          <ellipse cx="0" cy="16" rx="8" ry="10" fill="#FFD9B3"/>
+          <ellipse cx="0" cy="-9" rx="6" ry="4.5" fill="#FFD9B3"/>
+          <circle cx="0" cy="-11" r="2.2" fill="#5D3A22"/>
+          <path d="M-8,-16 Q-5,-13 -2,-16 M2,-16 Q5,-13 8,-16" fill="none" stroke="#5D3A22" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse cx="-17" cy="8" rx="6" ry="10" fill="#C68B59" stroke="#9A6636" stroke-width="2.2" transform="rotate(24 -17 8)"/>
+          <ellipse cx="17" cy="8" rx="6" ry="10" fill="#C68B59" stroke="#9A6636" stroke-width="2.2" transform="rotate(-24 17 8)"/>
+        </g>`;
+      }
+      if (nightSleepItem === 'pijaminha') {
+        const top = cy + ry * 0.36;
+        const bottom = cy + ry + 10;
+        const half = Math.min(54, rx * 0.80);
+        const f = (n) => n.toFixed(1);
+        return `<g >
+          <path d="M${f(110-half)},${f(top+14)} L${f(110-half*0.55)},${f(top)} Q110,${f(top+14)} ${f(110+half*0.55)},${f(top)} L${f(110+half)},${f(top+14)} L${f(110+half*0.78)},${f(top+32)} L${f(110+half*0.72)},${f(bottom)} Q110,${f(bottom+8)} ${f(110-half*0.72)},${f(bottom)} L${f(110-half*0.78)},${f(top+32)} Z" fill="#B59CFF" stroke="#7C5CD6" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M110,${f(top+12)} L110,${f(bottom)}" stroke="#E4DEFF" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="110" cy="${f(top+26)}" r="3.5" fill="#FFD93D"/><circle cx="110" cy="${f(top+42)}" r="3.5" fill="#FFD93D"/><circle cx="110" cy="${f(Math.min(bottom-10, top+58))}" r="3.5" fill="#FFD93D"/>
+          <polygon points="${starPoints(110-half*0.42, top+36, 8, 3.8)}" fill="#FFF7AE"/>
+          <polygon points="${starPoints(110+half*0.40, Math.min(bottom-16, top+52), 7, 3.3)}" fill="#FFF7AE"/>
+          <path d="M${f(110+half*0.42)},${f(top+18)} A10,10 0 1,0 ${f(110+half*0.42)},${f(top+38)} A8,8 0 1,1 ${f(110+half*0.42)},${f(top+18)} Z" fill="#FFE98A"/>
+        </g>`;
+      }
+      if (nightSleepItem === 'meias') {
+        const sock = (x) => `<g>
+          <path d="M${x - 13},182 L${x + 13},182 L${x + 13},198 Q${x + 13},208 ${x + 24},208 L${x + 24},216 Q${x + 24},222 ${x + 16},222 L${x - 13},222 Z" fill="#FFD6E8" stroke="#E58BB1" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M${x - 13},190 L${x + 13},190 M${x - 13},198 L${x + 13},198" stroke="#36C5C8" stroke-width="4"/>
+          <polygon points="${starPoints(x, 210, 5, 2.4)}" fill="#FFF7AE"/>
+        </g>`;
+        return sock(76) + sock(134);
+      }
+      if (nightSleepItem === 'cobertorzinho') {
+        const top = cy + ry * 0.40;
+        const half = rx * 0.94;
+        const f = (n) => n.toFixed(1);
+        return `<g >
+          <path d="M${f(110-half)},${f(top)} Q${f(110-half/2)},${f(top-12)} 110,${f(top)} Q${f(110+half/2)},${f(top+12)} ${f(110+half)},${f(top)} L${f(110+half)},${f(top+44)} Q110,${f(top+72)} ${f(110-half)},${f(top+44)} Z" fill="#7ED6C5" stroke="#3AA68F" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M${f(110-half)},${f(top)} Q${f(110-half/2)},${f(top-12)} 110,${f(top)} Q${f(110+half/2)},${f(top+12)} ${f(110+half)},${f(top)} L${f(110+half)},${f(top+14)} Q${f(110+half/2)},${f(top+26)} 110,${f(top+14)} Q${f(110-half/2)},${f(top+2)} ${f(110-half)},${f(top+14)} Z" fill="#FFC2D9"/>
+          <polygon points="${starPoints(110-half*0.38, top+36, 7, 3.3)}" fill="#FFF7AE"/>
+          <polygon points="${starPoints(110+half*0.30, top+44, 6, 2.8)}" fill="#FFF7AE"/>
+          <circle cx="${f(110-half*0.08)}" cy="${f(top+28)}" r="4" fill="#FFFFFF" opacity="0.85"/>
+          <circle cx="${f(110+half*0.55)}" cy="${f(top+32)}" r="3.4" fill="#FFFFFF" opacity="0.85"/>
+        </g>`;
+      }
+      if (nightSleepItem === 'pantufinhas') {
+        const slipper = (x) => `<g>
+          <ellipse cx="${x - 9}" cy="176" rx="6" ry="15" transform="rotate(-14 ${x - 9} 176)" fill="#FFC2D9" stroke="#E58BB1" stroke-width="2.2"/>
+          <ellipse cx="${x + 9}" cy="176" rx="6" ry="15" transform="rotate(14 ${x + 9} 176)" fill="#FFC2D9" stroke="#E58BB1" stroke-width="2.2"/>
+          <ellipse cx="${x - 9}" cy="178" rx="2.8" ry="9" transform="rotate(-14 ${x - 9} 178)" fill="#FFFFFF"/>
+          <ellipse cx="${x + 9}" cy="178" rx="2.8" ry="9" transform="rotate(14 ${x + 9} 178)" fill="#FFFFFF"/>
+          <ellipse cx="${x}" cy="204" rx="27" ry="15" fill="#FFD6E8" stroke="#E58BB1" stroke-width="2.6"/>
+          <circle cx="${x - 8}" cy="200" r="3" fill="#5D3A22"/><circle cx="${x + 8}" cy="200" r="3" fill="#5D3A22"/>
+          <ellipse cx="${x}" cy="206" rx="4.5" ry="3.2" fill="#FF85A1"/>
+          <path d="M${x - 24},212 Q${x},220 ${x + 24},212" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+        </g>`;
+        return slipper(79) + slipper(141);
+      }
+      if (nightSleepItem === 'mascara') {
+        return `<g transform="translate(0 ${headDy.toFixed(1)})">
+          <path d="M48,98 L24,90 M172,98 L196,90" stroke="#5B7FE0" stroke-width="7" stroke-linecap="round"/>
+          <path d="M52,86 Q110,72 168,86 Q176,112 158,124 Q110,136 62,124 Q44,112 52,86 Z" fill="#8FA8FF" stroke="#5B7FE0" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M68,104 Q84,114 100,104 M120,104 Q136,114 152,104" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="${starPoints(110, 92, 7, 3.3)}" fill="#FFF7AE"/>
+          <path d="M146,88 A8,8 0 1,0 146,104 A6.5,6.5 0 1,1 146,88 Z" fill="#FFE98A"/>
+          <circle cx="70" cy="92" r="3" fill="#FFFFFF" opacity="0.9"/>
+        </g>`;
+      }
+      return '';
+    })();
 
     const mustacheSVG = isElder
       ? `<path d="M90,130 Q100,124 110,130 Q120,124 130,130" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"/>`
@@ -4350,6 +4560,7 @@
         </defs>
 
         <g transform="translate(110 205) scale(${sizeScale}) translate(-110 -205)">
+        ${nightSleepBackSVG}
         ${backAccessorySVG}
         ${shadowFur}
         ${outerFur}
@@ -4377,6 +4588,7 @@
         ${glassesSVG}
         ${faceAccessorySVG}
         ${headAccessorySVG}
+        ${nightSleepSVG ? `<g data-night-sleep-item="${nightSleepItem}">${nightSleepSVG}</g>` : ''}
         ${nightGrumpyMarksSVG}
         ${state.dormindo ? '<text x="158" y="44" font-size="21" fill="#FFFFFF" font-weight="bold" opacity="0.95">Zzz...</text>' : ''}
         </g>
@@ -4534,6 +4746,7 @@
       autoSleepStartedAt,
       lastWakeTimestamp,
       sleepMode,
+      sleepOrigin,
       sleepStartedAt,
       nightGrumpyUntil,
       manualNightWakeAt
@@ -4567,6 +4780,8 @@
       lastWakeTimestamp = Number(metadata.lastWakeTimestamp);
     }
     sleepMode = ['nap', 'night'].includes(metadata.sleepMode) ? metadata.sleepMode : '';
+    sleepOrigin = ['auto-night', 'manual'].includes(metadata.sleepOrigin)
+      ? metadata.sleepOrigin : '';
     sleepStartedAt = Number.isFinite(Number(metadata.sleepStartedAt))
       ? Math.max(0, Number(metadata.sleepStartedAt)) : 0;
     nightGrumpyUntil = Number.isFinite(Number(metadata.nightGrumpyUntil))
@@ -4967,6 +5182,8 @@
     const startDate = new Date(cursorMs);
     if (p.dormindo) {
       if (isNightAt(startDate)) {
+        if (sleepMode === 'nap') sleepOrigin = 'auto-night';
+        else if (!sleepOrigin) sleepOrigin = 'auto-night';
         sleepMode = 'night';
         clearNightGrumpy();
       } else if (sleepMode === 'night') {
@@ -4976,6 +5193,7 @@
         event = 'morning-wake';
       } else {
         sleepMode = 'nap';
+        if (!sleepOrigin) sleepOrigin = 'manual';
       }
       if (!sleepStartedAt) {
         sleepStartedAt = cursorMs;
@@ -4983,6 +5201,7 @@
       }
     } else {
       sleepMode = '';
+      sleepOrigin = '';
       sleepStartedAt = 0;
       autoSleepStartedAt = 0;
       if (!isNightAt(startDate)) {
@@ -5027,10 +5246,12 @@
         const boundaryDate = new Date(cursorMs);
         if (boundaryDate.getHours() === SLEEP_CONFIG.nightSleepStartHour) {
           if (p.dormindo) {
+            // Cochilo atravessando as 19:00 vira sono automatico.
             sleepMode = 'night';
+            sleepOrigin = 'auto-night';
             clearNightGrumpy();
           } else if (!(nightGrumpyUntil > cursorMs)) {
-            beginSleep(p, 'night', boundaryDate);
+            beginSleep(p, 'night', boundaryDate, 'auto-night');
             event = 'night-sleep';
           }
         } else if (boundaryDate.getHours() === SLEEP_CONFIG.morningWakeHour) {
@@ -5428,7 +5649,7 @@
         return;
       }
       const mode = isNightAt(now) ? 'night' : 'nap';
-      beginSleep(pet, mode, now);
+      beginSleep(pet, mode, now, 'manual');
       soundFX.sleep(true);
       sayGreeting(mode === 'night' ? 'night-sleep' : 'nap-sleep', 3800);
     } else {
