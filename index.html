@@ -7,639 +7,546 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
+    /* ============================================================
+       APENAS APRESENTAÇÃO — lógica do jogo preservada integralmente
+       ============================================================ */
     :root {
       --bg-day: linear-gradient(180deg, #87CEEB 0%, #E0F7FA 70%, #A5D6A7 70%, #81C784 100%);
       --bg-dusk: linear-gradient(180deg, #F6AD55 0%, #FEB2B2 68%, #68D391 68%, #48BB78 100%);
       --bg-night: linear-gradient(180deg, #0F172A 0%, #1E293B 70%, #1E3A2F 70%, #14281D 100%);
-      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-bg: rgba(255, 255, 255, 0.78);
       --text-main: #2D3748;
+      --px: 0; --py: 0;
+      --celestial-x: 82%; --celestial-y: 25%;
+      --celestial-core: #FFF7AE;
+      --celestial-glow: rgba(255, 214, 90, 0.85);
+      --hill-far: rgba(120, 200, 160, 0.82);
+      --hill-near: rgba(74, 175, 110, 0.94);
+      --grass: #57B96B;
+      --firefly-opacity: 0;
+      --butterfly-opacity: 1;
     }
+    #app[data-phase="dawn"]  { --celestial-x: 15%; --celestial-y: 34%; --celestial-core: #FFE3B3; --celestial-glow: rgba(255,170,90,.9); }
+    #app[data-phase="day"]   { --celestial-x: 82%; --celestial-y: 25%; }
+    #app[data-phase="dusk"]  { --celestial-x: 16%; --celestial-y: 42%; --celestial-core: #FFC98A; --celestial-glow: rgba(255,140,70,.95); --hill-far: rgba(90,150,110,.55); --hill-near: rgba(52,130,84,.8); --grass:#3E9A5C; --firefly-opacity:.35; --butterfly-opacity:.35; }
+    #app[data-phase="night"] { --celestial-x: 82%; --celestial-y: 25%; --celestial-core: #F4F6FF; --celestial-glow: rgba(190,205,255,.8); --hill-far: rgba(24,58,48,.7); --hill-near: rgba(16,44,36,.9); --grass:#1E4D34; --firefly-opacity:1; --butterfly-opacity:0; }
 
     * {
       box-sizing: border-box;
       user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
       font-family: 'Fredoka', sans-serif;
     }
-
     body {
-      margin: 0;
-      padding: 0;
-      min-height: 100dvh;
-      height: 100dvh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #1a202c;
+      margin: 0; padding: 0;
+      min-height: 100dvh; height: 100dvh;
+      display: flex; justify-content: center; align-items: center;
+      background:
+        radial-gradient(900px 600px at 20% 0%, rgba(255,158,196,.35), transparent 60%),
+        radial-gradient(900px 700px at 85% 100%, rgba(54,197,200,.35), transparent 60%),
+        #141b2e;
       overflow: hidden;
     }
-
     #app {
-      width: 100%;
-      max-width: 440px;
-      height: 100dvh;
-      max-height: 850px;
+      width: 100%; max-width: 440px;
+      height: 100dvh; max-height: 850px;
       background: var(--bg-day);
       position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
       transition: background 1.2s ease;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,.25);
+      overflow: hidden; isolation: isolate;
+    }
+    @media (min-width: 520px) {
+      #app { border-radius: 36px; height: min(100dvh - 32px, 850px); }
     }
 
+    /* ---------- Cenário em camadas (decorativo) ---------- */
+    .scenery { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .scenery > * { position: absolute; will-change: transform; }
+    .celestial {
+      width: 58px; height: 58px; border-radius: 50%;
+      left: var(--celestial-x); top: var(--celestial-y);
+      transform: translate(-50%,-50%) translate(calc(var(--px) * -10px), calc(var(--py) * -6px));
+      background: radial-gradient(circle at 38% 34%, #fff 0 14%, var(--celestial-core) 38%, rgba(255,240,180,.35) 58%, transparent 72%);
+      box-shadow: 0 0 34px 12px var(--celestial-glow), 0 0 84px 34px rgba(255,220,120,.38);
+      transition: left 1.4s ease, top 1.4s ease, background 1.4s ease, box-shadow 1.4s ease;
+      opacity: .95;
+    }
+    #app[data-phase="night"] .celestial::after {
+      content: ''; position: absolute; inset: 6px 0 0 20px; border-radius: 50%;
+      background: rgba(19,28,54,.55); filter: blur(1px);
+    }
+    .rainbow {
+      width: 560px; height: 280px; left: 50%; top: 16%;
+      transform: translateX(-50%) translate(calc(var(--px) * -6px), 0);
+      border-radius: 280px 280px 0 0;
+      background: radial-gradient(closest-side at 50% 100%, transparent 72%, rgba(255,120,160,.20) 73% 78%, rgba(255,190,90,.20) 79% 84%, rgba(120,230,160,.20) 85% 90%, rgba(110,190,255,.20) 91% 96%, transparent 97%);
+      opacity: .8; transition: opacity 1.2s ease;
+    }
+    #app[data-phase="night"] .rainbow { opacity: 0; }
+    .hills { left: -6%; right: -6%; bottom: 0; height: 46%; transform: translate(calc(var(--px) * 7px), calc(var(--py) * 3px)); }
+    .hills svg { width: 100%; height: 100%; display: block; }
+    .ground-glow {
+      left: 50%; bottom: 15.5%; width: 300px; height: 64px;
+      transform: translateX(-50%) translate(calc(var(--px) * 12px), 0);
+      background: radial-gradient(ellipse at center, rgba(255,255,255,.5), rgba(255,255,255,0) 68%);
+      border-radius: 50%; filter: blur(2px);
+    }
+    .pet-shadow {
+      left: 50%; bottom: 16.5%; width: 210px; height: 34px;
+      transform: translateX(-50%) translate(calc(var(--px) * 12px), 0);
+      background: radial-gradient(ellipse at center, rgba(20,60,35,.38), rgba(20,60,35,0) 70%);
+      border-radius: 50%; filter: blur(3px);
+      animation: shadowPulse 3s ease-in-out infinite;
+    }
+    @keyframes shadowPulse { 0%,100% { scale: 1; opacity:.85; } 50% { scale: .93; opacity:.65; } }
+    .tree { bottom: 21%; filter: drop-shadow(0 8px 10px rgba(20,70,40,.25)); }
+    .tree-left  { left: -14px;  transform: translate(calc(var(--px) * 14px), 0); }
+    .tree-right { right: -18px; transform: translate(calc(var(--px) * 14px), 0) scaleX(-1); }
+    .bush { bottom: 15.5%; filter: drop-shadow(0 6px 8px rgba(20,70,40,.22)); }
+    .bush-left  { left: 4px;  transform: translate(calc(var(--px) * 18px), 0); }
+    .bush-right { right: 2px; transform: translate(calc(var(--px) * 18px), 0) scaleX(-1); }
+    .flowers { left: 0; right: 0; bottom: 12.5%; height: 90px; transform: translate(calc(var(--px) * 20px), 0); }
+    .flowers i { position: absolute; width: 7px; height: 7px; opacity:.92; border-radius: 50%; animation: sway 3.4s ease-in-out infinite; }
+    .flowers i::before, .flowers i::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: inherit; opacity: .55; }
+    .flowers i::after { inset: 2px; background: #FFF3B0; opacity: 1; }
+    @keyframes sway { 0%,100% { rotate: -7deg; translate: 0 0; } 50% { rotate: 7deg; translate: 0 -2px; } }
+    .grass-blades { left: 0; right: 0; bottom: 11.8%; height: 54px; transform: translate(calc(var(--px) * 22px), 0); }
+    .grass-blades i {
+      position: absolute; bottom: 0; width: 4px; border-radius: 6px 6px 0 0;
+      background: linear-gradient(180deg, #8FE388, var(--grass));
+      transform-origin: bottom center; animation: sway 2.8s ease-in-out infinite;
+    }
+    .butterfly { width: 26px; height: 20px; opacity: var(--butterfly-opacity); transition: opacity 1.2s ease; }
+    .butterfly::before, .butterfly::after { content: ''; position: absolute; top: 2px; width: 13px; height: 16px; border-radius: 80% 20% 70% 30%; }
+    .butterfly::before { left: 0; transform-origin: right center; animation: flap .42s ease-in-out infinite alternate; }
+    .butterfly::after  { right: 0; transform-origin: left center; animation: flap .42s ease-in-out infinite alternate-reverse; }
+    .butterfly.b1 { left: 12%; top: 34%; animation: flutter1 11s ease-in-out infinite; }
+    .butterfly.b1::before, .butterfly.b1::after { background: linear-gradient(135deg,#FF9EC4,#B59CFF); }
+    .butterfly.b2 { right: 14%; top: 27%; scale: .78; animation: flutter2 13s ease-in-out infinite; }
+    .butterfly.b2::before, .butterfly.b2::after { background: linear-gradient(135deg,#6FE3E6,#5CC8FF); }
+    @keyframes flap { from { transform: rotateY(18deg) rotate(-8deg); } to { transform: rotateY(72deg) rotate(10deg); } }
+    @keyframes flutter1 { 0%,100% { translate: 0 0; } 30% { translate: 46px -30px; } 60% { translate: 92px 8px; } 82% { translate: 40px 26px; } }
+    @keyframes flutter2 { 0%,100% { translate: 0 0; } 35% { translate: -52px 22px; } 68% { translate: -96px -18px; } }
+    .fireflies { inset: 0; opacity: var(--firefly-opacity); transition: opacity 1.4s ease; }
+    .fireflies i {
+      position: absolute; width: 5px; height: 5px; border-radius: 50%;
+      background: #FFF6A5; box-shadow: 0 0 10px 4px rgba(255,240,150,.75);
+      animation: firefly 5.5s ease-in-out infinite;
+    }
+    @keyframes firefly { 0%,100% { translate: 0 0; opacity:.25; } 50% { translate: 16px -24px; opacity:1; } }
+    .sparkle-field { inset: 0; }
+    .sparkle-field i {
+      position: absolute; width: 6px; height: 6px; background: #fff; opacity: 0;
+      clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+      animation: twinkle 3.6s ease-in-out infinite;
+    }
+    @keyframes twinkle { 0%,100% { opacity: 0; scale: .5; rotate: 0deg; } 50% { opacity: .9; scale: 1.15; rotate: 35deg; } }
+    .vignette {
+      inset: 0; z-index: 3;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.14), transparent 22%, transparent 78%, rgba(10,40,25,.16)),
+        radial-gradient(120% 90% at 50% 42%, transparent 58%, rgba(15,35,55,.20) 100%);
+    }
+    .tap-sparkle {
+      position: absolute; pointer-events: none; z-index: 26; font-size: 1.05rem;
+      animation: tapSparkle .85s ease-out forwards; text-shadow: 0 2px 8px rgba(255,190,80,.8);
+    }
+    @keyframes tapSparkle {
+      0% { opacity: 1; transform: translate(-50%,-50%) scale(.6) rotate(0deg); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(50deg); }
+    }
     .stars {
-      position: absolute;
-      top: 0; left: 0; right: 0; height: 65%;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 1.2s ease;
+      position: absolute; top: 0; left: 0; right: 0; height: 65%;
+      pointer-events: none; opacity: 0; transition: opacity 1.2s ease; z-index: 1;
       background-image: radial-gradient(2px 2px at 40px 60px, #fff, rgba(0,0,0,0)),
                         radial-gradient(2px 2px at 120px 30px, #fff, rgba(0,0,0,0)),
                         radial-gradient(3px 3px at 250px 90px, #fef08a, rgba(0,0,0,0)),
                         radial-gradient(2px 2px at 320px 40px, #fff, rgba(0,0,0,0)),
-                        radial-gradient(2px 2px at 180px 140px, #fff, rgba(0,0,0,0));
+                        radial-gradient(2px 2px at 180px 140px, #fff, rgba(0,0,0,0)),
+                        radial-gradient(1.6px 1.6px at 70px 180px, #fff, rgba(0,0,0,0)),
+                        radial-gradient(1.6px 1.6px at 290px 170px, #fff, rgba(0,0,0,0)),
+                        radial-gradient(2.4px 2.4px at 200px 70px, #dbeafe, rgba(0,0,0,0));
+      animation: starTwinkle 4s ease-in-out infinite alternate;
     }
+    @keyframes starTwinkle { from { filter: brightness(.85); } to { filter: brightness(1.25); } }
+    .clouds-layer {
+      position: absolute; top: 0; left: 0; right: 0; height: 62%;
+      pointer-events: none; opacity: 0.85; transition: opacity 1.2s ease;
+      z-index: 2; overflow: hidden;
+      transform: translate(calc(var(--px) * -8px), calc(var(--py) * -4px));
+    }
+    .cloud {
+      position: absolute;
+      background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(240,248,255,.82));
+      border-radius: 999px;
+      box-shadow: 0 10px 22px rgba(120,160,200,.22), inset 0 -8px 14px rgba(180,215,245,.45);
+      animation: driftCloud linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: ''; position: absolute; border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(242,249,255,.88));
+    }
+    .cloud-1 { width: 92px; height: 28px; top: 15%; left: -130px; animation-duration: 58s; animation-delay: -12s; }
+    .cloud-1::before { width: 42px; height: 42px; top: -19px; left: 13px; }
+    .cloud-1::after  { width: 30px; height: 30px; top: -12px; left: 47px; }
+    .cloud-2 { width: 116px; height: 32px; top: 30%; left: -150px; animation-duration: 74s; animation-delay: -38s; }
+    .cloud-2::before { width: 48px; height: 48px; top: -22px; left: 18px; }
+    .cloud-2::after  { width: 36px; height: 36px; top: -15px; left: 56px; }
+    .cloud-3 { width: 78px; height: 24px; top: 45%; left: -120px; animation-duration: 66s; animation-delay: -22s; }
+    .cloud-3::before { width: 34px; height: 34px; top: -15px; left: 11px; }
+    .cloud-3::after  { width: 26px; height: 26px; top: -10px; left: 38px; }
+    @keyframes driftCloud { 0% { transform: translateX(-40px); } 100% { transform: translateX(620px); } }
 
+    /* ---------- Cards / HUD de vidro ---------- */
     .top-bar {
       flex-shrink: 0;
-      background: var(--card-bg);
-      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(255,255,255,.88), var(--card-bg));
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      backdrop-filter: blur(14px) saturate(1.4);
+      border: 1.5px solid rgba(255,255,255,.85);
+      border-radius: 26px;
       padding: 12px 16px;
-      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
-      z-index: 10;
+      box-shadow: 0 12px 28px rgba(35,80,110,.20), inset 0 1px 0 #fff;
+      z-index: 10; position: relative;
     }
-
-    .pet-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      gap: 8px;
-    }
-
-    .pet-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pet-name {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--text-main);
-      margin: 0;
-    }
-
+    .pet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .pet-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .pet-name { font-size: 1.35rem; font-weight: 700; color: var(--text-main); margin: 0; letter-spacing: .2px; }
     .stage-pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 10px;
-      background: #EBF8FF;
-      color: #2B6CB0;
-    }
-
-    .code-badge {
-      background: #EDF2F7;
-      color: #4A5568;
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: linear-gradient(135deg,#DFF3FF,#FFE3F0); color: #2B6CB0;
+      border: 1px solid rgba(255,255,255,.9); box-shadow: 0 3px 8px rgba(80,140,190,.18);
       white-space: nowrap;
     }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .sound-btn {
+      background: linear-gradient(160deg,#fff,#E8F2FA); color: #2D3748;
+      border: 1.5px solid rgba(255,255,255,.95);
+      width: 32px; height: 30px; border-radius: 12px; font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: 0 4px 10px rgba(60,100,140,.18), inset 0 1px 0 #fff;
+      transition: transform 0.12s, background 0.15s;
     }
-
-    .stat-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #4A5568;
+    .sound-btn:active { transform: scale(0.9); }
+    .code-badge {
+      background: linear-gradient(160deg,#fff,#E8F2FA); color: #4A5568;
+      border: 1.5px solid rgba(255,255,255,.95);
+      font-size: 0.75rem; padding: 5px 11px; border-radius: 999px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(60,100,140,.16), inset 0 1px 0 #fff;
     }
-
+    .code-badge:active { transform: scale(.95); }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 12px; }
+    .stat-item { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; color: #4A5568; }
     .progress-bg {
-      flex: 1;
-      height: 10px;
-      background: #E2E8F0;
-      border-radius: 10px;
-      overflow: hidden;
+      flex: 1; height: 12px; background: rgba(190,210,228,.55);
+      border-radius: 999px; overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(60,90,120,.25), inset 0 -1px 0 rgba(255,255,255,.8);
     }
-
     .progress-fill {
-      height: 100%;
-      border-radius: 10px;
+      height: 100%; border-radius: 999px; position: relative;
       transition: width 0.4s ease, background-color 0.4s ease;
+      box-shadow: inset 0 -3px 5px rgba(0,0,0,.14);
+    }
+    .progress-fill::after {
+      content: ''; position: absolute; inset: 1.5px 3px auto 3px; height: 4px;
+      border-radius: 999px; background: rgba(255,255,255,.65);
     }
 
+    /* ---------- Palco / bichinho ---------- */
     .stage {
-      flex: 1;
-      min-height: 0;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
+      flex: 1; min-height: 0; position: relative;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
       z-index: 5;
     }
-
     #pet-container {
-      width: 260px;
-      height: 260px;
-      cursor: pointer;
-      position: relative;
+      width: min(78vw, 292px); height: min(78vw, 292px);
+      max-width: 292px; max-height: 292px;
+      cursor: pointer; position: relative;
       transform-origin: center bottom;
       transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
       animation: breathe 3s ease-in-out infinite;
+      filter: drop-shadow(0 16px 20px rgba(30,60,45,0.28));
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
-
-    #pet-container.stage-bebe { transform: scale(0.54); }
-    #pet-container.stage-crianca { transform: scale(0.74); }
-    #pet-container.stage-adolescente { transform: scale(0.90); }
-    #pet-container.stage-adulto { transform: scale(1.04); }
-    #pet-container.stage-idoso {
-      transform: scale(1.04);
-      animation: elderSway 5s ease-in-out infinite;
-    }
-
-    #pet-container.tired-slow {
-      animation: sleepySway 4.5s ease-in-out infinite;
-    }
-
-    #pet-container:active {
-      filter: brightness(0.96);
-    }
-
-    @keyframes breathe {
-      0%, 100% { translate: 0 0; }
-      50% { translate: 0 -6px; }
-    }
-
-    @keyframes elderSway {
-      0%, 100% { translate: 0 0; rotate: -1deg; }
-      50% { translate: 0 3px; rotate: 1deg; }
-    }
-
-    @keyframes sleepySway {
-      0%, 100% { translate: 0 2px; rotate: -1.5deg; }
-      50% { translate: 0 5px; rotate: 1.5deg; }
-    }
-
-    .bounce-happy {
-      animation: jump 0.5s ease infinite !important;
-    }
-
-    @keyframes jump {
-      0%, 100% { translate: 0 0; }
-      50% { translate: 0 -26px; }
-    }
-
+    #pet-container.stage-bebe { transform: scale(0.58); }
+    #pet-container.stage-crianca { transform: scale(0.76); }
+    #pet-container.stage-adolescente { transform: scale(0.91); }
+    #pet-container.stage-adulto { transform: scale(1.03); }
+    #pet-container.stage-idoso { transform: scale(1.03); animation: elderSway 5s ease-in-out infinite; }
+    #pet-container.tired-slow { animation: sleepySway 4.5s ease-in-out infinite; }
+    #pet-container:active { filter: drop-shadow(0 12px 16px rgba(30,60,45,0.3)) brightness(0.98); }
+    #pet-container svg { overflow: visible; }
+    @keyframes breathe { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+    @keyframes elderSway { 0%, 100% { translate: 0 0; rotate: -1deg; } 50% { translate: 0 3px; rotate: 1deg; } }
+    @keyframes sleepySway { 0%, 100% { translate: 0 2px; rotate: -1.5deg; } 50% { translate: 0 5px; rotate: 1.5deg; } }
+    .bounce-happy { animation: jump 0.5s ease infinite !important; }
+    @keyframes jump { 0%, 100% { translate: 0 0; } 50% { translate: 0 -28px; } }
     .stink-cloud {
-      position: absolute;
-      pointer-events: none;
-      font-size: 1.5rem;
-      opacity: 0;
-      z-index: 15;
+      position: absolute; pointer-events: none; font-size: 1.5rem; opacity: 0; z-index: 15;
       filter: hue-rotate(65deg) saturate(1.8);
       animation: stinkRise 2.4s ease-out infinite;
     }
-
     @keyframes stinkRise {
       0% { opacity: 0; transform: translateY(10px) translateX(0) scale(0.7); }
       25% { opacity: 0.85; }
       70% { opacity: 0.65; transform: translateY(-45px) translateX(8px) scale(1.1); }
       100% { opacity: 0; transform: translateY(-85px) translateX(-6px) scale(1.3); }
     }
-
     .speech-bubble {
-      background: white;
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-weight: 600;
-      color: #2D3748;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-      margin-bottom: 10px;
-      position: relative;
-      animation: float 2s ease-in-out infinite;
-      text-align: center;
-      min-height: 36px;
-      max-width: 92%;
+      background: linear-gradient(165deg, #ffffff, #FFF4F8);
+      padding: 9px 18px; border-radius: 22px;
+      border: 2px solid rgba(255,255,255,.95);
+      font-weight: 600; color: #2D3748;
+      box-shadow: 0 10px 24px rgba(50,90,120,0.20), inset 0 1px 0 #fff;
+      margin-bottom: 8px; position: relative;
+      animation: float 2.4s ease-in-out infinite;
+      text-align: center; min-height: 38px; max-width: 92%;
     }
-
     .speech-bubble::after {
-      content: '';
-      position: absolute;
-      bottom: -8px;
-      left: 50%;
+      content: ''; position: absolute; bottom: -9px; left: 50%;
       transform: translateX(-50%);
-      border-width: 8px 8px 0;
-      border-style: solid;
-      border-color: white transparent transparent;
+      border-width: 9px 9px 0; border-style: solid;
+      border-color: #FFF4F8 transparent transparent;
+      filter: drop-shadow(0 3px 2px rgba(50,90,120,.12));
     }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
     .poop-area {
-      position: absolute;
-      bottom: 14px;
-      width: 100%;
-      display: flex;
-      justify-content: space-around;
-      pointer-events: none;
+      position: absolute; bottom: 14px; width: 100%;
+      display: flex; justify-content: space-around; pointer-events: none; z-index: 6;
     }
-
-    .poop {
-      font-size: 2.1rem;
-      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.2));
-      animation: popIn 0.3s ease;
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0); }
-      to { transform: scale(1); }
-    }
-
+    .poop { font-size: 2.1rem; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.2)); animation: popIn 0.3s ease; }
+    @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
     .fx-particle {
-      position: absolute;
-      pointer-events: none;
-      font-size: 2rem;
-      animation: riseUp 1.2s ease-out forwards;
-      z-index: 20;
+      position: absolute; pointer-events: none; font-size: 2rem;
+      animation: riseUp 1.2s ease-out forwards; z-index: 20;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,.18));
     }
-
     @keyframes riseUp {
-      0% { opacity: 1; transform: translateY(0) scale(0.8); }
-      100% { opacity: 0; transform: translateY(-100px) scale(1.4); }
+      0% { opacity: 1; transform: translateY(0) scale(0.8) rotate(-6deg); }
+      100% { opacity: 0; transform: translateY(-105px) scale(1.45) rotate(10deg); }
     }
 
+    /* ---------- Barra de ações ---------- */
     .actions-bar {
       flex-shrink: 0;
-      background: var(--card-bg);
-      border-radius: 28px;
-      padding: 8px;
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 3px;
-      box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
-      z-index: 10;
+      background: linear-gradient(170deg, rgba(255,255,255,.88), var(--card-bg));
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      backdrop-filter: blur(14px) saturate(1.4);
+      border: 1.5px solid rgba(255,255,255,.85);
+      border-radius: 30px; padding: 9px;
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+      box-shadow: 0 -6px 26px rgba(35,80,110,0.20), inset 0 1px 0 #fff;
+      z-index: 10; position: relative;
     }
-
     .action-btn {
-      background: #F7FAFC;
-      border: 2px solid #E2E8F0;
-      border-radius: 16px;
-      padding: 8px 1px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      cursor: pointer;
-      transition: all 0.15s;
+      --btn-a: #FFF7ED; --btn-b: #FFE4C7; --btn-edge: #F2B880;
+      background: linear-gradient(165deg, var(--btn-a), var(--btn-b));
+      border: 2px solid rgba(255,255,255,.95);
+      border-radius: 19px; padding: 9px 1px 7px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      cursor: pointer; touch-action: manipulation;
+      box-shadow: 0 5px 0 var(--btn-edge), 0 9px 16px rgba(50,90,120,.16), inset 0 1.5px 0 #fff;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter .15s ease;
     }
-
+    .action-btn:nth-child(1) { --btn-a:#FFF4E5; --btn-b:#FFD9AE; --btn-edge:#EFA35C; }
+    .action-btn:nth-child(2) { --btn-a:#EAF7FF; --btn-b:#C4E9FF; --btn-edge:#7FC4EC; }
+    .action-btn:nth-child(3) { --btn-a:#E9FBFF; --btn-b:#BDEFF5; --btn-edge:#6FCBD6; }
+    .action-btn:nth-child(4) { --btn-a:#F3EEFF; --btn-b:#DDD0FF; --btn-edge:#AB93EC; }
+    .action-btn:nth-child(5) { --btn-a:#FFF0F6; --btn-b:#FFC9DE; --btn-edge:#F08FB4; }
+    .action-btn:nth-child(6) { --btn-a:#EEF1FF; --btn-b:#CBD4FF; --btn-edge:#8E9CE8; }
+    .action-btn:nth-child(7) { --btn-a:#EBFFF2; --btn-b:#BDF0CF; --btn-edge:#72C98F; }
+    .action-btn:hover { filter: brightness(1.04); }
     .action-btn:active {
-      transform: scale(0.9);
-      background: #EDF2F7;
+      transform: translateY(4px) scale(0.96);
+      box-shadow: 0 1px 0 var(--btn-edge), 0 4px 8px rgba(50,90,120,.16), inset 0 1.5px 0 #fff;
     }
-
-    .action-btn span.icon { font-size: 1.3rem; }
+    .action-btn span.icon { font-size: 1.35rem; line-height: 1.1; filter: drop-shadow(0 3px 3px rgba(0,0,0,.15)); }
     .action-btn span.label { font-size: 0.6rem; font-weight: 700; color: #4A5568; }
+    @media (max-width: 380px) {
+      .action-btn span.label { font-size: 0.54rem; }
+      .action-btn span.icon { font-size: 1.2rem; }
+      .pet-name { font-size: 1.18rem; }
+    }
 
+    /* ---------- Overlays / telas ---------- */
     .overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.88);
-      backdrop-filter: blur(6px);
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(600px 420px at 50% 18%, rgba(255,158,196,.30), transparent 65%),
+        radial-gradient(600px 500px at 50% 100%, rgba(54,197,200,.28), transparent 65%),
+        rgba(15, 23, 42, 0.88);
+      -webkit-backdrop-filter: blur(8px) saturate(1.3);
+      backdrop-filter: blur(8px) saturate(1.3);
       z-index: 50;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 24px;
-      text-align: center;
-      color: white;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 24px; text-align: center; color: white;
     }
-
     .hidden { display: none !important; }
-
     .egg-svg {
-      width: 180px;
-      height: 220px;
-      cursor: pointer;
-      transition: transform 0.1s;
+      width: 186px; height: 228px; cursor: pointer; transition: transform 0.1s;
+      filter: drop-shadow(0 18px 24px rgba(0,0,0,.4));
+      animation: eggGlow 2.6s ease-in-out infinite;
     }
-
-    .shake {
-      animation: eggShake 0.4s ease;
-    }
-
+    @keyframes eggGlow { 0%,100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+    .shake { animation: eggShake 0.4s ease; }
     @keyframes eggShake {
       0%, 100% { transform: rotate(0deg); }
       25% { transform: rotate(-12deg); }
       75% { transform: rotate(12deg); }
     }
-
     input.cute-input {
-      padding: 14px 20px;
-      border-radius: 16px;
-      border: none;
-      font-size: 1.2rem;
-      text-align: center;
-      width: 100%;
-      max-width: 280px;
-      margin: 16px 0;
-      font-weight: 700;
-      color: #2D3748;
+      padding: 14px 20px; border-radius: 18px; border: 2.5px solid rgba(255,255,255,.9);
+      font-size: 1.2rem; text-align: center; width: 100%; max-width: 280px;
+      margin: 16px 0; font-weight: 700; color: #2D3748;
+      background: linear-gradient(165deg,#fff,#FFF4F8);
+      box-shadow: 0 10px 24px rgba(0,0,0,.25), inset 0 2px 5px rgba(120,140,170,.15);
+      outline: none;
     }
-
+    input.cute-input:focus { border-color: #FF9EC4; box-shadow: 0 0 0 4px rgba(255,158,196,.35), 0 10px 24px rgba(0,0,0,.25); }
     button.primary-btn {
-      background: #48BB78;
-      color: white;
-      border: none;
-      padding: 14px 28px;
-      border-radius: 18px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 6px 0 #2F855A;
-      transition: transform 0.1s;
+      background: linear-gradient(165deg, #6FE3A5, #38B26A);
+      color: white; border: 2px solid rgba(255,255,255,.85);
+      padding: 14px 28px; border-radius: 20px;
+      font-size: 1.1rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 7px 0 #24784A, 0 14px 26px rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.55);
+      transition: transform 0.1s, box-shadow 0.1s;
+      touch-action: manipulation;
     }
     button.primary-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 #2F855A;
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #24784A, 0 7px 14px rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.55);
     }
-
     .balloon-item {
-      position: absolute;
-      width: 58px;
-      height: 68px;
+      position: absolute; width: 58px; height: 68px;
       border-radius: 50% 50% 48% 48%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: rgba(255,255,255,0.9);
-      border: 2px solid rgba(255,255,255,0.75);
-      box-shadow: inset -6px -8px 14px rgba(0,0,0,0.14), 0 6px 12px rgba(0,0,0,0.15);
-      cursor: pointer;
-      z-index: 25;
+      display: flex; justify-content: center; align-items: center;
+      font-size: 0.75rem; font-weight: 700; color: rgba(255,255,255,0.95);
+      border: 2px solid rgba(255,255,255,0.8);
+      box-shadow: inset -8px -10px 16px rgba(0,0,0,0.16), inset 6px 8px 14px rgba(255,255,255,.45), 0 8px 16px rgba(0,0,0,0.18);
+      cursor: pointer; z-index: 25; touch-action: manipulation;
       animation: floatBalloon 3.1s linear forwards;
     }
-
     .balloon-item::after {
-      content: '〰';
-      position: absolute;
-      bottom: -16px;
-      font-size: 0.9rem;
-      color: #718096;
-      transform: rotate(90deg);
+      content: '〰'; position: absolute; bottom: -16px;
+      font-size: 0.9rem; color: #718096; transform: rotate(90deg);
     }
-
-    @keyframes floatBalloon {
-      from { bottom: -75px; opacity: 1; }
-      to { bottom: 102%; opacity: 0.85; }
-    }
-
+    @keyframes floatBalloon { from { bottom: -75px; opacity: 1; } to { bottom: 102%; opacity: 0.85; } }
     .target-item {
-      position: absolute;
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.92);
-      box-shadow: 0 6px 14px rgba(0,0,0,0.2);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 1.8rem;
-      cursor: pointer;
-      z-index: 25;
+      position: absolute; width: 56px; height: 56px; border-radius: 50%;
+      background: radial-gradient(circle at 34% 30%, #fff, rgba(255,244,214,.95) 60%, rgba(255,222,150,.95));
+      border: 2px solid rgba(255,255,255,.95);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.22), inset 0 -6px 12px rgba(240,180,80,.35);
+      display: flex; justify-content: center; align-items: center;
+      font-size: 1.8rem; cursor: pointer; z-index: 25; touch-action: manipulation;
       animation: popTarget 0.25s ease, pulseTarget 1s ease-in-out infinite;
     }
-
-    @keyframes popTarget {
-      from { transform: scale(0); }
-      to { transform: scale(1); }
-    }
-
-    @keyframes pulseTarget {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.1); }
-    }
-
+    @keyframes popTarget { from { transform: scale(0); } to { transform: scale(1); } }
+    @keyframes pulseTarget { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
     .minigame-card {
-      position: absolute;
-      top: 50%;
-      left: 50%;
+      position: absolute; top: 50%; left: 50%;
       transform: translate(-50%, -50%);
-      width: 90%;
-      max-width: 340px;
-      background: rgba(255, 255, 255, 0.97);
-      border-radius: 24px;
-      padding: 16px;
-      box-shadow: 0 14px 35px rgba(0,0,0,0.35);
-      z-index: 30;
-      color: #2D3748;
-      text-align: center;
+      width: 90%; max-width: 340px;
+      background: linear-gradient(165deg, rgba(255,255,255,.98), rgba(255,244,248,.96));
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      border: 2px solid rgba(255,255,255,.95);
+      border-radius: 28px; padding: 18px;
+      box-shadow: 0 22px 44px rgba(20,50,80,0.35), inset 0 1.5px 0 #fff;
+      z-index: 30; color: #2D3748; text-align: center;
+      animation: cardIn .28s cubic-bezier(.34,1.56,.64,1);
     }
-
-    .ttt-board {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
-
+    @keyframes cardIn { from { opacity: 0; transform: translate(-50%,-46%) scale(.92); } to { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
+    .ttt-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
     .ttt-cell {
       height: 68px;
-      background: #EDF2F7;
-      border: 2px solid #CBD5E0;
-      border-radius: 14px;
-      font-size: 1.8rem;
-      font-weight: 700;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
+      background: linear-gradient(165deg,#fff,#EAF2FA);
+      border: 2px solid #D3E2F0; border-radius: 16px;
+      font-size: 1.8rem; font-weight: 700;
+      display: flex; justify-content: center; align-items: center; cursor: pointer;
+      box-shadow: 0 4px 0 #C3D5E8, inset 0 1.5px 0 #fff;
+      transition: transform .1s ease, box-shadow .1s ease;
+      touch-action: manipulation;
     }
-
-    .ttt-cell:active {
-      background: #E2E8F0;
-    }
-
-    .jkp-choices {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 12px;
-    }
-
+    .ttt-cell:active { transform: translateY(3px); box-shadow: 0 1px 0 #C3D5E8; }
+    .jkp-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
     .jkp-btn {
-      background: #F7FAFC;
-      border: 2px solid #CBD5E0;
-      border-radius: 16px;
-      padding: 12px 6px;
-      font-size: 1.5rem;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-weight: 700;
-      color: #2D3748;
+      background: linear-gradient(165deg,#fff,#FFF4F8);
+      border: 2px solid #F3D3E2; border-radius: 18px; padding: 12px 6px;
+      font-size: 1.5rem; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-weight: 700; color: #2D3748;
+      box-shadow: 0 5px 0 #E8B9D0, inset 0 1.5px 0 #fff;
+      transition: transform .1s ease, box-shadow .1s ease;
+      touch-action: manipulation;
     }
+    .jkp-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #E8B9D0; }
+    .jkp-btn span.txt { font-size: 0.75rem; }
 
-    .jkp-btn span.txt {
-      font-size: 0.75rem;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .cloud, .butterfly, .fireflies i, .sparkle-field i { animation: none !important; }
     }
-
-
-    /* ===== Renovação visual: mundo de pelúcia (somente apresentação) ===== */
-    :root {
-      --card-bg: rgba(255, 250, 255, .88);
-      --text-main: #59465f;
-    }
-
-    body { background: radial-gradient(circle at 50% 20%, #d8f6f3, #a7c8d9 72%, #8da8bf); }
-
-    #app {
-      isolation: isolate;
-      max-width: 1080px;
-      border-radius: 30px;
-      background-color: #b9e8f1;
-      box-shadow: 0 24px 70px rgba(42, 66, 90, .28);
-    }
-
-    #app::before {
-      content: '';
-      position: absolute;
-      z-index: 0;
-      pointer-events: none;
-      left: -8%; right: -8%; bottom: -8%; height: 34%;
-      background:
-        radial-gradient(ellipse at 12% 100%, #8bd49b 0 34%, transparent 35%),
-        radial-gradient(ellipse at 78% 100%, #79c98e 0 38%, transparent 39%),
-        linear-gradient(180deg, transparent 0%, rgba(143, 216, 155, .82) 34%, #75c58b 100%);
-      border-radius: 50% 50% 0 0 / 24% 24% 0 0;
-      filter: drop-shadow(0 -8px 18px rgba(255,255,255,.16));
-    }
-
-    #app::after {
-      content: '☁️';
-      position: absolute;
-      z-index: 0;
-      pointer-events: none;
-      top: 15%; left: 8%;
-      font-size: clamp(2.4rem, 7vw, 5rem);
-      opacity: .5;
-      filter: blur(.2px);
-      animation: cloudDrift 18s ease-in-out infinite alternate;
-    }
-
-    @keyframes cloudDrift { from { transform: translateX(0); } to { transform: translateX(42px); } }
-
-    .stars { z-index: 1; }
-    .top-bar, .stage, .actions-bar { position: relative; z-index: 2; }
-
-    .top-bar, .actions-bar {
-      background: rgba(255, 250, 255, .86);
-      border: 1px solid rgba(255,255,255,.78);
-      box-shadow: 0 12px 30px rgba(74, 91, 112, .14), inset 0 1px 0 rgba(255,255,255,.9);
-      backdrop-filter: blur(14px);
-    }
-
-    .top-bar { border-radius: 26px; padding: 14px 18px; }
-    .pet-name { color: #59465f; letter-spacing: -.4px; }
-    .stage-pill { background: #fce7f3; color: #a34d7a; border-radius: 999px; padding: 5px 11px; }
-    .code-badge { background: #f0eafa; color: #75618a; border-radius: 999px; }
-
-    .stats-grid { gap: 10px 14px; }
-    .stat-item { color: #705d76; }
-    .progress-bg { height: 12px; background: #eee8f1; border: 2px solid rgba(255,255,255,.8); box-shadow: inset 0 2px 4px rgba(80,60,90,.08); }
-    .progress-fill { box-shadow: inset 0 2px 3px rgba(255,255,255,.35); }
-
-    .stage { overflow: visible; }
-    #pet-container {
-      width: min( min(72vw, 360px), 42vh );
-      height: min( min(72vw, 360px), 42vh );
-      filter: drop-shadow(0 18px 16px rgba(66, 78, 103, .16));
-      animation: plushFloat 3.6s ease-in-out infinite;
-    }
-    #pet-container.stage-bebe { transform: scale(.78); }
-    #pet-container.stage-crianca { transform: scale(.86); }
-    #pet-container.stage-adolescente { transform: scale(.94); }
-    #pet-container.stage-adulto, #pet-container.stage-idoso { transform: scale(1); }
-    @keyframes plushFloat { 0%,100% { translate: 0 0; } 50% { translate: 0 -9px; } }
-
-    .speech-bubble {
-      color: #66516c;
-      background: rgba(255,255,255,.94);
-      border: 1px solid rgba(255,255,255,.9);
-      border-radius: 22px;
-      padding: 10px 18px;
-      box-shadow: 0 9px 22px rgba(70, 67, 95, .13);
-    }
-    .speech-bubble::after { border-color: rgba(255,255,255,.94) transparent transparent; }
-
-    .actions-bar { border-radius: 26px; padding: 10px; gap: 7px; }
-    .action-btn {
-      background: linear-gradient(180deg, #fff 0%, #fff5fb 100%);
-      border: 1px solid #f1dce9;
-      border-radius: 18px;
-      box-shadow: 0 4px 9px rgba(112, 78, 112, .07), inset 0 1px 0 #fff;
-      padding: 9px 2px;
-    }
-    .action-btn:active { background: #fce7f3; transform: translateY(2px) scale(.97); }
-    .action-btn span.icon { font-size: 1.45rem; filter: drop-shadow(0 2px 2px rgba(0,0,0,.08)); }
-    .action-btn span.label { color: #765c78; font-size: .66rem; }
-
-    .overlay { background: rgba(63, 55, 84, .78); backdrop-filter: blur(14px); }
-    .overlay h2 { text-shadow: 0 3px 12px rgba(30,20,45,.2); }
-    input.cute-input { border: 2px solid #f4d9e9; box-shadow: 0 8px 20px rgba(30,20,45,.12); }
-    button.primary-btn { background: linear-gradient(180deg, #83d8b1, #52b98e); box-shadow: 0 6px 0 #398f6c; }
-
-    @media (min-width: 700px) {
-      #app { padding: 22px 28px calc(22px + env(safe-area-inset-bottom)); }
-      .top-bar { width: min(100%, 820px); align-self: center; }
-      .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .stage { width: 100%; }
-      #pet-container { width: min(38vh, 410px); height: min(38vh, 410px); }
-      .actions-bar { width: min(100%, 820px); align-self: center; gap: 12px; padding: 12px; }
-      .action-btn { min-height: 76px; justify-content: center; }
-      .action-btn span.icon { font-size: 1.7rem; }
-      .action-btn span.label { font-size: .78rem; }
-    }
-
-    @media (max-width: 380px) {
-      #app { padding: 9px 9px calc(9px + env(safe-area-inset-bottom)); }
-      .top-bar { padding: 10px 12px; }
-      .pet-name { font-size: 1.15rem; }
-      .actions-bar { gap: 2px; padding: 6px; }
-      .action-btn { border-radius: 14px; padding: 7px 0; }
-      .action-btn span.icon { font-size: 1.18rem; }
-      .action-btn span.label { font-size: .55rem; }
-    }
-
   </style>
 </head>
 <body>
 
-<div id="app">
+<div id="app" data-phase="day">
+  <!-- Cenário decorativo em camadas (não interfere nos controles) -->
+  <div class="scenery" aria-hidden="true">
+    <div class="rainbow"></div>
+    <div class="celestial"></div>
+    <div class="hills">
+      <svg viewBox="0 0 500 220" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,120 C80,60 160,95 250,70 C340,45 420,90 500,65 L500,220 L0,220 Z" fill="var(--hill-far)"/>
+        <path d="M0,165 C90,115 190,150 285,128 C380,106 440,140 500,125 L500,220 L0,220 Z" fill="var(--hill-near)"/>
+        <path d="M0,198 C120,168 260,192 380,178 C440,171 475,182 500,178 L500,220 L0,220 Z" fill="var(--grass)" opacity="0.85"/>
+      </svg>
+    </div>
+    <svg class="tree tree-left" width="92" height="150" viewBox="0 0 92 150" aria-hidden="true">
+      <path d="M42,150 C44,118 43,98 40,80 L52,80 C49,100 49,122 51,150 Z" fill="#8A5A3B"/>
+      <circle cx="46" cy="52" r="38" fill="#3E9A5C"/><circle cx="24" cy="70" r="25" fill="#57B96B"/>
+      <circle cx="68" cy="70" r="26" fill="#4CAF6D"/><circle cx="46" cy="34" r="26" fill="#6CCB7E"/>
+      <circle cx="34" cy="48" r="4" fill="#FF9EC4"/><circle cx="58" cy="62" r="4" fill="#FFD93D"/><circle cx="46" cy="80" r="4" fill="#FF85A1"/>
+    </svg>
+    <svg class="tree tree-right" width="84" height="138" viewBox="0 0 92 150" aria-hidden="true">
+      <path d="M42,150 C44,118 43,98 40,80 L52,80 C49,100 49,122 51,150 Z" fill="#8A5A3B"/>
+      <circle cx="46" cy="52" r="38" fill="#35945A"/><circle cx="24" cy="70" r="25" fill="#4CAF6D"/>
+      <circle cx="68" cy="70" r="26" fill="#57B96B"/><circle cx="46" cy="34" r="26" fill="#7BD88F"/>
+      <circle cx="36" cy="58" r="4" fill="#FFD93D"/><circle cx="60" cy="44" r="4" fill="#FF9EC4"/>
+    </svg>
+    <svg class="bush bush-left" width="104" height="54" viewBox="0 0 104 54" aria-hidden="true">
+      <circle cx="26" cy="36" r="20" fill="#3E9A5C"/><circle cx="52" cy="28" r="24" fill="#57B96B"/><circle cx="78" cy="37" r="19" fill="#4CAF6D"/>
+      <circle cx="40" cy="28" r="3.5" fill="#FF9EC4"/><circle cx="64" cy="22" r="3.5" fill="#fff"/><circle cx="52" cy="40" r="3.5" fill="#FFD93D"/>
+    </svg>
+    <svg class="bush bush-right" width="104" height="54" viewBox="0 0 104 54" aria-hidden="true">
+      <circle cx="26" cy="36" r="20" fill="#35945A"/><circle cx="52" cy="28" r="24" fill="#4CAF6D"/><circle cx="78" cy="37" r="19" fill="#57B96B"/>
+      <circle cx="42" cy="24" r="3.5" fill="#FF85A1"/><circle cx="66" cy="34" r="3.5" fill="#FFD93D"/>
+    </svg>
+    <div class="ground-glow"></div>
+    <div class="pet-shadow"></div>
+    <div class="flowers" id="decor-flowers"></div>
+    <div class="grass-blades" id="decor-grass"></div>
+    <div class="butterfly b1"></div>
+    <div class="butterfly b2"></div>
+    <div class="fireflies" id="decor-fireflies"></div>
+    <div class="sparkle-field" id="decor-sparkles"></div>
+    <div class="vignette"></div>
+  </div>
   <div class="stars" id="sky-stars"></div>
+  <div class="clouds-layer" id="sky-clouds" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+  </div>
 
   <div class="top-bar">
     <div class="pet-header">
@@ -647,7 +554,10 @@
         <h1 class="pet-name" id="ui-name">Carregando...</h1>
         <span class="stage-pill" id="ui-stage">Bebê 🌱</span>
       </div>
-      <div class="code-badge" id="ui-code" onclick="openSwitchModal()" title="Clique para trocar ou salvar código">---</div>
+      <div class="header-actions">
+        <button class="sound-btn" id="btn-sound" onclick="toggleSoundMute()" title="Ativar ou silenciar sons" aria-label="Ativar ou silenciar sons">🔊</button>
+        <div class="code-badge" id="ui-code" onclick="openSwitchModal()" title="Clique para trocar ou salvar código">---</div>
+      </div>
     </div>
     <div class="stats-grid">
       <div class="stat-item">
@@ -780,6 +690,194 @@
     morningWakeHour: 7
   };
 
+  // Motor de efeitos sonoros com Web Audio API (sem necessidade de arquivos externos)
+  const soundFX = (() => {
+    let ctx = null;
+    let muted = localStorage.getItem('tamagotchi_muted') === '1';
+
+    function getCtx() {
+      if (muted) return null;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!ctx) ctx = new AudioContextClass();
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function playTone({ freq = 440, endFreq = null, duration = 0.14, type = 'sine', gain = 0.12, delay = 0 }) {
+      const audioCtx = getCtx();
+      if (!audioCtx) return;
+
+      const start = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), start + duration);
+      }
+
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(gain, start + Math.min(0.02, duration * 0.25));
+      g.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    }
+
+    function playNoiseBurst({ duration = 0.08, gain = 0.08, filterFreq = 1800, filterType = 'bandpass', delay = 0 }) {
+      const audioCtx = getCtx();
+      if (!audioCtx) return;
+
+      const start = audioCtx.currentTime + delay;
+      const length = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+      const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = filterType;
+      filter.frequency.setValueAtTime(filterFreq, start);
+
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(gain, start + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      src.connect(filter);
+      filter.connect(g);
+      g.connect(audioCtx.destination);
+
+      src.start(start);
+      src.stop(start + duration + 0.02);
+    }
+
+    return {
+      isMuted() {
+        return muted;
+      },
+      setMuted(value) {
+        muted = Boolean(value);
+        localStorage.setItem('tamagotchi_muted', muted ? '1' : '0');
+        if (!muted) {
+          getCtx();
+          playTone({ freq: 660, endFreq: 880, duration: 0.09, type: 'triangle', gain: 0.09 });
+        }
+      },
+      unlock() {
+        if (!muted) getCtx();
+      },
+      eggTap(cracked = false) {
+        playTone({ freq: cracked ? 320 : 250, endFreq: cracked ? 520 : 340, duration: 0.09, type: 'triangle', gain: 0.13 });
+        if (cracked) {
+          playNoiseBurst({ duration: 0.06, gain: 0.08, filterFreq: 2400, delay: 0.02 });
+        }
+      },
+      hatch() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((note, i) => {
+          playTone({ freq: note, duration: 0.16, type: 'triangle', gain: 0.13, delay: i * 0.09 });
+        });
+      },
+      tickle(sleeping = false) {
+        if (sleeping) {
+          playNoiseBurst({ duration: 0.22, gain: 0.05, filterFreq: 2800, filterType: 'bandpass' });
+          return;
+        }
+        playTone({ freq: 580, endFreq: 860, duration: 0.09, type: 'sine', gain: 0.11, delay: 0 });
+        playTone({ freq: 720, endFreq: 1020, duration: 0.11, type: 'sine', gain: 0.11, delay: 0.09 });
+      },
+      eat() {
+        [420, 520, 460].forEach((f, i) => {
+          playTone({ freq: f, endFreq: f * 1.15, duration: 0.09, type: 'sine', gain: 0.12, delay: i * 0.1 });
+        });
+      },
+      brushTeeth() {
+        for (let i = 0; i < 4; i++) {
+          playNoiseBurst({
+            duration: 0.07,
+            gain: 0.09,
+            filterFreq: i % 2 === 0 ? 2200 : 2700,
+            filterType: 'bandpass',
+            delay: i * 0.09
+          });
+        }
+        playTone({ freq: 880, endFreq: 1174.66, duration: 0.16, type: 'sine', gain: 0.1, delay: 0.36 });
+      },
+      bath() {
+        for (let i = 0; i < 5; i++) {
+          const base = 360 + i * 95;
+          playTone({ freq: base, endFreq: base * 1.35, duration: 0.08, type: 'sine', gain: 0.09, delay: i * 0.07 });
+        }
+      },
+      haircut() {
+        playNoiseBurst({ duration: 0.05, gain: 0.11, filterFreq: 3400, filterType: 'highpass', delay: 0 });
+        playNoiseBurst({ duration: 0.05, gain: 0.11, filterFreq: 3800, filterType: 'highpass', delay: 0.11 });
+        playTone({ freq: 660, endFreq: 880, duration: 0.1, type: 'triangle', gain: 0.09, delay: 0.2 });
+      },
+      sleep(goingToSleep) {
+        if (goingToSleep) {
+          [587.33, 523.25, 440, 392].forEach((note, i) => {
+            playTone({ freq: note, duration: 0.2, type: 'sine', gain: 0.09, delay: i * 0.14 });
+          });
+        } else {
+          [440, 554.37, 659.25, 880].forEach((note, i) => {
+            playTone({ freq: note, duration: 0.14, type: 'triangle', gain: 0.11, delay: i * 0.08 });
+          });
+        }
+      },
+      heal() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((note, i) => {
+          playTone({ freq: note, duration: 0.14, type: 'sine', gain: 0.11, delay: i * 0.07 });
+        });
+      },
+      pop() {
+        playTone({ freq: 300, endFreq: 760, duration: 0.08, type: 'sine', gain: 0.13 });
+      },
+      starCatch() {
+        playTone({ freq: 987.77, endFreq: 1318.51, duration: 0.11, type: 'triangle', gain: 0.11 });
+      },
+      gameMove() {
+        playTone({ freq: 480, endFreq: 560, duration: 0.07, type: 'triangle', gain: 0.1 });
+      },
+      win() {
+        [587.33, 783.99, 987.77, 1174.66].forEach((note, i) => {
+          playTone({ freq: note, duration: 0.15, type: 'triangle', gain: 0.12, delay: i * 0.08 });
+        });
+      },
+      lose() {
+        [392, 349.23, 311.13].forEach((note, i) => {
+          playTone({ freq: note, duration: 0.16, type: 'sine', gain: 0.1, delay: i * 0.11 });
+        });
+      }
+    };
+  })();
+
+  function updateSoundButtonUI() {
+    const btn = document.getElementById('btn-sound');
+    if (!btn) return;
+    const muted = soundFX.isMuted();
+    btn.innerText = muted ? '🔇' : '🔊';
+    btn.title = muted ? 'Som desligado (clique para ativar)' : 'Som ligado (clique para silenciar)';
+  }
+
+  function toggleSoundMute() {
+    soundFX.setMuted(!soundFX.isMuted());
+    updateSoundButtonUI();
+  }
+
+  document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
+
   let pet = null;
   let generatedDNA = null;
   let eggTaps = 0;
@@ -858,8 +956,13 @@
 
     const appEl = document.getElementById('app');
     const starsEl = document.getElementById('sky-stars');
+    const cloudsEl = document.getElementById('sky-clouds');
     if (appEl) appEl.style.background = blended.gradient;
     if (starsEl) starsEl.style.opacity = blended.starsOpacity.toFixed(2);
+    if (cloudsEl) {
+      const cloudsOpacity = Math.max(0, Math.min(0.88, (1 - blended.starsOpacity * 1.35) * 0.88));
+      cloudsEl.style.opacity = cloudsOpacity.toFixed(2);
+    }
   }
 
   function say(text, durationMs = 0) {
@@ -920,7 +1023,7 @@
   function getEffectiveHairLength(p, dna) {
     const base = dna?.hairLength ?? 10;
     const growth = p?.crescimento_pelo ?? 0;
-    const extra = Math.round((growth / 100) * 22);
+    const extra = Math.round((growth / 100) * 20);
     return base + extra;
   }
 
@@ -962,7 +1065,6 @@
       doente: !isOldAge,
       estagio: isOldAge ? 'idoso' : (pet.estagio || 'bebe'),
       hairLength: getEffectiveHairLength(pet, pet.dna),
-      hairGrowth: pet.crescimento_pelo || 0,
       mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: isOldAge ? 0 : 2, hairLevel: 0 }
     });
     document.getElementById('screen-death').classList.remove('hidden');
@@ -971,6 +1073,7 @@
 
   async function reviveSamePet() {
     if (!pet) return;
+    soundFX.hatch();
     pet.vivo = true;
     pet.estagio = 'bebe';
     pet.motivo_morte = null;
@@ -1049,18 +1152,17 @@
 
   function generateRandomDNA() {
     const colors = [
-      { body: '#FF6B6B', belly: '#FFE66D', fur: '#EE5253' },
-      { body: '#4ECDC4', belly: '#F7FFF7', fur: '#1DD1A1' },
-      { body: '#A29BFE', belly: '#FFEAA7', fur: '#6C5CE7' },
-      { body: '#FF9FF3', belly: '#FFF200', fur: '#F368E0' },
-      { body: '#FFA502', belly: '#FFF200', fur: '#E67E22' },
-      { body: '#7BED9F', belly: '#ECCC68', fur: '#2ED573' },
-      { body: '#54A0FF', belly: '#C8D6E5', fur: '#2E86DE' }
+      { body: '#FF9EC4', belly: '#FFD6E6', fur: '#F472A8', light: '#FFC2D9', shadow: '#C94A7C', paw: '#FF85B3' },
+      { body: '#FF8C3B', belly: '#FFB870', fur: '#E06514', light: '#FFAD6B', shadow: '#A84305', paw: '#E86F1E' },
+      { body: '#36C5C8', belly: '#F6B8D0', fur: '#1D9CA0', light: '#6FE3E6', shadow: '#126E72', paw: '#2AB0B3' },
+      { body: '#B59CFF', belly: '#E7DCFF', fur: '#8E6FF7', light: '#D2C2FF', shadow: '#6243C9', paw: '#9F84FC' },
+      { body: '#5CC8FF', belly: '#C2EBFF', fur: '#2EA8EB', light: '#8FDBFF', shadow: '#1976B5', paw: '#43B8F5' },
+      { body: '#63D492', belly: '#C7F5DA', fur: '#37B06A', light: '#93E8B6', shadow: '#1E7D46', paw: '#4AC27D' }
     ];
-    const shapes = ['round', 'pear', 'bean', 'square'];
-    const eyesCount = [1, 2, 2, 3];
-    const mouths = ['toothy', 'derp', 'smile', 'vampire'];
-    const accessories = ['antennas', 'horns', 'tuft', 'ears'];
+    const shapes = ['round', 'pear', 'plush'];
+    const eyesCount = [2, 2, 2, 1];
+    const mouths = ['happy', 'smile', 'cute'];
+    const accessories = ['ears', 'horns', 'tuft'];
     const babyItems = ['pacifier', 'bib', 'baby_hat'];
     const kidItems = ['cap', 'bow', 'none'];
     const teenItems = ['headset', 'mohawk', 'none'];
@@ -1075,113 +1177,380 @@
       babyItem: babyItems[Math.floor(Math.random() * babyItems.length)],
       kidItem: kidItems[Math.floor(Math.random() * kidItems.length)],
       teenItem: teenItems[Math.floor(Math.random() * teenItems.length)],
-      hairLength: 9 + Math.floor(Math.random() * 6)
+      hairLength: 12 + Math.floor(Math.random() * 6)
     };
   }
 
+  /* ============================================================
+     renderPetSVG — SOMENTE o desenho mudou (pelúcia fofa estilo
+     referência: pelo denso com fios, olhos enormes brilhantes,
+     bochechas rosadas, barriguinha e patinhas).
+     Assinatura, humores, estágios e acessórios são os mesmos.
+     ============================================================ */
   function renderPetSVG(dna, state = { dormindo: false, doente: false, estagio: 'bebe', hairLength: null, mood: {} }) {
-    // Renderer exclusivamente visual. Usa o DNA e o crescimento de pelo já existentes.
-    const palette = dna.palette || { body: '#F2B6A0', belly: '#FFF0DD', fur: '#D98F78' };
-    const accessory = dna.accessory || 'ears';
-    const mood = state.mood || {};
+    const { palette, shape, eyes, mouth, accessory } = dna;
+    const babyItem = dna.babyItem || 'pacifier';
+    const kidItem = dna.kidItem || 'cap';
+    const teenItem = dna.teenItem || 'headset';
+    const hairLength = state.hairLength ?? dna.hairLength;
+    const mood = state.mood || { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 };
     const stage = state.estagio || 'bebe';
-    const isBaby = stage === 'bebe', isKid = stage === 'crianca';
-    const isTeen = stage === 'adolescente', isElder = stage === 'idoso';
-    const growth = Math.max(0, Math.min(100, Number(state.hairGrowth ?? 0)));
-    const ageScale = isBaby ? .88 : isKid ? .95 : isTeen ? 1.03 : isElder ? 1.08 : 1;
-    const furBase = Number(dna.hairLength || 12);
-    const furAmount = Math.max(0, Math.min(1, (furBase * .035) + (growth / 145)));
-    const puff = 4 + furAmount * 9;
-    const bodyColor = state.doente || mood.sickLevel >= 2 ? '#A8B98B' : mood.sickLevel === 1 ? '#C7C995' : palette.body;
-    const furColor = isElder ? '#B8B4B0' : (state.doente || mood.sickLevel >= 2 ? '#879D72' : (palette.fur || palette.body));
-    const bellyColor = palette.belly || '#FFF0DD';
-    const dark = '#493D4B';
-    const species = accessory === 'ears' ? 'bunny' : accessory === 'tuft' ? 'puppy' : accessory === 'antennas' ? 'alien' : 'monster';
-    const headY = isBaby ? 119 : isKid ? 115 : isTeen ? 110 : 112;
-    const headRx = (isBaby ? 70 : isKid ? 67 : 64) * ageScale;
-    const headRy = (isBaby ? 65 : isKid ? 63 : 61) * ageScale;
-    const eyeY = headY - 3 + ((mood.tiredLevel || 0) ? 4 : 0);
-    const eyesClosed = !!state.dormindo;
-    const hungry = (mood.hungerLevel || 0) >= 2;
-    const sad = (mood.sickLevel || 0) > 0 || hungry || (mood.dirtLevel || 0) >= 3;
 
-    // Pequenas mechas arredondadas sobrepostas: criam volume sem a borda serrilhada.
-    function softFur(cx, cy, rx, ry, count, baseR, phase = 0) {
+    const isBaby = stage === 'bebe';
+    const isKid = stage === 'crianca';
+    const isTeen = stage === 'adolescente';
+    const isElder = stage === 'idoso';
+
+    const isCryingSad = !state.dormindo && (mood.sickLevel === 2 || state.doente || (mood.hungerLevel === 3 && mood.dirtLevel >= 2));
+    const isGrumpy = !state.dormindo && !isCryingSad && (mood.hungerLevel >= 2 || mood.dirtLevel >= 2 || mood.tiredLevel >= 2);
+
+    let baseColor = palette.body;
+    let furDark = palette.fur;
+    let furLight = palette.light || palette.body;
+    let furShadow = palette.shadow || palette.fur;
+    let bellyColor = palette.belly;
+
+    if (isElder) {
+      baseColor = '#D8DEE9';
+      furDark = '#A0AEC0';
+      furLight = '#EDF2F7';
+      furShadow = '#718096';
+      bellyColor = '#F7FAFC';
+    } else if (mood.sickLevel === 2 || state.doente) {
+      baseColor = '#8CE08A';
+      furDark = '#5CB85C';
+      furLight = '#BAF2B8';
+      furShadow = '#3B873B';
+      bellyColor = '#E2FBE1';
+    }
+
+    const uid = `pet_${Math.floor(Math.random() * 1000000)}`;
+    const cx = 110;
+    const cy = 118;
+    const rx = shape === 'pear' ? 68 : shape === 'plush' ? 70 : 66;
+    const ry = shape === 'pear' ? 72 : 66;
+
+    // Silhueta felpuda: muitos espinhos curtos com junções arredondadas
+    function buildFurRing(centerY, radiusX, radiusY, spikesCount, spikeLen, angleOffset, fill, strokeW) {
+      let pts = [];
+      for (let i = 0; i < spikesCount * 2; i++) {
+        const theta = (i / (spikesCount * 2)) * Math.PI * 2 + angleOffset;
+        const isTip = i % 2 === 0;
+        const wobble = 0.78 + 0.34 * Math.abs(Math.sin(i * 2.39));
+        const jitter = isTip ? spikeLen * wobble : -spikeLen * 0.16;
+        const px = cx + Math.cos(theta) * (radiusX + jitter);
+        const py = centerY + Math.sin(theta) * (radiusY + jitter);
+        pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+      }
+      return `<polygon points="${pts.join(' ')}" fill="${fill}" stroke="${fill}" stroke-width="${strokeW}" stroke-linejoin="round"/>`;
+    }
+
+    // Fios de pelo desenhados um a um (determinísticos: sem piscar a cada render)
+    function buildFurStrands(count, seed, colors, width, opacity) {
       let out = '';
       for (let i = 0; i < count; i++) {
-        const a = phase + (Math.PI * 2 * i / count);
-        const x = cx + Math.cos(a) * rx;
-        const y = cy + Math.sin(a) * ry;
-        const r = baseR * (.82 + ((i * 13) % 5) * .07);
-        out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${furColor}"/>`;
+        const r1 = Math.abs(Math.sin((i + seed) * 127.1) * 43758.5453) % 1;
+        const r2 = Math.abs(Math.sin((i + seed) * 311.7) * 12543.123) % 1;
+        const r3 = Math.abs(Math.sin((i + seed) * 74.7) * 9876.543) % 1;
+        const theta = r1 * Math.PI * 2;
+        const startF = 0.30 + r2 * 0.42;
+        const endF = 0.90 + r3 * 0.20;
+        const sx = cx + Math.cos(theta) * rx * startF;
+        const sy = cy + Math.sin(theta) * ry * startF;
+        const ex = cx + Math.cos(theta) * rx * endF;
+        const ey = cy + Math.sin(theta) * ry * endF + 3;
+        const bend = (r2 - 0.5) * 16;
+        const mx = (sx + ex) / 2 - Math.sin(theta) * bend;
+        const my = (sy + ey) / 2 + Math.cos(theta) * bend;
+        const color = colors[i % colors.length];
+        out += `<path d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" stroke="${color}" stroke-width="${width}" fill="none" stroke-linecap="round" opacity="${opacity}"/>`;
       }
       return out;
     }
-    const headLocks = softFur(150, headY, headRx - 5, headRy - 4, 26, puff, -Math.PI / 2);
-    const bodyLocks = softFur(150, 201, 48, 39, 20, puff * .78, -Math.PI / 2);
 
-    let ears = '';
-    if (species === 'bunny') {
-      ears = `<g><path d="M105 83 Q78 13 99 13 Q122 17 129 87Z" fill="${furColor}"/><path d="M108 75 Q91 27 101 27 Q114 31 120 76Z" fill="#F3A9B8"/><path d="M174 84 Q177 13 197 15 Q216 23 190 88Z" fill="${furColor}"/><path d="M182 75 Q187 29 196 29 Q204 35 188 77Z" fill="#F3A9B8"/></g>`;
-    } else if (species === 'puppy') {
-      ears = `<g><path d="M105 80 Q70 51 78 89 Q84 126 117 119Z" fill="${furColor}"/><path d="M195 80 Q230 51 222 89 Q216 126 183 119Z" fill="${furColor}"/><path d="M96 86 Q83 77 91 103 Q98 113 108 111Z" fill="#EAA6B5"/><path d="M204 86 Q217 77 209 103 Q202 113 192 111Z" fill="#EAA6B5"/></g>`;
-    } else if (species === 'monster') {
-      ears = `<path d="M105 83 Q77 60 88 35 Q111 43 126 79Z M195 79 Q210 43 233 35 Q244 60 215 83Z" fill="${furColor}"/>`;
+    const outerSpikeLen = hairLength + (mood.hairLevel === 2 ? 8 : mood.hairLevel === 1 ? 4 : 0);
+    const shadowFur = buildFurRing(cy + 5, rx + 3, ry + 3, 56, outerSpikeLen, 0.05, furShadow, 7);
+    const outerFur = buildFurRing(cy, rx + 2, ry + 2, 60, outerSpikeLen, 0.03, furDark, 7);
+    const midFur = buildFurRing(cy, rx - 3, ry - 3, 56, Math.max(8, outerSpikeLen * 0.74), 0.10, baseColor, 6);
+    const topFur = buildFurRing(cy - 7, rx - 12, ry - 14, 44, Math.max(6, outerSpikeLen * 0.48), 0.19, furLight, 5);
+    const strandsDark = buildFurStrands(120, 11, [furDark, furShadow, baseColor], 2.1, 0.29);
+    const strandsLight = buildFurStrands(105, 47, [furLight, '#FFFFFF', baseColor], 1.9, 0.32);
+
+    const earColor = isElder ? '#CBD5E0' : (palette.paw || furDark);
+    const earInner = isElder ? '#EDF2F7' : '#FFC6DC';
+
+    let earsOrHornsSVG = '';
+    if (accessory === 'horns' && !isBaby) {
+      earsOrHornsSVG = `
+        <path d="M66,58 C52,34 58,18 72,26 C80,31 80,47 76,58 Z" fill="#FFE3EE" stroke="#E58BB1" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M154,58 C168,34 162,18 148,26 C140,31 140,47 144,58 Z" fill="#FFE3EE" stroke="#E58BB1" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M63,40 Q70,44 76,42 M157,40 Q150,44 144,42" stroke="#F3B7CF" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      `;
+    } else if (accessory === 'tuft') {
+      earsOrHornsSVG = `
+        <path d="M100,46 C92,18 104,8 110,28 C115,8 128,18 120,46 C114,38 106,38 100,46 Z" fill="${furLight}" stroke="${furDark}" stroke-width="2.2" stroke-linejoin="round"/>
+      `;
     } else {
-      ears = `<path d="M105 82 Q83 53 96 37 Q117 47 128 78Z M172 78 Q183 47 204 37 Q217 53 195 82Z" fill="${furColor}"/>`;
+      earsOrHornsSVG = `
+        <ellipse cx="63" cy="57" rx="12" ry="17" transform="rotate(-26 63 57)" fill="${earColor}" stroke="${furShadow}" stroke-width="2"/>
+        <ellipse cx="63" cy="58" rx="6.5" ry="10.5" transform="rotate(-26 63 58)" fill="${earInner}"/>
+        <ellipse cx="157" cy="57" rx="12" ry="17" transform="rotate(26 157 57)" fill="${earColor}" stroke="${furShadow}" stroke-width="2"/>
+        <ellipse cx="157" cy="58" rx="6.5" ry="10.5" transform="rotate(26 157 58)" fill="${earInner}"/>
+      `;
     }
-    const horns = accessory === 'horns'
-      ? `<path d="M111 69 Q91 35 108 27 Q129 42 130 72Z M170 72 Q171 42 192 27 Q209 35 189 69Z" fill="#F5D276" stroke="#D5A94E" stroke-width="2"/>`
-      : accessory === 'antennas'
-        ? `<path d="M132 61 Q119 23 105 23 M168 61 Q181 23 195 23" fill="none" stroke="${furColor}" stroke-width="8" stroke-linecap="round"/><circle cx="104" cy="21" r="10" fill="#F6D477"/><circle cx="196" cy="21" r="10" fill="#F6D477"/>` : '';
 
-    const tail = species === 'bunny'
-      ? `<g><circle cx="220" cy="211" r="22" fill="${furColor}"/><circle cx="212" cy="204" r="9" fill="#FFF0E7"/><circle cx="226" cy="205" r="9" fill="#FFF0E7"/><circle cx="219" cy="217" r="9" fill="#FFF0E7"/></g>`
-      : `<path d="M190 207 Q248 224 248 181 Q249 151 225 151 Q239 179 205 185Z" fill="${furColor}" stroke="${furColor}" stroke-width="8" stroke-linecap="round"/>`;
-
-    const body = `<path d="M105 167 Q112 151 150 151 Q190 151 197 174 Q209 208 193 243 Q181 264 151 264 Q119 264 106 242 Q91 208 105 167Z" fill="${bodyColor}"/>`;
-    const legs = `<ellipse cx="119" cy="239" rx="29" ry="24" fill="${bodyColor}"/><ellipse cx="181" cy="239" rx="29" ry="24" fill="${bodyColor}"/><path d="M111 184 Q96 218 108 246 Q119 257 136 247 L143 190Z M157 190 L165 247 Q181 257 192 246 Q204 218 189 184Z" fill="${bodyColor}"/>`;
-    const belly = `<ellipse cx="151" cy="207" rx="31" ry="43" fill="${bellyColor}" opacity=".96"/>`;
-    const headShape = `<path d="M150 ${headY-headRy} C188 ${headY-headRy-2} ${150+headRx+7} ${headY-34} ${150+headRx} ${headY+4} C${150+headRx-3} ${headY+45} 183 ${headY+headRy} 150 ${headY+headRy} C117 ${headY+headRy} ${150-headRx+3} ${headY+45} ${150-headRx} ${headY+4} C${150-headRx-7} ${headY-34} 112 ${headY-headRy-2} 150 ${headY-headRy}Z" fill="${bodyColor}"/>`;
-    const muzzle = species === 'monster'
-      ? `<ellipse cx="150" cy="${headY+39}" rx="34" ry="25" fill="${bellyColor}"/><ellipse cx="150" cy="${headY+49}" rx="21" ry="14" fill="#FFF4E8"/>`
-      : `<ellipse cx="150" cy="${headY+40}" rx="38" ry="25" fill="${bellyColor}"/>`;
-
-    const eyeR = isBaby ? 12 : 10.5;
-    const eyes = eyesClosed
-      ? `<path d="M111 ${eyeY} Q124 ${eyeY+9} 137 ${eyeY} M163 ${eyeY} Q176 ${eyeY+9} 189 ${eyeY}" fill="none" stroke="${dark}" stroke-width="4" stroke-linecap="round"/>`
-      : `<g><ellipse cx="124" cy="${eyeY}" rx="${eyeR+3}" ry="${eyeR+5}" fill="#FFF"/><ellipse cx="176" cy="${eyeY}" rx="${eyeR+3}" ry="${eyeR+5}" fill="#FFF"/><ellipse cx="126" cy="${eyeY+2}" rx="${eyeR*.72}" ry="${eyeR*.88}" fill="#6B9DA9"/><ellipse cx="178" cy="${eyeY+2}" rx="${eyeR*.72}" ry="${eyeR*.88}" fill="#6B9DA9"/><ellipse cx="127" cy="${eyeY+3}" rx="${eyeR*.43}" ry="${eyeR*.59}" fill="#202A35"/><ellipse cx="179" cy="${eyeY+3}" rx="${eyeR*.43}" ry="${eyeR*.59}" fill="#202A35"/><circle cx="131" cy="${eyeY-4}" r="4" fill="#FFF"/><circle cx="183" cy="${eyeY-4}" r="4" fill="#FFF"/></g>`;
-    const brows = sad
-      ? `<path d="M111 ${eyeY-19} Q124 ${eyeY-26} 137 ${eyeY-17} M163 ${eyeY-17} Q176 ${eyeY-26} 189 ${eyeY-19}" stroke="#765866" stroke-width="3" fill="none" stroke-linecap="round"/>`
-      : `<path d="M112 ${eyeY-20} Q124 ${eyeY-25} 136 ${eyeY-19} M164 ${eyeY-19} Q176 ${eyeY-25} 188 ${eyeY-20}" stroke="#765866" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
-    const nose = `<path d="M143 ${headY+39} Q150 ${headY+33} 157 ${headY+39} Q156 ${headY+47} 150 ${headY+47} Q144 ${headY+47} 143 ${headY+39} Z" fill="#49333A"/><path d="M150 ${headY+47} Q146 ${headY+54} 139 ${headY+51} M150 ${headY+47} Q154 ${headY+54} 161 ${headY+51}" fill="none" stroke="#60434F" stroke-width="2.6" stroke-linecap="round"/>`;
-    const mouth = state.doente || mood.sickLevel >= 2
-      ? `<path d="M141 ${headY+66} Q150 ${headY+59} 159 ${headY+66}" stroke="#70434D" stroke-width="3" fill="none" stroke-linecap="round"/>`
-      : hungry ? `<ellipse cx="150" cy="${headY+65}" rx="6" ry="8" fill="#70404D"/>`
-      : `<path d="M140 ${headY+63} Q150 ${headY+73} 160 ${headY+63}" stroke="#70434D" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
-    const cheeks = `<ellipse cx="99" cy="${headY+37}" rx="11" ry="6" fill="#F18DA5" opacity=".48"/><ellipse cx="201" cy="${headY+37}" rx="11" ry="6" fill="#F18DA5" opacity=".48"/>`;
-    const topTuft = `<path d="M132 ${headY-headRy+12} Q150 ${headY-headRy-2-puff} 168 ${headY-headRy+12} Q158 ${headY-headRy+6} 150 ${headY-headRy+12} Q142 ${headY-headRy+6} 132 ${headY-headRy+12} Z" fill="${furColor}"/>`;
-    const ageDetail = isElder ? `<path d="M105 ${headY+17} q9 5 16 0 M179 ${headY+17} q9 5 16 0" stroke="#817B78" stroke-width="2" opacity=".45" fill="none"/>` : '';
-    const accessoryMark = isBaby ? `<path d="M132 55 Q150 39 168 55" stroke="#F4B6CB" stroke-width="7" stroke-linecap="round" fill="none"/>` : isTeen ? `<path d="M111 55 Q150 35 189 55" stroke="#A99AC4" stroke-width="5" fill="none" stroke-linecap="round"/>` : '';
-
-    return `<svg viewBox="0 0 300 290" width="100%" height="100%" role="img" aria-label="Bichinho em fase ${stage}">
-      <defs>
-        <filter id="petSoftShadow" x="-35%" y="-35%" width="170%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".2"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        <linearGradient id="petBodyLight" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".17"/><stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#493D4B" stop-opacity=".08"/></linearGradient>
-      </defs>
-      <ellipse cx="151" cy="273" rx="82" ry="9" fill="#425C66" opacity=".15"/>
-      <g filter="url(#petSoftShadow)">
-        ${tail}
-        ${bodyLocks}${body}${legs}${belly}
-        <ellipse cx="119" cy="251" rx="17" ry="8" fill="${bellyColor}"/><ellipse cx="181" cy="251" rx="17" ry="8" fill="${bellyColor}"/>
-        ${ears}${headLocks}${headShape}<path d="M150 ${headY-headRy+2} C188 ${headY-headRy} 216 ${headY-34} 214 ${headY+4} C211 ${headY+43} 184 ${headY+headRy-1} 150 ${headY+headRy-1} C116 ${headY+headRy-1} 89 ${headY+43} 86 ${headY+4} C84 ${headY-34} 112 ${headY-headRy} 150 ${headY-headRy+2} Z" fill="url(#petBodyLight)"/>
-        ${horns}${topTuft}${accessoryMark}${muzzle}${eyes}${brows}${nose}${mouth}${cheeks}${ageDetail}
+    const sideArmsSVG = `
+      <g>
+        <ellipse cx="27" cy="144" rx="8.5" ry="15" transform="rotate(30 27 144)" fill="${baseColor}" stroke="${furShadow}" stroke-width="2"/>
+        <ellipse cx="193" cy="144" rx="8.5" ry="15" transform="rotate(-30 193 144)" fill="${baseColor}" stroke="${furShadow}" stroke-width="2"/>
+        <circle cx="24" cy="152" r="3.2" fill="${earInner}"/>
+        <circle cx="196" cy="152" r="3.2" fill="${earInner}"/>
       </g>
-      ${eyesClosed ? '<g fill="#FFF" font-family="Fredoka, sans-serif" font-weight="700"><text x="211" y="47" font-size="22">Z</text><text x="229" y="29" font-size="15">z</text></g>' : ''}
-    </svg>`;
+    `;
+
+    const pawsSVG = `
+      <g>
+        <ellipse cx="79" cy="194" rx="19" ry="12" fill="${bellyColor}" stroke="${furShadow}" stroke-width="2.2"/>
+        <ellipse cx="79" cy="197" rx="7.5" ry="5" fill="#FF85A1"/>
+        <circle cx="68" cy="190" r="3.6" fill="#FF85A1"/>
+        <circle cx="79" cy="188" r="3.6" fill="#FF85A1"/>
+        <circle cx="90" cy="190" r="3.6" fill="#FF85A1"/>
+      </g>
+      <g>
+        <ellipse cx="141" cy="194" rx="19" ry="12" fill="${bellyColor}" stroke="${furShadow}" stroke-width="2.2"/>
+        <ellipse cx="141" cy="197" rx="7.5" ry="5" fill="#FF85A1"/>
+        <circle cx="130" cy="190" r="3.6" fill="#FF85A1"/>
+        <circle cx="141" cy="188" r="3.6" fill="#FF85A1"/>
+        <circle cx="152" cy="190" r="3.6" fill="#FF85A1"/>
+      </g>
+    `;
+
+    let babyHatSVG = '';
+    let babyBibSVG = '';
+    if (isBaby) {
+      if (babyItem === 'baby_hat') {
+        babyHatSVG = `
+          <path d="M66,60 C70,24 150,24 154,60 Z" fill="#90CDF4" stroke="#3182CE" stroke-width="2.5"/>
+          <circle cx="110" cy="28" r="9" fill="#FFF9C4" stroke="#ECC94B" stroke-width="2"/>
+          <path d="M66,60 Q110,72 154,60 L154,68 Q110,80 66,68 Z" fill="#BEE3F8"/>
+        `;
+      } else if (babyItem === 'bib') {
+        babyBibSVG = `
+          <path d="M80,164 Q110,194 140,164 L131,188 Q110,201 89,188 Z" fill="#FBB6CE" stroke="#D53F8C" stroke-width="2"/>
+          <circle cx="110" cy="182" r="4.5" fill="#FFF"/>
+        `;
+      }
+    }
+
+    let kidWearSVG = '';
+    if (isKid) {
+      if (kidItem === 'cap') {
+        kidWearSVG = `
+          <path d="M70,54 C74,24 146,24 150,54 Z" fill="#F6AD55" stroke="#DD6B20" stroke-width="2.2"/>
+          <path d="M92,52 L164,55" stroke="#DD6B20" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="110" cy="27" r="5" fill="#DD6B20"/>
+        `;
+      } else if (kidItem === 'bow') {
+        kidWearSVG = `
+          <polygon points="110,40 90,27 94,50" fill="#F687B3" stroke="#D53F8C" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="110,40 130,27 126,50" fill="#F687B3" stroke="#D53F8C" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="110" cy="40" r="6" fill="#FBB6CE" stroke="#D53F8C" stroke-width="1.6"/>
+        `;
+      }
+    }
+
+    let teenWearSVG = '';
+    if (isTeen) {
+      if (teenItem === 'headset') {
+        teenWearSVG = `
+          <path d="M42,114 C42,40 178,40 178,114" stroke="#4A5568" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <rect x="29" y="99" width="16" height="32" rx="7" fill="#ED8936" stroke="#2D3748" stroke-width="2"/>
+          <rect x="175" y="99" width="16" height="32" rx="7" fill="#ED8936" stroke="#2D3748" stroke-width="2"/>
+          <circle cx="37" cy="115" r="4" fill="#FFF3E0"/>
+          <circle cx="183" cy="115" r="4" fill="#FFF3E0"/>
+        `;
+      } else if (teenItem === 'mohawk') {
+        teenWearSVG = `<polygon points="98,44 110,10 122,44" fill="#F56565" stroke="#2D3748" stroke-width="2" stroke-linejoin="round"/>`;
+      }
+    }
+
+    let dirtSpotsSVG = '';
+    if (mood.dirtLevel >= 1) dirtSpotsSVG += `<circle cx="74" cy="148" r="6" fill="#6D4C41" opacity="0.38"/>`;
+    if (mood.dirtLevel >= 2) {
+      dirtSpotsSVG += `
+        <circle cx="144" cy="140" r="7.5" fill="#5D4037" opacity="0.45"/>
+        <circle cx="92" cy="166" r="5.5" fill="#4E342E" opacity="0.4"/>
+      `;
+    }
+    if (mood.dirtLevel >= 3) {
+      dirtSpotsSVG += `
+        <circle cx="132" cy="164" r="8.5" fill="#4E342E" opacity="0.55"/>
+        <circle cx="66" cy="114" r="6.5" fill="#5D4037" opacity="0.42"/>
+      `;
+    }
+
+    let eyesSVG = '';
+    let glassesSVG = '';
+    const eyePositions = eyes === 1
+      ? [{ x: 110, y: 102, r: 21 }]
+      : [{ x: 85, y: 104, r: 17 }, { x: 135, y: 104, r: 17 }];
+
+    eyePositions.forEach((e, idx) => {
+      const side = idx === 0 ? -1 : 1;
+      if (state.dormindo) {
+        eyesSVG += `
+          <path d="M${e.x - e.r + 2},${e.y} Q${e.x},${e.y + 10} ${e.x + e.r - 2},${e.y}" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M${e.x + side * (e.r - 3)},${e.y + 2} l${side * 5},4 M${e.x + side * (e.r - 8)},${e.y + 5} l${side * 4},5" stroke="#2D3748" stroke-width="2.6" stroke-linecap="round"/>
+        `;
+      } else if (isCryingSad) {
+        eyesSVG += `
+          <path d="M${e.x - e.r + 1},${e.y - e.r - 7} Q${e.x},${e.y - e.r - 14} ${e.x + e.r - 1},${e.y - e.r - 5}" stroke="#2D3748" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+          <ellipse cx="${e.x}" cy="${e.y}" rx="${e.r + 1.5}" ry="${e.r + 3}" fill="url(#${uid}_cryEye)" stroke="#2D3748" stroke-width="2.6"/>
+          <circle cx="${e.x - 5}" cy="${e.y - 6}" r="5" fill="#FFFFFF"/>
+          <circle cx="${e.x + 6}" cy="${e.y + 5}" r="2.8" fill="#FFFFFF"/>
+          <polygon points="${e.x + 3},${e.y - 9} ${e.x + 5.2},${e.y - 4.8} ${e.x + 9.5},${e.y - 3} ${e.x + 5.2},${e.y - 1.2} ${e.x + 3},${e.y + 3} ${e.x + 0.8},${e.y - 1.2} ${e.x - 3.5},${e.y - 3} ${e.x + 0.8},${e.y - 4.8}" fill="#FFF7AE"/>
+          <path d="M${e.x + side * (e.r - 2)},${e.y + 7} C${e.x + side * (e.r + 8)},${e.y + 20} ${e.x + side * (e.r + 6)},${e.y + 34} ${e.x + side * (e.r - 2)},${e.y + 35} C${e.x + side * (e.r - 9)},${e.y + 34} ${e.x + side * (e.r - 8)},${e.y + 20} ${e.x + side * (e.r - 2)},${e.y + 7} Z" fill="#BDEFFF" stroke="#38BDF8" stroke-width="1.6" opacity="0.94"/>
+          <ellipse cx="${e.x + side * (e.r - 4)}" cy="${e.y + 24}" rx="2" ry="4.5" fill="#FFFFFF" opacity="0.85"/>
+        `;
+      } else if (isGrumpy) {
+        eyesSVG += `
+          <ellipse cx="${e.x}" cy="${e.y + 2}" rx="${e.r}" ry="${e.r - 1}" fill="#FFFFFF" stroke="#2D3748" stroke-width="2.6"/>
+          <circle cx="${e.x - side * 2.5}" cy="${e.y + 4}" r="${e.r * 0.52}" fill="url(#${uid}_brownIris)"/>
+          <circle cx="${e.x - side * 2.5}" cy="${e.y + 4}" r="${e.r * 0.26}" fill="#1A0E06"/>
+          <circle cx="${e.x - side * 2.5 + 3.5}" cy="${e.y}" r="3.4" fill="#FFFFFF"/>
+          <path d="M${e.x - e.r - 2},${e.y - e.r + 3} L${e.x + e.r + 2},${e.y - 2} L${e.x + e.r + 2},${e.y - e.r - 8} L${e.x - e.r - 2},${e.y - e.r - 8} Z" fill="${baseColor}" transform="rotate(${side * -13} ${e.x} ${e.y - 6})"/>
+          <path d="M${e.x - side * (e.r + 3)},${e.y - e.r - 4} L${e.x + side * (e.r - 1)},${e.y - e.r + 9}" stroke="#3A2415" stroke-width="6" stroke-linecap="round"/>
+        `;
+      } else {
+        eyesSVG += `
+          <ellipse cx="${e.x}" cy="${e.y}" rx="${e.r}" ry="${e.r + 2.5}" fill="#FFFFFF" stroke="#2D3748" stroke-width="2.6"/>
+          <circle cx="${e.x}" cy="${e.y + 1.5}" r="${e.r * 0.68}" fill="url(#${uid}_iris)"/>
+          <circle cx="${e.x}" cy="${e.y + 1.5}" r="${e.r * 0.36}" fill="#10233B"/>
+          <circle cx="${e.x - 4.5}" cy="${e.y - 4.5}" r="5" fill="#FFFFFF"/>
+          <circle cx="${e.x + 4.5}" cy="${e.y + 5}" r="2.6" fill="#FFFFFF"/>
+          <path d="M${e.x - e.r + 2},${e.y - e.r + 3} Q${e.x},${e.y - e.r - 4} ${e.x + e.r - 2},${e.y - e.r + 3}" stroke="#2D3748" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path d="M${e.x + side * (e.r - 2)},${e.y - e.r + 4} l${side * 6},-4 M${e.x + side * (e.r - 6)},${e.y - e.r + 1} l${side * 4},-6" stroke="#2D3748" stroke-width="2.8" stroke-linecap="round"/>
+        `;
+      }
+
+      if (isElder) {
+        glassesSVG += `<circle cx="${e.x}" cy="${e.y}" r="${e.r + 4}" fill="rgba(255,255,255,0.10)" stroke="#E8EEF5" stroke-width="2.6"/>`;
+      }
+    });
+
+    if (isElder && eyes >= 2) {
+      glassesSVG += `<line x1="${eyePositions[0].x + eyePositions[0].r + 4}" y1="${eyePositions[0].y}" x2="${eyePositions[1].x - eyePositions[1].r - 4}" y2="${eyePositions[1].y}" stroke="#E8EEF5" stroke-width="2.6"/>`;
+    }
+
+    let noseAndMouthSVG = '';
+    if (isCryingSad) {
+      noseAndMouthSVG = `
+        <ellipse cx="110" cy="126" rx="4.5" ry="3.2" fill="#E87999"/>
+        <path d="M96,144 Q103,136 110,143 Q117,150 124,142" stroke="#2D3748" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+      `;
+    } else if (isGrumpy) {
+      noseAndMouthSVG = `
+        <ellipse cx="110" cy="125" rx="4.5" ry="3.2" fill="#C65D7B"/>
+        <path d="M95,142 Q110,133 125,142" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
+      `;
+    } else if (state.dormindo) {
+      noseAndMouthSVG = `
+        <ellipse cx="110" cy="125" rx="4.5" ry="3.2" fill="#E87999"/>
+        <ellipse cx="110" cy="137" rx="5.5" ry="6.5" fill="#8E3B54"/>
+        <ellipse cx="110" cy="140" rx="3.4" ry="3" fill="#FF85A1"/>
+      `;
+    } else if (isBaby && babyItem === 'pacifier') {
+      noseAndMouthSVG = `
+        <ellipse cx="110" cy="124" rx="4.5" ry="3.2" fill="#E87999"/>
+        <circle cx="110" cy="140" r="11" fill="#4FD1C5" stroke="#2C7A7B" stroke-width="2.4"/>
+        <circle cx="110" cy="140" r="5" fill="#B2F5EA"/>
+        <circle cx="106" cy="136" r="2.2" fill="#FFFFFF" opacity="0.9"/>
+      `;
+    } else {
+      noseAndMouthSVG = `
+        <ellipse cx="110" cy="124" rx="4.8" ry="3.4" fill="#E87999"/>
+        <path d="M94,132 C96,150 124,150 126,132 Q110,140 94,132 Z" fill="#A8324A" stroke="#2D3748" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M100,144 Q110,138 120,144 Q117,150 110,150 Q103,150 100,144 Z" fill="#FF85A1"/>
+        <path d="M104,134.5 L116,134.5 L114.5,138.5 L105.5,138.5 Z" fill="#FFFFFF"/>
+      `;
+    }
+
+    const cheekColor = isCryingSad ? '#FF9EBB' : '#FF8FAB';
+    const blushSVG = `
+      <ellipse cx="70" cy="126" rx="11.5" ry="7" fill="${cheekColor}" opacity="0.72"/>
+      <ellipse cx="150" cy="126" rx="11.5" ry="7" fill="${cheekColor}" opacity="0.72"/>
+      <ellipse cx="67" cy="124" rx="4" ry="2.4" fill="#FFFFFF" opacity="0.55"/>
+      <ellipse cx="147" cy="124" rx="4" ry="2.4" fill="#FFFFFF" opacity="0.55"/>
+    `;
+
+    const mustacheSVG = isElder
+      ? `<path d="M90,130 Q100,124 110,130 Q120,124 130,130" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"/>`
+      : '';
+
+    return `
+      <svg viewBox="0 0 220 220" width="100%" height="100%" role="img" aria-label="Bichinho peludo">
+        <defs>
+          <radialGradient id="${uid}_bodyGrad" cx="44%" cy="30%" r="72%">
+            <stop offset="0%" stop-color="${furLight}"/>
+            <stop offset="52%" stop-color="${baseColor}"/>
+            <stop offset="100%" stop-color="${furDark}"/>
+          </radialGradient>
+          <radialGradient id="${uid}_faceGrad" cx="50%" cy="38%" r="65%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+            <stop offset="70%" stop-color="${bellyColor}" stop-opacity="0.62"/>
+            <stop offset="100%" stop-color="${bellyColor}" stop-opacity="0.18"/>
+          </radialGradient>
+          <radialGradient id="${uid}_bellyGrad" cx="50%" cy="36%" r="64%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="${bellyColor}"/>
+          </radialGradient>
+          <radialGradient id="${uid}_iris" cx="35%" cy="28%" r="75%">
+            <stop offset="0%" stop-color="#9BE7FF"/>
+            <stop offset="45%" stop-color="#19B6D9"/>
+            <stop offset="78%" stop-color="#0277BD"/>
+            <stop offset="100%" stop-color="#01497C"/>
+          </radialGradient>
+          <radialGradient id="${uid}_brownIris" cx="38%" cy="30%" r="72%">
+            <stop offset="0%" stop-color="#D99A55"/>
+            <stop offset="60%" stop-color="#8A4B16"/>
+            <stop offset="100%" stop-color="#4A2511"/>
+          </radialGradient>
+          <radialGradient id="${uid}_cryEye" cx="40%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#8FF3FF"/>
+            <stop offset="48%" stop-color="#12B5CB"/>
+            <stop offset="100%" stop-color="#1E3A8A"/>
+          </radialGradient>
+        </defs>
+
+        ${shadowFur}
+        ${outerFur}
+        ${earsOrHornsSVG}
+        ${midFur}
+        <ellipse cx="${cx}" cy="${cy}" rx="${rx - 7}" ry="${ry - 7}" fill="url(#${uid}_bodyGrad)"/>
+        ${strandsDark}
+        ${topFur}
+        ${strandsLight}
+        <ellipse cx="110" cy="112" rx="49" ry="43" fill="url(#${uid}_faceGrad)"/>
+        <ellipse cx="110" cy="159" rx="39" ry="27" fill="url(#${uid}_bellyGrad)" opacity="0.88"/>
+        ${sideArmsSVG}
+        ${babyBibSVG}
+        ${dirtSpotsSVG}
+        ${blushSVG}
+        ${eyesSVG}
+        ${noseAndMouthSVG}
+        ${mustacheSVG}
+        ${pawsSVG}
+        ${kidWearSVG}
+        ${teenWearSVG}
+        ${babyHatSVG}
+        ${glassesSVG}
+        ${state.dormindo ? '<text x="158" y="44" font-size="21" fill="#FFFFFF" font-weight="bold" opacity="0.95">Zzz...</text>' : ''}
+      </svg>
+    `;
   }
 
   async function init() {
+    updateSoundButtonUI();
     updateSkyByTime();
     const savedCode = localStorage.getItem('tamagotchi_code');
     if (!savedCode) {
@@ -1301,10 +1670,13 @@
     if (eggTaps === 6) crack.setAttribute('points', '95,70 105,95 90,115 115,140 95,165');
 
     if (eggTaps >= 8) {
+      soundFX.hatch();
       generatedDNA = generateRandomDNA();
       document.getElementById('screen-egg').classList.add('hidden');
       document.getElementById('screen-name').classList.remove('hidden');
       document.getElementById('newborn-preview').innerHTML = renderPetSVG(generatedDNA, { estagio: 'bebe' });
+    } else {
+      soundFX.eggTap(eggTaps >= 3);
     }
   }
 
@@ -1395,9 +1767,11 @@
   function petTickle() {
     if (!pet || !pet.vivo) return;
     if (pet.dormindo) {
+      soundFX.tickle(true);
       say('Shhh... estou dormindo! 💤', 2500);
       return;
     }
+    soundFX.tickle(false);
     pet.felicidade = Math.min(100, pet.felicidade + 4);
     spawnParticles('❤️', 3);
     const container = document.getElementById('pet-container');
@@ -1409,6 +1783,7 @@
   }
 
   function performBrushTeeth(hygieneGain = 6, happinessGain = 4, customMessage = null) {
+    soundFX.brushTeeth();
     spawnParticles('🪥', 4);
     spawnParticles('✨', 4);
     pet.higiene = Math.min(100, pet.higiene + hygieneGain);
@@ -1439,6 +1814,7 @@
     if (pet.dormindo) return say('Acorde ele primeiro para comer!', 2500);
     if (pet.fome >= 100) return say('Barriguinha cheia! Não aguento mais 😋', 2500);
 
+    soundFX.eat();
     const foods = ['🍎', '🍓', '🍔', '🍕', '🍉', '🧁'];
     const chosenFood = foods[Math.floor(Math.random() * foods.length)];
     spawnParticles(chosenFood, 5);
@@ -1454,7 +1830,7 @@
 
     const needsBrushingAfterMeal = pet.higiene < 100;
     if (needsBrushingAfterMeal && Math.random() < 0.45) {
-      actionBrushTeethAfterMeal();
+      setTimeout(() => actionBrushTeethAfterMeal(), 280);
     } else {
       say('Nham nham! Que delícia! 🤤', 3500);
     }
@@ -1466,6 +1842,7 @@
   function actionBath() {
     if (!pet || !pet.vivo) return;
     if (pet.dormindo) return say('Não pode dar banho dormindo!', 2500);
+    soundFX.bath();
     spawnParticles('🫧', 8);
     pet.higiene = 100;
     pet.cocozinhos = 0;
@@ -1483,6 +1860,7 @@
       return say('Meu cabelinho ainda está curtinho! 💇‍♂️', 2500);
     }
 
+    soundFX.haircut();
     spawnParticles('✂️', 5);
     spawnParticles('💈', 3);
     pet.crescimento_pelo = 0;
@@ -1502,6 +1880,7 @@
     if (!pet || !pet.vivo) return;
     const nowMs = Date.now();
     pet.dormindo = !pet.dormindo;
+    soundFX.sleep(pet.dormindo);
 
     if (pet.dormindo) {
       autoSleepStartedAt = nowMs;
@@ -1521,6 +1900,7 @@
     if (!pet.doente && pet.saude >= 95) {
       return say('Já estou super saudável! 💪', 2500);
     }
+    soundFX.heal();
     spawnParticles('💖', 6);
     pet.doente = false;
     pet.saude = 100;
@@ -1552,6 +1932,7 @@
     if (pet.energia < 15) return say('Estou muito cansado para brincar... 😴', 2500);
     if (miniGameActive) return;
 
+    soundFX.gameMove();
     const games = ['baloes', 'velha', 'alvo', 'jokenpo'];
     const candidates = games.filter(g => g !== lastGameType);
     const chosenGame = candidates[Math.floor(Math.random() * candidates.length)];
@@ -1585,6 +1966,7 @@
       balloon.innerText = 'POP';
       balloon.onclick = () => {
         popped++;
+        soundFX.pop();
         spawnParticles('💥', 2);
         balloon.remove();
       };
@@ -1595,6 +1977,7 @@
     setTimeout(() => {
       clearInterval(spawnInterval);
       if (!miniGameActive) return;
+      if (popped > 0) soundFX.win();
       finishMiniGame(
         14 + popped * 2,
         `Que show! Você estourou ${popped} balões coloridos! 🎈🎉`
@@ -1617,6 +2000,7 @@
       target.style.top = (16 + Math.random() * 62) + '%';
       target.onclick = () => {
         caught++;
+        soundFX.starCatch();
         spawnParticles('✨', 2);
         target.remove();
       };
@@ -1627,6 +2011,7 @@
     setTimeout(() => {
       clearInterval(spawnInterval);
       if (!miniGameActive) return;
+      if (caught > 0) soundFX.win();
       finishMiniGame(
         14 + caught * 2,
         `Mandou bem! Você pegou ${caught} estrelinhas! ⭐😄`
@@ -1688,6 +2073,10 @@
 
           if (res) {
             gameOver = true;
+            if (res === '❌') soundFX.win();
+            else if (res === '⭕') soundFX.lose();
+            else soundFX.gameMove();
+
             renderBoard(
               res === '❌' ? 'Você venceu! 🏆' :
               res === '⭕' ? `${pet.nome} ganhou essa! 😄` :
@@ -1703,6 +2092,7 @@
               finishMiniGame(res === '❌' ? 22 : 16, msg);
             }, 1100);
           } else {
+            soundFX.gameMove();
             renderBoard('Sua vez de jogar (❌)');
           }
         };
@@ -1762,6 +2152,10 @@
         } else if (userPick !== petPickObj.id) {
           outcome = 'lose';
         }
+
+        if (outcome === 'win') soundFX.win();
+        else if (outcome === 'lose') soundFX.lose();
+        else soundFX.gameMove();
 
         const msg = outcome === 'win'
           ? `Você escolheu ${userPickObj.icon} e eu ${petPickObj.icon}! Você venceu! 🎉`
@@ -1839,7 +2233,6 @@
       doente: pet.doente,
       estagio: pet.estagio,
       hairLength: getEffectiveHairLength(pet, pet.dna),
-      hairGrowth: pet.crescimento_pelo || 0,
       mood
     });
 
@@ -1904,6 +2297,98 @@
     document.getElementById('screen-egg').classList.add('hidden');
   }
 
+  /* ============================================================
+     SOMENTE VISUAL: decoração, sol/lua por horário, parallax e
+     brilhinhos de toque. Não lê nem altera o estado do jogo.
+     ============================================================ */
+  (function visualScenery() {
+    const app = document.getElementById('app');
+    if (!app) return;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function seedDots(id, count, make) {
+      const host = document.getElementById(id);
+      if (!host) return;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('i');
+        make(el, i);
+        host.appendChild(el);
+      }
+    }
+    const flowerColors = ['#FF9EC4', '#FFD93D', '#FFFFFF', '#B59CFF', '#FF85A1', '#7DD3FC'];
+    seedDots('decor-flowers', 26, (el, i) => {
+      el.style.left = (2 + ((i * 37) % 94)) + '%';
+      el.style.bottom = ((i * 23) % 62) + 'px';
+      el.style.background = flowerColors[i % flowerColors.length];
+      el.style.animationDelay = (-(i % 7) * 0.45) + 's';
+      const s = 0.75 + ((i * 13) % 10) / 18;
+      el.style.scale = s.toFixed(2);
+    });
+    seedDots('decor-grass', 34, (el, i) => {
+      el.style.left = (1 + ((i * 29) % 97)) + '%';
+      el.style.height = (18 + ((i * 17) % 30)) + 'px';
+      el.style.animationDelay = (-(i % 9) * 0.32) + 's';
+      el.style.rotate = (((i * 11) % 17) - 8) + 'deg';
+    });
+    seedDots('decor-fireflies', 18, (el, i) => {
+      el.style.left = (4 + ((i * 41) % 90)) + '%';
+      el.style.top = (30 + ((i * 27) % 52)) + '%';
+      el.style.animationDelay = (-(i % 8) * 0.7) + 's';
+      el.style.animationDuration = (4.2 + (i % 5) * 0.6) + 's';
+    });
+    seedDots('decor-sparkles', 16, (el, i) => {
+      el.style.left = (5 + ((i * 53) % 90)) + '%';
+      el.style.top = (12 + ((i * 31) % 55)) + '%';
+      el.style.animationDelay = (-(i % 8) * 0.5) + 's';
+    });
+
+    function updatePhase() {
+      const h = new Date().getHours() + new Date().getMinutes() / 60;
+      const phase = (h >= 18 || h < 4.5) ? 'night'
+        : h < 7 ? 'dawn'
+        : h >= 16.5 ? 'dusk'
+        : 'day';
+      if (app.dataset.phase !== phase) app.dataset.phase = phase;
+    }
+    updatePhase();
+    setInterval(updatePhase, 30000);
+
+    if (!reduced) {
+      let rafId = null;
+      app.addEventListener('pointermove', (ev) => {
+        const rect = app.getBoundingClientRect();
+        const nx = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((ev.clientY - rect.top) / rect.height) * 2 - 1;
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          app.style.setProperty('--px', Math.max(-1, Math.min(1, nx)).toFixed(3));
+          app.style.setProperty('--py', Math.max(-1, Math.min(1, ny)).toFixed(3));
+        });
+      }, { passive: true });
+      app.addEventListener('pointerleave', () => {
+        app.style.setProperty('--px', '0');
+        app.style.setProperty('--py', '0');
+      }, { passive: true });
+
+      app.addEventListener('pointerdown', (ev) => {
+        const rect = app.getBoundingClientRect();
+        for (let i = 0; i < 5; i++) {
+          const s = document.createElement('div');
+          s.className = 'tap-sparkle';
+          s.innerText = i % 2 ? '✨' : '⭐';
+          s.style.left = (ev.clientX - rect.left) + 'px';
+          s.style.top = (ev.clientY - rect.top) + 'px';
+          const angle = (i / 5) * Math.PI * 2;
+          s.style.setProperty('--dx', Math.round(Math.cos(angle) * 42) + 'px');
+          s.style.setProperty('--dy', Math.round(Math.sin(angle) * 42 - 14) + 'px');
+          app.appendChild(s);
+          setTimeout(() => s.remove(), 900);
+        }
+      }, { passive: true });
+    }
+  })();
+
   setInterval(() => {
     updateSkyByTime();
   }, 1000);
@@ -1937,8 +2422,10 @@
     const wasSleeping = pet.dormindo;
     applySleepSchedule(pet, now);
     if (wasSleeping && !pet.dormindo) {
+      soundFX.sleep(false);
       say('Bom dia! Energia carregada! ☀️', 3500);
     } else if (!wasSleeping && pet.dormindo) {
+      soundFX.sleep(true);
       say('Hora de dormir... Zzz... 🌙', 3500);
     }
 
