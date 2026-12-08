@@ -971,13 +971,160 @@
       .mission-icon { width: 38px; height: 38px; }
     }
 
+    /* ---------- Aniversário de mudança de fase ---------- */
+    .birthday-overlay {
+      z-index: 80; overflow: hidden;
+      background:
+        radial-gradient(560px 380px at 50% 12%, rgba(255,209,102,.38), transparent 65%),
+        radial-gradient(560px 460px at 50% 105%, rgba(255,158,196,.34), transparent 65%),
+        rgba(15, 23, 42, 0.52);
+      -webkit-backdrop-filter: blur(2.5px) saturate(1.25);
+      backdrop-filter: blur(2.5px) saturate(1.25);
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+    }
+    .birthday-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+    .birthday-confetti i {
+      position: absolute; top: -18px; width: 9px; height: 14px; border-radius: 2px;
+      opacity: 0; will-change: transform, opacity;
+      animation: birthdayConfettiFall linear forwards;
+    }
+    .birthday-confetti i.round { width: 9px; height: 9px; border-radius: 50%; }
+    .birthday-confetti i.ribbon { width: 6px; height: 18px; border-radius: 999px; }
+    .birthday-confetti i.burst {
+      top: auto; left: 50%; bottom: 27%;
+      animation: birthdayConfettiBurst .95s cubic-bezier(.17,.84,.44,1) forwards;
+    }
+    .birthday-confetti.static i { animation: none !important; opacity: .92; }
+    @keyframes birthdayConfettiFall {
+      0% { opacity: 0; transform: translate3d(0,-4dvh,0) rotate(0deg); }
+      8% { opacity: 1; }
+      100% { opacity: .92; transform: translate3d(var(--sway, 24px), 108dvh, 0) rotate(680deg); }
+    }
+    @keyframes birthdayConfettiBurst {
+      0% { opacity: 1; transform: translate(-50%,0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), var(--dy)) rotate(520deg) scale(.82); }
+    }
+    .birthday-bunting {
+      position: absolute; top: 0; left: 0; right: 0; height: 74px;
+      pointer-events: none; z-index: 2;
+      filter: drop-shadow(0 5px 7px rgba(15,23,42,.28));
+    }
+    .birthday-bunting svg { width: 100%; height: 100%; display: block; }
+    .birthday-card {
+      position: relative; z-index: 4; width: min(100%, 396px);
+      max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
+      padding: 18px 16px 16px; border-radius: 32px; color: #2D3748;
+      background: linear-gradient(168deg, rgba(255,255,255,.96), rgba(255,240,246,.93) 58%, rgba(233,248,255,.94));
+      border: 2px solid rgba(255,255,255,.96);
+      box-shadow: 0 26px 56px rgba(15,40,70,.42), inset 0 2px 0 #fff;
+      animation: birthdayCardIn .42s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes birthdayCardIn { from { opacity: 0; transform: translateY(20px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .birthday-banner {
+      display: inline-block; max-width: 100%; padding: 7px 16px; border-radius: 999px;
+      background: linear-gradient(90deg, #FF85B3, #FFC93D 52%, #54D8C8);
+      color: #5B2333; font-weight: 700; font-size: .92rem; letter-spacing: .02em;
+      border: 2px solid rgba(255,255,255,.92);
+      box-shadow: 0 7px 18px rgba(190,90,40,.28), inset 0 1.5px 0 rgba(255,255,255,.8);
+      animation: birthdayBannerWiggle 1.8s ease-in-out infinite;
+    }
+    @keyframes birthdayBannerWiggle { 0%,100% { rotate: -1.4deg; } 50% { rotate: 1.4deg; } }
+    .birthday-card h2 {
+      margin: 12px 0 4px; font-size: clamp(1.55rem, 7vw, 2.05rem); line-height: 1.12;
+      color: #9D2C5F; text-wrap: balance;
+    }
+    .birthday-subtitle { margin: 0 auto; max-width: 330px; color: #52657A; font-weight: 600; line-height: 1.38; }
+    .birthday-scene {
+      position: relative; height: 318px; margin-top: 4px;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .birthday-scene::after {
+      content: ''; position: absolute; left: 13%; right: 13%; bottom: 4px; height: 30px;
+      border-radius: 50%; background: radial-gradient(ellipse at center, rgba(80,55,90,.28), transparent 70%);
+      filter: blur(3px);
+    }
+    #birthday-pet {
+      position: relative; z-index: 2; width: 218px; height: 218px; margin-bottom: 74px;
+      filter: drop-shadow(0 15px 17px rgba(70,45,90,.28));
+      animation: birthdayPetBounce 1.15s ease-in-out infinite;
+      transform-origin: 50% 88%;
+    }
+    #birthday-pet[data-stage="crianca"] { scale: .84; }
+    #birthday-pet[data-stage="adolescente"] { scale: .95; }
+    @keyframes birthdayPetBounce { 0%,100% { translate: 0 0; rotate: -1.2deg; } 50% { translate: 0 -11px; rotate: 1.2deg; } }
+    .birthday-balloon {
+      position: absolute; z-index: 1; width: 52px; height: 64px;
+      border-radius: 50% 50% 48% 48%;
+      border: 2px solid rgba(255,255,255,.88);
+      box-shadow: inset -9px -11px 17px rgba(0,0,0,.15), inset 7px 9px 15px rgba(255,255,255,.5), 0 10px 18px rgba(50,60,110,.2);
+      animation: birthdayBalloonFloat 2.7s ease-in-out infinite;
+    }
+    .birthday-balloon::before {
+      content: ''; position: absolute; left: 50%; bottom: -8px;
+      transform: translateX(-50%);
+      border-left: 6px solid transparent; border-right: 6px solid transparent;
+      border-bottom: 9px solid inherit;
+    }
+    .birthday-balloon::after {
+      content: ''; position: absolute; left: 50%; top: calc(100% + 7px);
+      width: 22px; height: 72px; transform: translateX(-50%);
+      background: repeating-radial-gradient(circle at 50% 0, transparent 0 7px, rgba(82,101,122,.72) 7px 8.5px, transparent 8.5px 15px);
+      opacity: .75;
+    }
+    @keyframes birthdayBalloonFloat { 0%,100% { translate: 0 0; rotate: -2deg; } 50% { translate: 0 -13px; rotate: 2.5deg; } }
+    .birthday-star {
+      position: absolute; z-index: 1; font-size: 1.25rem; pointer-events: none;
+      text-shadow: 0 2px 8px rgba(255,190,60,.75);
+      animation: birthdayStarTwinkle 1.5s ease-in-out infinite;
+    }
+    @keyframes birthdayStarTwinkle { 0%,100% { scale: .78; rotate: -10deg; opacity: .72; } 50% { scale: 1.18; rotate: 12deg; opacity: 1; } }
+    .birthday-cake-btn {
+      position: absolute; z-index: 3; left: 50%; bottom: 0;
+      width: 190px; height: 132px; padding: 0; margin: 0;
+      transform: translateX(-50%);
+      background: transparent; border: 0; cursor: pointer; touch-action: manipulation;
+      filter: drop-shadow(0 13px 15px rgba(100,55,35,.3));
+      transition: transform .14s ease;
+    }
+    .birthday-cake-btn:hover { transform: translateX(-50%) scale(1.025); }
+    .birthday-cake-btn:active { transform: translateX(-50%) scale(.965); }
+    .birthday-cake-btn:focus-visible, .birthday-close:focus-visible {
+      outline: 4px solid rgba(54,197,200,.72); outline-offset: 3px;
+    }
+    .birthday-cake-btn svg { width: 100%; height: 100%; overflow: visible; display: block; }
+    .candle-flame {
+      transform-box: fill-box; transform-origin: 50% 100%;
+      animation: candleFlicker .52s ease-in-out infinite alternate;
+      transition: opacity .28s ease, scale .28s ease;
+    }
+    @keyframes candleFlicker { from { scale: .92 1; rotate: -3deg; } to { scale: 1.06 1.13; rotate: 3deg; } }
+    .birthday-cake-btn.candles-out .candle-flame { opacity: 0; scale: .25 .1; animation: none; }
+    .candle-smoke { opacity: 0; transition: opacity .35s ease; }
+    .birthday-cake-btn.candles-out .candle-smoke { opacity: .82; }
+    .birthday-hint { margin: 2px 0 12px; color: #7A4A00; font-weight: 700; min-height: 1.35em; }
+    .birthday-close { width: min(100%, 300px); }
+    @media (max-width: 380px) {
+      .birthday-card { padding: 15px 12px 14px; border-radius: 28px; }
+      .birthday-scene { height: 292px; }
+      #birthday-pet { width: 198px; height: 198px; margin-bottom: 68px; }
+      .birthday-cake-btn { width: 176px; height: 122px; }
+      .birthday-balloon { width: 45px; height: 56px; }
+    }
+    @media (max-height: 640px) {
+      .birthday-scene { height: 262px; }
+      #birthday-pet { width: 178px; height: 178px; margin-bottom: 60px; }
+      .birthday-cake-btn { width: 164px; height: 114px; }
+      .birthday-card h2 { font-size: 1.45rem; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
-      .cloud, .butterfly, .fireflies i, .sparkle-field i, .wave-drift, .magic-glow, .snow-dot, .flag-wave { animation: none !important; }
+      .cloud, .butterfly, .fireflies i, .sparkle-field i, .wave-drift, .magic-glow, .snow-dot, .flag-wave,
+      .birthday-confetti i, .birthday-balloon, .birthday-star, #birthday-pet, .birthday-banner, .candle-flame { animation: none !important; }
     }
   </style>
 </head>
@@ -1512,7 +1659,64 @@
       <button type="button" class="primary-btn" style="width:100%; margin-top:14px;" onclick="closeInstallModal()">Entendi!</button>
     </section>
   </div>
+
+  <!-- TELA 10: ANIVERSÁRIO SURPRESA DE MUDANÇA DE FASE -->
+  <div id="screen-birthday" class="overlay birthday-overlay hidden">
+    <div class="birthday-bunting" aria-hidden="true">
+      <svg viewBox="0 0 440 82" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-6,8 Q220,72 446,8" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="8,32 34,35 21,62" fill="#FF85B3" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="40,44 66,47 53,74" fill="#FFC93D" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="72,52 98,55 85,82" fill="#54D8C8" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="104,57 130,60 117,87" fill="#8FA8FF" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="136,57 162,60 149,87" fill="#B59CFF" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="168,57 194,60 181,87" fill="#7BD88F" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="200,57 226,60 213,87" fill="#FF9F68" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="232,57 258,60 245,87" fill="#FF85B3" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="264,57 290,60 277,87" fill="#FFC93D" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="296,57 322,60 309,87" fill="#54D8C8" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="328,57 354,60 341,87" fill="#8FA8FF" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="360,52 386,55 373,82" fill="#B59CFF" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="392,44 418,47 405,74" fill="#7BD88F" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="424,32 450,35 437,62" fill="#FF9F68" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="birthday-confetti" id="birthday-confetti" aria-hidden="true"></div>
+    <section class="birthday-card" role="dialog" aria-modal="true" aria-labelledby="birthday-title" aria-describedby="birthday-subtitle">
+      <div class="birthday-banner" aria-hidden="true">🎉 Surpresa! É aniversário! 🎉</div>
+      <h2 id="birthday-title">Feliz aniversário!</h2>
+      <p class="birthday-subtitle" id="birthday-subtitle">Uma nova fase chegou!</p>
+      <div class="birthday-scene">
+        <span class="birthday-balloon" style="left:1%; top:34px; background:radial-gradient(circle at 32% 26%, #fff, #FF85B3 58%, #E85D9E); animation-delay:-.4s" aria-hidden="true"></span>
+        <span class="birthday-balloon" style="left:12%; top:96px; width:42px; height:52px; background:radial-gradient(circle at 32% 26%, #fff, #54D8C8 58%, #1D9CA0); animation-delay:-1.5s" aria-hidden="true"></span>
+        <span class="birthday-balloon" style="right:1%; top:28px; background:radial-gradient(circle at 32% 26%, #fff, #FFC93D 58%, #F59E0B); animation-delay:-1s" aria-hidden="true"></span>
+        <span class="birthday-balloon" style="right:12%; top:102px; width:42px; height:52px; background:radial-gradient(circle at 32% 26%, #fff, #B59CFF 58%, #7C5CD6); animation-delay:-2.1s" aria-hidden="true"></span>
+        <span class="birthday-star" style="left:24%; top:12px" aria-hidden="true">⭐</span>
+        <span class="birthday-star" style="right:24%; top:18px; animation-delay:-.7s" aria-hidden="true">✨</span>
+        <span class="birthday-star" style="left:5%; top:178px; animation-delay:-1.1s" aria-hidden="true">✨</span>
+        <span class="birthday-star" style="right:5%; top:184px; animation-delay:-.3s" aria-hidden="true">⭐</span>
+        <div id="birthday-pet" aria-hidden="true"></div>
+        <button type="button" class="birthday-cake-btn" id="birthday-cake" onclick="blowBirthdayCandles()" aria-label="Apagar as velinhas do bolo de aniversário">
+          <svg viewBox="0 0 200 140" aria-hidden="true">
+            <ellipse cx="100" cy="128" rx="82" ry="10" fill="#DCEBFF" stroke="#8FB8E8" stroke-width="2.5"/>
+            <ellipse cx="100" cy="124" rx="68" ry="7" fill="#FFFFFF"/>
+            <path d="M38,82 L162,82 L156,122 Q100,132 44,122 Z" fill="#FF9EC4" stroke="#D53F8C" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M38,82 Q52,98 64,84 Q76,102 89,85 Q101,103 113,85 Q126,102 138,84 Q150,98 162,82 L160,94 Q100,106 40,94 Z" fill="#FFF4F8"/>
+            <path d="M52,64 L148,64 L144,86 Q100,94 56,86 Z" fill="#8FA8FF" stroke="#5B7FE0" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M52,64 Q64,78 76,66 Q88,82 100,67 Q112,82 124,66 Q136,78 148,64 L146,74 Q100,84 54,74 Z" fill="#FFFFFF"/>
+            <circle cx="62" cy="108" r="5" fill="#FFD93D"/><circle cx="86" cy="114" r="5" fill="#54D8C8"/>
+            <circle cx="112" cy="108" r="5" fill="#FFFFFF"/><circle cx="136" cy="114" r="5" fill="#B59CFF"/>
+            <circle cx="72" cy="74" r="4" fill="#FF85B3"/><circle cx="100" cy="78" r="4" fill="#FFD93D"/><circle cx="128" cy="74" r="4" fill="#54D8C8"/>
+            <g id="birthday-candles"></g>
+          </svg>
+        </button>
+      </div>
+      <p class="birthday-hint" id="birthday-hint" role="status" aria-live="polite">Toque no bolo para apagar as velinhas! 🕯️</p>
+      <button type="button" class="primary-btn birthday-close" id="birthday-close" onclick="closeBirthdayCelebration()">Continuar a festa! 🎈</button>
+    </section>
+  </div>
 </div>
+
 
 <script>
   const SUPABASE_URL = 'https://sstpbkravohvnzqxrdud.supabase.co';
@@ -1825,6 +2029,21 @@
         [392, 349.23, 311.13].forEach((note, i) => {
           playTone({ freq: note, duration: 0.16, type: 'sine', gain: 0.1, delay: i * 0.11 });
         });
+      },
+      birthday() {
+        playNoiseBurst({ duration: 0.09, gain: 0.1, filterFreq: 2600, filterType: 'bandpass' });
+        [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((note, i) => {
+          playTone({ freq: note, duration: 0.19, type: 'triangle', gain: 0.12, delay: 0.05 + i * 0.13 });
+        });
+        [261.63, 329.63, 392].forEach((note) => {
+          playTone({ freq: note, duration: 0.55, type: 'sine', gain: 0.045, delay: 0.83 });
+        });
+      },
+      blowCandles() {
+        playNoiseBurst({ duration: 0.42, gain: 0.11, filterFreq: 1200, filterType: 'lowpass' });
+        [783.99, 987.77, 1174.66, 1567.98].forEach((note, i) => {
+          playTone({ freq: note, duration: 0.16, type: 'triangle', gain: 0.11, delay: 0.34 + i * 0.09 });
+        });
       }
     };
   })();
@@ -1870,6 +2089,12 @@
   let customizationDraft = null;
   let lastKnownStage = null;
   let rewardToastTimer = null;
+  // Aniversário de fase: estado local por código/ciclo, guardado nos
+  // metadados do snapshot (sem SQL novo). Ver noteBirthdayStage().
+  let birthdayState = null;
+  let birthdayShowingStage = '';
+  let birthdayCandlesLit = true;
+  let birthdayReturnFocus = null;
 
   let lastWakeTimestamp = 0;
   let autoSleepStartedAt = 0;
@@ -3673,6 +3898,8 @@
   }
 
   function triggerDeath(reasonText, isOldAge = false) {
+    hideBirthdayCelebration();
+    if (birthdayState) birthdayState.pending = null;
     pet.vivo = false;
     pet.dormindo = false;
     resetSleepMetadata();
@@ -3712,6 +3939,7 @@
     pet.criado_em = new Date().toISOString();
     pet.ultima_atualizacao = new Date().toISOString();
     lastWakeTimestamp = Date.now();
+    resetBirthdayForNewCycle(pet.ciclos);
     resetSleepMetadata();
     markCurrentSleepScheduleSlot();
     normalizePetEconomy(pet);
@@ -3727,6 +3955,346 @@
     updateUI();
     sayGreeting('revive', 3800);
   }
+
+  /* ============================================================
+     Aniversário surpresa de mudança de fase.
+     - Celebra uma vez por transição e por ciclo de vida:
+       bebe→crianca, crianca→adolescente, adolescente→adulto,
+       adulto→idoso. Nascimento/renascimento (bebê) não celebra.
+     - O estado { cycle, knownStage, celebrated, pending } vive
+       nos metadados do snapshot local, por código do pet, sem
+       SQL novo. Pet já existente quando a função estreia (ou sem
+       metadados) NÃO celebra retroativamente: a fase atual vira
+       a conhecida e só transições futuras comemoram.
+     - Transição com app fechado/bloqueado, dormindo, em minigame
+       ou com modal aberto vira "pending" e aparece na próxima
+       oportunidade apropriada, sem acordar o bichinho. Se várias
+       fases forem puladas, uma única comemoração da mais recente.
+     - Nada aqui altera moedas, status, acessórios ou o
+       envelhecimento: o chapéu de festa é só do desenho da festa.
+     ============================================================ */
+  const BIRTHDAY_STAGE_ORDER = ['bebe', 'crianca', 'adolescente', 'adulto', 'idoso'];
+  const BIRTHDAY_STAGE_INFO = {
+    crianca: {
+      label: 'criança',
+      message: (owner) => owner
+        ? `Agora sou criança, ${owner}! Obrigado por cuidar de mim 💖`
+        : 'Agora sou criança! Obrigado por cuidar de mim 💖'
+    },
+    adolescente: {
+      label: 'adolescente',
+      message: (owner) => owner
+        ? `Agora sou adolescente, ${owner}! Que fase cheia de energia! 😎🎉`
+        : 'Agora sou adolescente! Que fase cheia de energia! 😎🎉'
+    },
+    adulto: {
+      label: 'adulto',
+      message: (owner) => owner
+        ? `Agora sou adulto, ${owner}! Obrigado por cada dia ao meu lado ⭐💖`
+        : 'Agora sou adulto! Obrigado por cada dia ao meu lado ⭐💖'
+    },
+    idoso: {
+      label: 'idoso',
+      message: (owner) => owner
+        ? `Cheguei à fase idosa cercado de carinho. Obrigado por essa vida linda, ${owner} 💖`
+        : 'Cheguei à fase idosa cercado de carinho. Obrigado por essa vida linda 💖'
+    }
+  };
+
+  function sanitizeBirthdayState(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const cycle = Math.floor(Number(raw.cycle));
+    if (!Number.isFinite(cycle) || cycle < 1) return null;
+    const knownStage = BIRTHDAY_STAGE_ORDER.includes(raw.knownStage)
+      ? raw.knownStage : 'bebe';
+    const celebrated = Array.isArray(raw.celebrated)
+      ? [...new Set(raw.celebrated.filter((stage) =>
+          BIRTHDAY_STAGE_ORDER.includes(stage) && stage !== 'bebe'))]
+      : [];
+    let pending = BIRTHDAY_STAGE_ORDER.includes(raw.pending) && raw.pending !== 'bebe'
+      ? raw.pending : null;
+    if (pending && celebrated.includes(pending)) pending = null;
+    return { cycle, knownStage, celebrated, pending };
+  }
+
+  function birthdayStateSnapshot() {
+    return birthdayState
+      ? {
+          cycle: birthdayState.cycle,
+          knownStage: birthdayState.knownStage,
+          celebrated: [...birthdayState.celebrated],
+          pending: birthdayState.pending
+        }
+      : null;
+  }
+
+  // Grava o estado nos metadados do snapshot existente sem mexer
+  // no estado do pet, no dirty nem na revisão da fila de sync.
+  function persistBirthdayMetadata() {
+    if (!pet?.codigo_acesso || !birthdayState) return;
+    const snapshot = readPetSnapshot(pet.codigo_acesso);
+    if (snapshot) {
+      snapshot.metadata = {
+        ...(snapshot.metadata || {}),
+        birthdayCelebrations: birthdayStateSnapshot()
+      };
+      writePetSnapshot(snapshot);
+    } else {
+      persistLocalPetSnapshot({ dirty: false, touchTimestamp: false });
+    }
+  }
+
+  function resetBirthdayForNewCycle(cycle) {
+    birthdayState = {
+      cycle: Math.max(1, Math.floor(Number(cycle) || 1)),
+      knownStage: 'bebe',
+      celebrated: [],
+      pending: null
+    };
+    birthdayShowingStage = '';
+  }
+
+  // Pet já existente (sem metadados ou de outro ciclo): a fase
+  // atual é a conhecida e nada celebra retroativamente.
+  function initializeBirthdayForCurrentPet(currentStage) {
+    const stage = BIRTHDAY_STAGE_ORDER.includes(currentStage) ? currentStage : 'bebe';
+    const stageIndex = BIRTHDAY_STAGE_ORDER.indexOf(stage);
+    birthdayState = {
+      cycle: Math.max(1, Math.floor(Number(pet?.ciclos) || 1)),
+      knownStage: stage,
+      celebrated: BIRTHDAY_STAGE_ORDER.slice(1, stageIndex + 1),
+      pending: null
+    };
+    persistBirthdayMetadata();
+  }
+
+  // Registra a fase atual e, se ela avançou desde a última
+  // conhecida neste ciclo, guarda a comemoração pendente (só a
+  // fase mais recente, mesmo pulando várias offline).
+  function noteBirthdayStage(currentStage) {
+    if (!pet || pet.vivo === false) return false;
+    const stage = BIRTHDAY_STAGE_ORDER.includes(currentStage) ? currentStage : 'bebe';
+    const cycle = Math.max(1, Math.floor(Number(pet.ciclos) || 1));
+    if (!birthdayState || birthdayState.cycle !== cycle) {
+      initializeBirthdayForCurrentPet(stage);
+      return false;
+    }
+    const currentIndex = BIRTHDAY_STAGE_ORDER.indexOf(stage);
+    const knownIndex = BIRTHDAY_STAGE_ORDER.indexOf(birthdayState.knownStage);
+    if (currentIndex > knownIndex) {
+      birthdayState.knownStage = stage;
+      if (stage !== 'bebe' && !birthdayState.celebrated.includes(stage)) {
+        birthdayState.pending = stage;
+      }
+      persistBirthdayMetadata();
+      return true;
+    }
+    if (currentIndex < knownIndex) {
+      // Relógio voltou ou fase recuou: não apaga celebradas nem a
+      // pendente; ela aparece quando a fase for alcançada de novo.
+      birthdayState.knownStage = stage;
+      persistBirthdayMetadata();
+    }
+    return false;
+  }
+
+  function birthdayCelebrationBlocked() {
+    if (!pet || pet.vivo === false || pet.dormindo || miniGameActive) return true;
+    if (document.visibilityState === 'hidden') return true;
+    return [...document.querySelectorAll('.overlay')].some((el) =>
+      el.id !== 'screen-birthday' && !el.classList.contains('hidden'));
+  }
+
+  function birthdayReducedMotion() {
+    return !!(window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function spawnBirthdayConfetti(burst = false) {
+    const host = document.getElementById('birthday-confetti');
+    if (!host) return;
+    const reduced = birthdayReducedMotion();
+    const colors = ['#FF85B3', '#FFC93D', '#54D8C8', '#8FA8FF', '#B59CFF', '#7BD88F', '#FF9F68'];
+    if (!burst) host.innerHTML = '';
+    host.classList.toggle('static', reduced && !burst);
+    const count = reduced ? (burst ? 0 : 16) : (burst ? 42 : 72);
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('i');
+      piece.style.background = colors[i % colors.length];
+      if (i % 3 === 1) piece.className = 'round';
+      else if (i % 3 === 2) piece.className = 'ribbon';
+      if (burst) {
+        piece.classList.add('burst');
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 90 + Math.random() * 190;
+        piece.style.setProperty('--dx', Math.round(Math.cos(angle) * distance) + 'px');
+        piece.style.setProperty('--dy', Math.round(Math.sin(angle) * distance - 120) + 'px');
+        piece.style.animationDelay = (Math.random() * 0.12).toFixed(2) + 's';
+        setTimeout(() => piece.remove(), 1300);
+      } else if (reduced) {
+        piece.style.left = (3 + Math.random() * 94) + '%';
+        piece.style.top = (3 + Math.random() * 90) + '%';
+        piece.style.transform = `rotate(${Math.round(Math.random() * 180)}deg)`;
+      } else {
+        piece.style.left = (Math.random() * 100) + '%';
+        piece.style.setProperty('--sway', Math.round(Math.random() * 90 - 45) + 'px');
+        piece.style.animationDuration = (2.6 + Math.random() * 2.4).toFixed(2) + 's';
+        piece.style.animationDelay = (Math.random() * 1.6).toFixed(2) + 's';
+      }
+      host.appendChild(piece);
+    }
+  }
+
+  function renderBirthdayCakeCandles(stage) {
+    const host = document.getElementById('birthday-candles');
+    if (!host) return;
+    const count = Math.max(1, BIRTHDAY_STAGE_ORDER.indexOf(stage));
+    const candleColors = ['#FF85B3', '#54D8C8', '#FFC93D', '#B59CFF'];
+    const spacing = count > 1 ? 26 : 0;
+    let svg = '';
+    for (let i = 0; i < count; i++) {
+      const x = 100 + (i - (count - 1) / 2) * spacing;
+      const color = candleColors[i % candleColors.length];
+      svg += `
+        <g>
+          <path class="candle-smoke" d="M${x},18 q-5,-7 0,-12 q5,-5 1,-11" fill="none" stroke="#94A3B8" stroke-width="2.6" stroke-linecap="round"/>
+          <ellipse class="candle-flame" cx="${x}" cy="24" rx="5.2" ry="8.5" fill="#FFC93D" stroke="#F59E0B" stroke-width="1.6" style="animation-delay:${(-i * 0.13).toFixed(2)}s"/>
+          <ellipse class="candle-flame" cx="${x}" cy="27" rx="2.4" ry="4.4" fill="#FFF3B0" style="animation-delay:${(-i * 0.13).toFixed(2)}s"/>
+          <rect x="${x - 4.5}" y="33" width="9" height="31" rx="3.5" fill="${color}" stroke="rgba(90,50,90,.35)" stroke-width="1.6"/>
+          <path d="M${x - 4.5},41 l9,-5 M${x - 4.5},51 l9,-5 M${x - 4.5},61 l9,-5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+        </g>`;
+    }
+    host.innerHTML = svg;
+  }
+
+  function maybeShowBirthdayCelebration() {
+    if (!pet || pet.vivo === false || !birthdayState?.pending) return false;
+    if (birthdayShowingStage) return false;
+    const overlay = document.getElementById('screen-birthday');
+    if (!overlay || !overlay.classList.contains('hidden')) return false;
+    // A fase pode ter avançado de novo enquanto a festa esperava:
+    // comemora só a mais recente alcançada.
+    noteBirthdayStage(pet.estagio);
+    const stage = birthdayState.pending;
+    if (!stage) return false;
+    if (BIRTHDAY_STAGE_ORDER.indexOf(stage) >
+        BIRTHDAY_STAGE_ORDER.indexOf(pet.estagio)) return false;
+    if (birthdayCelebrationBlocked()) return false;
+
+    const info = BIRTHDAY_STAGE_INFO[stage];
+    if (!info) return false;
+    birthdayShowingStage = stage;
+    birthdayCandlesLit = true;
+    birthdayReturnFocus = document.activeElement instanceof HTMLElement
+      ? document.activeElement : null;
+
+    document.getElementById('birthday-title').textContent =
+      `Feliz aniversário, ${pet.nome}! 🎂`;
+    document.getElementById('birthday-subtitle').textContent =
+      info.message(ownerName());
+    document.getElementById('birthday-hint').textContent =
+      'Toque no bolo para apagar as velinhas! 🕯️';
+
+    const petHost = document.getElementById('birthday-pet');
+    petHost.dataset.stage = stage;
+    const renderState = petRenderState(pet, {
+      dormindo: false,
+      doente: false,
+      estagio: stage,
+      hairLength: getEffectiveHairLength(pet, pet.dna),
+      sleepMode: '',
+      sleepOrigin: '',
+      nightSleepItem: '',
+      birthdayHat: true,
+      mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 }
+    });
+    // Chapéu de festa só neste desenho; o acessório equipado de
+    // verdade não muda.
+    renderState.acessoriosEquipados = {
+      ...(pet.acessorios_equipados || {}),
+      cabeca: 'chapeu-festa'
+    };
+    renderState.acessorioEquipado = null;
+    petHost.innerHTML = renderPetSVG(pet.dna, renderState);
+
+    const cake = document.getElementById('birthday-cake');
+    cake.classList.remove('candles-out');
+    cake.setAttribute('aria-label', 'Apagar as velinhas do bolo de aniversário');
+    renderBirthdayCakeCandles(stage);
+    spawnBirthdayConfetti(false);
+
+    // Marca como celebrada ao mostrar: fechar/bloquear no meio da
+    // festa não faz a surpresa repetir no próximo carregamento.
+    const stageIndex = BIRTHDAY_STAGE_ORDER.indexOf(stage);
+    birthdayState.celebrated = [...new Set([
+      ...birthdayState.celebrated,
+      ...BIRTHDAY_STAGE_ORDER.slice(1, stageIndex + 1)
+    ])];
+    birthdayState.pending = null;
+    birthdayState.knownStage = pet.estagio;
+    persistBirthdayMetadata();
+
+    overlay.classList.remove('hidden');
+    soundFX.birthday();
+    document.getElementById('birthday-close')?.focus({ preventScroll: true });
+    return true;
+  }
+
+  function blowBirthdayCandles() {
+    if (!birthdayShowingStage || !birthdayCandlesLit) return;
+    birthdayCandlesLit = false;
+    const cake = document.getElementById('birthday-cake');
+    cake.classList.add('candles-out');
+    cake.setAttribute('aria-label', 'Velinhas apagadas');
+    document.getElementById('birthday-hint').textContent =
+      'Você apagou as velinhas! Faça um pedido ✨';
+    soundFX.blowCandles();
+    spawnBirthdayConfetti(true);
+  }
+
+  function hideBirthdayCelebration() {
+    const overlay = document.getElementById('screen-birthday');
+    if (overlay) overlay.classList.add('hidden');
+    const confetti = document.getElementById('birthday-confetti');
+    if (confetti) confetti.innerHTML = '';
+    birthdayShowingStage = '';
+  }
+
+  function closeBirthdayCelebration() {
+    if (!birthdayShowingStage) return;
+    hideBirthdayCelebration();
+    if (birthdayReturnFocus && document.contains(birthdayReturnFocus)) {
+      birthdayReturnFocus.focus({ preventScroll: true });
+    }
+    birthdayReturnFocus = null;
+    say(personalizePhrase(
+      '{nome}, obrigado pela festa! Adorei meu aniversário! 🎂💖'), 4500);
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (!birthdayShowingStage) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeBirthdayCelebration();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusables = [
+      document.getElementById('birthday-cake'),
+      document.getElementById('birthday-close')
+    ].filter(Boolean);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
 
   function getMoodState(p, now = new Date()) {
     const exactHour = now.getHours() + now.getMinutes() / 60;
@@ -4408,6 +4976,13 @@
          nightSleepItemForDate(new Date(), state.codigo_acesso || pet?.codigo_acesso))
       : null;
     const nightSleepItem = nightSleepItemDef ? nightSleepItemDef.id : '';
+    if (state.birthdayHat) {
+      // Festa de aniversário: o chapéu de festa (slot cabeca)
+      // substitui só visualmente o enfeite da fase.
+      babyHatSVG = '';
+      kidWearSVG = '';
+      teenWearSVG = '';
+    }
     if (nightSleepItemDef?.slotConflitante === 'cabeca') {
       headAccessorySVG = '';
       babyHatSVG = '';
@@ -4749,7 +5324,8 @@
       sleepOrigin,
       sleepStartedAt,
       nightGrumpyUntil,
-      manualNightWakeAt
+      manualNightWakeAt,
+      birthdayCelebrations: birthdayStateSnapshot()
     };
   }
 
@@ -4791,6 +5367,7 @@
     if (sleepMode && !sleepStartedAt && autoSleepStartedAt) {
       sleepStartedAt = autoSleepStartedAt;
     }
+    birthdayState = sanitizeBirthdayState(metadata.birthdayCelebrations);
   }
 
   function persistLocalPetSnapshot(options = {}) {
@@ -5043,10 +5620,12 @@
     const scheduleEvent = applySleepSchedule(pet, new Date(), { initial: true, stateTimestamp });
     localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
     checkDeathConditions();
+    if (pet.vivo !== false) noteBirthdayStage(pet.estagio);
     const syncPromise = syncPetToDB();
     lastKnownStage = pet.estagio;
     updateUI();
     sayGreeting(scheduleEvent || decayEvent || 'load');
+    maybeShowBirthdayCelebration();
     return syncPromise;
   }
 
@@ -5070,6 +5649,8 @@
 
     const snapshot = readPetSnapshot(normalizedCode);
     resetSleepMetadata();
+    birthdayState = null;
+    birthdayShowingStage = '';
     let data = null;
     let error = null;
     try {
@@ -5116,6 +5697,12 @@
       if (snapshot && samePet &&
           (!Number.isFinite(databaseTimestamp) || snapshot.savedAtMs >= databaseTimestamp)) {
         restorePetSnapshotMetadata(snapshot);
+      } else if (snapshot && samePet) {
+        // O banco venceu no estado do pet, mas a fase conhecida
+        // deste aparelho ainda vale para detectar a transição que
+        // aconteceu offline/em outro aparelho.
+        birthdayState = sanitizeBirthdayState(
+          snapshot.metadata?.birthdayCelebrations);
       }
     }
     await finalizeLoadedPet();
@@ -5304,12 +5891,14 @@
       const scheduleEvent = applySleepSchedule(pet, new Date(), { initial: true, stateTimestamp });
       const event = scheduleEvent || decayEvent;
       checkDeathConditions();
+      if (pet.vivo !== false) noteBirthdayStage(pet.estagio);
       updateUI();
       if (event) {
         soundFX.sleep(event === 'night-sleep');
         sayGreeting(event, 4200);
       }
       syncPetToDB();
+      maybeShowBirthdayCelebration();
       return;
     }
     retryPendingPetSync();
@@ -5462,6 +6051,7 @@
     pet = normalizePetAppearance(pet);
     pet.nome_dono = ownerNameValue || null;
     lastWakeTimestamp = Date.now();
+    resetBirthdayForNewCycle(pet.ciclos || 1);
     resetSleepMetadata();
     markCurrentSleepScheduleSlot();
     localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
@@ -6652,6 +7242,7 @@
     renderEconomyUI();
 
     if (pet.vivo === false) {
+      hideBirthdayCelebration();
       document.getElementById('death-title').innerText = pet.motivo_morte?.includes('7 dias')
         ? `${pet.nome} completou seus 7 dias com muito carinho! 🌟`
         : `${pet.nome} precisava de cuidados... 😢`;
@@ -6671,6 +7262,7 @@
     pet.estagio = life.stage === 'fim_vida' ? 'idoso' : life.stage;
     const stageChanged = !!lastKnownStage && lastKnownStage !== pet.estagio;
     lastKnownStage = pet.estagio;
+    noteBirthdayStage(pet.estagio);
     const mood = getMoodState(pet);
 
     document.getElementById('ui-name').innerText = pet.nome;
@@ -6716,7 +7308,10 @@
       poopArea.appendChild(p);
     }
 
-    if (stageChanged) {
+    // Festa pendente aparece assim que for apropriado (acordado,
+    // fora de minigame/modal); se estiver bloqueada, fica guardada.
+    const birthdayShown = maybeShowBirthdayCelebration();
+    if (stageChanged && !birthdayShown) {
       const stageLabels = {
         bebe: 'bebê',
         crianca: 'criança',
@@ -6726,7 +7321,7 @@
       };
       const stageLabel = stageLabels[pet.estagio] || pet.estagio;
       say(personalizePhrase(`{nome}, eu cresci! Agora sou ${stageLabel}! 🎉`), 4500);
-    } else if (!actionSpeechActive) {
+    } else if (!birthdayShown && !actionSpeechActive) {
       say(needSpeech(mood));
     }
   }
@@ -6875,6 +7470,7 @@
 
   setInterval(() => {
     updateSkyByTime();
+    maybeShowBirthdayCelebration();
   }, 1000);
 
   setInterval(() => {
