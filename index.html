@@ -322,11 +322,10 @@
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
-    #pet-container.stage-bebe { transform: scale(0.58); }
-    #pet-container.stage-crianca { transform: scale(0.76); }
-    #pet-container.stage-adolescente { transform: scale(0.91); }
-    #pet-container.stage-adulto { transform: scale(1.03); }
-    #pet-container.stage-idoso { transform: scale(1.03); animation: elderSway 5s ease-in-out infinite; }
+    /* A escala de crescimento por fase vive dentro do SVG
+       (STAGE_GROWTH), para valer igual na tela principal,
+       aniversário, prévia do Visual e corridinha. */
+    #pet-container.stage-idoso { animation: elderSway 5s ease-in-out infinite; }
     #pet-container.tired-slow { animation: sleepySway 4.5s ease-in-out infinite; }
     #pet-container:active { filter: drop-shadow(0 12px 16px rgba(30,60,45,0.3)) brightness(0.98); }
     #pet-container svg { overflow: visible; }
@@ -1049,8 +1048,6 @@
       animation: birthdayPetBounce 1.15s ease-in-out infinite;
       transform-origin: 50% 88%;
     }
-    #birthday-pet[data-stage="crianca"] { scale: .84; }
-    #birthday-pet[data-stage="adolescente"] { scale: .95; }
     @keyframes birthdayPetBounce { 0%,100% { translate: 0 0; rotate: -1.2deg; } 50% { translate: 0 -11px; rotate: 1.2deg; } }
     .birthday-balloon {
       position: absolute; z-index: 1; width: 52px; height: 64px;
@@ -1859,6 +1856,25 @@
     { id: 'listrinhas', nome: 'Listrinhas', icon: '🦓' },
     { id: 'brilhinhos', nome: 'Brilhinhos', icon: '💖' }
   ];
+
+  /* Crescimento proporcional por fase: o tamanho escolhido na
+     personalização é a base e a fase multiplica. Bebê bem
+     pequenininho e redondinho (olhos/bochechas maiores, patinhas
+     curtas), criança mais altinha, adolescente levemente esguio
+     com pelo mais longo, adulto cheio/firme e idoso com o MESMO
+     tamanho do adulto (só pelagem grisalha e postura suave). */
+  const STAGE_GROWTH = {
+    bebe:        { scale: 0.60, bodyX: 1.06, bodyY: 0.94, eye: 1.18, cheek: 1.28, paw: 0.82, arm: 0.80, fur: 0.88 },
+    crianca:     { scale: 0.78, bodyX: 1.02, bodyY: 0.99, eye: 1.08, cheek: 1.12, paw: 0.92, arm: 0.95, fur: 0.96 },
+    adolescente: { scale: 0.93, bodyX: 0.94, bodyY: 1.06, eye: 0.97, cheek: 0.90, paw: 1.06, arm: 1.10, fur: 1.14 },
+    adulto:      { scale: 1.03, bodyX: 1.00, bodyY: 1.00, eye: 1.00, cheek: 1.00, paw: 1.00, arm: 1.00, fur: 1.00 },
+    idoso:       { scale: 1.03, bodyX: 0.99, bodyY: 0.98, eye: 0.95, cheek: 0.86, paw: 1.00, arm: 0.98, fur: 1.06 }
+  };
+
+  /* Item próprio de cada bebê: sorteado no nascimento (DNA) e
+     estável durante toda a fase bebê; some ao virar criança. */
+  const BABY_ITEM_IDS = ['pacifier', 'bib', 'baby_hat', 'rattle',
+    'baby_socks', 'baby_bow', 'baby_bottle'];
 
   // Motor de efeitos sonoros com Web Audio API (sem necessidade de arquivos externos)
   const soundFX = (() => {
@@ -2832,6 +2848,8 @@
       nightSleepItem: extra.nightSleepItem !== undefined
         ? extra.nightSleepItem
         : (p && p === pet ? (currentNightSleepItem(p)?.id || '') : ''),
+      felicidade: extra.felicidade !== undefined
+        ? extra.felicidade : (p?.felicidade ?? 90),
       aparencia: p?.aparencia || null,
       acessoriosEquipados: p?.acessorios_equipados || {},
       acessorioEquipado: p?.acessorio_equipado || null
@@ -3374,6 +3392,7 @@
         dormindo: false,
         doente: false,
         estagio: pet.estagio || 'adulto',
+        felicidade: 72,
         hairLength: getEffectiveHairLength(pet, pet.dna),
         aparencia: { ...draft },
         mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 }
@@ -4201,6 +4220,7 @@
       dormindo: false,
       doente: false,
       estagio: stage,
+      felicidade: 95,
       hairLength: getEffectiveHairLength(pet, pet.dna),
       sleepMode: '',
       sleepOrigin: '',
@@ -4337,7 +4357,7 @@
     const eyesCount = [2, 2, 2, 1];
     const mouths = ['happy', 'smile', 'cute'];
     const accessories = ['ears', 'horns', 'tuft'];
-    const babyItems = ['pacifier', 'bib', 'baby_hat'];
+    const babyItems = BABY_ITEM_IDS;
     const kidItems = ['cap', 'bow', 'none'];
     const teenItems = ['headset', 'mohawk', 'none'];
 
@@ -4369,7 +4389,8 @@
     const { shape, eyes, mouth, accessory } = safeDNA;
     const shapeId = appearance.forma;
     const sizeScale = (PET_SIZES.find((size) => size.id === appearance.tamanho) || PET_SIZES[1]).scale;
-    const babyItem = safeDNA.babyItem || 'pacifier';
+    const babyItem = BABY_ITEM_IDS.includes(safeDNA.babyItem)
+      ? safeDNA.babyItem : 'pacifier';
     const kidItem = safeDNA.kidItem || 'cap';
     const teenItem = safeDNA.teenItem || 'headset';
     const hairLength = state.hairLength ?? safeDNA.hairLength ?? 12;
@@ -4381,10 +4402,50 @@
     const isTeen = stage === 'adolescente';
     const isElder = stage === 'idoso';
 
-    const isCryingSad = !state.dormindo && (mood.sickLevel === 2 || state.doente || (mood.hungerLevel === 3 && mood.dirtLevel >= 2));
+    /* Expressão única com prioridade coerente com as falas:
+       dormindo > doente > nervoso (despertar noturno / sujeira
+       grave) > triste (fome grave, saúde baixa, felicidade
+       baixa) > cansado > alegre / muito feliz. */
+    const felicidade = Number.isFinite(Number(state.felicidade))
+      ? Number(state.felicidade) : 90;
+    const isSickFace = mood.sickLevel === 2 || state.doente === true;
     const isNightGrumpyFace = !state.dormindo && mood.nightGrumpy === true;
-    const isGrumpy = !state.dormindo && !isCryingSad &&
-      (isNightGrumpyFace || mood.hungerLevel >= 2 || mood.dirtLevel >= 2 || mood.tiredLevel >= 2);
+    let expression = 'alegre';
+    if (state.dormindo) expression = 'dormindo';
+    else if (isSickFace) expression = 'doente';
+    else if (isNightGrumpyFace || mood.dirtLevel >= 3 ||
+             (mood.hungerLevel >= 2 && mood.dirtLevel >= 2)) expression = 'nervoso';
+    else if (mood.hungerLevel >= 3 || mood.sickLevel === 1 ||
+             felicidade < 35) expression = 'triste';
+    else if (mood.tiredLevel >= 2) expression = 'cansado';
+    else if (mood.hungerLevel >= 2 || mood.dirtLevel >= 2 ||
+             felicidade < 55) expression = 'triste';
+    else if (mood.tiredLevel === 1) expression = 'cansado';
+    else if (felicidade >= 82 && !mood.hungerLevel && !mood.dirtLevel &&
+             !mood.sickLevel) expression = 'muito-feliz';
+    const isCryingSad = expression === 'triste' &&
+      (mood.hungerLevel >= 3 || felicidade < 35);
+    const isGrumpy = expression === 'nervoso';
+
+    const growth = STAGE_GROWTH[stage] || STAGE_GROWTH.adulto;
+    const totalScale = sizeScale * growth.scale;
+
+    function mixHexColor(hex, target, amount) {
+      const parse = (value) => {
+        const clean = String(value || '').replace('#', '');
+        const full = clean.length === 3
+          ? clean.split('').map((c) => c + c).join('') : clean;
+        const num = parseInt(full, 16);
+        return Number.isFinite(num)
+          ? [(num >> 16) & 255, (num >> 8) & 255, num & 255] : [255, 255, 255];
+      };
+      const from = parse(hex);
+      const to = parse(target);
+      const mixed = from.map((channel, i) =>
+        Math.round(channel + (to[i] - channel) * amount));
+      return '#' + mixed.map((channel) =>
+        channel.toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
 
     let baseColor = palette.body;
     let furDark = palette.fur;
@@ -4393,17 +4454,20 @@
     let bellyColor = palette.belly;
 
     if (isElder) {
-      baseColor = '#D8DEE9';
-      furDark = '#A0AEC0';
-      furLight = '#EDF2F7';
-      furShadow = '#718096';
-      bellyColor = '#F7FAFC';
-    } else if (mood.sickLevel === 2 || state.doente) {
-      baseColor = '#8CE08A';
-      furDark = '#5CB85C';
-      furLight = '#BAF2B8';
-      furShadow = '#3B873B';
-      bellyColor = '#E2FBE1';
+      // Grisalho sem apagar a identidade: a cor original continua
+      // presente, bem dessaturada, com fios brancos por cima.
+      baseColor = mixHexColor(palette.body, '#D8DEE9', 0.74);
+      furDark = mixHexColor(palette.fur, '#93A3B8', 0.68);
+      furLight = mixHexColor(palette.light || palette.body, '#F2F5F9', 0.82);
+      furShadow = mixHexColor(palette.shadow || palette.fur, '#718096', 0.62);
+      bellyColor = mixHexColor(palette.belly, '#F7FAFC', 0.78);
+    }
+    if (isSickFace && !isElder) {
+      baseColor = mixHexColor(baseColor, '#8CE08A', 0.62);
+      furDark = mixHexColor(furDark, '#5CB85C', 0.58);
+      furLight = mixHexColor(furLight, '#BAF2B8', 0.62);
+      furShadow = mixHexColor(furShadow, '#3B873B', 0.55);
+      bellyColor = mixHexColor(bellyColor, '#E2FBE1', 0.7);
     }
 
     const uid = `pet_${Math.floor(Math.random() * 1000000)}`;
@@ -4418,10 +4482,12 @@
       orelhudo: { cy: 120, rx: 64, ry: 62 }
     };
     const metrics = shapeMetrics[shapeId] || shapeMetrics.redondinho;
-    const cy = metrics.cy;
-    const rx = metrics.rx;
-    const ry = metrics.ry;
-    const headDy = Math.max(-16, Math.min(18, (cy - ry) - 52));
+    const rx = metrics.rx * growth.bodyX;
+    const ry = metrics.ry * growth.bodyY;
+    // Base do corpo ancorada: crescer muda o topo, não o chão.
+    const cy = metrics.cy + (metrics.ry - ry) * 0.55;
+    const headDy = Math.max(-16, Math.min(18, (cy - ry) - 52)) +
+      (isElder ? 4 : 0);
 
     function shapePoint(theta, radiusX, radiusY, jitter = 0, centerY = cy) {
       const cos = Math.cos(theta);
@@ -4493,16 +4559,20 @@
       return out;
     }
 
-    const outerSpikeLen = hairLength + (mood.hairLevel === 2 ? 8 : mood.hairLevel === 1 ? 4 : 0);
+    const outerSpikeLen = (hairLength +
+      (mood.hairLevel === 2 ? 8 : mood.hairLevel === 1 ? 4 : 0)) * growth.fur;
     const shadowFur = buildFurRing(cy + 5, rx + 3, ry + 3, 56, outerSpikeLen, 0.05, furShadow, 7);
     const outerFur = buildFurRing(cy, rx + 2, ry + 2, 60, outerSpikeLen, 0.03, furDark, 7);
     const midFur = buildFurRing(cy, rx - 3, ry - 3, 56, Math.max(8, outerSpikeLen * 0.74), 0.10, baseColor, 6);
     const topFur = buildFurRing(cy - 7, rx - 12, ry - 14, 44, Math.max(6, outerSpikeLen * 0.48), 0.19, furLight, 5);
     const strandsDark = buildFurStrands(120, 11, [furDark, furShadow, baseColor], 2.1, 0.29);
     const strandsLight = buildFurStrands(105, 47, [furLight, '#FFFFFF', baseColor], 1.9, 0.32);
+    const elderGrayStrands = isElder
+      ? buildFurStrands(150, 91, ['#FFFFFF', '#E8EEF5', '#CBD5E1'], 2.2, 0.55)
+      : '';
 
     let patternSVG = '';
-    if (!isElder && appearance.padrao === 'manchinhas') {
+    if (appearance.padrao === 'manchinhas') {
       patternSVG = `<g clip-path="url(#${uid}_bodyClip)" fill="${furDark}" opacity="0.34">
         <ellipse cx="66" cy="88" rx="17" ry="12" transform="rotate(-24 66 88)"/>
         <ellipse cx="158" cy="96" rx="14" ry="18" transform="rotate(20 158 96)"/>
@@ -4510,12 +4580,12 @@
         <ellipse cx="148" cy="164" rx="16" ry="11" transform="rotate(-16 148 164)"/>
         <circle cx="112" cy="66" r="9"/>
       </g>`;
-    } else if (!isElder && appearance.padrao === 'listrinhas') {
+    } else if (appearance.padrao === 'listrinhas') {
       patternSVG = `<g clip-path="url(#${uid}_bodyClip)" fill="none" stroke="${furDark}" stroke-width="9" stroke-linecap="round" opacity="0.30">
         <path d="M28,82 Q110,62 192,82"/><path d="M24,112 Q110,92 196,112"/>
         <path d="M28,144 Q110,124 192,144"/><path d="M42,174 Q110,156 178,174"/>
       </g>`;
-    } else if (!isElder && appearance.padrao === 'brilhinhos') {
+    } else if (appearance.padrao === 'brilhinhos') {
       const sparkle = (x, y, scale, fill) => `<path d="M${x},${y - 8 * scale} L${x + 2.4 * scale},${y - 2.4 * scale} L${x + 8 * scale},${y} L${x + 2.4 * scale},${y + 2.4 * scale} L${x},${y + 8 * scale} L${x - 2.4 * scale},${y + 2.4 * scale} L${x - 8 * scale},${y} L${x - 2.4 * scale},${y - 2.4 * scale} Z" fill="${fill}"/>`;
       const heart = (x, y, scale) => `<path d="M${x},${y + 6 * scale} C${x - 11 * scale},${y - 2 * scale} ${x - 6 * scale},${y - 10 * scale} ${x},${y - 4 * scale} C${x + 6 * scale},${y - 10 * scale} ${x + 11 * scale},${y - 2 * scale} ${x},${y + 6 * scale} Z" fill="#FF85B3" opacity="0.78"/>`;
       patternSVG = `<g clip-path="url(#${uid}_bodyClip)" opacity="0.9">
@@ -4525,7 +4595,9 @@
       </g>`;
     }
 
-    const earColor = isElder ? '#CBD5E0' : (palette.paw || furDark);
+    const earColor = isElder
+      ? mixHexColor(palette.paw || palette.fur, '#CBD5E0', 0.72)
+      : (palette.paw || furDark);
     const earInner = isElder ? '#EDF2F7' : '#FFC6DC';
 
     let earsOrHornsSVG = '';
@@ -4558,22 +4630,22 @@
     const armX = Math.max(22, Math.min(38, cx - rx - 12));
     const sideArmsSVG = `
       <g>
-        <ellipse cx="${armX}" cy="144" rx="8.5" ry="15" transform="rotate(30 ${armX} 144)" fill="${baseColor}" stroke="${furShadow}" stroke-width="2"/>
-        <ellipse cx="${220 - armX}" cy="144" rx="8.5" ry="15" transform="rotate(-30 ${220 - armX} 144)" fill="${baseColor}" stroke="${furShadow}" stroke-width="2"/>
+        <ellipse cx="${armX}" cy="144" rx="${(8.5 * growth.arm).toFixed(1)}" ry="${(15 * growth.arm).toFixed(1)}" transform="rotate(30 ${armX} 144)" fill="${baseColor}" stroke="${furShadow}" stroke-width="2"/>
+        <ellipse cx="${220 - armX}" cy="144" rx="${(8.5 * growth.arm).toFixed(1)}" ry="${(15 * growth.arm).toFixed(1)}" transform="rotate(-30 ${220 - armX} 144)" fill="${baseColor}" stroke="${furShadow}" stroke-width="2"/>
         <circle cx="${armX - 3}" cy="152" r="3.2" fill="${earInner}"/>
         <circle cx="${223 - armX}" cy="152" r="3.2" fill="${earInner}"/>
       </g>
     `;
 
     const pawsSVG = `
-      <g>
+      <g transform="translate(79 194) scale(${growth.paw}) translate(-79 -194)">
         <ellipse cx="79" cy="194" rx="19" ry="12" fill="${bellyColor}" stroke="${furShadow}" stroke-width="2.2"/>
         <ellipse cx="79" cy="197" rx="7.5" ry="5" fill="#FF85A1"/>
         <circle cx="68" cy="190" r="3.6" fill="#FF85A1"/>
         <circle cx="79" cy="188" r="3.6" fill="#FF85A1"/>
         <circle cx="90" cy="190" r="3.6" fill="#FF85A1"/>
       </g>
-      <g>
+      <g transform="translate(141 194) scale(${growth.paw}) translate(-141 -194)">
         <ellipse cx="141" cy="194" rx="19" ry="12" fill="${bellyColor}" stroke="${furShadow}" stroke-width="2.2"/>
         <ellipse cx="141" cy="197" rx="7.5" ry="5" fill="#FF85A1"/>
         <circle cx="130" cy="190" r="3.6" fill="#FF85A1"/>
@@ -4584,6 +4656,7 @@
 
     let babyHatSVG = '';
     let babyBibSVG = '';
+    let babyItemSVG = '';
     if (isBaby) {
       if (babyItem === 'baby_hat') {
         babyHatSVG = `
@@ -4591,11 +4664,48 @@
           <circle cx="110" cy="28" r="9" fill="#FFF9C4" stroke="#ECC94B" stroke-width="2"/>
           <path d="M66,60 Q110,72 154,60 L154,68 Q110,80 66,68 Z" fill="#BEE3F8"/>
         `;
+      } else if (babyItem === 'baby_bow') {
+        babyHatSVG = `
+          <g transform="rotate(-12 146 44)">
+            <polygon points="146,44 122,30 126,58" fill="#FFB7D5" stroke="#D53F8C" stroke-width="2.4" stroke-linejoin="round"/>
+            <polygon points="146,44 170,30 166,58" fill="#FFB7D5" stroke="#D53F8C" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="146" cy="44" r="7.5" fill="#FFF0F6" stroke="#D53F8C" stroke-width="2.2"/>
+            <circle cx="128" cy="40" r="2.6" fill="#FFFFFF"/><circle cx="164" cy="40" r="2.6" fill="#FFFFFF"/>
+          </g>
+        `;
       } else if (babyItem === 'bib') {
         babyBibSVG = `
           <path d="M80,164 Q110,194 140,164 L131,188 Q110,201 89,188 Z" fill="#FBB6CE" stroke="#D53F8C" stroke-width="2"/>
           <circle cx="110" cy="182" r="4.5" fill="#FFF"/>
         `;
+      } else if (babyItem === 'rattle') {
+        babyItemSVG = `
+          <g transform="rotate(-18 34 138)">
+            <rect x="29" y="140" width="10" height="34" rx="5" fill="#FFD93D" stroke="#D99A16" stroke-width="2.2"/>
+            <circle cx="34" cy="122" r="21" fill="#FF85B3" stroke="#D53F8C" stroke-width="2.6"/>
+            <path d="M15,116 Q34,104 53,116 M15,130 Q34,142 53,130" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="34" cy="122" r="6" fill="#FFF7AE" stroke="#D99A16" stroke-width="2"/>
+            <circle cx="26" cy="110" r="3" fill="#FFFFFF"/>
+          </g>
+        `;
+      } else if (babyItem === 'baby_bottle') {
+        babyItemSVG = `
+          <g transform="rotate(14 38 168)">
+            <path d="M32,132 Q38,118 44,132 L46,140 L30,140 Z" fill="#FFC2D9" stroke="#D53F8C" stroke-width="2.2" stroke-linejoin="round"/>
+            <rect x="27" y="140" width="22" height="10" rx="4" fill="#6FE3E6" stroke="#1D9CA0" stroke-width="2.2"/>
+            <path d="M26,150 L50,150 L52,196 Q52,206 42,206 L34,206 Q24,206 24,196 Z" fill="#EAF7FF" stroke="#8FB8E8" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M26,164 L50,164 L51,196 Q51,204 42,204 L34,204 Q25,204 25,196 Z" fill="#FFF6E8"/>
+            <path d="M32,172 h7 M32,182 h7 M32,192 h7" stroke="#F2B8C6" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+        `;
+      } else if (babyItem === 'baby_socks') {
+        const babySock = (x) => `
+          <g>
+            <path d="M${x - 12},184 L${x + 12},184 L${x + 12},198 Q${x + 12},206 ${x + 21},206 L${x + 21},214 Q${x + 21},220 ${x + 14},220 L${x - 12},220 Z" fill="#DCEBFF" stroke="#8FB8E8" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M${x - 12},191 L${x + 12},191 M${x - 12},198 L${x + 12},198" stroke="#FF85B3" stroke-width="4"/>
+            <circle cx="${x}" cy="210" r="3.4" fill="#FFD93D"/>
+          </g>`;
+        babyItemSVG = babySock(79) + babySock(135);
       }
     }
 
@@ -4648,9 +4758,10 @@
 
     let eyesSVG = '';
     let glassesSVG = '';
-    const eyePositions = eyes === 1
+    const eyePositions = (eyes === 1
       ? [{ x: 110, y: 102, r: 21 }]
-      : [{ x: 85, y: 104, r: 17 }, { x: 135, y: 104, r: 17 }];
+      : [{ x: 85, y: 104, r: 17 }, { x: 135, y: 104, r: 17 }])
+      .map((e) => ({ ...e, r: e.r * growth.eye }));
 
     eyePositions.forEach((e, idx) => {
       const side = idx === 0 ? -1 : 1;
@@ -4678,6 +4789,33 @@
           <path d="M${e.x - e.r - 2},${e.y - e.r + 3} L${e.x + e.r + 2},${e.y - 2} L${e.x + e.r + 2},${e.y - e.r - 8} L${e.x - e.r - 2},${e.y - e.r - 8} Z" fill="${baseColor}" transform="rotate(${side * -13} ${e.x} ${e.y - 6})"/>
           <path d="M${e.x - side * (e.r + 3)},${e.y - e.r - 4} L${e.x + side * (e.r - 1)},${e.y - e.r + 9}" stroke="#3A2415" stroke-width="6" stroke-linecap="round"/>
         `;
+      } else if (expression === 'doente') {
+        eyesSVG += `
+          <path d="M${e.x - e.r + 1},${e.y - e.r - 6} Q${e.x},${e.y - e.r - 12} ${e.x + e.r - 1},${e.y - e.r - 4}" stroke="#2D3748" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+          <ellipse cx="${e.x}" cy="${e.y + 2}" rx="${e.r}" ry="${e.r - 2}" fill="#F4FBF4" stroke="#2D3748" stroke-width="2.6"/>
+          <circle cx="${e.x}" cy="${e.y + 5}" r="${e.r * 0.42}" fill="url(#${uid}_brownIris)"/>
+          <circle cx="${e.x}" cy="${e.y + 5}" r="${e.r * 0.2}" fill="#1A0E06"/>
+          <path d="M${e.x - e.r - 1},${e.y - e.r + 2} Q${e.x},${e.y - 2} ${e.x + e.r + 1},${e.y - e.r + 2} L${e.x + e.r + 1},${e.y - e.r - 8} L${e.x - e.r - 1},${e.y - e.r - 8} Z" fill="${baseColor}"/>
+          <path d="M${e.x - e.r + 1},${e.y - e.r + 3} Q${e.x},${e.y - 3} ${e.x + e.r - 1},${e.y - e.r + 3}" stroke="#2D3748" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+          <path d="M${e.x - e.r + 4},${e.y + e.r + 3} Q${e.x},${e.y + e.r + 8} ${e.x + e.r - 4},${e.y + e.r + 3}" stroke="#7C5AA6" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.65"/>
+        `;
+      } else if (expression === 'cansado') {
+        eyesSVG += `
+          <ellipse cx="${e.x}" cy="${e.y + 3}" rx="${e.r}" ry="${e.r - 3}" fill="#FFFFFF" stroke="#2D3748" stroke-width="2.6"/>
+          <circle cx="${e.x}" cy="${e.y + 6}" r="${e.r * 0.46}" fill="url(#${uid}_iris)"/>
+          <circle cx="${e.x}" cy="${e.y + 6}" r="${e.r * 0.22}" fill="#10233B"/>
+          <path d="M${e.x - e.r - 1},${e.y - e.r + 4} Q${e.x},${e.y + 1} ${e.x + e.r + 1},${e.y - e.r + 4} L${e.x + e.r + 1},${e.y - e.r - 8} L${e.x - e.r - 1},${e.y - e.r - 8} Z" fill="${baseColor}"/>
+          <path d="M${e.x - e.r + 1},${e.y - e.r + 5} Q${e.x},${e.y - 1} ${e.x + e.r - 1},${e.y - e.r + 5}" stroke="#2D3748" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+          <path d="M${e.x - e.r + 3},${e.y + e.r + 2} Q${e.x},${e.y + e.r + 8} ${e.x + e.r - 3},${e.y + e.r + 2}" stroke="#7C5AA6" stroke-width="3.4" fill="none" stroke-linecap="round" opacity="0.8"/>
+        `;
+      } else if (expression === 'triste') {
+        eyesSVG += `
+          <path d="M${e.x - side * (e.r - 1)},${e.y - e.r - 10} Q${e.x},${e.y - e.r - 13} ${e.x + side * (e.r - 1)},${e.y - e.r - 4}" stroke="#2D3748" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+          <ellipse cx="${e.x}" cy="${e.y + 2}" rx="${e.r}" ry="${e.r + 1}" fill="url(#${uid}_cryEye)" stroke="#2D3748" stroke-width="2.6"/>
+          <circle cx="${e.x - 4}" cy="${e.y - 3}" r="4.4" fill="#FFFFFF"/>
+          <circle cx="${e.x + 5}" cy="${e.y + 7}" r="2.4" fill="#FFFFFF"/>
+          <path d="M${e.x - e.r + 2},${e.y - e.r + 5} Q${e.x},${e.y - e.r - 2} ${e.x + e.r - 2},${e.y - e.r + 5}" stroke="#2D3748" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        `;
       } else {
         eyesSVG += `
           <ellipse cx="${e.x}" cy="${e.y}" rx="${e.r}" ry="${e.r + 2.5}" fill="#FFFFFF" stroke="#2D3748" stroke-width="2.6"/>
@@ -4691,44 +4829,100 @@
       }
 
       if (isElder) {
-        glassesSVG += `<circle cx="${e.x}" cy="${e.y}" r="${e.r + 4}" fill="rgba(255,255,255,0.10)" stroke="#E8EEF5" stroke-width="2.6"/>`;
+        glassesSVG += `<circle cx="${e.x}" cy="${e.y}" r="${e.r + 4}" fill="rgba(255,255,255,0.10)" stroke="#8A9BB0" stroke-width="2.8"/>`;
       }
     });
 
     if (isElder && eyes >= 2) {
-      glassesSVG += `<line x1="${eyePositions[0].x + eyePositions[0].r + 4}" y1="${eyePositions[0].y}" x2="${eyePositions[1].x - eyePositions[1].r - 4}" y2="${eyePositions[1].y}" stroke="#E8EEF5" stroke-width="2.6"/>`;
+      glassesSVG += `<line x1="${eyePositions[0].x + eyePositions[0].r + 4}" y1="${eyePositions[0].y}" x2="${eyePositions[1].x - eyePositions[1].r - 4}" y2="${eyePositions[1].y}" stroke="#8A9BB0" stroke-width="2.8"/>`;
     }
 
     let noseAndMouthSVG = '';
-    if (isCryingSad) {
-      noseAndMouthSVG = `
-        <ellipse cx="110" cy="126" rx="4.5" ry="3.2" fill="#E87999"/>
-        <path d="M96,144 Q103,136 110,143 Q117,150 124,142" stroke="#2D3748" stroke-width="3.8" fill="none" stroke-linecap="round"/>
-      `;
-    } else if (isGrumpy) {
-      noseAndMouthSVG = `
-        <ellipse cx="110" cy="125" rx="4.5" ry="3.2" fill="#C65D7B"/>
-        <path d="M95,142 Q110,133 125,142" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
-      `;
-    } else if (state.dormindo) {
-      noseAndMouthSVG = `
-        <ellipse cx="110" cy="125" rx="4.5" ry="3.2" fill="#E87999"/>
+    const noseSVG = `<ellipse cx="110" cy="125" rx="4.6" ry="3.3" fill="#E87999"/>`;
+    if (expression === 'dormindo') {
+      noseAndMouthSVG = `${noseSVG}
         <ellipse cx="110" cy="137" rx="5.5" ry="6.5" fill="#8E3B54"/>
         <ellipse cx="110" cy="140" rx="3.4" ry="3" fill="#FF85A1"/>
       `;
-    } else if (isBaby && babyItem === 'pacifier') {
-      noseAndMouthSVG = `
-        <ellipse cx="110" cy="124" rx="4.5" ry="3.2" fill="#E87999"/>
+    } else if (expression === 'doente') {
+      noseAndMouthSVG = `${noseSVG}
+        <path d="M95,143 Q102,137 110,142 Q118,147 125,141" stroke="#2D3748" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+      `;
+    } else if (expression === 'nervoso') {
+      noseAndMouthSVG = `${noseSVG}
+        <path d="M94,143 L101,137 L108,143 L115,137 L122,143 L126,139" stroke="#2D3748" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      `;
+    } else if (expression === 'triste') {
+      noseAndMouthSVG = `${noseSVG}
+        <path d="M96,145 Q110,134 124,145" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
+      `;
+    } else if (expression === 'cansado') {
+      noseAndMouthSVG = `${noseSVG}
+        <ellipse cx="110" cy="141" rx="8" ry="9.5" fill="#8E3B54" stroke="#2D3748" stroke-width="2.2"/>
+        <ellipse cx="110" cy="145" rx="4.6" ry="3.8" fill="#FF85A1"/>
+      `;
+    } else if (expression === 'muito-feliz') {
+      noseAndMouthSVG = `${noseSVG}
+        <path d="M92,131 C94,153 126,153 128,131 Q110,141 92,131 Z" fill="#A8324A" stroke="#2D3748" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M99,146 Q110,139 121,146 Q118,152 110,152 Q102,152 99,146 Z" fill="#FF85A1"/>
+        <path d="M103,134.5 L117,134.5 L115.5,139 L104.5,139 Z" fill="#FFFFFF"/>
+      `;
+    } else {
+      noseAndMouthSVG = `${noseSVG}
+        <path d="M97,133 Q110,146 123,133" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M104,140 Q110,144 116,140" stroke="#FF85A1" stroke-width="3" fill="none" stroke-linecap="round"/>
+      `;
+    }
+    // Chupeta do bebê por cima da boquinha (some só se doente,
+    // para o termômetro aparecer).
+    const pacifierSVG = isBaby && babyItem === 'pacifier' &&
+      expression !== 'doente' ? `
         <circle cx="110" cy="140" r="11" fill="#4FD1C5" stroke="#2C7A7B" stroke-width="2.4"/>
         <circle cx="110" cy="140" r="5" fill="#B2F5EA"/>
         <circle cx="106" cy="136" r="2.2" fill="#FFFFFF" opacity="0.9"/>
+      ` : '';
+
+    /* Símbolos discretos do estado, sem cobrir o rosto. */
+    let expressionMarksSVG = '';
+    if (expression === 'muito-feliz') {
+      expressionMarksSVG = `
+        <path d="M38,86 C30,74 42,64 48,74 C54,64 66,74 58,86 L48,95 Z" fill="#FF85B3" opacity="0.9"/>
+        <path d="M168,74 C162,64 172,56 177,64 C182,56 192,64 186,74 L177,82 Z" fill="#FFB7D5" opacity="0.9"/>
+        <polygon points="182,116 185,124 193,124 187,129 189,137 182,132 175,137 177,129 171,124 179,124" fill="#FFD93D"/>
       `;
-    } else {
-      noseAndMouthSVG = `
-        <ellipse cx="110" cy="124" rx="4.8" ry="3.4" fill="#E87999"/>
-        <path d="M94,132 C96,150 124,150 126,132 Q110,140 94,132 Z" fill="#A8324A" stroke="#2D3748" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M100,144 Q110,138 120,144 Q117,150 110,150 Q103,150 100,144 Z" fill="#FF85A1"/>
-        <path d="M104,134.5 L116,134.5 L114.5,138.5 L105.5,138.5 Z" fill="#FFFFFF"/>
+    } else if (expression === 'doente') {
+      expressionMarksSVG = `
+        <g transform="rotate(24 150 142)">
+          <rect x="144" y="118" width="11" height="38" rx="5.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.2"/>
+          <rect x="147.5" y="130" width="4" height="22" rx="2" fill="#F56565"/>
+          <circle cx="149.5" cy="156" r="7.5" fill="#F56565" stroke="#C53030" stroke-width="2"/>
+        </g>
+        <path d="M46,74 C40,86 40,94 46,97 C52,94 52,86 46,74 Z" fill="#BDEFFF" stroke="#38BDF8" stroke-width="1.8"/>
+        <path d="M176,66 C171,76 171,83 176,86 C181,83 181,76 176,66 Z" fill="#BDEFFF" stroke="#38BDF8" stroke-width="1.8"/>
+        <g transform="rotate(-18 148 58)">
+          <rect x="132" y="50" width="32" height="15" rx="7.5" fill="#FFE3B3" stroke="#D99A55" stroke-width="2"/>
+          <rect x="142" y="53" width="12" height="9" rx="3" fill="#FFF6E8"/>
+          <circle cx="140" cy="57.5" r="1.6" fill="#D99A55"/><circle cx="156" cy="57.5" r="1.6" fill="#D99A55"/>
+        </g>
+      `;
+    } else if (expression === 'nervoso' && !isNightGrumpyFace) {
+      expressionMarksSVG = `
+        <path d="M176,66 l9,9 M185,66 l-9,9 M180.5,58 v25 M168,70.5 h25" stroke="#E85D75" stroke-width="4" stroke-linecap="round"/>
+      `;
+    } else if (expression === 'cansado') {
+      expressionMarksSVG = `
+        <text x="166" y="66" font-size="19" fill="#FFFFFF" font-weight="bold" opacity="0.95">Z</text>
+        <text x="182" y="50" font-size="14" fill="#FFFFFF" font-weight="bold" opacity="0.85">z</text>
+      `;
+    }
+    if (!state.dormindo && mood.hungerLevel >= 2 && expression !== 'doente') {
+      expressionMarksSVG += `
+        <path d="M52,166 q6,-6 12,0 M46,178 q6,-6 12,0" stroke="#B7791F" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.85"/>
+      `;
+    }
+    if (!state.dormindo && mood.dirtLevel >= 2) {
+      expressionMarksSVG += `
+        <path d="M168,158 q10,-8 2,-16 q-7,-7 2,-13 M186,166 q10,-8 2,-16" stroke="#7A9A4D" stroke-width="3.4" fill="none" stroke-linecap="round" opacity="0.8"/>
       `;
     }
 
@@ -4741,10 +4935,15 @@
       </g>
     ` : '';
 
-    const cheekColor = isCryingSad ? '#FF9EBB' : (palette.cheek || '#FF8FAB');
+    const cheekColor = expression === 'doente' ? '#9AE6A0'
+      : expression === 'nervoso' ? '#FF7B72'
+      : expression === 'triste' || expression === 'cansado' ? '#FFC2D9'
+      : (palette.cheek || '#FF8FAB');
+    const cheekOpacity = expression === 'muito-feliz' ? 0.9
+      : expression === 'triste' || expression === 'cansado' ? 0.45 : 0.72;
     const blushSVG = `
-      <ellipse cx="70" cy="126" rx="11.5" ry="7" fill="${cheekColor}" opacity="0.72"/>
-      <ellipse cx="150" cy="126" rx="11.5" ry="7" fill="${cheekColor}" opacity="0.72"/>
+      <ellipse cx="70" cy="126" rx="${(11.5 * growth.cheek).toFixed(1)}" ry="${(7 * growth.cheek).toFixed(1)}" fill="${cheekColor}" opacity="${cheekOpacity}"/>
+      <ellipse cx="150" cy="126" rx="${(11.5 * growth.cheek).toFixed(1)}" ry="${(7 * growth.cheek).toFixed(1)}" fill="${cheekColor}" opacity="${cheekOpacity}"/>
       <ellipse cx="67" cy="124" rx="4" ry="2.4" fill="#FFFFFF" opacity="0.55"/>
       <ellipse cx="147" cy="124" rx="4" ry="2.4" fill="#FFFFFF" opacity="0.55"/>
     `;
@@ -4963,6 +5162,13 @@
     let headAccessorySVG = equippedBySlot.cabeca
       ? `<g transform="translate(0 ${headDy.toFixed(1)})">${shopAccessorySVG(equippedBySlot.cabeca)}</g>` : '';
 
+    // Item de bebê × acessório comprado: o comprado (escolhido pela
+    // pessoa) fica; o item de bebê some só visualmente no conflito
+    // do mesmo slot. Nada é desequipado.
+    if (equippedBySlot.cabeca) babyHatSVG = '';
+    if (equippedBySlot.roupa || equippedBySlot.extra) babyBibSVG = '';
+    if (equippedBySlot.pes && babyItem === 'baby_socks') babyItemSVG = '';
+
     // Sono AUTOMATICO da noite (19h-07h), so bebe e crianca: um item
     // fofo por noite (ver nightSleepItemForDate). Cochilo diurno,
     // sono manual noturno, adolescente em diante e pet acordado:
@@ -4995,6 +5201,7 @@
       babyBibSVG = '';
     } else if (nightSleepItemDef?.slotConflitante === 'pes') {
       feetAccessorySVG = '';
+      if (babyItem === 'baby_socks') babyItemSVG = '';
     }
     const nightSleepBackSVG = nightSleepItem === 'travesseirinho' ? `
       <g data-night-sleep-item="travesseirinho" transform="rotate(-3 110 182)">
@@ -5095,11 +5302,11 @@
     })();
 
     const mustacheSVG = isElder
-      ? `<path d="M90,130 Q100,124 110,130 Q120,124 130,130" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"/>`
+      ? `<path d="M88,131 Q99,123 110,130 Q121,123 132,131" stroke="#AEBBD0" stroke-width="6" fill="none" stroke-linecap="round"/>`
       : '';
 
     return `
-      <svg viewBox="0 0 220 220" width="100%" height="100%" role="img" aria-label="Bichinho peludo">
+      <svg viewBox="0 0 220 220" width="100%" height="100%" role="img" aria-label="Bichinho peludo" data-stage="${stage}" data-expression="${expression}" data-baby-item="${isBaby ? babyItem : ''}" data-stage-scale="${totalScale.toFixed(3)}">
         <defs>
           <radialGradient id="${uid}_bodyGrad" cx="44%" cy="30%" r="72%">
             <stop offset="0%" stop-color="${furLight}"/>
@@ -5134,7 +5341,7 @@
           </radialGradient>
         </defs>
 
-        <g transform="translate(110 205) scale(${sizeScale}) translate(-110 -205)">
+        <g transform="translate(110 205) ${isElder ? 'rotate(-2) ' : ''}scale(${totalScale.toFixed(3)}) translate(-110 -205)">
         ${nightSleepBackSVG}
         ${backAccessorySVG}
         ${shadowFur}
@@ -5145,6 +5352,7 @@
         ${strandsDark}
         ${topFur}
         ${strandsLight}
+        ${elderGrayStrands}
         ${patternSVG}
         <ellipse cx="110" cy="112" rx="49" ry="43" fill="url(#${uid}_faceGrad)"/>
         <ellipse cx="110" cy="159" rx="39" ry="27" fill="url(#${uid}_bellyGrad)" opacity="0.88"/>
@@ -5154,9 +5362,12 @@
         ${blushSVG}
         ${eyesSVG}
         ${noseAndMouthSVG}
+        ${pacifierSVG}
+        ${expressionMarksSVG}
         ${mustacheSVG}
         ${clothesAccessorySVG}
         ${extraAccessorySVG}
+        ${babyItemSVG}
         ${pawsSVG}
         ${feetAccessorySVG}
         <g transform="translate(0 ${headDy.toFixed(1)})">${kidWearSVG}${teenWearSVG}${babyHatSVG}</g>
@@ -5937,6 +6148,7 @@
       document.getElementById('screen-name').classList.remove('hidden');
       document.getElementById('newborn-preview').innerHTML = renderPetSVG(generatedDNA, {
         estagio: 'bebe',
+        felicidade: 92,
         aparencia: generatedAppearance,
         acessoriosEquipados: {}
       });
@@ -7005,6 +7217,7 @@
         dormindo: false,
         doente: false,
         estagio: pet.estagio || 'adulto',
+        felicidade: 92,
         hairLength: getEffectiveHairLength(pet, pet.dna),
           mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 }
       }));
