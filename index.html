@@ -63,6 +63,116 @@
                         radial-gradient(2px 2px at 180px 140px, #fff, rgba(0,0,0,0));
     }
 
+    .clouds-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 62%;
+      pointer-events: none;
+      opacity: 0.85;
+      transition: opacity 1.2s ease;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.86);
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(255, 255, 255, 0.35);
+      filter: drop-shadow(0 4px 8px rgba(148, 163, 184, 0.16));
+      animation: driftCloud linear infinite;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+    }
+
+    .cloud-1 {
+      width: 84px;
+      height: 26px;
+      top: 16%;
+      left: -120px;
+      animation-duration: 58s;
+      animation-delay: -12s;
+    }
+
+    .cloud-1::before {
+      width: 38px;
+      height: 38px;
+      top: -17px;
+      left: 12px;
+    }
+
+    .cloud-1::after {
+      width: 28px;
+      height: 28px;
+      top: -11px;
+      left: 42px;
+    }
+
+    .cloud-2 {
+      width: 104px;
+      height: 30px;
+      top: 31%;
+      left: -140px;
+      transform: scale(0.85);
+      animation-duration: 74s;
+      animation-delay: -38s;
+    }
+
+    .cloud-2::before {
+      width: 44px;
+      height: 44px;
+      top: -20px;
+      left: 16px;
+    }
+
+    .cloud-2::after {
+      width: 34px;
+      height: 34px;
+      top: -14px;
+      left: 50px;
+    }
+
+    .cloud-3 {
+      width: 72px;
+      height: 22px;
+      top: 46%;
+      left: -110px;
+      transform: scale(0.72);
+      animation-duration: 66s;
+      animation-delay: -22s;
+    }
+
+    .cloud-3::before {
+      width: 32px;
+      height: 32px;
+      top: -14px;
+      left: 10px;
+    }
+
+    .cloud-3::after {
+      width: 24px;
+      height: 24px;
+      top: -10px;
+      left: 34px;
+    }
+
+    @keyframes driftCloud {
+      0% {
+        transform: translateX(-40px);
+      }
+      100% {
+        transform: translateX(580px);
+      }
+    }
+
     .top-bar {
       flex-shrink: 0;
       background: var(--card-bg);
@@ -513,6 +623,11 @@
 
 <div id="app">
   <div class="stars" id="sky-stars"></div>
+  <div class="clouds-layer" id="sky-clouds" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+  </div>
 
   <div class="top-bar">
     <div class="pet-header">
@@ -731,8 +846,13 @@
 
     const appEl = document.getElementById('app');
     const starsEl = document.getElementById('sky-stars');
+    const cloudsEl = document.getElementById('sky-clouds');
     if (appEl) appEl.style.background = blended.gradient;
     if (starsEl) starsEl.style.opacity = blended.starsOpacity.toFixed(2);
+    if (cloudsEl) {
+      const cloudsOpacity = Math.max(0, Math.min(0.88, (1 - blended.starsOpacity * 1.35) * 0.88));
+      cloudsEl.style.opacity = cloudsOpacity.toFixed(2);
+    }
   }
 
   function say(text, durationMs = 0) {
