@@ -489,6 +489,191 @@
     .jkp-btn span.txt { font-size: 0.75rem; }
 
 
+    /* ---------- Novos minigames: memória, comidinhas e corridinha ---------- */
+    .minigame-shell {
+      position: absolute; inset: 2px 0; z-index: 35;
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 14px; overflow: hidden; color: #2D3748;
+      background: linear-gradient(165deg, rgba(255,255,255,.97), rgba(255,240,246,.94));
+      -webkit-backdrop-filter: blur(14px) saturate(1.35);
+      backdrop-filter: blur(14px) saturate(1.35);
+      border: 2px solid rgba(255,255,255,.95); border-radius: 30px;
+      box-shadow: 0 22px 44px rgba(20,50,80,.34), inset 0 1.5px 0 #fff;
+      animation: miniShellIn .28s cubic-bezier(.34,1.56,.64,1);
+      touch-action: none; overscroll-behavior: contain;
+    }
+    @keyframes miniShellIn { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .minigame-head { flex: 0 0 auto; text-align: center; }
+    .minigame-title { font-size: 1.28rem; font-weight: 700; line-height: 1.15; }
+    .minigame-subtitle { margin-top: 3px; color: #64748B; font-size: .82rem; font-weight: 600; line-height: 1.3; }
+    .minigame-hud { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .minigame-pill {
+      min-height: 30px; padding: 5px 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px;
+      background: linear-gradient(160deg, #fff, #EAF6FF);
+      border: 1.5px solid rgba(255,255,255,.95); color: #31546E;
+      font-size: .8rem; font-weight: 700; white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(70,110,150,.13), inset 0 1px 0 #fff;
+    }
+    .minigame-body { flex: 1; min-height: 0; display: flex; }
+    .memory-grid {
+      flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 9px; align-content: stretch;
+    }
+    .memory-card {
+      position: relative; min-width: 0; min-height: 64px; padding: 0;
+      border: 0; background: transparent; cursor: pointer;
+      perspective: 700px; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .memory-card-inner {
+      position: absolute; inset: 0; transform-style: preserve-3d;
+      transition: transform .42s cubic-bezier(.34,1.35,.64,1);
+    }
+    .memory-card.flipped .memory-card-inner { transform: rotateY(180deg); }
+    .memory-face {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      border-radius: 20px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border: 2px solid rgba(255,255,255,.95);
+      box-shadow: 0 6px 0 rgba(151,93,130,.28), 0 12px 20px rgba(90,70,110,.16), inset 0 2px 0 #fff;
+    }
+    .memory-back {
+      font-size: 1.75rem; color: rgba(255,255,255,.96);
+      background:
+        radial-gradient(circle at 28% 24%, rgba(255,255,255,.75), transparent 28%),
+        linear-gradient(150deg, #FF9EC4, #B59CFF 58%, #36C5C8);
+    }
+    .memory-front {
+      transform: rotateY(180deg); font-size: clamp(1.9rem, 9vw, 2.55rem);
+      background: linear-gradient(160deg, #fff, #FFF0F6);
+    }
+    .memory-card.matched { cursor: default; }
+    .memory-card:disabled { opacity: 1; color: inherit; -webkit-text-fill-color: currentColor; }
+    .memory-card.matched .memory-front {
+      background: linear-gradient(160deg, #F0FFF5, #CFF7DC);
+      outline: 3px solid rgba(74,222,128,.65);
+      box-shadow: 0 5px 0 rgba(34,168,90,.35), 0 12px 20px rgba(34,140,80,.18), inset 0 2px 0 #fff;
+    }
+    .memory-card:focus-visible, .runner-arena:focus-visible { outline: 4px solid rgba(54,197,200,.55); outline-offset: 2px; }
+    .arcade-arena {
+      position: relative; flex: 1; min-height: 290px; overflow: hidden;
+      border-radius: 24px; border: 2px solid rgba(255,255,255,.95);
+      box-shadow: inset 0 2px 0 #fff, inset 0 -18px 34px rgba(40,90,80,.14), 0 12px 24px rgba(50,90,120,.16);
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .food-arena {
+      background:
+        radial-gradient(90px 52px at 18% 13%, rgba(255,255,255,.95), transparent 70%),
+        radial-gradient(120px 62px at 82% 20%, rgba(255,255,255,.9), transparent 72%),
+        linear-gradient(180deg, #8ED8FF 0%, #DFF7FF 58%, #BDEBC0 58%, #74C67A 100%);
+    }
+    .food-arena::after {
+      content: '🌸  🌼  🌸  🌼  🌸'; position: absolute; left: 0; right: 0; bottom: 4px;
+      text-align: center; font-size: .95rem; letter-spacing: .35rem; opacity: .9; pointer-events: none;
+    }
+    .falling-item {
+      position: absolute; z-index: 4; width: 44px; height: 44px;
+      display: grid; place-items: center; font-size: 2.15rem; line-height: 1;
+      pointer-events: none; filter: drop-shadow(0 7px 7px rgba(60,70,40,.24));
+      will-change: transform, top, left;
+    }
+    .falling-item.golden {
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,240,160,.98), rgba(255,201,61,.72) 58%, rgba(255,201,61,0) 74%);
+      filter: drop-shadow(0 0 13px rgba(255,201,61,.95));
+    }
+    .falling-item.bad { filter: drop-shadow(0 7px 7px rgba(70,50,30,.3)) saturate(.82); }
+    .food-basket {
+      position: absolute; z-index: 6; bottom: 16px; width: 92px; height: 70px;
+      display: grid; place-items: end center; font-size: 4rem; line-height: .9;
+      transform: translateX(-50%); pointer-events: none;
+      filter: drop-shadow(0 12px 12px rgba(50,80,45,.28));
+      will-change: left;
+    }
+    .mini-feedback {
+      position: absolute; z-index: 12; pointer-events: none;
+      transform: translate(-50%, -50%); font-weight: 700; font-size: 1.05rem;
+      color: #166534; text-shadow: 0 2px 0 #fff, 0 5px 12px rgba(0,0,0,.18);
+      animation: miniFeedback .78s ease-out forwards; white-space: nowrap;
+    }
+    .mini-feedback.bad { color: #9A3412; }
+    .mini-feedback.gold { color: #A16207; font-size: 1.2rem; }
+    @keyframes miniFeedback {
+      0% { opacity: 0; transform: translate(-50%,-35%) scale(.75); }
+      22% { opacity: 1; transform: translate(-50%,-70%) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%,-150%) scale(1); }
+    }
+    .runner-arena {
+      cursor: pointer;
+      background: linear-gradient(180deg, #79CFFF 0%, #D8F5FF 54%, #BDEBC0 54%, #8ED18C 68%, #64748B 68%, #475569 100%);
+    }
+    .runner-sun {
+      position: absolute; top: 22px; right: 30px; width: 58px; height: 58px; border-radius: 50%;
+      background: radial-gradient(circle at 38% 34%, #FFFDE7, #FFE58A 58%, #FFC93D);
+      box-shadow: 0 0 34px rgba(255,213,79,.85); pointer-events: none;
+    }
+    .runner-cloud {
+      position: absolute; width: 86px; height: 28px; border-radius: 999px;
+      background: rgba(255,255,255,.92); pointer-events: none; will-change: transform;
+      box-shadow: 24px -13px 0 -4px rgba(255,255,255,.92), 50px -5px 0 -8px rgba(255,255,255,.9);
+    }
+    .runner-hills {
+      position: absolute; left: -20%; right: -20%; bottom: 104px; height: 64px; pointer-events: none;
+      background:
+        radial-gradient(150px 78px at 12% 100%, #57B96B 62%, transparent 63%),
+        radial-gradient(190px 92px at 42% 100%, #3E9A5C 62%, transparent 63%),
+        radial-gradient(160px 80px at 74% 100%, #6CCB7E 62%, transparent 63%),
+        radial-gradient(180px 88px at 104% 100%, #4CAF6D 62%, transparent 63%);
+      opacity: .9; will-change: transform;
+    }
+    .runner-road {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 112px;
+      background: linear-gradient(180deg, #64748B, #3F4C63 18%, #334155);
+      border-top: 7px solid #F8FAFC; box-shadow: inset 0 8px 0 rgba(255,255,255,.13);
+    }
+    .runner-dashes {
+      position: absolute; left: 0; right: 0; bottom: 46px; height: 8px; pointer-events: none;
+      background: repeating-linear-gradient(90deg, #FFF7CC 0 42px, transparent 42px 76px);
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,.25));
+    }
+    .runner-pet {
+      position: absolute; z-index: 7; left: 34px; bottom: 76px; width: 96px; height: 96px;
+      pointer-events: none; transform-origin: 50% 88%;
+      filter: drop-shadow(0 13px 12px rgba(30,50,70,.3));
+      will-change: transform, opacity;
+    }
+    .runner-pet svg { width: 100%; height: 100%; overflow: visible; }
+    .runner-pet-fallback { display: grid; place-items: center; font-size: 4.4rem; }
+    .runner-entity {
+      position: absolute; z-index: 6; width: 46px; height: 46px;
+      display: grid; place-items: center; font-size: 2.35rem; line-height: 1;
+      pointer-events: none; filter: drop-shadow(0 8px 8px rgba(30,45,65,.3));
+      will-change: left, bottom, transform;
+    }
+    .runner-entity.collectible {
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.92), rgba(255,240,170,.72) 58%, rgba(255,240,170,0) 75%);
+    }
+    .runner-start-banner {
+      position: absolute; z-index: 8; left: 50%; top: 14px; transform: translateX(-50%);
+      padding: 6px 13px; border-radius: 999px; white-space: nowrap;
+      background: rgba(255,255,255,.9); color: #31546E; font-size: .8rem; font-weight: 700;
+      box-shadow: 0 7px 16px rgba(50,90,120,.18); pointer-events: none;
+    }
+    @media (max-width: 380px) {
+      .minigame-shell { padding: 11px; border-radius: 26px; gap: 8px; }
+      .minigame-title { font-size: 1.16rem; }
+      .memory-grid { gap: 7px; }
+      .memory-card { min-height: 56px; }
+      .memory-face { border-radius: 17px; }
+      .runner-pet { left: 22px; width: 88px; height: 88px; }
+    }
+    @media (max-height: 640px) {
+      .minigame-shell { padding: 10px; gap: 7px; }
+      .minigame-subtitle { display: none; }
+      .arcade-arena { min-height: 230px; }
+      .memory-card { min-height: 48px; }
+    }
+
     /* ---------- Moedas, missões e lojinha ---------- */
     .economy-bar {
       display: flex; align-items: center; gap: 7px;
@@ -1108,6 +1293,7 @@
   let generatedDNA = null;
   let eggTaps = 0;
   let miniGameActive = false;
+  let activeMiniGameCleanup = null;
   let lastGameType = '';
   let stinkInterval = null;
   let speechTimer = null;
@@ -2586,13 +2772,21 @@
   }
 
   function cleanupMiniGameArtifacts() {
+    if (activeMiniGameCleanup) {
+      const cleanup = activeMiniGameCleanup;
+      activeMiniGameCleanup = null;
+      try { cleanup(); } catch (error) { console.warn('Limpeza do minigame:', error); }
+    }
     const stage = document.getElementById('stage');
-    stage.querySelectorAll('.balloon-item, .target-item, .minigame-card').forEach(el => el.remove());
+    if (stage) {
+      stage.querySelectorAll('.balloon-item, .target-item, .minigame-card, .minigame-shell').forEach(el => el.remove());
+    }
   }
 
   function finishMiniGame(bonusHappiness, speechText) {
-    cleanupMiniGameArtifacts();
+    if (!miniGameActive) return;
     miniGameActive = false;
+    cleanupMiniGameArtifacts();
     pet.felicidade = Math.min(100, pet.felicidade + bonusHappiness);
     pet.energia = Math.max(0, pet.energia - 12);
     pet.fome = Math.max(0, pet.fome - 8);
@@ -2609,7 +2803,7 @@
     if (miniGameActive) return;
 
     soundFX.gameMove();
-    const games = ['baloes', 'velha', 'alvo', 'jokenpo'];
+    const games = ['baloes', 'velha', 'alvo', 'jokenpo', 'memoria', 'comidinhas', 'corridinha'];
     const candidates = games.filter(g => g !== lastGameType);
     const chosenGame = candidates[Math.floor(Math.random() * candidates.length)];
     lastGameType = chosenGame;
@@ -2621,6 +2815,12 @@
       playTicTacToeGame();
     } else if (chosenGame === 'alvo') {
       playTargetCatchGame();
+    } else if (chosenGame === 'memoria') {
+      playMemoryGame();
+    } else if (chosenGame === 'comidinhas') {
+      playFallingFoodGame();
+    } else if (chosenGame === 'corridinha') {
+      playRunnerGame();
     } else {
       playRockPaperScissorsGame();
     }
@@ -2848,6 +3048,680 @@
         finishMiniGame(12, 'Deixamos para a próxima rodada de JoKenPô! 😄');
       }
     }, 12000);
+  }
+
+
+  /* ============================================================
+     Novos minigames: memória, comidinhas caindo e corridinha.
+     Todos concluem por finishMiniGame (felicidade + missão diária).
+     ============================================================ */
+  // MINIGAME_LOGIC_START
+  const MiniGameLogic = (() => {
+    const clampBonus = value => Math.max(12, Math.min(24, Math.round(value)));
+    const overlaps = (a, b, shrink = 0) => (
+      a.x + shrink < b.x + b.width - shrink &&
+      a.x + a.width - shrink > b.x + shrink &&
+      a.y + shrink < b.y + b.height - shrink &&
+      a.y + a.height - shrink > b.y + shrink
+    );
+    return {
+      clampBonus,
+      memoryBonus({ matched = 0, attempts = 0, completed = false } = {}) {
+        if (!completed) return clampBonus(12 + matched);
+        if (attempts <= 9) return 24;
+        if (attempts <= 12) return 22;
+        if (attempts <= 16) return 20;
+        return 18;
+      },
+      foodDelta(type) {
+        if (type === 'golden') return 3;
+        if (type === 'bad') return -2;
+        return 1;
+      },
+      foodBonus(score = 0) {
+        if (score >= 18) return 24;
+        if (score >= 14) return 22;
+        if (score >= 10) return 20;
+        if (score >= 6) return 17;
+        if (score >= 1) return 14;
+        return 12;
+      },
+      isFoodCaught(item, basket) {
+        return overlaps(item, basket, 5);
+      },
+      runnerCollision(petBox, obstacleBox) {
+        return overlaps(petBox, obstacleBox, 9);
+      },
+      runnerBonus({ distance = 0, collected = 0, trips = 0 } = {}) {
+        return clampBonus(14 + Math.min(6, Math.floor(distance / 25)) + Math.min(4, collected) - trips);
+      }
+    };
+  })();
+  // MINIGAME_LOGIC_END
+
+  function createMiniGameShell(title, subtitle) {
+    const stage = document.getElementById('stage');
+    const shell = document.createElement('section');
+    shell.className = 'minigame-shell';
+    shell.setAttribute('aria-label', title);
+    shell.innerHTML = `
+      <div class="minigame-head">
+        <div class="minigame-title">${title}</div>
+        <div class="minigame-subtitle">${subtitle}</div>
+        <div class="minigame-hud" aria-live="polite"></div>
+      </div>
+      <div class="minigame-body"></div>
+    `;
+    stage.appendChild(shell);
+    return {
+      shell,
+      hud: shell.querySelector('.minigame-hud'),
+      body: shell.querySelector('.minigame-body')
+    };
+  }
+
+  function setMiniGameHUD(hud, items) {
+    hud.innerHTML = items.map(item => `<span class="minigame-pill">${item}</span>`).join('');
+  }
+
+  function spawnMiniGameFeedback(parent, text, x, y, className = '') {
+    const feedback = document.createElement('div');
+    feedback.className = `mini-feedback ${className}`.trim();
+    feedback.textContent = text;
+    feedback.style.left = `${x}px`;
+    feedback.style.top = `${y}px`;
+    parent.appendChild(feedback);
+    setTimeout(() => feedback.remove(), 800);
+  }
+
+  function playMemoryGame() {
+    say('Encontre os pares fofinhos! 🧠💖', 60000);
+    const { hud, body } = createMiniGameShell(
+      '🧠 Jogo da Memória',
+      'Toque em duas cartas e encontre os 6 pares.'
+    );
+    const pairs = [
+      { icon: '🍓', name: 'morango' },
+      { icon: '🧁', name: 'cupcake' },
+      { icon: '🍎', name: 'maçã' },
+      { icon: '🧸', name: 'ursinho' },
+      { icon: '🌸', name: 'florzinha' },
+      { icon: '⭐', name: 'estrelinha' }
+    ];
+    const deck = [...pairs, ...pairs]
+      .map((pair, index) => ({ ...pair, key: `${pair.name}-${index}` }))
+      .sort(() => Math.random() - 0.5);
+
+    const grid = document.createElement('div');
+    grid.className = 'memory-grid';
+    body.appendChild(grid);
+
+    let firstCard = null;
+    let lockBoard = false;
+    let matchedPairs = 0;
+    let attempts = 0;
+    let done = false;
+    let secondsLeft = 60;
+    const timers = new Set();
+    const later = (fn, delay) => {
+      const timer = setTimeout(() => { timers.delete(timer); fn(); }, delay);
+      timers.add(timer);
+      return timer;
+    };
+
+    function renderHUD() {
+      setMiniGameHUD(hud, [
+        `💞 Pares: ${matchedPairs}/6`,
+        `👆 Tentativas: ${attempts}`,
+        `⏰ ${secondsLeft}s`
+      ]);
+    }
+
+    function finishMemory(completed) {
+      if (done) return;
+      done = true;
+      const bonus = MiniGameLogic.memoryBonus({ matched: matchedPairs, attempts, completed });
+      if (completed) soundFX.win();
+      else if (matchedPairs > 0) soundFX.starCatch();
+      finishMiniGame(
+        bonus,
+        completed
+          ? `Memória de craque! Você achou os 6 pares em ${attempts} tentativas! 🧠🏆`
+          : `Você encontrou ${matchedPairs} ${matchedPairs === 1 ? 'par' : 'pares'}! Boa memória! 🧠💖`
+      );
+    }
+
+    deck.forEach(cardData => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'memory-card';
+      card.dataset.name = cardData.name;
+      card.setAttribute('aria-label', 'Carta virada');
+      card.setAttribute('aria-pressed', 'false');
+      card.innerHTML = `
+        <span class="memory-card-inner">
+          <span class="memory-face memory-back" aria-hidden="true">🐾</span>
+          <span class="memory-face memory-front" aria-hidden="true">${cardData.icon}</span>
+        </span>
+      `;
+      card.addEventListener('click', () => {
+        if (done || lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+        soundFX.gameMove();
+        card.classList.add('flipped');
+        card.setAttribute('aria-label', `Carta de ${cardData.name}`);
+        card.setAttribute('aria-pressed', 'true');
+
+        if (!firstCard) {
+          firstCard = card;
+          return;
+        }
+
+        attempts++;
+        const secondCard = card;
+        const isMatch = firstCard.dataset.name === secondCard.dataset.name;
+        renderHUD();
+
+        if (isMatch) {
+          firstCard.classList.add('matched');
+          secondCard.classList.add('matched');
+          firstCard.disabled = true;
+          secondCard.disabled = true;
+          firstCard.setAttribute('aria-label', `Par de ${cardData.name} encontrado`);
+          secondCard.setAttribute('aria-label', `Par de ${cardData.name} encontrado`);
+          firstCard = null;
+          matchedPairs++;
+          soundFX.starCatch();
+          spawnParticles('✨', 3);
+          renderHUD();
+          if (matchedPairs === pairs.length) later(() => finishMemory(true), 750);
+          return;
+        }
+
+        lockBoard = true;
+        const cardToReset = firstCard;
+        firstCard = null;
+        later(() => {
+          cardToReset.classList.remove('flipped');
+          secondCard.classList.remove('flipped');
+          cardToReset.setAttribute('aria-label', 'Carta virada');
+          secondCard.setAttribute('aria-label', 'Carta virada');
+          cardToReset.setAttribute('aria-pressed', 'false');
+          secondCard.setAttribute('aria-pressed', 'false');
+          lockBoard = false;
+        }, 780);
+      });
+      grid.appendChild(card);
+    });
+
+    renderHUD();
+    const countdown = setInterval(() => {
+      if (done) return;
+      secondsLeft = Math.max(0, secondsLeft - 1);
+      renderHUD();
+      if (secondsLeft <= 0) finishMemory(false);
+    }, 1000);
+
+    activeMiniGameCleanup = () => {
+      done = true;
+      clearInterval(countdown);
+      timers.forEach(timer => clearTimeout(timer));
+      timers.clear();
+    };
+  }
+
+  function playFallingFoodGame() {
+    say('Arraste a cestinha e pegue as comidinhas! 🧺🍓', 16000);
+    const { hud, body } = createMiniGameShell(
+      '🧺 Pegue as Comidinhas',
+      'Arraste com o dedo ou mouse. Dourada vale 3; evite o cocôzinho!'
+    );
+    const arena = document.createElement('div');
+    arena.className = 'arcade-arena food-arena';
+    arena.setAttribute('role', 'application');
+    arena.setAttribute('aria-label', 'Área do jogo de pegar comidinhas. Arraste ou use as setas do teclado.');
+    const basket = document.createElement('div');
+    basket.className = 'food-basket';
+    basket.textContent = '🧺';
+    basket.setAttribute('aria-hidden', 'true');
+    arena.appendChild(basket);
+    body.appendChild(arena);
+
+    const durationMs = 15000;
+    const foods = ['🍓', '🍎', '🍌', '🍉', '🧁', '🍪', '🍇'];
+    let score = 0;
+    let basketRatio = 0.5;
+    let targetRatio = 0.5;
+    let dragging = false;
+    let done = false;
+    let rafId = null;
+    let lastTimestamp = null;
+    let elapsedMs = 0;
+    let spawnAccumulator = 0.38;
+    let lastHudText = '';
+    const items = [];
+    const pressedKeys = new Set();
+
+    function renderHUD() {
+      const seconds = Math.max(0, Math.ceil((durationMs - elapsedMs) / 1000));
+      const text = `${seconds}|${score}`;
+      if (text === lastHudText) return;
+      lastHudText = text;
+      setMiniGameHUD(hud, [`⏰ ${seconds}s`, `⭐ Pontos: ${score}`, '✨ Dourada: +3']);
+    }
+
+    function spawnItem(initialY = -52) {
+      const roll = Math.random();
+      const type = roll < 0.12 ? 'golden' : roll < 0.27 ? 'bad' : 'food';
+      const icon = type === 'golden'
+        ? (Math.random() < 0.5 ? '🌟' : '🧁')
+        : type === 'bad'
+          ? (Math.random() < 0.72 ? '💩' : '🧦')
+          : foods[Math.floor(Math.random() * foods.length)];
+      const el = document.createElement('div');
+      el.className = `falling-item ${type === 'food' ? '' : type}`.trim();
+      el.textContent = icon;
+      el.setAttribute('aria-hidden', 'true');
+      arena.appendChild(el);
+      items.push({
+        el,
+        type,
+        xRatio: 0.08 + Math.random() * 0.84,
+        y: initialY,
+        speed: 125 + Math.random() * 105 + (type === 'golden' ? 28 : 0),
+        rotation: -14 + Math.random() * 28,
+        spin: -24 + Math.random() * 48
+      });
+    }
+
+    function finishFoodGame() {
+      if (done) return;
+      done = true;
+      const bonus = MiniGameLogic.foodBonus(score);
+      if (score >= 10) soundFX.win();
+      else if (score > 0) soundFX.starCatch();
+      finishMiniGame(
+        bonus,
+        score >= 14
+          ? `Cestinha cheia! Você fez ${score} pontos pegando comidinhas! 🧺🏆`
+          : `Que delícia! Você fez ${score} pontos na cestinha! 🧺🍓`
+      );
+    }
+
+    function moveBasketToPointer(event) {
+      const rect = arena.getBoundingClientRect();
+      if (!rect.width) return;
+      targetRatio = Math.max(0.09, Math.min(0.91, (event.clientX - rect.left) / rect.width));
+    }
+    const onPointerDown = event => {
+      dragging = true;
+      moveBasketToPointer(event);
+      try { arena.setPointerCapture(event.pointerId); } catch (error) {}
+      event.preventDefault();
+    };
+    const onPointerMove = event => {
+      if (!dragging && event.pointerType === 'mouse') moveBasketToPointer(event);
+      if (dragging) {
+        moveBasketToPointer(event);
+        event.preventDefault();
+      }
+    };
+    const onPointerUp = event => {
+      dragging = false;
+      try { arena.releasePointerCapture(event.pointerId); } catch (error) {}
+    };
+    const onKeyDown = event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      pressedKeys.add(event.key);
+      event.preventDefault();
+    };
+    const onKeyUp = event => pressedKeys.delete(event.key);
+
+    arena.addEventListener('pointerdown', onPointerDown);
+    arena.addEventListener('pointermove', onPointerMove);
+    arena.addEventListener('pointerup', onPointerUp);
+    arena.addEventListener('pointercancel', onPointerUp);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+
+    spawnItem(-30);
+    spawnItem(-150);
+    spawnItem(-270);
+    renderHUD();
+
+    function frame(timestamp) {
+      if (done) return;
+      if (lastTimestamp === null) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, Math.max(0, (timestamp - lastTimestamp) / 1000));
+      lastTimestamp = timestamp;
+      elapsedMs += dt * 1000;
+
+      if (pressedKeys.has('ArrowLeft')) targetRatio -= dt * 0.95;
+      if (pressedKeys.has('ArrowRight')) targetRatio += dt * 0.95;
+      targetRatio = Math.max(0.09, Math.min(0.91, targetRatio));
+      basketRatio += (targetRatio - basketRatio) * Math.min(1, dt * 13);
+      basket.style.left = `${basketRatio * 100}%`;
+
+      spawnAccumulator += dt;
+      const spawnEvery = Math.max(0.38, 0.58 - elapsedMs / 60000);
+      while (spawnAccumulator >= spawnEvery && elapsedMs < durationMs - 500) {
+        spawnAccumulator -= spawnEvery;
+        spawnItem();
+      }
+
+      const width = arena.clientWidth || 340;
+      const height = arena.clientHeight || 360;
+      const basketBox = {
+        x: basketRatio * width - 43,
+        y: height - 78,
+        width: 86,
+        height: 58
+      };
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const item = items[i];
+        item.y += item.speed * dt;
+        item.rotation += item.spin * dt;
+        const itemX = item.xRatio * width - 22;
+        item.el.style.left = `${itemX}px`;
+        item.el.style.top = `${item.y}px`;
+        item.el.style.transform = `rotate(${item.rotation}deg)`;
+
+        const itemBox = { x: itemX, y: item.y, width: 44, height: 44 };
+        if (MiniGameLogic.isFoodCaught(itemBox, basketBox)) {
+          const delta = MiniGameLogic.foodDelta(item.type);
+          score = Math.max(0, score + delta);
+          if (item.type === 'bad') {
+            soundFX.lose();
+            spawnMiniGameFeedback(arena, 'Eca! -2 💩', basketRatio * width, height - 96, 'bad');
+          } else if (item.type === 'golden') {
+            soundFX.win();
+            spawnMiniGameFeedback(arena, '+3 ✨', basketRatio * width, height - 96, 'gold');
+          } else {
+            soundFX.pop();
+            spawnMiniGameFeedback(arena, '+1', basketRatio * width, height - 96);
+          }
+          item.el.remove();
+          items.splice(i, 1);
+          renderHUD();
+        } else if (item.y > height + 52) {
+          item.el.remove();
+          items.splice(i, 1);
+        }
+      }
+
+      renderHUD();
+      if (elapsedMs >= durationMs) {
+        finishFoodGame();
+        return;
+      }
+      rafId = requestAnimationFrame(frame);
+    }
+    rafId = requestAnimationFrame(frame);
+
+    activeMiniGameCleanup = () => {
+      done = true;
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      arena.removeEventListener('pointerdown', onPointerDown);
+      arena.removeEventListener('pointermove', onPointerMove);
+      arena.removeEventListener('pointerup', onPointerUp);
+      arena.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      items.forEach(item => item.el.remove());
+      items.length = 0;
+      pressedKeys.clear();
+    };
+  }
+
+  function playRunnerGame() {
+    say('Corridinha! Toque para pular os obstáculos! 👟💨', 26000);
+    const { hud, body } = createMiniGameShell(
+      '👟 Corridinha do Bichinho',
+      'Toque, clique ou aperte Espaço para pular. Pegue estrelinhas e garrafinhas!'
+    );
+    const arena = document.createElement('div');
+    arena.className = 'arcade-arena runner-arena';
+    arena.tabIndex = 0;
+    arena.setAttribute('role', 'button');
+    arena.setAttribute('aria-label', 'Corridinha do bichinho. Toque ou aperte Espaço ou seta para cima para pular.');
+    arena.innerHTML = `
+      <div class="runner-sun" aria-hidden="true"></div>
+      <div class="runner-cloud" style="top:34px;left:12%" aria-hidden="true"></div>
+      <div class="runner-cloud" style="top:78px;left:64%;transform:scale(.78)" aria-hidden="true"></div>
+      <div class="runner-hills" aria-hidden="true"></div>
+      <div class="runner-road" aria-hidden="true"></div>
+      <div class="runner-dashes" aria-hidden="true"></div>
+      <div class="runner-start-banner" aria-hidden="true">🏃 Corrida de rua • toque para pular</div>
+    `;
+    const petEl = document.createElement('div');
+    petEl.className = 'runner-pet';
+    petEl.setAttribute('aria-hidden', 'true');
+    try {
+      petEl.innerHTML = renderPetSVG(pet.dna, {
+        dormindo: false,
+        doente: false,
+        estagio: pet.estagio || 'adulto',
+        hairLength: getEffectiveHairLength(pet, pet.dna),
+        acessorioEquipado: pet.acessorio_equipado || null,
+        mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 }
+      });
+    } catch (error) {
+      petEl.classList.add('runner-pet-fallback');
+      petEl.textContent = '🐾';
+    }
+    arena.appendChild(petEl);
+    body.appendChild(arena);
+
+    const hills = arena.querySelector('.runner-hills');
+    const dashes = arena.querySelector('.runner-dashes');
+    const clouds = [...arena.querySelectorAll('.runner-cloud')];
+    const durationMs = 25000;
+    const roadHeight = 112;
+    let done = false;
+    let rafId = null;
+    let lastTimestamp = null;
+    let elapsedMs = 0;
+    let distance = 0;
+    let collected = 0;
+    let trips = 0;
+    let speed = 195;
+    let jumpY = 0;
+    let jumpVelocity = 0;
+    let grounded = true;
+    let invulnerableFor = 0;
+    let obstacleTimer = 1.25;
+    let collectibleTimer = 0.75;
+    let parallax = 0;
+    let lastHudText = '';
+    const entities = [];
+
+    function renderHUD() {
+      const hearts = '❤️'.repeat(Math.max(0, 3 - trips)) + '🤍'.repeat(Math.min(3, trips));
+      const text = `${Math.floor(distance)}|${collected}|${trips}`;
+      if (text === lastHudText) return;
+      lastHudText = text;
+      setMiniGameHUD(hud, [
+        `🏁 ${Math.floor(distance)} m`,
+        `⭐ Coletados: ${collected}`,
+        hearts
+      ]);
+    }
+
+    function spawnEntity(kind, initialX = null) {
+      const isObstacle = kind === 'obstacle';
+      const icons = isObstacle ? ['🚧', '💦', '🪨'] : ['⭐', '💧', '🍌'];
+      const el = document.createElement('div');
+      el.className = `runner-entity ${isObstacle ? 'obstacle' : 'collectible'}`;
+      el.textContent = icons[Math.floor(Math.random() * icons.length)];
+      el.setAttribute('aria-hidden', 'true');
+      arena.appendChild(el);
+      entities.push({
+        el,
+        kind,
+        x: initialX ?? ((arena.clientWidth || 340) + 48),
+        lift: isObstacle ? 0 : (Math.random() < 0.55 ? 62 : 112),
+        hit: false
+      });
+    }
+
+    function finishRunner(reason) {
+      if (done) return;
+      done = true;
+      const bonus = MiniGameLogic.runnerBonus({ distance, collected, trips });
+      if (trips < 3 || distance >= 70) soundFX.win();
+      else soundFX.starCatch();
+      const meters = Math.floor(distance);
+      finishMiniGame(
+        bonus,
+        reason === 'time'
+          ? `Que corridinha linda! ${meters} m e ${collected} itens coletados! 👟🏅`
+          : `Você correu ${meters} m e coletou ${collected} itens! Descansa, campeão! 👟💖`
+      );
+    }
+
+    function jump() {
+      if (done || !grounded) return;
+      grounded = false;
+      jumpVelocity = 625;
+      soundFX.gameMove();
+    }
+    const onPointerDown = event => {
+      jump();
+      event.preventDefault();
+    };
+    const onKeyDown = event => {
+      if (event.code !== 'Space' && event.key !== ' ' && event.key !== 'ArrowUp') return;
+      if (!event.repeat) jump();
+      event.preventDefault();
+    };
+    arena.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+
+    spawnEntity('collectible', 245);
+    spawnEntity('obstacle', 355);
+    renderHUD();
+    try { arena.focus({ preventScroll: true }); } catch (error) {}
+
+    function frame(timestamp) {
+      if (done) return;
+      if (lastTimestamp === null) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, Math.max(0, (timestamp - lastTimestamp) / 1000));
+      lastTimestamp = timestamp;
+      elapsedMs += dt * 1000;
+      speed = Math.min(365, speed + dt * 7.5);
+      distance += speed * dt / 48;
+      parallax += speed * dt;
+      invulnerableFor = Math.max(0, invulnerableFor - dt);
+
+      if (!grounded) {
+        jumpY += jumpVelocity * dt;
+        jumpVelocity -= 1520 * dt;
+        if (jumpY <= 0) {
+          jumpY = 0;
+          jumpVelocity = 0;
+          grounded = true;
+          spawnMiniGameFeedback(arena, '💨', 92, (arena.clientHeight || 360) - roadHeight + 8);
+        }
+      }
+      const runBob = grounded ? Math.abs(Math.sin(elapsedMs / 92)) * 5 : 0;
+      const tilt = grounded ? Math.sin(elapsedMs / 92) * 2.2 : Math.max(-8, Math.min(10, -jumpVelocity / 72));
+      petEl.style.transform = `translateY(${-(jumpY + runBob)}px) rotate(${tilt}deg)`;
+      petEl.style.opacity = invulnerableFor > 0 && Math.floor(elapsedMs / 110) % 2 === 0 ? '0.42' : '1';
+
+      hills.style.transform = `translateX(${-(parallax * 0.16 % 90)}px)`;
+      dashes.style.backgroundPositionX = `${-parallax * 1.35}px`;
+      clouds.forEach((cloud, index) => {
+        const drift = (parallax * (0.05 + index * 0.025)) % 430;
+        cloud.style.translate = `${-drift}px 0`;
+      });
+
+      obstacleTimer -= dt;
+      collectibleTimer -= dt;
+      if (obstacleTimer <= 0 && elapsedMs < durationMs - 900) {
+        spawnEntity('obstacle');
+        obstacleTimer = Math.max(0.92, 1.55 - speed / 520) + Math.random() * 0.42;
+      }
+      if (collectibleTimer <= 0 && elapsedMs < durationMs - 700) {
+        spawnEntity('collectible');
+        collectibleTimer = 1.25 + Math.random() * 0.9;
+      }
+
+      const width = arena.clientWidth || 340;
+      const height = arena.clientHeight || 360;
+      const petLeft = width <= 380 ? 22 : 34;
+      const petSize = width <= 380 ? 88 : 96;
+      const groundBottom = height - roadHeight + 12;
+      const petBox = {
+        x: petLeft + 13,
+        y: groundBottom - jumpY - petSize + 14,
+        width: petSize - 26,
+        height: petSize - 18
+      };
+
+      for (let i = entities.length - 1; i >= 0; i--) {
+        const entity = entities[i];
+        entity.x -= speed * dt;
+        entity.el.style.left = `${entity.x}px`;
+        entity.el.style.bottom = `${roadHeight - 30 + entity.lift}px`;
+        if (entity.kind === 'collectible') {
+          entity.el.style.transform = `translateY(${Math.sin((elapsedMs + i * 180) / 180) * 4}px)`;
+        }
+        const entityBox = {
+          x: entity.x + 4,
+          y: groundBottom - entity.lift - 42,
+          width: 38,
+          height: 42
+        };
+
+        if (!entity.hit && MiniGameLogic.runnerCollision(petBox, entityBox)) {
+          entity.hit = true;
+          if (entity.kind === 'collectible') {
+            collected++;
+            soundFX.starCatch();
+            spawnMiniGameFeedback(arena, '+1 ⭐', entity.x + 23, entityBox.y, 'gold');
+            entity.el.remove();
+            entities.splice(i, 1);
+            renderHUD();
+            continue;
+          }
+          if (invulnerableFor <= 0) {
+            trips++;
+            invulnerableFor = 1.25;
+            soundFX.lose();
+            spawnMiniGameFeedback(arena, trips >= 3 ? 'Ops! 💫' : 'Tropeçou! 💫', petLeft + 58, petBox.y, 'bad');
+            entity.el.remove();
+            entities.splice(i, 1);
+            renderHUD();
+            if (trips >= 3) {
+              finishRunner('trips');
+              return;
+            }
+            continue;
+          }
+        }
+        if (entity.x < -58) {
+          entity.el.remove();
+          entities.splice(i, 1);
+        }
+      }
+
+      renderHUD();
+      if (elapsedMs >= durationMs) {
+        finishRunner('time');
+        return;
+      }
+      rafId = requestAnimationFrame(frame);
+    }
+    rafId = requestAnimationFrame(frame);
+
+    activeMiniGameCleanup = () => {
+      done = true;
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      arena.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+      entities.forEach(entity => entity.el.remove());
+      entities.length = 0;
+    };
   }
 
   function setBar(id, value) {
