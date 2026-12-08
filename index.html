@@ -755,10 +755,11 @@
       transition: transform .12s ease, box-shadow .12s ease, filter .15s ease;
     }
     .feature-btn.shop { background: linear-gradient(160deg, #FFFFFF, #D9F6FF); color: #166B7A; box-shadow: 0 5px 0 #8FD3E3, 0 9px 16px rgba(40,110,130,.16), inset 0 1.5px 0 #fff; }
-    .feature-btn.scenes { grid-column: 1 / 3; min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #E4DEFF); color: #5B3FA8; box-shadow: 0 5px 0 #B7A6EA, 0 9px 16px rgba(90,65,160,.16), inset 0 1.5px 0 #fff; }
+    .feature-btn.scenes { min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #E4DEFF); color: #5B3FA8; box-shadow: 0 5px 0 #B7A6EA, 0 9px 16px rgba(90,65,160,.16), inset 0 1.5px 0 #fff; }
+    .feature-btn.visual { min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #FFE8A3); color: #8A5A00; box-shadow: 0 5px 0 #E8C86A, 0 9px 16px rgba(160,120,20,.16), inset 0 1.5px 0 #fff; }
     .feature-btn.install { min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #FFE3F0); color: #B8326E; box-shadow: 0 5px 0 #F2A7C3, 0 9px 16px rgba(180,60,110,.16), inset 0 1.5px 0 #fff; }
     .feature-btn.install[hidden] { display: none; }
-    .economy-bar.install-hidden .feature-btn.scenes { grid-column: 1 / -1; }
+    .economy-bar.install-hidden .feature-btn.scenes { grid-column: 1 / 3; }
     .install-hero { display: flex; align-items: center; gap: 14px; margin: 14px 0 4px; }
     .install-hero img { width: 76px; height: 76px; border-radius: 20px; box-shadow: 0 10px 22px rgba(180,60,110,.28); }
     .install-hero p { margin: 0; color: #475569; font-size: .92rem; line-height: 1.4; font-weight: 600; }
@@ -884,6 +885,46 @@
     .shop-action.equipped { background: linear-gradient(160deg, #BBF7D0, #4ADE80); color: #14532D; box-shadow: 0 4px 0 #22A85A, inset 0 1.5px 0 #fff; }
     .shop-action:disabled { cursor: not-allowed; filter: grayscale(.35); opacity: .62; box-shadow: 0 2px 0 rgba(120,110,90,.35); }
     .shop-action:not(:disabled):active { transform: translateY(3px) scale(.98); box-shadow: 0 1px 0 rgba(120,90,40,.4); }
+
+    .shop-filters { display: flex; gap: 7px; overflow-x: auto; padding: 2px 1px 10px; scrollbar-width: none; }
+    .shop-filters::-webkit-scrollbar { display: none; }
+    .shop-filter {
+      flex: 0 0 auto; min-height: 34px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+      border: 1.5px solid rgba(255,255,255,.95); background: linear-gradient(160deg,#fff,#EAF6FF);
+      color: #475569; font-weight: 700; font-size: .8rem; touch-action: manipulation;
+      box-shadow: 0 4px 0 #C3D5E8, inset 0 1.5px 0 #fff;
+    }
+    .shop-filter.selected { background: linear-gradient(160deg,#F9A8D4,#EC4899); color: #fff; box-shadow: 0 4px 0 #BE185D, inset 0 1.5px 0 rgba(255,255,255,.65); }
+    .shop-filter:active { transform: translateY(3px); box-shadow: 0 1px 0 #C3D5E8; }
+    .shop-empty { grid-column: 1 / -1; padding: 22px 12px; text-align: center; color: #64748B; font-weight: 700; }
+
+    .custom-preview-wrap {
+      display: grid; place-items: center; margin: 4px auto 8px; width: 196px; height: 196px;
+      border-radius: 32px; overflow: hidden; position: relative;
+      background: linear-gradient(180deg,#BDEBFF 0%,#E6F7FF 58%,#A5E39B 58%,#76C775 100%);
+      border: 2px solid rgba(255,255,255,.95); box-shadow: inset 0 2px 0 #fff, 0 12px 24px rgba(70,110,150,.18);
+    }
+    .custom-preview-wrap::after { content:''; position:absolute; left:18%; right:18%; bottom:13px; height:18px; border-radius:50%; background:rgba(20,60,35,.22); filter:blur(3px); }
+    #custom-preview { width: 188px; height: 188px; position: relative; z-index: 1; }
+    .custom-section { margin-top: 16px; }
+    .custom-section h3 { margin: 0 0 8px; font-size: 1rem; color: #334155; }
+    .custom-name-input { width: 100%; margin: 0; text-align: left; }
+    .custom-options { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+    .custom-options.colors { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    .custom-option {
+      min-height: 54px; padding: 8px 5px; border-radius: 17px; cursor: pointer; touch-action: manipulation;
+      border: 2px solid rgba(255,255,255,.95); background: linear-gradient(160deg,#fff,#F1F5F9);
+      color: #475569; font-weight: 700; font-size: .76rem; line-height: 1.15;
+      display: grid; place-items: center; gap: 4px; box-shadow: 0 4px 0 #CBD5E1, inset 0 1.5px 0 #fff;
+    }
+    .custom-option .option-icon { font-size: 1.25rem; line-height: 1; }
+    .custom-option.selected { outline: 3px solid rgba(236,72,153,.55); background: linear-gradient(160deg,#FFF0F6,#FFE3F0); color: #9D174D; box-shadow: 0 4px 0 #F2A7C3, inset 0 1.5px 0 #fff; }
+    .custom-option:active { transform: translateY(3px); box-shadow: 0 1px 0 #CBD5E1; }
+    .color-swatch { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 3px 8px rgba(40,50,80,.25), inset -5px -6px 0 rgba(0,0,0,.08), inset 5px 6px 0 rgba(255,255,255,.35); }
+    .custom-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+    .custom-actions .primary-btn { width: 100%; margin: 0; padding-inline: 8px; }
+    .custom-random { width: 100%; margin-top: 12px; }
+    .custom-feedback { min-height: 1.35em; margin: 10px 2px 0; color: #BE185D; font-size: .84rem; font-weight: 700; text-align: center; }
 
     .scene-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
     .scene-card {
@@ -1221,6 +1262,9 @@
       <button type="button" class="feature-btn scenes" onclick="openScenesModal()" aria-label="Abrir cenários desbloqueáveis">
         <span aria-hidden="true">🌄</span> Cenários
       </button>
+      <button type="button" class="feature-btn visual" onclick="openCustomizationModal()" aria-label="Personalizar nome, cor, forma e tamanho do bichinho">
+        <span aria-hidden="true">🎨</span> Visual
+      </button>
       <button type="button" class="feature-btn install" id="btn-install-app" onclick="installApp()" aria-label="Instalar o jogo como aplicativo no celular">
         <span aria-hidden="true">📲</span> Instalar app
       </button>
@@ -1371,7 +1415,7 @@
       <div class="feature-header">
         <div>
           <h2 id="shop-title">🛍️ Lojinha fofa</h2>
-          <p class="feature-subtitle">Compre um acessório e ele já entra equipado. Toque novamente para remover.</p>
+          <p class="feature-subtitle">Combine um item de cada categoria: cabeça, rosto, roupinha, pés e extra. Toque em um item equipado para remover só ele.</p>
         </div>
         <button type="button" class="feature-close" onclick="closeShopModal()" aria-label="Fechar lojinha">✕</button>
       </div>
@@ -1379,6 +1423,7 @@
         <span>Seu saldo</span>
         <span>🪙 <span id="shop-balance">50</span> moedas</span>
       </div>
+      <div class="shop-filters" id="shop-filters" role="tablist" aria-label="Categorias da lojinha"></div>
       <div class="shop-grid" id="shop-grid"></div>
       <p class="feature-note">Complete as missões todos os dias para juntar até 100 moedas por dia.</p>
     </section>
@@ -1404,7 +1449,51 @@
     </section>
   </div>
 
-  <!-- TELA 8: INSTALAR COMO APP (PWA) -->
+
+  <!-- TELA 8: PERSONALIZAÇÃO DO BICHINHO -->
+  <div id="screen-custom" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="custom-title">
+      <div class="feature-header">
+        <div>
+          <h2 id="custom-title">🎨 Visual do bichinho</h2>
+          <p class="feature-subtitle">Mude o nome, a cor, a forma, o tamanho e o padrão da pelagem. A prévia mostra tudo ao vivo.</p>
+        </div>
+        <button type="button" class="feature-close" onclick="closeCustomizationModal()" aria-label="Fechar personalização sem salvar">✕</button>
+      </div>
+      <div class="custom-preview-wrap" aria-label="Prévia do bichinho personalizado">
+        <div id="custom-preview"></div>
+      </div>
+      <button type="button" class="primary-btn custom-random" onclick="randomizeCustomizationDraft()">🎲 Surpreenda-me</button>
+
+      <div class="custom-section">
+        <h3>Nome do bichinho</h3>
+        <input type="text" id="input-custom-pet-name" class="cute-input custom-name-input" maxlength="15" autocomplete="off" placeholder="Ex: Fofucho" oninput="updateCustomizationName(this.value)">
+      </div>
+      <div class="custom-section">
+        <h3>Cor da pelagem</h3>
+        <div class="custom-options colors" id="custom-color-options"></div>
+      </div>
+      <div class="custom-section">
+        <h3>Forma</h3>
+        <div class="custom-options" id="custom-shape-options"></div>
+      </div>
+      <div class="custom-section">
+        <h3>Tamanho</h3>
+        <div class="custom-options" id="custom-size-options"></div>
+      </div>
+      <div class="custom-section">
+        <h3>Padrão da pelagem</h3>
+        <div class="custom-options" id="custom-pattern-options"></div>
+      </div>
+      <p class="custom-feedback" id="custom-feedback" role="status" aria-live="polite"></p>
+      <div class="custom-actions">
+        <button type="button" class="primary-btn" style="background:#718096; box-shadow:0 6px 0 #4A5568;" onclick="closeCustomizationModal()">Cancelar</button>
+        <button type="button" class="primary-btn" onclick="saveCustomization()">Salvar visual</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- TELA 9: INSTALAR COMO APP (PWA) -->
   <div id="screen-install" class="overlay feature-overlay hidden">
     <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="install-title">
       <div class="feature-header">
@@ -1458,15 +1547,40 @@
   const DAILY_BONUS_REWARD = 30;
   const STARTING_COINS = 50;
 
+  const SHOP_CATEGORIES = [
+    { id: 'todos', nome: 'Todos', icon: '✨' },
+    { id: 'cabeca', nome: 'Cabeça', icon: '🎀' },
+    { id: 'rosto', nome: 'Rosto', icon: '👓' },
+    { id: 'roupa', nome: 'Roupinhas', icon: '👕' },
+    { id: 'pes', nome: 'Pés', icon: '👟' },
+    { id: 'extra', nome: 'Extras', icon: '🎒' }
+  ];
+  const ACCESSORY_SLOTS = ['cabeca', 'rosto', 'roupa', 'pes', 'extra'];
+
   const SHOP_ITEMS = [
-    { id: 'lacinho', nome: 'Lacinho rosa', icon: '🎀', preco: 40, descricao: 'Um lacinho bem fofo na cabecinha.' },
-    { id: 'florzinha', nome: 'Florzinha', icon: '🌸', preco: 50, descricao: 'Uma flor delicada para passear.' },
-    { id: 'oculos-estrela', nome: 'Óculos de estrela', icon: '⭐', preco: 80, descricao: 'Brilho de estrela no olhar.' },
-    { id: 'chapeu-festa', nome: 'Chapéu de festa', icon: '🥳', preco: 90, descricao: 'Pronto para comemorar qualquer dia.' },
-    { id: 'bone-corrida', nome: 'Boné de corrida', icon: '🧢', preco: 100, descricao: 'Para acompanhar o ritmo da corrida.' },
-    { id: 'cachecol', nome: 'Cachecol quentinho', icon: '🧣', preco: 120, descricao: 'Aconchego para os dias fresquinhos.' },
-    { id: 'medalha-corrida', nome: 'Medalha de corrida', icon: '🏅', preco: 150, descricao: 'Medalha de quem não desiste.' },
-    { id: 'coroa', nome: 'Coroa real', icon: '👑', preco: 200, descricao: 'Para o bichinho mais majestoso.' }
+    { id: 'lacinho', nome: 'Lacinho rosa', icon: '🎀', preco: 40, categoria: 'cabeca', descricao: 'Um lacinho bem fofo na cabecinha.' },
+    { id: 'florzinha', nome: 'Florzinha', icon: '🌸', preco: 50, categoria: 'cabeca', descricao: 'Uma flor delicada para passear.' },
+    { id: 'oculos-estrela', nome: 'Óculos de estrela', icon: '⭐', preco: 80, categoria: 'rosto', descricao: 'Brilho de estrela no olhar.' },
+    { id: 'chapeu-festa', nome: 'Chapéu de festa', icon: '🥳', preco: 90, categoria: 'cabeca', descricao: 'Pronto para comemorar qualquer dia.' },
+    { id: 'bone-corrida', nome: 'Boné de corrida', icon: '🧢', preco: 100, categoria: 'cabeca', descricao: 'Para acompanhar o ritmo da corrida.' },
+    { id: 'cachecol', nome: 'Cachecol quentinho', icon: '🧣', preco: 120, categoria: 'extra', descricao: 'Aconchego para os dias fresquinhos.' },
+    { id: 'medalha-corrida', nome: 'Medalha de corrida', icon: '🏅', preco: 150, categoria: 'extra', descricao: 'Medalha de quem não desiste.' },
+    { id: 'coroa', nome: 'Coroa real', icon: '👑', preco: 200, categoria: 'cabeca', descricao: 'Para o bichinho mais majestoso.' },
+    { id: 'oculos-redondo', nome: 'Óculos redondo', icon: '👓', preco: 70, categoria: 'rosto', descricao: 'Um charme de bichinho estudioso.' },
+    { id: 'oculos-sol', nome: 'Óculos de sol', icon: '🕶️', preco: 90, categoria: 'rosto', descricao: 'Estilo para dias ensolarados.' },
+    { id: 'oculos-coracao', nome: 'Óculos de coração', icon: '💗', preco: 110, categoria: 'rosto', descricao: 'Para espalhar amor por onde passar.' },
+    { id: 'camiseta-corrida', nome: 'Camiseta de corrida', icon: '🏃', preco: 120, categoria: 'roupa', descricao: 'Camiseta esportiva com número de peito.' },
+    { id: 'moletom', nome: 'Moletom fofinho', icon: '🧥', preco: 160, categoria: 'roupa', descricao: 'Quentinho, com capuz e bolsinho.' },
+    { id: 'vestido', nome: 'Vestido de festa', icon: '👗', preco: 180, categoria: 'roupa', descricao: 'Saia rodada para girar e brilhar.' },
+    { id: 'pijama', nome: 'Pijama de estrelas', icon: '🌙', preco: 140, categoria: 'roupa', descricao: 'Prontinho para uma noite de sonhos.' },
+    { id: 'macacao', nome: 'Macacão jeans', icon: '👖', preco: 200, categoria: 'roupa', descricao: 'Alças, bolsinho e muito estilo.' },
+    { id: 'chinelo', nome: 'Chinelinho', icon: '🩴', preco: 60, categoria: 'pes', descricao: 'Conforto para ficar em casa.' },
+    { id: 'sandalia-praia', nome: 'Sandália de praia', icon: '🏖️', preco: 80, categoria: 'pes', descricao: 'Perfeita para molhar as patinhas.' },
+    { id: 'tenis-colorido', nome: 'Tênis colorido', icon: '🌈', preco: 140, categoria: 'pes', descricao: 'Arco-íris nos pezinhos.' },
+    { id: 'botinha', nome: 'Botinha de inverno', icon: '🥾', preco: 150, categoria: 'pes', descricao: 'Para passear na neve sem frio.' },
+    { id: 'tenis-corrida', nome: 'Tênis de corrida', icon: '👟', preco: 160, categoria: 'pes', descricao: 'Amortecimento para acompanhar você.' },
+    { id: 'gravatinha', nome: 'Gravatinha borboleta', icon: '🎩', preco: 90, categoria: 'extra', descricao: 'Elegância em tamanho mini.' },
+    { id: 'mochilinha', nome: 'Mochilinha de passeio', icon: '🎒', preco: 170, categoria: 'extra', descricao: 'Para levar lanchinho e brinquedos.' }
   ];
 
   const SCENES = [
@@ -1499,6 +1613,47 @@
       fraseDesbloqueio: '{nome}, desbloqueamos a Neve Fofa! Brrr... mas é tão linda! ⛄❄️',
       fraseUso: 'Neve Fofa, {nome}! Vou deixar pegadinhas na neve ❄️'
     }
+  ];
+
+
+  /* ============================================================
+     Personalização: cores, formas, tamanhos e padrões.
+     A aparência fica separada do DNA para pets antigos manterem
+     o visual atual até a pessoa personalizar.
+     ============================================================ */
+  const PET_COLORS = [
+    { id: 'rosa', nome: 'Rosa chiclete', palette: { body:'#FF9EC4', belly:'#FFD6E6', fur:'#F472A8', light:'#FFC2D9', shadow:'#C94A7C', paw:'#FF85B3', cheek:'#FF8FAB' } },
+    { id: 'laranja', nome: 'Laranja', palette: { body:'#FF8C3B', belly:'#FFD2A8', fur:'#E06514', light:'#FFAD6B', shadow:'#A84305', paw:'#E86F1E', cheek:'#FF9E7A' } },
+    { id: 'turquesa', nome: 'Turquesa', palette: { body:'#36C5C8', belly:'#D8FAFA', fur:'#1D9CA0', light:'#6FE3E6', shadow:'#126E72', paw:'#2AB0B3', cheek:'#FFB7C5' } },
+    { id: 'lilas', nome: 'Lilás', palette: { body:'#B59CFF', belly:'#E7DCFF', fur:'#8E6FF7', light:'#D2C2FF', shadow:'#6243C9', paw:'#9F84FC', cheek:'#FFB7D5' } },
+    { id: 'azul', nome: 'Azul céu', palette: { body:'#5CC8FF', belly:'#C2EBFF', fur:'#2EA8EB', light:'#8FDBFF', shadow:'#1976B5', paw:'#43B8F5', cheek:'#FFB7C5' } },
+    { id: 'verde', nome: 'Verde menta', palette: { body:'#63D492', belly:'#C7F5DA', fur:'#37B06A', light:'#93E8B6', shadow:'#1E7D46', paw:'#4AC27D', cheek:'#FFB7A5' } },
+    { id: 'amarelo', nome: 'Amarelo sol', palette: { body:'#FFD93D', belly:'#FFF3B0', fur:'#E8A90C', light:'#FFE98A', shadow:'#B45309', paw:'#F5B921', cheek:'#FF9E7A' } },
+    { id: 'coral', nome: 'Coral', palette: { body:'#FF7B72', belly:'#FFD6D2', fur:'#E85D5D', light:'#FFA8A3', shadow:'#B23A48', paw:'#F97066', cheek:'#FFB3C1' } },
+    { id: 'caramelo', nome: 'Caramelo', palette: { body:'#D99A55', belly:'#F3D9B8', fur:'#B87333', light:'#EBC08D', shadow:'#7C4A21', paw:'#C47F42', cheek:'#FFB59E' } },
+    { id: 'cinza', nome: 'Cinza nuvem', palette: { body:'#B8C4D4', belly:'#EDF2F7', fur:'#8A9BB0', light:'#DCE6F2', shadow:'#5B6B80', paw:'#9FB0C3', cheek:'#FFB7C5' } },
+    { id: 'neve', nome: 'Branco neve', palette: { body:'#F4F7FB', belly:'#FFFFFF', fur:'#CBD5E1', light:'#FFFFFF', shadow:'#94A3B8', paw:'#E2E8F0', cheek:'#FFB7C5' } },
+    { id: 'grafite', nome: 'Grafite', palette: { body:'#5B6472', belly:'#CBD5E1', fur:'#3F4652', light:'#8A94A6', shadow:'#23272F', paw:'#4B5563', cheek:'#FF9EBB' } }
+  ];
+  const PET_SHAPES = [
+    { id: 'redondinho', nome: 'Redondinho', icon: '●' },
+    { id: 'altinho', nome: 'Oval altinho', icon: '⬮' },
+    { id: 'larguinho', nome: 'Oval larguinho', icon: '⬭' },
+    { id: 'gotinha', nome: 'Gotinha', icon: '💧' },
+    { id: 'quadradinho', nome: 'Quadradinho', icon: '■' },
+    { id: 'florzinha', nome: 'Florzinha', icon: '🌸' },
+    { id: 'orelhudo', nome: 'Orelhudo', icon: '🐰' }
+  ];
+  const PET_SIZES = [
+    { id: 'pequenino', nome: 'Pequenino', icon: '🐣', scale: 0.86 },
+    { id: 'normal', nome: 'Normal', icon: '🐾', scale: 1 },
+    { id: 'grandao', nome: 'Grandão', icon: '🦁', scale: 1.12 }
+  ];
+  const PET_PATTERNS = [
+    { id: 'liso', nome: 'Liso', icon: '✨' },
+    { id: 'manchinhas', nome: 'Manchinhas', icon: '🐄' },
+    { id: 'listrinhas', nome: 'Listrinhas', icon: '🦓' },
+    { id: 'brilhinhos', nome: 'Brilhinhos', icon: '💖' }
   ];
 
   // Motor de efeitos sonoros com Web Audio API (sem necessidade de arquivos externos)
@@ -1691,6 +1846,7 @@
 
   let pet = null;
   let generatedDNA = null;
+  let generatedAppearance = null;
   let eggTaps = 0;
   let miniGameActive = false;
   let activeMiniGameCleanup = null;
@@ -1701,6 +1857,9 @@
   let economyColumnsAvailable = false;
   let ownerNameColumnAvailable = false;
   let sceneColumnsAvailable = false;
+  let appearanceColumnsAvailable = false;
+  let shopCategory = 'todos';
+  let customizationDraft = null;
   let lastKnownStage = null;
   let rewardToastTimer = null;
 
@@ -2174,18 +2333,198 @@
     } else {
       variants.push('{nome}, missões de hoje completas! Que orgulho da gente! 🏆');
     }
-    const equippedItem = SHOP_ITEMS.find((item) => item.id === pet.acessorio_equipado);
+    const equippedIds = Object.values(pet.acessorios_equipados || {}).filter(Boolean);
+    const equippedItem = SHOP_ITEMS.find((item) => equippedIds.includes(item.id) || item.id === pet.acessorio_equipado);
     if (equippedItem) {
       variants.push(`{nome}, você viu meu ${equippedItem.nome.toLocaleLowerCase('pt-BR')}? Fiquei estiloso, né? ${equippedItem.icon}`);
     }
     return pickStablePhrase(
-      `tudo-bem-${completedMissionsCount(pet)}-${pet.acessorio_equipado || 'sem-acessorio'}`,
+      `tudo-bem-${completedMissionsCount(pet)}-${equippedIds.join('-') || pet.acessorio_equipado || 'sem-acessorio'}`,
       variants,
       now
     );
   }
 
 
+
+
+  /* ============================================================
+     Aparência e acessórios por slot: sanitização, migração do
+     acessório único antigo e fallback local por código.
+     ============================================================ */
+  const APPEARANCE_COLUMNS = ['aparencia', 'acessorios_equipados'];
+  const PET_NAME_MAX_LENGTH = 15;
+
+  function hasAppearanceColumns(record) {
+    return !!record && APPEARANCE_COLUMNS.every((column) =>
+      Object.prototype.hasOwnProperty.call(record, column));
+  }
+
+  function parseJsonObject(value) {
+    let parsed = value;
+    if (typeof parsed === 'string') {
+      try { parsed = JSON.parse(parsed); } catch (error) { return {}; }
+    }
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  }
+
+  function defaultAppearanceFromDNA(dna) {
+    const paletteBody = dna?.palette?.body;
+    const color = PET_COLORS.find((candidate) => candidate.palette.body === paletteBody) || PET_COLORS[0];
+    const shape = dna?.shape === 'pear'
+      ? 'altinho'
+      : dna?.shape === 'plush'
+        ? 'larguinho'
+        : 'redondinho';
+    return { cor: color.id, forma: shape, tamanho: 'normal', padrao: 'liso' };
+  }
+
+  function sanitizeAppearance(value, dna = pet?.dna) {
+    const fallback = defaultAppearanceFromDNA(dna);
+    const raw = parseJsonObject(value);
+    return {
+      cor: PET_COLORS.some((item) => item.id === raw.cor) ? raw.cor : fallback.cor,
+      forma: PET_SHAPES.some((item) => item.id === raw.forma) ? raw.forma : fallback.forma,
+      tamanho: PET_SIZES.some((item) => item.id === raw.tamanho) ? raw.tamanho : fallback.tamanho,
+      padrao: PET_PATTERNS.some((item) => item.id === raw.padrao) ? raw.padrao : fallback.padrao
+    };
+  }
+
+  function randomAppearance(random = Math.random) {
+    const pick = (items) => items[Math.min(items.length - 1, Math.floor(random() * items.length))].id;
+    return {
+      cor: pick(PET_COLORS),
+      forma: pick(PET_SHAPES),
+      tamanho: pick(PET_SIZES),
+      padrao: pick(PET_PATTERNS)
+    };
+  }
+
+  function sanitizePetName(value) {
+    if (typeof value !== 'string') return '';
+    return Array.from(value
+      .replace(/[\u0000-\u001F\u007F<>]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim())
+      .slice(0, PET_NAME_MAX_LENGTH)
+      .join('')
+      .trim();
+  }
+
+  function shopItemById(itemId) {
+    return SHOP_ITEMS.find((item) => item.id === itemId) || null;
+  }
+
+  function sanitizeEquippedAccessories(value, ownedItems = [], legacyItemId = null) {
+    const owned = new Set(Array.isArray(ownedItems) ? ownedItems : []);
+    const raw = parseJsonObject(value);
+    const equipped = {};
+    ACCESSORY_SLOTS.forEach((slot) => {
+      const item = shopItemById(raw[slot]);
+      equipped[slot] = item && item.categoria === slot && owned.has(item.id) ? item.id : null;
+    });
+    const legacy = shopItemById(legacyItemId);
+    if (legacy && owned.has(legacy.id) && !equipped[legacy.categoria]) {
+      equipped[legacy.categoria] = legacy.id;
+    }
+    return equipped;
+  }
+
+  function syncLegacyEquippedAccessory(p = pet) {
+    if (!p) return null;
+    const equipped = p.acessorios_equipados || {};
+    const currentLegacy = shopItemById(p.acessorio_equipado);
+    if (currentLegacy && equipped[currentLegacy.categoria] === currentLegacy.id) {
+      return p.acessorio_equipado;
+    }
+    p.acessorio_equipado = ACCESSORY_SLOTS.map((slot) => equipped[slot]).find(Boolean) || null;
+    return p.acessorio_equipado;
+  }
+
+  function normalizePetAppearance(p) {
+    if (!p) return p;
+    p.aparencia = sanitizeAppearance(p.aparencia, p.dna);
+    p.acessorios_equipados = sanitizeEquippedAccessories(
+      p.acessorios_equipados,
+      p.itens_comprados,
+      p.acessorio_equipado
+    );
+    syncLegacyEquippedAccessory(p);
+    return p;
+  }
+
+  function appearanceStorageKey(code) {
+    return `tamagotchi_visual_${String(code || '').trim().toUpperCase()}`;
+  }
+
+  function readLocalAppearance(code) {
+    if (!code) return null;
+    try {
+      const raw = localStorage.getItem(appearanceStorageKey(code));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      return {
+        aparencia: parsed.aparencia,
+        acessorios_equipados: parsed.acessorios_equipados,
+        pendente_sql: parsed.pendente_sql === true
+      };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function saveLocalAppearance(p, pendenteSql) {
+    if (!p?.codigo_acesso) return;
+    normalizePetAppearance(p);
+    try {
+      localStorage.setItem(appearanceStorageKey(p.codigo_acesso), JSON.stringify({
+        aparencia: { ...p.aparencia },
+        acessorios_equipados: { ...p.acessorios_equipados },
+        pendente_sql: pendenteSql === true
+      }));
+    } catch (error) {
+      // O jogo continua funcionando mesmo se o navegador bloquear o storage.
+    }
+  }
+
+  function applyAppearanceFromRecord(record) {
+    appearanceColumnsAvailable = hasAppearanceColumns(record);
+    if (!record) return record;
+    const local = readLocalAppearance(record.codigo_acesso);
+    const useLocal = !!local && (!appearanceColumnsAvailable || local.pendente_sql);
+    if (useLocal) {
+      record.aparencia = local.aparencia;
+      record.acessorios_equipados = local.acessorios_equipados;
+    }
+    normalizePetAppearance(record);
+    if (appearanceColumnsAvailable) {
+      // Se havia personalização feita antes do SQL, ela já entrou no
+      // registro acima e será enviada no próximo sync; o espelho local
+      // deixa de estar pendente.
+      saveLocalAppearance(record, false);
+    }
+    return record;
+  }
+
+  function appearancePayload(p = pet) {
+    if (!p || !appearanceColumnsAvailable) return {};
+    normalizePetAppearance(p);
+    return {
+      aparencia: { ...p.aparencia },
+      acessorios_equipados: { ...p.acessorios_equipados }
+    };
+  }
+
+  function petRenderState(p = pet, extra = {}) {
+    if (p) normalizePetAppearance(p);
+    return {
+      ...extra,
+      aparencia: p?.aparencia || null,
+      acessoriosEquipados: p?.acessorios_equipados || {},
+      acessorioEquipado: p?.acessorio_equipado || null
+    };
+  }
 
   /* ============================================================
      Economia: compatibilidade, missões, recompensas e lojinha.
@@ -2257,6 +2596,13 @@
     p.acessorio_equipado = validItemIds.has(p.acessorio_equipado) && p.itens_comprados.includes(p.acessorio_equipado)
       ? p.acessorio_equipado
       : null;
+    p.acessorios_equipados = sanitizeEquippedAccessories(
+      p.acessorios_equipados,
+      p.itens_comprados,
+      p.acessorio_equipado
+    );
+    syncLegacyEquippedAccessory(p);
+    p.aparencia = sanitizeAppearance(p.aparencia, p.dna);
 
     p.missoes_diarias = normalizeDailyMissionsState(p.missoes_diarias);
     ensureDailyMissions(p);
@@ -2459,14 +2805,43 @@
       : `<span>🏆 Complete todas as missões${allDone ? '' : ` (${completedMissionsCount(pet)}/${DAILY_MISSIONS.length})`}</span><strong>+🪙 ${DAILY_BONUS_REWARD}</strong>`;
   }
 
+  function setShopCategory(categoryId) {
+    shopCategory = SHOP_CATEGORIES.some((category) => category.id === categoryId)
+      ? categoryId
+      : 'todos';
+    renderShopModal();
+  }
+
   function renderShopModal() {
     const grid = document.getElementById('shop-grid');
+    const filters = document.getElementById('shop-filters');
     if (!grid || !pet) return;
     normalizePetEconomy(pet);
+    normalizePetAppearance(pet);
 
-    grid.innerHTML = SHOP_ITEMS.map((item) => {
+    if (filters) {
+      filters.innerHTML = SHOP_CATEGORIES.map((category) => `
+        <button type="button" role="tab" aria-selected="${shopCategory === category.id}"
+          class="shop-filter ${shopCategory === category.id ? 'selected' : ''}"
+          onclick="setShopCategory('${category.id}')">
+          ${category.icon} ${category.nome}
+        </button>`).join('');
+      requestAnimationFrame(() => {
+        filters.querySelector('.shop-filter.selected')
+          ?.scrollIntoView({ block: 'nearest', inline: 'center' });
+      });
+    }
+
+    const visibleItems = SHOP_ITEMS.filter((item) =>
+      shopCategory === 'todos' || item.categoria === shopCategory);
+    if (!visibleItems.length) {
+      grid.innerHTML = '<div class="shop-empty">Nenhum item nesta categoria ainda.</div>';
+      return;
+    }
+
+    grid.innerHTML = visibleItems.map((item) => {
       const owned = pet.itens_comprados.includes(item.id);
-      const equipped = pet.acessorio_equipado === item.id;
+      const equipped = pet.acessorios_equipados?.[item.categoria] === item.id;
       const missing = Math.max(0, item.preco - pet.moedas);
       let buttonText;
       let buttonClass = 'shop-action';
@@ -2571,7 +2946,9 @@
     if (!pet) return;
     const changedDay = ensureDailyMissions(pet);
     document.getElementById('screen-shop')?.classList.add('hidden');
+    document.getElementById('screen-custom')?.classList.add('hidden');
     document.getElementById('screen-scenes')?.classList.add('hidden');
+    document.getElementById('screen-custom')?.classList.add('hidden');
     document.getElementById('screen-missions')?.classList.remove('hidden');
     renderEconomyUI();
     renderMissionsModal();
@@ -2587,6 +2964,7 @@
     normalizePetEconomy(pet);
     document.getElementById('screen-missions')?.classList.add('hidden');
     document.getElementById('screen-scenes')?.classList.add('hidden');
+    document.getElementById('screen-custom')?.classList.add('hidden');
     document.getElementById('screen-shop')?.classList.remove('hidden');
     renderEconomyUI();
     renderShopModal();
@@ -2599,13 +2977,15 @@
   function buyOrToggleShopItem(itemId) {
     if (!pet || pet.vivo === false) return;
     normalizePetEconomy(pet);
-    const item = SHOP_ITEMS.find((candidate) => candidate.id === itemId);
+    normalizePetAppearance(pet);
+    const item = shopItemById(itemId);
     if (!item) return;
 
     const owned = pet.itens_comprados.includes(item.id);
     if (owned) {
-      const removing = pet.acessorio_equipado === item.id;
-      pet.acessorio_equipado = removing ? null : item.id;
+      const removing = pet.acessorios_equipados[item.categoria] === item.id;
+      pet.acessorios_equipados[item.categoria] = removing ? null : item.id;
+      syncLegacyEquippedAccessory(pet);
       soundFX.pop();
       spawnParticles(removing ? '✨' : item.icon, 4);
       showRewardToast(removing ? `${item.icon} ${item.nome} removido` : `${item.icon} ${item.nome} equipado!`);
@@ -2619,16 +2999,148 @@
       }
       pet.moedas -= item.preco;
       pet.itens_comprados.push(item.id);
-      pet.acessorio_equipado = item.id;
+      pet.acessorios_equipados[item.categoria] = item.id;
+      syncLegacyEquippedAccessory(pet);
       soundFX.win();
       spawnParticles('✨', 6);
       popCoinPill();
       showRewardToast(`${item.icon} ${item.nome} comprado e equipado!`);
     }
 
+    saveLocalAppearance(pet, !appearanceColumnsAvailable);
     renderEconomyUI();
     renderShopModal();
     updateUI();
+    syncPetToDB();
+  }
+
+
+  /* ============================================================
+     Modal de personalização: trabalha numa cópia (rascunho).
+     Fechar/cancelar não altera o pet; salvar aplica e sincroniza.
+     ============================================================ */
+  function openCustomizationModal() {
+    if (!pet) return;
+    normalizePetEconomy(pet);
+    normalizePetAppearance(pet);
+    customizationDraft = {
+      nome: pet.nome || '',
+      aparencia: { ...pet.aparencia }
+    };
+    document.getElementById('screen-missions')?.classList.add('hidden');
+    document.getElementById('screen-shop')?.classList.add('hidden');
+    document.getElementById('screen-scenes')?.classList.add('hidden');
+    document.getElementById('screen-custom')?.classList.remove('hidden');
+    const nameInput = document.getElementById('input-custom-pet-name');
+    if (nameInput) nameInput.value = customizationDraft.nome;
+    const feedback = document.getElementById('custom-feedback');
+    if (feedback) feedback.textContent = '';
+    renderCustomizationModal();
+  }
+
+  function closeCustomizationModal() {
+    customizationDraft = null;
+    document.getElementById('screen-custom')?.classList.add('hidden');
+  }
+
+  function customizationOptionButton(group, item, selected, extra = '') {
+    return `
+      <button type="button" class="custom-option ${selected ? 'selected' : ''}"
+        onclick="setCustomizationOption('${group}', '${item.id}')"
+        aria-pressed="${selected}" aria-label="${item.nome}">
+        ${extra}
+        <span>${item.nome}</span>
+      </button>`;
+  }
+
+  function renderCustomizationModal() {
+    if (!pet || !customizationDraft) return;
+    const draft = customizationDraft.aparencia;
+    const preview = document.getElementById('custom-preview');
+    if (preview) {
+      preview.innerHTML = renderPetSVG(pet.dna, petRenderState(pet, {
+        dormindo: false,
+        doente: false,
+        estagio: pet.estagio || 'adulto',
+        hairLength: getEffectiveHairLength(pet, pet.dna),
+        aparencia: { ...draft },
+        mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 }
+      }));
+    }
+
+    const colors = document.getElementById('custom-color-options');
+    if (colors) {
+      colors.innerHTML = PET_COLORS.map((color) => customizationOptionButton(
+        'cor', color, draft.cor === color.id,
+        `<span class="color-swatch" style="background:${color.palette.body}" aria-hidden="true"></span>`
+      )).join('');
+    }
+    const shapes = document.getElementById('custom-shape-options');
+    if (shapes) {
+      shapes.innerHTML = PET_SHAPES.map((shape) => customizationOptionButton(
+        'forma', shape, draft.forma === shape.id,
+        `<span class="option-icon" aria-hidden="true">${shape.icon}</span>`
+      )).join('');
+    }
+    const sizes = document.getElementById('custom-size-options');
+    if (sizes) {
+      sizes.innerHTML = PET_SIZES.map((size) => customizationOptionButton(
+        'tamanho', size, draft.tamanho === size.id,
+        `<span class="option-icon" aria-hidden="true">${size.icon}</span>`
+      )).join('');
+    }
+    const patterns = document.getElementById('custom-pattern-options');
+    if (patterns) {
+      patterns.innerHTML = PET_PATTERNS.map((pattern) => customizationOptionButton(
+        'padrao', pattern, draft.padrao === pattern.id,
+        `<span class="option-icon" aria-hidden="true">${pattern.icon}</span>`
+      )).join('');
+    }
+  }
+
+  function updateCustomizationName(value) {
+    if (!customizationDraft) return;
+    customizationDraft.nome = String(value || '');
+    const feedback = document.getElementById('custom-feedback');
+    if (feedback) feedback.textContent = '';
+  }
+
+  function setCustomizationOption(group, value) {
+    if (!customizationDraft) return;
+    const candidate = { ...customizationDraft.aparencia, [group]: value };
+    customizationDraft.aparencia = sanitizeAppearance(candidate, pet?.dna);
+    soundFX.pop();
+    renderCustomizationModal();
+  }
+
+  function randomizeCustomizationDraft() {
+    if (!customizationDraft) return;
+    customizationDraft.aparencia = randomAppearance();
+    soundFX.win();
+    const feedback = document.getElementById('custom-feedback');
+    if (feedback) feedback.textContent = '🎲 Novo visual sorteado! Toque em Salvar visual se gostar.';
+    renderCustomizationModal();
+  }
+
+  function saveCustomization() {
+    if (!pet || !customizationDraft) return;
+    const cleanName = sanitizePetName(customizationDraft.nome);
+    const feedback = document.getElementById('custom-feedback');
+    if (!cleanName) {
+      if (feedback) feedback.textContent = 'Dê um nome ao bichinho antes de salvar 💖';
+      document.getElementById('input-custom-pet-name')?.focus();
+      return;
+    }
+    pet.nome = cleanName;
+    pet.aparencia = sanitizeAppearance(customizationDraft.aparencia, pet.dna);
+    normalizePetAppearance(pet);
+    saveLocalAppearance(pet, !appearanceColumnsAvailable);
+    closeCustomizationModal();
+    soundFX.win();
+    spawnParticles('🎨', 6);
+    updateUI();
+    showRewardToast(`🎨 Visual de ${pet.nome} salvo!`);
+    say(personalizePhrase(`{nome}, adorei meu novo visual! Agora sou ${pet.nome}, todo estiloso! 🎨✨`), 4500);
     syncPetToDB();
   }
 
@@ -2874,14 +3386,13 @@
       ? `${pet.nome} completou seus 7 dias com muito carinho! 🌟`
       : `${pet.nome} precisava de cuidados... 😢`;
     document.getElementById('death-reason').innerText = reasonText;
-    document.getElementById('death-preview').innerHTML = renderPetSVG(pet.dna, {
+    document.getElementById('death-preview').innerHTML = renderPetSVG(pet.dna, petRenderState(pet, {
       dormindo: true,
       doente: !isOldAge,
       estagio: isOldAge ? 'idoso' : (pet.estagio || 'bebe'),
       hairLength: getEffectiveHairLength(pet, pet.dna),
-      acessorioEquipado: pet.acessorio_equipado || null,
       mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: isOldAge ? 0 : 2, hairLevel: 0 }
-    });
+    }));
     document.getElementById('screen-death').classList.remove('hidden');
     syncPetToDB();
   }
@@ -2908,10 +3419,12 @@
     autoSleepStartedAt = 0;
     normalizePetEconomy(pet);
     normalizePetScenes(pet);
+    normalizePetAppearance(pet);
 
     await db
       .from('tamagotchi_pets')
       .update({
+        nome: pet.nome,
         vivo: true,
         estagio: 'bebe',
         motivo_morte: null,
@@ -2929,7 +3442,8 @@
         ultima_atualizacao: pet.ultima_atualizacao,
         ...economyPayload(pet),
         ...ownerNamePayload(pet),
-        ...scenePayload(pet)
+        ...scenePayload(pet),
+        ...appearancePayload(pet)
       })
       .eq('id', pet.id);
 
@@ -2972,14 +3486,7 @@
   }
 
   function generateRandomDNA() {
-    const colors = [
-      { body: '#FF9EC4', belly: '#FFD6E6', fur: '#F472A8', light: '#FFC2D9', shadow: '#C94A7C', paw: '#FF85B3' },
-      { body: '#FF8C3B', belly: '#FFB870', fur: '#E06514', light: '#FFAD6B', shadow: '#A84305', paw: '#E86F1E' },
-      { body: '#36C5C8', belly: '#F6B8D0', fur: '#1D9CA0', light: '#6FE3E6', shadow: '#126E72', paw: '#2AB0B3' },
-      { body: '#B59CFF', belly: '#E7DCFF', fur: '#8E6FF7', light: '#D2C2FF', shadow: '#6243C9', paw: '#9F84FC' },
-      { body: '#5CC8FF', belly: '#C2EBFF', fur: '#2EA8EB', light: '#8FDBFF', shadow: '#1976B5', paw: '#43B8F5' },
-      { body: '#63D492', belly: '#C7F5DA', fur: '#37B06A', light: '#93E8B6', shadow: '#1E7D46', paw: '#4AC27D' }
-    ];
+    const colors = PET_COLORS.map((color) => color.palette);
     const shapes = ['round', 'pear', 'plush'];
     const eyesCount = [2, 2, 2, 1];
     const mouths = ['happy', 'smile', 'cute'];
@@ -3009,11 +3516,17 @@
      Assinatura, humores, estágios e acessórios são os mesmos.
      ============================================================ */
   function renderPetSVG(dna, state = { dormindo: false, doente: false, estagio: 'bebe', hairLength: null, mood: {} }) {
-    const { palette, shape, eyes, mouth, accessory } = dna;
-    const babyItem = dna.babyItem || 'pacifier';
-    const kidItem = dna.kidItem || 'cap';
-    const teenItem = dna.teenItem || 'headset';
-    const hairLength = state.hairLength ?? dna.hairLength;
+    const safeDNA = dna && typeof dna === 'object' ? dna : {};
+    const appearance = sanitizeAppearance(state.aparencia, safeDNA);
+    const chosenColor = PET_COLORS.find((color) => color.id === appearance.cor) || PET_COLORS[0];
+    const palette = state.aparencia ? chosenColor.palette : (safeDNA.palette || chosenColor.palette);
+    const { shape, eyes, mouth, accessory } = safeDNA;
+    const shapeId = appearance.forma;
+    const sizeScale = (PET_SIZES.find((size) => size.id === appearance.tamanho) || PET_SIZES[1]).scale;
+    const babyItem = safeDNA.babyItem || 'pacifier';
+    const kidItem = safeDNA.kidItem || 'cap';
+    const teenItem = safeDNA.teenItem || 'headset';
+    const hairLength = state.hairLength ?? safeDNA.hairLength ?? 12;
     const mood = state.mood || { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 };
     const stage = state.estagio || 'bebe';
 
@@ -3047,9 +3560,51 @@
 
     const uid = `pet_${Math.floor(Math.random() * 1000000)}`;
     const cx = 110;
-    const cy = 118;
-    const rx = shape === 'pear' ? 68 : shape === 'plush' ? 70 : 66;
-    const ry = shape === 'pear' ? 72 : 66;
+    const shapeMetrics = {
+      redondinho: { cy: 118, rx: 66, ry: 66 },
+      altinho: { cy: 112, rx: 54, ry: 78 },
+      larguinho: { cy: 124, rx: 80, ry: 55 },
+      gotinha: { cy: 116, rx: 64, ry: 72 },
+      quadradinho: { cy: 118, rx: 68, ry: 64 },
+      florzinha: { cy: 118, rx: 62, ry: 62 },
+      orelhudo: { cy: 120, rx: 64, ry: 62 }
+    };
+    const metrics = shapeMetrics[shapeId] || shapeMetrics.redondinho;
+    const cy = metrics.cy;
+    const rx = metrics.rx;
+    const ry = metrics.ry;
+    const headDy = Math.max(-16, Math.min(18, (cy - ry) - 52));
+
+    function shapePoint(theta, radiusX, radiusY, jitter = 0, centerY = cy) {
+      const cos = Math.cos(theta);
+      const sin = Math.sin(theta);
+      let localX = cos * (radiusX + jitter);
+      let localY = sin * (radiusY + jitter);
+      if (shapeId === 'gotinha') {
+        // Topo estreitinho e base redondinha, como uma gota fofa.
+        const widthFactor = 0.44 + 0.56 * ((sin + 1) / 2);
+        localX *= widthFactor;
+        if (sin < 0) localY *= 1.08;
+      } else if (shapeId === 'quadradinho') {
+        const exponent = 0.44;
+        localX = Math.sign(cos) * Math.pow(Math.abs(cos), exponent) * (radiusX + jitter);
+        localY = Math.sign(sin) * Math.pow(Math.abs(sin), exponent) * (radiusY + jitter);
+      } else if (shapeId === 'florzinha') {
+        const petal = 1 + 0.20 * Math.cos(theta * 6);
+        localX *= petal;
+        localY *= petal;
+      }
+      return { x: cx + localX, y: centerY + localY };
+    }
+
+    function bodyPath(radiusX = rx - 7, radiusY = ry - 7, centerY = cy) {
+      const pts = [];
+      for (let i = 0; i < 72; i++) {
+        const point = shapePoint((i / 72) * Math.PI * 2, radiusX, radiusY, 0, centerY);
+        pts.push(`${i === 0 ? 'M' : 'L'}${point.x.toFixed(1)},${point.y.toFixed(1)}`);
+      }
+      return `${pts.join(' ')} Z`;
+    }
 
     // Silhueta felpuda: muitos espinhos curtos com junções arredondadas
     function buildFurRing(centerY, radiusX, radiusY, spikesCount, spikeLen, angleOffset, fill, strokeW) {
@@ -3059,9 +3614,8 @@
         const isTip = i % 2 === 0;
         const wobble = 0.78 + 0.34 * Math.abs(Math.sin(i * 2.39));
         const jitter = isTip ? spikeLen * wobble : -spikeLen * 0.16;
-        const px = cx + Math.cos(theta) * (radiusX + jitter);
-        const py = centerY + Math.sin(theta) * (radiusY + jitter);
-        pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+        const point = shapePoint(theta, radiusX, radiusY, jitter, centerY);
+        pts.push(`${point.x.toFixed(1)},${point.y.toFixed(1)}`);
       }
       return `<polygon points="${pts.join(' ')}" fill="${fill}" stroke="${fill}" stroke-width="${strokeW}" stroke-linejoin="round"/>`;
     }
@@ -3076,10 +3630,12 @@
         const theta = r1 * Math.PI * 2;
         const startF = 0.30 + r2 * 0.42;
         const endF = 0.90 + r3 * 0.20;
-        const sx = cx + Math.cos(theta) * rx * startF;
-        const sy = cy + Math.sin(theta) * ry * startF;
-        const ex = cx + Math.cos(theta) * rx * endF;
-        const ey = cy + Math.sin(theta) * ry * endF + 3;
+        const startPoint = shapePoint(theta, rx * startF, ry * startF);
+        const endPoint = shapePoint(theta, rx * endF, ry * endF);
+        const sx = startPoint.x;
+        const sy = startPoint.y;
+        const ex = endPoint.x;
+        const ey = endPoint.y + 3;
         const bend = (r2 - 0.5) * 16;
         const mx = (sx + ex) / 2 - Math.sin(theta) * bend;
         const my = (sy + ey) / 2 + Math.cos(theta) * bend;
@@ -3097,11 +3653,42 @@
     const strandsDark = buildFurStrands(120, 11, [furDark, furShadow, baseColor], 2.1, 0.29);
     const strandsLight = buildFurStrands(105, 47, [furLight, '#FFFFFF', baseColor], 1.9, 0.32);
 
+    let patternSVG = '';
+    if (!isElder && appearance.padrao === 'manchinhas') {
+      patternSVG = `<g clip-path="url(#${uid}_bodyClip)" fill="${furDark}" opacity="0.34">
+        <ellipse cx="66" cy="88" rx="17" ry="12" transform="rotate(-24 66 88)"/>
+        <ellipse cx="158" cy="96" rx="14" ry="18" transform="rotate(20 158 96)"/>
+        <ellipse cx="76" cy="158" rx="19" ry="13" transform="rotate(18 76 158)"/>
+        <ellipse cx="148" cy="164" rx="16" ry="11" transform="rotate(-16 148 164)"/>
+        <circle cx="112" cy="66" r="9"/>
+      </g>`;
+    } else if (!isElder && appearance.padrao === 'listrinhas') {
+      patternSVG = `<g clip-path="url(#${uid}_bodyClip)" fill="none" stroke="${furDark}" stroke-width="9" stroke-linecap="round" opacity="0.30">
+        <path d="M28,82 Q110,62 192,82"/><path d="M24,112 Q110,92 196,112"/>
+        <path d="M28,144 Q110,124 192,144"/><path d="M42,174 Q110,156 178,174"/>
+      </g>`;
+    } else if (!isElder && appearance.padrao === 'brilhinhos') {
+      const sparkle = (x, y, scale, fill) => `<path d="M${x},${y - 8 * scale} L${x + 2.4 * scale},${y - 2.4 * scale} L${x + 8 * scale},${y} L${x + 2.4 * scale},${y + 2.4 * scale} L${x},${y + 8 * scale} L${x - 2.4 * scale},${y + 2.4 * scale} L${x - 8 * scale},${y} L${x - 2.4 * scale},${y - 2.4 * scale} Z" fill="${fill}"/>`;
+      const heart = (x, y, scale) => `<path d="M${x},${y + 6 * scale} C${x - 11 * scale},${y - 2 * scale} ${x - 6 * scale},${y - 10 * scale} ${x},${y - 4 * scale} C${x + 6 * scale},${y - 10 * scale} ${x + 11 * scale},${y - 2 * scale} ${x},${y + 6 * scale} Z" fill="#FF85B3" opacity="0.78"/>`;
+      patternSVG = `<g clip-path="url(#${uid}_bodyClip)" opacity="0.9">
+        ${sparkle(62, 82, 1, '#FFF7AE')}${sparkle(158, 76, .8, '#FFFFFF')}
+        ${sparkle(168, 142, .9, '#FFF7AE')}${sparkle(54, 150, .75, '#FFFFFF')}
+        ${heart(76, 112, .8)}${heart(148, 118, .7)}${heart(110, 176, .75)}
+      </g>`;
+    }
+
     const earColor = isElder ? '#CBD5E0' : (palette.paw || furDark);
     const earInner = isElder ? '#EDF2F7' : '#FFC6DC';
 
     let earsOrHornsSVG = '';
-    if (accessory === 'horns' && !isBaby) {
+    if (shapeId === 'orelhudo') {
+      earsOrHornsSVG = `
+        <ellipse cx="58" cy="34" rx="17" ry="38" transform="rotate(-18 58 34)" fill="${earColor}" stroke="${furShadow}" stroke-width="2.4"/>
+        <ellipse cx="60" cy="38" rx="8.5" ry="27" transform="rotate(-18 60 38)" fill="${earInner}"/>
+        <ellipse cx="162" cy="34" rx="17" ry="38" transform="rotate(18 162 34)" fill="${earColor}" stroke="${furShadow}" stroke-width="2.4"/>
+        <ellipse cx="160" cy="38" rx="8.5" ry="27" transform="rotate(18 160 38)" fill="${earInner}"/>
+      `;
+    } else if (accessory === 'horns' && !isBaby) {
       earsOrHornsSVG = `
         <path d="M66,58 C52,34 58,18 72,26 C80,31 80,47 76,58 Z" fill="#FFE3EE" stroke="#E58BB1" stroke-width="2.4" stroke-linejoin="round"/>
         <path d="M154,58 C168,34 162,18 148,26 C140,31 140,47 144,58 Z" fill="#FFE3EE" stroke="#E58BB1" stroke-width="2.4" stroke-linejoin="round"/>
@@ -3120,12 +3707,13 @@
       `;
     }
 
+    const armX = Math.max(22, Math.min(38, cx - rx - 12));
     const sideArmsSVG = `
       <g>
-        <ellipse cx="27" cy="144" rx="8.5" ry="15" transform="rotate(30 27 144)" fill="${baseColor}" stroke="${furShadow}" stroke-width="2"/>
-        <ellipse cx="193" cy="144" rx="8.5" ry="15" transform="rotate(-30 193 144)" fill="${baseColor}" stroke="${furShadow}" stroke-width="2"/>
-        <circle cx="24" cy="152" r="3.2" fill="${earInner}"/>
-        <circle cx="196" cy="152" r="3.2" fill="${earInner}"/>
+        <ellipse cx="${armX}" cy="144" rx="8.5" ry="15" transform="rotate(30 ${armX} 144)" fill="${baseColor}" stroke="${furShadow}" stroke-width="2"/>
+        <ellipse cx="${220 - armX}" cy="144" rx="8.5" ry="15" transform="rotate(-30 ${220 - armX} 144)" fill="${baseColor}" stroke="${furShadow}" stroke-width="2"/>
+        <circle cx="${armX - 3}" cy="152" r="3.2" fill="${earInner}"/>
+        <circle cx="${223 - armX}" cy="152" r="3.2" fill="${earInner}"/>
       </g>
     `;
 
@@ -3296,7 +3884,7 @@
       `;
     }
 
-    const cheekColor = isCryingSad ? '#FF9EBB' : '#FF8FAB';
+    const cheekColor = isCryingSad ? '#FF9EBB' : (palette.cheek || '#FF8FAB');
     const blushSVG = `
       <ellipse cx="70" cy="126" rx="11.5" ry="7" fill="${cheekColor}" opacity="0.72"/>
       <ellipse cx="150" cy="126" rx="11.5" ry="7" fill="${cheekColor}" opacity="0.72"/>
@@ -3316,18 +3904,18 @@
       return pts.join(' ');
     }
 
-    let shopAccessorySVG = '';
-    const shopItemId = state.acessorioEquipado || state.acessorio_equipado || null;
-    if (shopItemId === 'lacinho') {
-      shopAccessorySVG = `
+    function shopAccessorySVG(itemId) {
+      let svg = '';
+      if (itemId === 'lacinho') {
+      svg = `
         <g transform="rotate(14 148 48)">
           <polygon points="148,48 122,34 126,62" fill="#FF85B3" stroke="#D53F8C" stroke-width="2.4" stroke-linejoin="round"/>
           <polygon points="148,48 174,34 170,62" fill="#FF85B3" stroke="#D53F8C" stroke-width="2.4" stroke-linejoin="round"/>
           <circle cx="148" cy="48" r="8" fill="#FFC2D9" stroke="#D53F8C" stroke-width="2.2"/>
           <circle cx="145" cy="45" r="2.4" fill="#FFFFFF"/>
         </g>`;
-    } else if (shopItemId === 'florzinha') {
-      shopAccessorySVG = `
+    } else if (itemId === 'florzinha') {
+      svg = `
         <g>
           <circle cx="148" cy="38" r="10" fill="#FFB7D5" stroke="#E58BB1" stroke-width="2"/>
           <circle cx="162" cy="48" r="10" fill="#FFC9DE" stroke="#E58BB1" stroke-width="2"/>
@@ -3337,8 +3925,8 @@
           <circle cx="148" cy="51" r="8" fill="#FFD93D" stroke="#D99A16" stroke-width="2"/>
           <circle cx="145" cy="48" r="2.2" fill="#FFF7AE"/>
         </g>`;
-    } else if (shopItemId === 'oculos-estrela') {
-      shopAccessorySVG = `
+    } else if (itemId === 'oculos-estrela') {
+      svg = `
         <g>
           <path d="M62,98 L38,88 M158,98 L182,88 M101,101 Q110,95 119,101" stroke="#7C3AED" stroke-width="5" fill="none" stroke-linecap="round"/>
           <polygon points="${starPoints(85, 104, 27, 13)}" fill="rgba(255,217,61,.72)" stroke="#D99A16" stroke-width="3" stroke-linejoin="round"/>
@@ -3346,8 +3934,8 @@
           <circle cx="76" cy="94" r="3.5" fill="#FFFFFF" opacity=".9"/>
           <circle cx="126" cy="94" r="3.5" fill="#FFFFFF" opacity=".9"/>
         </g>`;
-    } else if (shopItemId === 'chapeu-festa') {
-      shopAccessorySVG = `
+    } else if (itemId === 'chapeu-festa') {
+      svg = `
         <g transform="rotate(-7 110 48)">
           <polygon points="80,62 110,6 140,62" fill="#FF85B3" stroke="#D53F8C" stroke-width="2.6" stroke-linejoin="round"/>
           <path d="M91,42 Q110,50 129,42 L135,54 Q110,63 85,54 Z" fill="#6FE3E6"/>
@@ -3355,8 +3943,8 @@
           <ellipse cx="110" cy="63" rx="35" ry="8" fill="#B59CFF" stroke="#7C5CD6" stroke-width="2.4"/>
           <circle cx="110" cy="7" r="9" fill="#FFF3B0" stroke="#ECC94B" stroke-width="2.2"/>
         </g>`;
-    } else if (shopItemId === 'bone-corrida') {
-      shopAccessorySVG = `
+    } else if (itemId === 'bone-corrida') {
+      svg = `
         <g>
           <path d="M66,58 C70,24 150,24 154,58 Q110,70 66,58 Z" fill="#19B6D9" stroke="#0277BD" stroke-width="2.6" stroke-linejoin="round"/>
           <path d="M110,27 C104,39 102,50 103,62 M110,27 C117,39 119,50 118,62" stroke="#BDEFFF" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -3364,16 +3952,16 @@
           <circle cx="110" cy="27" r="6" fill="#FFD93D" stroke="#D99A16" stroke-width="2"/>
           <text x="110" y="52" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">RUN</text>
         </g>`;
-    } else if (shopItemId === 'cachecol') {
-      shopAccessorySVG = `
+    } else if (itemId === 'cachecol') {
+      svg = `
         <g>
           <path d="M62,158 Q110,178 158,158 L154,180 Q110,198 66,180 Z" fill="#F56565" stroke="#C53030" stroke-width="2.6" stroke-linejoin="round"/>
           <path d="M78,166 L76,184 M98,172 L97,190 M120,172 L121,190 M141,166 L143,184" stroke="#FFD6D6" stroke-width="5" stroke-linecap="round"/>
           <path d="M136,176 L158,176 L154,210 L132,206 Z" fill="#E53E3E" stroke="#C53030" stroke-width="2.4" stroke-linejoin="round"/>
           <path d="M134,190 L156,192 M133,201 L155,203" stroke="#FFD6D6" stroke-width="4" stroke-linecap="round"/>
         </g>`;
-    } else if (shopItemId === 'medalha-corrida') {
-      shopAccessorySVG = `
+    } else if (itemId === 'medalha-corrida') {
+      svg = `
         <g>
           <polygon points="88,150 104,150 110,172 96,172" fill="#38BDF8" stroke="#0277BD" stroke-width="2" stroke-linejoin="round"/>
           <polygon points="116,150 132,150 124,172 110,172" fill="#FF85B3" stroke="#D53F8C" stroke-width="2" stroke-linejoin="round"/>
@@ -3381,8 +3969,8 @@
           <circle cx="110" cy="184" r="13.5" fill="#FFE98A" stroke="#E8B93D" stroke-width="1.6"/>
           <polygon points="${starPoints(110, 184, 10, 4.8)}" fill="#F59E0B" stroke="#B45309" stroke-width="1.4" stroke-linejoin="round"/>
         </g>`;
-    } else if (shopItemId === 'coroa') {
-      shopAccessorySVG = `
+    } else if (itemId === 'coroa') {
+      svg = `
         <g>
           <polygon points="72,58 78,24 96,44 110,16 124,44 142,24 148,58" fill="#FFD93D" stroke="#D99A16" stroke-width="2.8" stroke-linejoin="round"/>
           <rect x="70" y="54" width="80" height="13" rx="6" fill="#FFC93D" stroke="#D99A16" stroke-width="2.4"/>
@@ -3394,6 +3982,129 @@
           <circle cx="130" cy="60" r="4" fill="#F687B3"/>
         </g>`;
     }
+      else if (itemId === 'oculos-redondo') {
+        svg = `<g fill="rgba(190,235,255,.28)" stroke="#334155" stroke-width="4">
+          <path d="M64,100 L40,90 M156,100 L180,90 M103,102 Q110,96 117,102" fill="none" stroke-linecap="round"/>
+          <circle cx="85" cy="104" r="22"/><circle cx="135" cy="104" r="22"/>
+          <path d="M72,92 L88,116 M122,92 L138,116" stroke="#FFFFFF" stroke-width="4" opacity=".65" stroke-linecap="round"/>
+        </g>`;
+      } else if (itemId === 'oculos-sol') {
+        svg = `<g>
+          <path d="M60,96 L36,86 M160,96 L184,86 M101,99 Q110,93 119,99" stroke="#1F2937" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M60,88 L106,88 L101,119 Q84,130 66,119 Z" fill="#1F2937" stroke="#111827" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M114,88 L160,88 L154,119 Q136,130 119,119 Z" fill="#1F2937" stroke="#111827" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M70,96 L88,96 M124,96 L142,96" stroke="#7DD3FC" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+        </g>`;
+      } else if (itemId === 'oculos-coracao') {
+        const heartLens = (x) => `<path d="M${x},126 C${x-30},104 ${x-20},80 ${x},94 C${x+20},80 ${x+30},104 ${x},126 Z" fill="rgba(255,133,179,.62)" stroke="#D53F8C" stroke-width="4" stroke-linejoin="round"/>`;
+        svg = `<g><path d="M62,98 L38,88 M158,98 L182,88 M103,100 Q110,94 117,100" stroke="#D53F8C" stroke-width="5" fill="none" stroke-linecap="round"/>${heartLens(85)}${heartLens(135)}<circle cx="74" cy="94" r="3.5" fill="#FFF"/><circle cx="124" cy="94" r="3.5" fill="#FFF"/></g>`;
+      } else if (itemId === 'camiseta-corrida') {
+        svg = `<g>
+          <path d="M58,146 L76,132 Q110,146 144,132 L162,146 L148,166 L146,196 Q110,208 74,196 L72,166 Z" fill="#19B6D9" stroke="#0277BD" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M72,166 L58,146 L76,132 L82,154 M148,166 L162,146 L144,132 L138,154" fill="#FF8C3B" stroke="#D95D0E" stroke-width="2.4" stroke-linejoin="round"/>
+          <rect x="88" y="158" width="44" height="34" rx="6" fill="#FFFFFF" stroke="#BDEFFF" stroke-width="2"/>
+          <text x="110" y="174" text-anchor="middle" font-size="11" font-weight="bold" fill="#0277BD">RUN</text>
+          <text x="110" y="188" text-anchor="middle" font-size="13" font-weight="bold" fill="#FF8C3B">42</text>
+        </g>`;
+      } else if (itemId === 'moletom') {
+        svg = `<g>
+          <path d="M72,142 Q110,118 148,142 L142,158 Q110,142 78,158 Z" fill="#7C5CD6" stroke="#5B3FA8" stroke-width="2.6"/>
+          <path d="M62,150 L82,136 Q110,150 138,136 L158,150 L146,170 L144,198 Q110,210 76,198 L74,170 Z" fill="#B59CFF" stroke="#7C5CD6" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M88,184 L132,184 L126,202 L94,202 Z" fill="#9F84FC" stroke="#7C5CD6" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M98,150 L94,166 M122,150 L126,166" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="94" cy="169" r="3.5" fill="#FFD93D"/><circle cx="126" cy="169" r="3.5" fill="#FFD93D"/>
+        </g>`;
+      } else if (itemId === 'vestido') {
+        svg = `<g>
+          <path d="M82,136 Q110,152 138,136 L132,158 L164,202 Q110,218 56,202 L88,158 Z" fill="#FF85B3" stroke="#D53F8C" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M88,158 Q110,168 132,158 L140,176 Q110,188 80,176 Z" fill="#FFC2D9"/>
+          <circle cx="86" cy="190" r="5" fill="#FFF"/><circle cx="112" cy="198" r="5" fill="#FFD93D"/><circle cx="138" cy="190" r="5" fill="#FFF"/>
+          <path d="M92,138 Q110,150 128,138" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="110" cy="158" r="7" fill="#FFD93D" stroke="#D99A16" stroke-width="2"/>
+        </g>`;
+      } else if (itemId === 'pijama') {
+        svg = `<g>
+          <path d="M62,148 L82,134 Q110,148 138,134 L158,148 L146,168 L144,198 Q110,210 76,198 L74,168 Z" fill="#5B7FC0" stroke="#34548F" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M110,146 L110,202" stroke="#DCEBFF" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="110" cy="160" r="3.5" fill="#FFD93D"/><circle cx="110" cy="176" r="3.5" fill="#FFD93D"/><circle cx="110" cy="192" r="3.5" fill="#FFD93D"/>
+          <polygon points="${starPoints(88,168,8,3.8)}" fill="#FFF7AE"/><polygon points="${starPoints(132,182,7,3.3)}" fill="#FFF7AE"/>
+          <path d="M134,152 A10,10 0 1,0 134,172 A8,8 0 1,1 134,152 Z" fill="#FFE98A"/>
+        </g>`;
+      } else if (itemId === 'macacao') {
+        svg = `<g>
+          <path d="M76,158 L144,158 L148,202 Q110,214 72,202 Z" fill="#3B82C4" stroke="#1D5C99" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M80,158 L84,132 L100,132 L102,158 M118,158 L120,132 L136,132 L140,158" fill="#3B82C4" stroke="#1D5C99" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="96" cy="162" r="4.5" fill="#FFD93D"/><circle cx="124" cy="162" r="4.5" fill="#FFD93D"/>
+          <path d="M92,176 L128,176 L122,198 L98,198 Z" fill="#5AA2DC" stroke="#DCEBFF" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M76,190 L144,190" stroke="#DCEBFF" stroke-width="3" stroke-dasharray="6 5"/>
+        </g>`;
+      } else if (itemId === 'tenis-corrida' || itemId === 'tenis-colorido') {
+        const main = itemId === 'tenis-corrida' ? '#FF6B6B' : '#B59CFF';
+        const accent = itemId === 'tenis-corrida' ? '#19B6D9' : '#FFD93D';
+        const shoe = (x, flip) => `<g transform="translate(${x} 194) scale(${flip * 0.8} 0.8)">
+          <path d="M-22,12 L-18,-4 Q-4,-12 8,-4 L26,5 Q34,10 30,16 L-18,18 Q-26,17 -22,12 Z" fill="${main}" stroke="#334155" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M-24,16 L32,14 L32,21 L-22,22 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <path d="M-8,-5 L2,3 M0,-7 L10,1" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M-18,8 Q2,0 24,7" fill="none" stroke="${accent}" stroke-width="5" stroke-linecap="round"/>
+        </g>`;
+        svg = shoe(79, 1) + shoe(141, -1);
+      } else if (itemId === 'sandalia-praia' || itemId === 'chinelo') {
+        const main = itemId === 'sandalia-praia' ? '#FF8C3B' : '#36C5C8';
+        const sandal = (x) => `<g>
+          <ellipse cx="${x}" cy="205" rx="25" ry="9" fill="${main}" stroke="#9A5A16" stroke-width="2.2"/>
+          <path d="M${x-16},202 L${x},190 L${x+16},202 M${x},190 L${x},204" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="${x}" cy="190" r="4" fill="#FFD93D"/>
+        </g>`;
+        svg = sandal(79) + sandal(141);
+      } else if (itemId === 'botinha') {
+        const boot = (x, flip) => `<g transform="translate(${x} 188) scale(${flip * 0.82} 0.82)">
+          <path d="M-18,-10 L14,-10 L14,8 L30,14 Q36,22 28,25 L-18,25 Z" fill="#8A5A3B" stroke="#5D3A22" stroke-width="2.6" stroke-linejoin="round"/>
+          <rect x="-20" y="-16" width="37" height="12" rx="6" fill="#FFF" stroke="#D8DEE9" stroke-width="2"/>
+          <path d="M-18,20 L30,20" stroke="#5D3A22" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="-6" cy="2" r="3" fill="#FFD93D"/><circle cx="7" cy="2" r="3" fill="#FFD93D"/>
+        </g>`;
+        svg = boot(79, 1) + boot(141, -1);
+      } else if (itemId === 'gravatinha') {
+        svg = `<g>
+          <polygon points="110,154 82,140 86,168" fill="#E85D75" stroke="#B23A48" stroke-width="2.6" stroke-linejoin="round"/>
+          <polygon points="110,154 138,140 134,168" fill="#E85D75" stroke="#B23A48" stroke-width="2.6" stroke-linejoin="round"/>
+          <circle cx="110" cy="154" r="8" fill="#FF8FA3" stroke="#B23A48" stroke-width="2.4"/>
+          <circle cx="96" cy="152" r="3" fill="#FFF"/><circle cx="124" cy="152" r="3" fill="#FFF"/>
+        </g>`;
+      } else if (itemId === 'mochilinha') {
+        svg = `<g>
+          <rect x="160" y="116" width="46" height="66" rx="18" fill="#FF8C3B" stroke="#D95D0E" stroke-width="3"/>
+          <path d="M160,140 Q183,126 206,140 L206,156 Q183,146 160,156 Z" fill="#FFD93D" stroke="#D99A16" stroke-width="2.4"/>
+          <rect x="172" y="154" width="24" height="20" rx="7" fill="#19B6D9" stroke="#0277BD" stroke-width="2.2"/>
+          <path d="M168,118 Q150,104 142,128" fill="none" stroke="#D95D0E" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="183" cy="140" r="5" fill="#FFF"/>
+        </g>`;
+      }
+
+      return svg;
+    }
+
+    const equippedRaw = state.acessoriosEquipados || state.acessorios_equipados || {};
+    const equippedBySlot = {};
+    ACCESSORY_SLOTS.forEach((slot) => {
+      const item = shopItemById(equippedRaw[slot]);
+      equippedBySlot[slot] = item && item.categoria === slot ? item.id : null;
+    });
+    const legacyAccessory = shopItemById(state.acessorioEquipado || state.acessorio_equipado);
+    if (legacyAccessory && !equippedBySlot[legacyAccessory.categoria]) {
+      equippedBySlot[legacyAccessory.categoria] = legacyAccessory.id;
+    }
+    const clothScale = Math.max(0.82, Math.min(1.18, rx / 66));
+    const backAccessorySVG = equippedBySlot.extra === 'mochilinha'
+      ? shopAccessorySVG('mochilinha') : '';
+    const clothesAccessorySVG = equippedBySlot.roupa
+      ? `<g transform="translate(110 0) scale(${clothScale.toFixed(3)} 1) translate(-110 0)">${shopAccessorySVG(equippedBySlot.roupa)}</g>` : '';
+    const feetAccessorySVG = equippedBySlot.pes ? shopAccessorySVG(equippedBySlot.pes) : '';
+    const extraAccessorySVG = equippedBySlot.extra && equippedBySlot.extra !== 'mochilinha'
+      ? shopAccessorySVG(equippedBySlot.extra) : '';
+    const faceAccessorySVG = equippedBySlot.rosto ? shopAccessorySVG(equippedBySlot.rosto) : '';
+    const headAccessorySVG = equippedBySlot.cabeca
+      ? `<g transform="translate(0 ${headDy.toFixed(1)})">${shopAccessorySVG(equippedBySlot.cabeca)}</g>` : '';
 
     const mustacheSVG = isElder
       ? `<path d="M90,130 Q100,124 110,130 Q120,124 130,130" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"/>`
@@ -3427,6 +4138,7 @@
             <stop offset="60%" stop-color="#8A4B16"/>
             <stop offset="100%" stop-color="#4A2511"/>
           </radialGradient>
+          <clipPath id="${uid}_bodyClip"><path d="${bodyPath()}"/></clipPath>
           <radialGradient id="${uid}_cryEye" cx="40%" cy="32%" r="68%">
             <stop offset="0%" stop-color="#8FF3FF"/>
             <stop offset="48%" stop-color="#12B5CB"/>
@@ -3434,14 +4146,17 @@
           </radialGradient>
         </defs>
 
+        <g transform="translate(110 205) scale(${sizeScale}) translate(-110 -205)">
+        ${backAccessorySVG}
         ${shadowFur}
         ${outerFur}
         ${earsOrHornsSVG}
         ${midFur}
-        <ellipse cx="${cx}" cy="${cy}" rx="${rx - 7}" ry="${ry - 7}" fill="url(#${uid}_bodyGrad)"/>
+        <path d="${bodyPath()}" fill="url(#${uid}_bodyGrad)"/>
         ${strandsDark}
         ${topFur}
         ${strandsLight}
+        ${patternSVG}
         <ellipse cx="110" cy="112" rx="49" ry="43" fill="url(#${uid}_faceGrad)"/>
         <ellipse cx="110" cy="159" rx="39" ry="27" fill="url(#${uid}_bellyGrad)" opacity="0.88"/>
         ${sideArmsSVG}
@@ -3451,13 +4166,16 @@
         ${eyesSVG}
         ${noseAndMouthSVG}
         ${mustacheSVG}
+        ${clothesAccessorySVG}
+        ${extraAccessorySVG}
         ${pawsSVG}
-        ${kidWearSVG}
-        ${teenWearSVG}
-        ${babyHatSVG}
+        ${feetAccessorySVG}
+        <g transform="translate(0 ${headDy.toFixed(1)})">${kidWearSVG}${teenWearSVG}${babyHatSVG}</g>
         ${glassesSVG}
-        ${shopAccessorySVG}
+        ${faceAccessorySVG}
+        ${headAccessorySVG}
         ${state.dormindo ? '<text x="158" y="44" font-size="21" fill="#FFFFFF" font-weight="bold" opacity="0.95">Zzz...</text>' : ''}
+        </g>
       </svg>
     `;
   }
@@ -3489,7 +4207,9 @@
     economyColumnsAvailable = hasEconomyColumns(data);
     pet = applyOwnerNameFromRecord(data);
     pet = applyScenesFromRecord(pet);
+    pet = applyAppearanceFromRecord(pet);
     pet = normalizePetEconomy(pet);
+    pet = normalizePetAppearance(pet);
     pet = calculateTimeDecay(pet);
     applySleepSchedule(pet, new Date());
     localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
@@ -3558,6 +4278,7 @@
     await db
       .from('tamagotchi_pets')
       .update({
+        nome: pet.nome,
         fome: pet.fome,
         felicidade: pet.felicidade,
         higiene: pet.higiene,
@@ -3573,7 +4294,8 @@
         ultima_atualizacao: pet.ultima_atualizacao,
         ...economyPayload(pet),
         ...ownerNamePayload(pet),
-        ...scenePayload(pet)
+        ...scenePayload(pet),
+        ...appearancePayload(pet)
       })
       .eq('id', pet.id);
   }
@@ -3594,17 +4316,23 @@
     if (eggTaps >= 8) {
       soundFX.hatch();
       generatedDNA = generateRandomDNA();
+      generatedAppearance = randomAppearance();
+      generatedDNA.palette = (PET_COLORS.find((color) => color.id === generatedAppearance.cor) || PET_COLORS[0]).palette;
       document.getElementById('screen-egg').classList.add('hidden');
       document.getElementById('screen-name').classList.remove('hidden');
-      document.getElementById('newborn-preview').innerHTML = renderPetSVG(generatedDNA, { estagio: 'bebe' });
+      document.getElementById('newborn-preview').innerHTML = renderPetSVG(generatedDNA, {
+        estagio: 'bebe',
+        aparencia: generatedAppearance,
+        acessoriosEquipados: {}
+      });
     } else {
       soundFX.eggTap(eggTaps >= 3);
     }
   }
 
   async function createPetInDB() {
-    const nameInput = document.getElementById('input-pet-name').value.trim();
-    const petName = nameInput || 'Peludinho';
+    const petName = sanitizePetName(document.getElementById('input-pet-name').value) || 'Peludinho';
+    if (!generatedAppearance) generatedAppearance = randomAppearance();
     const ownerNameValue = sanitizeOwnerName(document.getElementById('input-owner-name')?.value || '');
     const randomCode = 'BIXO-' + Math.floor(1000 + Math.random() * 9000);
 
@@ -3631,7 +4359,9 @@
       missoes_data: getLocalDateKey(),
       nome_dono: ownerNameValue || null,
       cenarios_desbloqueados: ['campinho'],
-      cenario_atual: 'campinho'
+      cenario_atual: 'campinho',
+      aparencia: { ...generatedAppearance },
+      acessorios_equipados: {}
     };
 
     // Compatibilidade: economia, nome_dono e cenários são grupos
@@ -3639,6 +4369,7 @@
     // Supabase indica a coluna ausente; removemos só esse grupo e
     // tentamos de novo, sem travar o nascimento nem perder os demais.
     const optionalColumnGroups = [
+      APPEARANCE_COLUMNS,
       SCENE_COLUMNS,
       ['nome_dono'],
       ECONOMY_COLUMNS
@@ -3646,7 +4377,7 @@
     let insertAttempt = { ...newPet };
     let data = null;
     let error = null;
-    for (let attemptIndex = 0; attemptIndex < 5; attemptIndex++) {
+    for (let attemptIndex = 0; attemptIndex < 6; attemptIndex++) {
       const result = await db
         .from('tamagotchi_pets')
         .insert([insertAttempt])
@@ -3690,8 +4421,19 @@
     }
     saveLocalOwnerName(randomCode, ownerNameValue);
     data.nome_dono = ownerNameValue || null;
+    if (!hasAppearanceColumns(data)) {
+      data.aparencia = { ...generatedAppearance };
+      data.acessorios_equipados = {};
+    }
     pet = applyScenesFromRecord(data);
+    pet = applyAppearanceFromRecord(pet);
+    if (!appearanceColumnsAvailable) {
+      pet.aparencia = sanitizeAppearance(generatedAppearance, pet.dna);
+      pet.acessorios_equipados = {};
+      saveLocalAppearance(pet, true);
+    }
     pet = normalizePetEconomy(pet);
+    pet = normalizePetAppearance(pet);
     pet.nome_dono = ownerNameValue || null;
     lastWakeTimestamp = Date.now();
     autoSleepStartedAt = 0;
@@ -4623,14 +5365,13 @@
     petEl.className = 'runner-pet';
     petEl.setAttribute('aria-hidden', 'true');
     try {
-      petEl.innerHTML = renderPetSVG(pet.dna, {
+      petEl.innerHTML = renderPetSVG(pet.dna, petRenderState(pet, {
         dormindo: false,
         doente: false,
         estagio: pet.estagio || 'adulto',
         hairLength: getEffectiveHairLength(pet, pet.dna),
-        acessorioEquipado: pet.acessorio_equipado || null,
-        mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 }
-      });
+          mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 }
+      }));
     } catch (error) {
       petEl.classList.add('runner-pet-fallback');
       petEl.textContent = '🐾';
@@ -4861,6 +5602,7 @@
     if (!pet) return;
     normalizePetEconomy(pet);
     normalizePetScenes(pet);
+    normalizePetAppearance(pet);
     renderEconomyUI();
 
     if (pet.vivo === false) {
@@ -4868,14 +5610,13 @@
         ? `${pet.nome} completou seus 7 dias com muito carinho! 🌟`
         : `${pet.nome} precisava de cuidados... 😢`;
       document.getElementById('death-reason').innerText = pet.motivo_morte || `${pet.nome} partiu.`;
-      document.getElementById('death-preview').innerHTML = renderPetSVG(pet.dna, {
+      document.getElementById('death-preview').innerHTML = renderPetSVG(pet.dna, petRenderState(pet, {
         dormindo: true,
         doente: true,
         estagio: 'idoso',
         hairLength: getEffectiveHairLength(pet, pet.dna),
-        acessorioEquipado: pet.acessorio_equipado || null,
-        mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 2, hairLevel: 0 }
-      });
+          mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 2, hairLevel: 0 }
+      }));
       document.getElementById('screen-death').classList.remove('hidden');
       return;
     }
@@ -4910,14 +5651,13 @@
       container.classList.add('tired-slow');
     }
 
-    container.innerHTML = renderPetSVG(pet.dna, {
+    container.innerHTML = renderPetSVG(pet.dna, petRenderState(pet, {
       dormindo: pet.dormindo,
       doente: pet.doente,
       estagio: pet.estagio,
       hairLength: getEffectiveHairLength(pet, pet.dna),
-      acessorioEquipado: pet.acessorio_equipado || null,
       mood
-    });
+    }));
 
     updateStinkEffects(mood.dirtLevel);
 
