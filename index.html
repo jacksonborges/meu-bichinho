@@ -768,6 +768,168 @@
     morningWakeHour: 7
   };
 
+  // Motor de efeitos sonoros com Web Audio API (sem necessidade de arquivos externos)
+  const soundFX = (() => {
+    let ctx = null;
+
+    function getCtx() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!ctx) ctx = new AudioContextClass();
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function playTone({ freq = 440, endFreq = null, duration = 0.14, type = 'sine', gain = 0.12, delay = 0 }) {
+      const audioCtx = getCtx();
+      if (!audioCtx) return;
+
+      const start = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), start + duration);
+      }
+
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(gain, start + Math.min(0.02, duration * 0.25));
+      g.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    }
+
+    function playNoiseBurst({ duration = 0.08, gain = 0.08, filterFreq = 1800, filterType = 'bandpass', delay = 0 }) {
+      const audioCtx = getCtx();
+      if (!audioCtx) return;
+
+      const start = audioCtx.currentTime + delay;
+      const length = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+      const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = filterType;
+      filter.frequency.setValueAtTime(filterFreq, start);
+
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(gain, start + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      src.connect(filter);
+      filter.connect(g);
+      g.connect(audioCtx.destination);
+
+      src.start(start);
+      src.stop(start + duration + 0.02);
+    }
+
+    return {
+      unlock() {
+        getCtx();
+      },
+      eggTap(cracked = false) {
+        playTone({ freq: cracked ? 320 : 250, endFreq: cracked ? 520 : 340, duration: 0.09, type: 'triangle', gain: 0.13 });
+        if (cracked) {
+          playNoiseBurst({ duration: 0.06, gain: 0.08, filterFreq: 2400, delay: 0.02 });
+        }
+      },
+      hatch() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((note, i) => {
+          playTone({ freq: note, duration: 0.16, type: 'triangle', gain: 0.13, delay: i * 0.09 });
+        });
+      },
+      tickle(sleeping = false) {
+        if (sleeping) {
+          playNoiseBurst({ duration: 0.22, gain: 0.05, filterFreq: 2800, filterType: 'bandpass' });
+          return;
+        }
+        playTone({ freq: 580, endFreq: 860, duration: 0.09, type: 'sine', gain: 0.11, delay: 0 });
+        playTone({ freq: 720, endFreq: 1020, duration: 0.11, type: 'sine', gain: 0.11, delay: 0.09 });
+      },
+      eat() {
+        [420, 520, 460].forEach((f, i) => {
+          playTone({ freq: f, endFreq: f * 1.15, duration: 0.09, type: 'sine', gain: 0.12, delay: i * 0.1 });
+        });
+      },
+      brushTeeth() {
+        for (let i = 0; i < 4; i++) {
+          playNoiseBurst({
+            duration: 0.07,
+            gain: 0.09,
+            filterFreq: i % 2 === 0 ? 2200 : 2700,
+            filterType: 'bandpass',
+            delay: i * 0.09
+          });
+        }
+        playTone({ freq: 880, endFreq: 1174.66, duration: 0.16, type: 'sine', gain: 0.1, delay: 0.36 });
+      },
+      bath() {
+        for (let i = 0; i < 5; i++) {
+          const base = 360 + i * 95;
+          playTone({ freq: base, endFreq: base * 1.35, duration: 0.08, type: 'sine', gain: 0.09, delay: i * 0.07 });
+        }
+      },
+      haircut() {
+        playNoiseBurst({ duration: 0.05, gain: 0.11, filterFreq: 3400, filterType: 'highpass', delay: 0 });
+        playNoiseBurst({ duration: 0.05, gain: 0.11, filterFreq: 3800, filterType: 'highpass', delay: 0.11 });
+        playTone({ freq: 660, endFreq: 880, duration: 0.1, type: 'triangle', gain: 0.09, delay: 0.2 });
+      },
+      sleep(goingToSleep) {
+        if (goingToSleep) {
+          [587.33, 523.25, 440, 392].forEach((note, i) => {
+            playTone({ freq: note, duration: 0.2, type: 'sine', gain: 0.09, delay: i * 0.14 });
+          });
+        } else {
+          [440, 554.37, 659.25, 880].forEach((note, i) => {
+            playTone({ freq: note, duration: 0.14, type: 'triangle', gain: 0.11, delay: i * 0.08 });
+          });
+        }
+      },
+      heal() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((note, i) => {
+          playTone({ freq: note, duration: 0.14, type: 'sine', gain: 0.11, delay: i * 0.07 });
+        });
+      },
+      pop() {
+        playTone({ freq: 300, endFreq: 760, duration: 0.08, type: 'sine', gain: 0.13 });
+      },
+      starCatch() {
+        playTone({ freq: 987.77, endFreq: 1318.51, duration: 0.11, type: 'triangle', gain: 0.11 });
+      },
+      gameMove() {
+        playTone({ freq: 480, endFreq: 560, duration: 0.07, type: 'triangle', gain: 0.1 });
+      },
+      win() {
+        [587.33, 783.99, 987.77, 1174.66].forEach((note, i) => {
+          playTone({ freq: note, duration: 0.15, type: 'triangle', gain: 0.12, delay: i * 0.08 });
+        });
+      },
+      lose() {
+        [392, 349.23, 311.13].forEach((note, i) => {
+          playTone({ freq: note, duration: 0.16, type: 'sine', gain: 0.1, delay: i * 0.11 });
+        });
+      }
+    };
+  })();
+
+  document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
+
   let pet = null;
   let generatedDNA = null;
   let eggTaps = 0;
@@ -963,6 +1125,7 @@
 
   async function reviveSamePet() {
     if (!pet) return;
+    soundFX.hatch();
     pet.vivo = true;
     pet.estagio = 'bebe';
     pet.motivo_morte = null;
@@ -1480,10 +1643,13 @@
     if (eggTaps === 6) crack.setAttribute('points', '95,70 105,95 90,115 115,140 95,165');
 
     if (eggTaps >= 8) {
+      soundFX.hatch();
       generatedDNA = generateRandomDNA();
       document.getElementById('screen-egg').classList.add('hidden');
       document.getElementById('screen-name').classList.remove('hidden');
       document.getElementById('newborn-preview').innerHTML = renderPetSVG(generatedDNA, { estagio: 'bebe' });
+    } else {
+      soundFX.eggTap(eggTaps >= 3);
     }
   }
 
@@ -1574,9 +1740,11 @@
   function petTickle() {
     if (!pet || !pet.vivo) return;
     if (pet.dormindo) {
+      soundFX.tickle(true);
       say('Shhh... estou dormindo! 💤', 2500);
       return;
     }
+    soundFX.tickle(false);
     pet.felicidade = Math.min(100, pet.felicidade + 4);
     spawnParticles('❤️', 3);
     const container = document.getElementById('pet-container');
@@ -1588,6 +1756,7 @@
   }
 
   function performBrushTeeth(hygieneGain = 6, happinessGain = 4, customMessage = null) {
+    soundFX.brushTeeth();
     spawnParticles('🪥', 4);
     spawnParticles('✨', 4);
     pet.higiene = Math.min(100, pet.higiene + hygieneGain);
@@ -1618,6 +1787,7 @@
     if (pet.dormindo) return say('Acorde ele primeiro para comer!', 2500);
     if (pet.fome >= 100) return say('Barriguinha cheia! Não aguento mais 😋', 2500);
 
+    soundFX.eat();
     const foods = ['🍎', '🍓', '🍔', '🍕', '🍉', '🧁'];
     const chosenFood = foods[Math.floor(Math.random() * foods.length)];
     spawnParticles(chosenFood, 5);
@@ -1633,7 +1803,7 @@
 
     const needsBrushingAfterMeal = pet.higiene < 100;
     if (needsBrushingAfterMeal && Math.random() < 0.45) {
-      actionBrushTeethAfterMeal();
+      setTimeout(() => actionBrushTeethAfterMeal(), 280);
     } else {
       say('Nham nham! Que delícia! 🤤', 3500);
     }
@@ -1645,6 +1815,7 @@
   function actionBath() {
     if (!pet || !pet.vivo) return;
     if (pet.dormindo) return say('Não pode dar banho dormindo!', 2500);
+    soundFX.bath();
     spawnParticles('🫧', 8);
     pet.higiene = 100;
     pet.cocozinhos = 0;
@@ -1662,6 +1833,7 @@
       return say('Meu cabelinho ainda está curtinho! 💇‍♂️', 2500);
     }
 
+    soundFX.haircut();
     spawnParticles('✂️', 5);
     spawnParticles('💈', 3);
     pet.crescimento_pelo = 0;
@@ -1681,6 +1853,7 @@
     if (!pet || !pet.vivo) return;
     const nowMs = Date.now();
     pet.dormindo = !pet.dormindo;
+    soundFX.sleep(pet.dormindo);
 
     if (pet.dormindo) {
       autoSleepStartedAt = nowMs;
@@ -1700,6 +1873,7 @@
     if (!pet.doente && pet.saude >= 95) {
       return say('Já estou super saudável! 💪', 2500);
     }
+    soundFX.heal();
     spawnParticles('💖', 6);
     pet.doente = false;
     pet.saude = 100;
@@ -1731,6 +1905,7 @@
     if (pet.energia < 15) return say('Estou muito cansado para brincar... 😴', 2500);
     if (miniGameActive) return;
 
+    soundFX.gameMove();
     const games = ['baloes', 'velha', 'alvo', 'jokenpo'];
     const candidates = games.filter(g => g !== lastGameType);
     const chosenGame = candidates[Math.floor(Math.random() * candidates.length)];
@@ -1764,6 +1939,7 @@
       balloon.innerText = 'POP';
       balloon.onclick = () => {
         popped++;
+        soundFX.pop();
         spawnParticles('💥', 2);
         balloon.remove();
       };
@@ -1774,6 +1950,7 @@
     setTimeout(() => {
       clearInterval(spawnInterval);
       if (!miniGameActive) return;
+      if (popped > 0) soundFX.win();
       finishMiniGame(
         14 + popped * 2,
         `Que show! Você estourou ${popped} balões coloridos! 🎈🎉`
@@ -1796,6 +1973,7 @@
       target.style.top = (16 + Math.random() * 62) + '%';
       target.onclick = () => {
         caught++;
+        soundFX.starCatch();
         spawnParticles('✨', 2);
         target.remove();
       };
@@ -1806,6 +1984,7 @@
     setTimeout(() => {
       clearInterval(spawnInterval);
       if (!miniGameActive) return;
+      if (caught > 0) soundFX.win();
       finishMiniGame(
         14 + caught * 2,
         `Mandou bem! Você pegou ${caught} estrelinhas! ⭐😄`
@@ -1867,6 +2046,10 @@
 
           if (res) {
             gameOver = true;
+            if (res === '❌') soundFX.win();
+            else if (res === '⭕') soundFX.lose();
+            else soundFX.gameMove();
+
             renderBoard(
               res === '❌' ? 'Você venceu! 🏆' :
               res === '⭕' ? `${pet.nome} ganhou essa! 😄` :
@@ -1882,6 +2065,7 @@
               finishMiniGame(res === '❌' ? 22 : 16, msg);
             }, 1100);
           } else {
+            soundFX.gameMove();
             renderBoard('Sua vez de jogar (❌)');
           }
         };
@@ -1941,6 +2125,10 @@
         } else if (userPick !== petPickObj.id) {
           outcome = 'lose';
         }
+
+        if (outcome === 'win') soundFX.win();
+        else if (outcome === 'lose') soundFX.lose();
+        else soundFX.gameMove();
 
         const msg = outcome === 'win'
           ? `Você escolheu ${userPickObj.icon} e eu ${petPickObj.icon}! Você venceu! 🎉`
@@ -2115,8 +2303,10 @@
     const wasSleeping = pet.dormindo;
     applySleepSchedule(pet, now);
     if (wasSleeping && !pet.dormindo) {
+      soundFX.sleep(false);
       say('Bom dia! Energia carregada! ☀️', 3500);
     } else if (!wasSleeping && pet.dormindo) {
+      soundFX.sleep(true);
       say('Hora de dormir... Zzz... 🌙', 3500);
     }
 
