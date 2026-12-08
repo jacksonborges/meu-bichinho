@@ -1858,6 +1858,14 @@
   let ownerNameColumnAvailable = false;
   let sceneColumnsAvailable = false;
   let appearanceColumnsAvailable = false;
+  let petSnapshotRevision = 0;
+  let syncQueue = new Map();
+  let syncDrainPromise = null;
+  let syncWaiters = [];
+  let syncRetryTimer = null;
+  let syncRetryDelayMs = 2000;
+  let activeSyncAbortController = null;
+  let lastHiddenAt = 0;
   let shopCategory = 'todos';
   let customizationDraft = null;
   let lastKnownStage = null;
@@ -3314,33 +3322,81 @@
     return hour >= SLEEP_CONFIG.nightSleepStartHour || hour < SLEEP_CONFIG.morningWakeHour;
   }
 
-  function applySleepSchedule(p, now = new Date()) {
+  function sleepScheduleSlotKeys(now = new Date()) {
+    const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    return {
+      wake: `${dateKey}-wake`,
+      sleep: `${dateKey}-${now.getHours() >= SLEEP_CONFIG.nightSleepStartHour ? 'night' : 'early'}`
+    };
+  }
+
+  function markCurrentSleepScheduleSlot(now = new Date()) {
+    const keys = sleepScheduleSlotKeys(now);
+    if (isNightSleepWindow(now.getHours())) lastAutoSleepSlotKey = keys.sleep;
+    else lastAutoWakeSlotKey = keys.wake;
+  }
+
+  function applySleepSchedule(p, now = new Date(), options = {}) {
     if (!p || p.vivo === false) return false;
 
     const hour = now.getHours();
-    const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    const keys = sleepScheduleSlotKeys(now);
+    const stateTimestamp = options.stateTimestamp
+      ? new Date(options.stateTimestamp).getTime()
+      : NaN;
     let changed = false;
 
     if (hour >= SLEEP_CONFIG.morningWakeHour && hour < SLEEP_CONFIG.nightSleepStartHour) {
-      const wakeSlotKey = `${dateKey}-wake`;
-      if (p.dormindo && wakeSlotKey !== lastAutoWakeSlotKey) {
-        lastAutoWakeSlotKey = wakeSlotKey;
-        p.dormindo = false;
-        autoSleepStartedAt = 0;
-        lastWakeTimestamp = now.getTime();
-        changed = true;
+      if (!p.dormindo) {
+        // Se já está acordado neste período, um cochilo manual depois
+        // não deve ser desfeito pelo próximo tick do agendamento.
+        lastAutoWakeSlotKey = keys.wake;
+        return false;
       }
+      if (keys.wake === lastAutoWakeSlotKey) return false;
+
+      const wakePeriodStart = new Date(now);
+      wakePeriodStart.setHours(SLEEP_CONFIG.morningWakeHour, 0, 0, 0);
+      if (options.initial && Number.isFinite(stateTimestamp) &&
+          stateTimestamp >= wakePeriodStart.getTime()) {
+        // Estado restaurado já dormindo depois das 7h: foi um cochilo
+        // manual (ex.: colocou para dormir e bloqueou o celular).
+        lastAutoWakeSlotKey = keys.wake;
+        return false;
+      }
+
+      lastAutoWakeSlotKey = keys.wake;
+      p.dormindo = false;
+      autoSleepStartedAt = 0;
+      lastWakeTimestamp = now.getTime();
+      changed = true;
       return changed;
     }
 
     if (isNightSleepWindow(hour)) {
-      const sleepSlotKey = `${dateKey}-${hour >= SLEEP_CONFIG.nightSleepStartHour ? 'night' : 'early'}`;
-      if (!p.dormindo && sleepSlotKey !== lastAutoSleepSlotKey) {
-        lastAutoSleepSlotKey = sleepSlotKey;
-        p.dormindo = true;
-        autoSleepStartedAt = now.getTime();
-        changed = true;
+      if (p.dormindo) {
+        lastAutoSleepSlotKey = keys.sleep;
+        return false;
       }
+      if (keys.sleep === lastAutoSleepSlotKey) return false;
+
+      const sleepPeriodStart = new Date(now);
+      sleepPeriodStart.setHours(SLEEP_CONFIG.nightSleepStartHour, 0, 0, 0);
+      if (hour < SLEEP_CONFIG.morningWakeHour) {
+        sleepPeriodStart.setDate(sleepPeriodStart.getDate() - 1);
+      }
+      if (options.initial && Number.isFinite(stateTimestamp) &&
+          stateTimestamp >= sleepPeriodStart.getTime()) {
+        // Estado restaurado acordado já dentro do período da noite:
+        // a pessoa acordou o bichinho manualmente; não force dormir.
+        lastAutoSleepSlotKey = keys.sleep;
+        return false;
+      }
+
+      lastAutoSleepSlotKey = keys.sleep;
+      p.dormindo = true;
+      autoSleepStartedAt = now.getTime();
+      changed = true;
     }
 
     return changed;
@@ -3417,35 +3473,14 @@
     pet.ultima_atualizacao = new Date().toISOString();
     lastWakeTimestamp = Date.now();
     autoSleepStartedAt = 0;
+    markCurrentSleepScheduleSlot();
     normalizePetEconomy(pet);
     normalizePetScenes(pet);
     normalizePetAppearance(pet);
 
-    await db
-      .from('tamagotchi_pets')
-      .update({
-        nome: pet.nome,
-        vivo: true,
-        estagio: 'bebe',
-        motivo_morte: null,
-        crescimento_pelo: 0,
-        fome: pet.fome,
-        felicidade: pet.felicidade,
-        higiene: pet.higiene,
-        energia: pet.energia,
-        saude: pet.saude,
-        doente: false,
-        dormindo: false,
-        cocozinhos: 0,
-        ciclos: pet.ciclos,
-        criado_em: pet.criado_em,
-        ultima_atualizacao: pet.ultima_atualizacao,
-        ...economyPayload(pet),
-        ...ownerNamePayload(pet),
-        ...scenePayload(pet),
-        ...appearancePayload(pet)
-      })
-      .eq('id', pet.id);
+    // Snapshot local imediato + fila serializada: se o celular bloquear
+    // durante a gravação, o renascimento não se perde.
+    await syncPetToDB();
 
     document.getElementById('screen-death').classList.add('hidden');
     lastKnownStage = pet.estagio;
@@ -4180,6 +4215,442 @@
     `;
   }
 
+  /* ============================================================
+     Persistência resiliente ao bloqueio do celular.
+
+     Toda alteração passa por syncPetToDB(), que PRIMEIRO grava um
+     snapshot completo e síncrono em localStorage (outbox por código
+     do pet) e só depois tenta a rede. Se o celular bloquear, o PWA
+     for encerrado ou a gravação falhar, ao reabrir o snapshot local
+     mais novo vence o registro antigo do Supabase, recebe o decay
+     do tempo decorrido uma única vez e volta para a fila de sync.
+     As gravações são serializadas/coalescidas para nunca concluírem
+     fora de ordem.
+     ============================================================ */
+  const PET_SNAPSHOT_VERSION = 1;
+  const PET_SNAPSHOT_FIELDS = [
+    'id', 'codigo_acesso', 'nome', 'dna', 'estagio', 'vivo', 'ciclos',
+    'crescimento_pelo', 'fome', 'felicidade', 'higiene', 'energia',
+    'saude', 'doente', 'dormindo', 'cocozinhos', 'criado_em',
+    'ultima_atualizacao', 'motivo_morte', 'moedas', 'itens_comprados',
+    'acessorio_equipado', 'missoes_diarias', 'missoes_data', 'nome_dono',
+    'cenarios_desbloqueados', 'cenario_atual', 'aparencia',
+    'acessorios_equipados'
+  ];
+
+  function petSnapshotStorageKey(code) {
+    return `tamagotchi_snapshot_${String(code || '').trim().toUpperCase()}`;
+  }
+
+  function cloneJsonValue(value) {
+    if (value === undefined) return undefined;
+    try {
+      return JSON.parse(JSON.stringify(value));
+    } catch (error) {
+      return undefined;
+    }
+  }
+
+  function validTimestampMs(value) {
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    const parsed = new Date(value).getTime();
+    return Number.isFinite(parsed) ? parsed : NaN;
+  }
+
+  function clampPetNumber(value, min, max, fallback) {
+    const number = Number(value);
+    return Number.isFinite(number)
+      ? Math.max(min, Math.min(max, number))
+      : fallback;
+  }
+
+  function sanitizePetSnapshotState(raw, expectedCode) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const code = String(raw.codigo_acesso || expectedCode || '').trim().toUpperCase();
+    if (!code || (expectedCode && code !== String(expectedCode).trim().toUpperCase())) return null;
+
+    const state = {};
+    PET_SNAPSHOT_FIELDS.forEach((field) => {
+      if (Object.prototype.hasOwnProperty.call(raw, field)) {
+        state[field] = cloneJsonValue(raw[field]);
+      }
+    });
+
+    state.codigo_acesso = code;
+    state.nome = sanitizePetName(state.nome) || 'Peludinho';
+    state.nome_dono = sanitizeOwnerName(state.nome_dono) || null;
+    state.dna = state.dna && typeof state.dna === 'object' && !Array.isArray(state.dna)
+      ? state.dna
+      : null;
+    state.estagio = ['bebe', 'crianca', 'adolescente', 'adulto', 'idoso'].includes(state.estagio)
+      ? state.estagio
+      : 'bebe';
+    state.vivo = state.vivo !== false;
+    state.doente = state.doente === true;
+    state.dormindo = state.dormindo === true;
+    state.ciclos = Math.max(1, Math.floor(clampPetNumber(state.ciclos, 1, 100000, 1)));
+    state.crescimento_pelo = clampPetNumber(state.crescimento_pelo, 0, 100, 0);
+    state.fome = clampPetNumber(state.fome, 0, 100, 85);
+    state.felicidade = clampPetNumber(state.felicidade, 0, 100, 90);
+    state.higiene = clampPetNumber(state.higiene, 0, 100, 95);
+    state.energia = clampPetNumber(state.energia, 0, 100, 95);
+    state.saude = clampPetNumber(state.saude, 0, 100, 100);
+    state.cocozinhos = Math.floor(clampPetNumber(state.cocozinhos, 0, 3, 0));
+    state.motivo_morte = typeof state.motivo_morte === 'string'
+      ? state.motivo_morte.slice(0, 500)
+      : null;
+
+    const createdMs = validTimestampMs(state.criado_em);
+    state.criado_em = Number.isFinite(createdMs) ? new Date(createdMs).toISOString() : null;
+    const updatedMs = validTimestampMs(state.ultima_atualizacao);
+    state.ultima_atualizacao = Number.isFinite(updatedMs)
+      ? new Date(updatedMs).toISOString()
+      : new Date().toISOString();
+    return state;
+  }
+
+  function readPetSnapshot(code) {
+    if (!code) return null;
+    try {
+      const raw = localStorage.getItem(petSnapshotStorageKey(code));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      if (parsed.version !== PET_SNAPSHOT_VERSION) return null;
+      const normalizedCode = String(code).trim().toUpperCase();
+      if (String(parsed.code || '').trim().toUpperCase() !== normalizedCode) return null;
+      const state = sanitizePetSnapshotState(parsed.pet, normalizedCode);
+      if (!state) return null;
+      let savedAtMs = validTimestampMs(parsed.savedAtMs ?? parsed.savedAt);
+      if (!Number.isFinite(savedAtMs)) return null;
+      // Relógio muito no futuro não pode vencer o banco para sempre.
+      savedAtMs = Math.min(savedAtMs, Date.now() + 5 * 60 * 1000);
+      const revision = Number(parsed.revision);
+      return {
+        version: PET_SNAPSHOT_VERSION,
+        code: normalizedCode,
+        savedAt: new Date(savedAtMs).toISOString(),
+        savedAtMs,
+        stateTimestamp: state.ultima_atualizacao,
+        dirty: parsed.dirty === true,
+        revision: Number.isFinite(revision) ? revision : savedAtMs,
+        metadata: parsed.metadata && typeof parsed.metadata === 'object' && !Array.isArray(parsed.metadata)
+          ? parsed.metadata
+          : {},
+        pet: state
+      };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function writePetSnapshot(snapshot) {
+    if (!snapshot?.code) return false;
+    try {
+      localStorage.setItem(petSnapshotStorageKey(snapshot.code), JSON.stringify(snapshot));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function petSnapshotMetadata() {
+    return {
+      economyColumnsAvailable,
+      ownerNameColumnAvailable,
+      sceneColumnsAvailable,
+      appearanceColumnsAvailable,
+      lastAutoWakeSlotKey,
+      lastAutoSleepSlotKey,
+      autoSleepStartedAt,
+      lastWakeTimestamp
+    };
+  }
+
+  function restorePetSnapshotMetadata(snapshot) {
+    const metadata = snapshot?.metadata || {};
+    if (typeof metadata.economyColumnsAvailable === 'boolean') {
+      economyColumnsAvailable = metadata.economyColumnsAvailable;
+    }
+    if (typeof metadata.ownerNameColumnAvailable === 'boolean') {
+      ownerNameColumnAvailable = metadata.ownerNameColumnAvailable;
+    }
+    if (typeof metadata.sceneColumnsAvailable === 'boolean') {
+      sceneColumnsAvailable = metadata.sceneColumnsAvailable;
+    }
+    if (typeof metadata.appearanceColumnsAvailable === 'boolean') {
+      appearanceColumnsAvailable = metadata.appearanceColumnsAvailable;
+    }
+    if (typeof metadata.lastAutoWakeSlotKey === 'string') {
+      lastAutoWakeSlotKey = metadata.lastAutoWakeSlotKey;
+    }
+    if (typeof metadata.lastAutoSleepSlotKey === 'string') {
+      lastAutoSleepSlotKey = metadata.lastAutoSleepSlotKey;
+    }
+    if (Number.isFinite(Number(metadata.autoSleepStartedAt))) {
+      autoSleepStartedAt = Number(metadata.autoSleepStartedAt);
+    }
+    if (Number.isFinite(Number(metadata.lastWakeTimestamp))) {
+      lastWakeTimestamp = Number(metadata.lastWakeTimestamp);
+    }
+  }
+
+  function persistLocalPetSnapshot(options = {}) {
+    if (!pet?.codigo_acesso) return null;
+    normalizePetEconomy(pet);
+    normalizePetScenes(pet);
+    normalizePetAppearance(pet);
+
+    const nowMs = Date.now();
+    if (options.touchTimestamp !== false) {
+      pet.ultima_atualizacao = new Date(nowMs).toISOString();
+    }
+    petSnapshotRevision = Math.max(petSnapshotRevision + 1, nowMs);
+    const state = sanitizePetSnapshotState(pet, pet.codigo_acesso);
+    if (!state) return null;
+
+    const snapshot = {
+      version: PET_SNAPSHOT_VERSION,
+      code: state.codigo_acesso,
+      savedAt: new Date(nowMs).toISOString(),
+      savedAtMs: nowMs,
+      stateTimestamp: state.ultima_atualizacao,
+      dirty: options.dirty !== false,
+      revision: petSnapshotRevision,
+      metadata: petSnapshotMetadata(),
+      pet: state
+    };
+    writePetSnapshot(snapshot);
+    return snapshot;
+  }
+
+  function markPetSnapshotClean(code, revision) {
+    const snapshot = readPetSnapshot(code);
+    if (!snapshot || snapshot.revision > revision) return;
+    snapshot.dirty = false;
+    snapshot.confirmedAt = new Date().toISOString();
+    writePetSnapshot(snapshot);
+  }
+
+  function buildPetSyncPayload(p) {
+    normalizePetEconomy(p);
+    normalizePetScenes(p);
+    normalizePetAppearance(p);
+    const payload = {
+      nome: sanitizePetName(p.nome) || 'Peludinho',
+      fome: p.fome,
+      felicidade: p.felicidade,
+      higiene: p.higiene,
+      energia: p.energia,
+      saude: p.saude,
+      doente: p.doente === true,
+      dormindo: p.dormindo === true,
+      cocozinhos: p.cocozinhos,
+      crescimento_pelo: p.crescimento_pelo || 0,
+      estagio: p.estagio,
+      vivo: p.vivo !== false,
+      motivo_morte: p.motivo_morte || null,
+      ciclos: Math.max(1, Math.floor(Number(p.ciclos) || 1)),
+      ultima_atualizacao: p.ultima_atualizacao,
+      ...economyPayload(p),
+      ...ownerNamePayload(p),
+      ...scenePayload(p),
+      ...appearancePayload(p)
+    };
+    if (Number.isFinite(validTimestampMs(p.criado_em))) {
+      payload.criado_em = new Date(p.criado_em).toISOString();
+    }
+    return payload;
+  }
+
+  function finishSyncWaiters(result) {
+    const waiters = syncWaiters;
+    syncWaiters = [];
+    waiters.forEach((resolve) => resolve(result));
+  }
+
+  function scheduleSyncRetry() {
+    if (syncRetryTimer) return;
+    const delay = syncRetryDelayMs;
+    syncRetryDelayMs = Math.min(30000, syncRetryDelayMs * 2);
+    syncRetryTimer = setTimeout(() => {
+      syncRetryTimer = null;
+      drainPetSyncQueue();
+    }, delay);
+  }
+
+  function drainPetSyncQueue() {
+    if (syncDrainPromise) return syncDrainPromise;
+    if (!syncQueue.size) {
+      finishSyncWaiters(true);
+      return Promise.resolve(true);
+    }
+
+    syncDrainPromise = (async () => {
+      let allConfirmed = true;
+      while (syncQueue.size) {
+        const [code, job] = syncQueue.entries().next().value;
+        syncQueue.delete(code);
+        try {
+          activeSyncAbortController = typeof AbortController !== 'undefined'
+            ? new AbortController()
+            : null;
+          let query = db
+            .from('tamagotchi_pets')
+            .update(job.payload)
+            .eq('id', job.id);
+          if (activeSyncAbortController && typeof query.abortSignal === 'function') {
+            query = query.abortSignal(activeSyncAbortController.signal);
+          }
+          const { data, error } = await query.select('id').maybeSingle();
+          if (error || !data) {
+            throw error || new Error('Supabase não confirmou a gravação do bichinho.');
+          }
+          markPetSnapshotClean(code, job.revision);
+          syncRetryDelayMs = 2000;
+        } catch (error) {
+          allConfirmed = false;
+          // Mantém a pendência (se uma versão mais nova já entrou na
+          // fila, ela substitui esta). O snapshot continua dirty.
+          if (!syncQueue.has(code)) syncQueue.set(code, job);
+          scheduleSyncRetry();
+          break;
+        } finally {
+          activeSyncAbortController = null;
+        }
+      }
+      return allConfirmed && syncQueue.size === 0;
+    })();
+
+    syncDrainPromise.then((result) => {
+      syncDrainPromise = null;
+      finishSyncWaiters(result);
+      // Job que entrou no instante final da drenagem não fica órfão.
+      if (syncQueue.size && !syncRetryTimer) drainPetSyncQueue();
+    });
+    return syncDrainPromise;
+  }
+
+  function enqueuePetSync(snapshot) {
+    if (!snapshot?.pet?.id) return Promise.resolve(false);
+    const job = {
+      code: snapshot.code,
+      id: snapshot.pet.id,
+      revision: snapshot.revision,
+      payload: buildPetSyncPayload(cloneJsonValue(snapshot.pet))
+    };
+    // Coalesce por código: só a versão mais recente espera na fila.
+    syncQueue.set(snapshot.code, job);
+    const waiter = new Promise((resolve) => syncWaiters.push(resolve));
+    drainPetSyncQueue();
+    return waiter;
+  }
+
+  function syncPetToDB() {
+    if (!pet) return Promise.resolve(false);
+    // 1) Snapshot síncrono ANTES de qualquer await/rede.
+    const snapshot = persistLocalPetSnapshot({ dirty: true });
+    // 2) Gravação serializada/coalescida com confirmação e retry.
+    return enqueuePetSync(snapshot);
+  }
+
+  function flushPetSyncKeepalive() {
+    if (!pet?.codigo_acesso) return false;
+    const snapshot = persistLocalPetSnapshot({ dirty: true });
+    if (!snapshot?.pet?.id) return false;
+
+    try {
+      // Cancela a tentativa antiga em andamento para ela não pousar
+      // depois da versão mais recente enviada com keepalive.
+      if (activeSyncAbortController) activeSyncAbortController.abort();
+      const payload = buildPetSyncPayload(cloneJsonValue(snapshot.pet));
+      fetch(`${SUPABASE_URL}/rest/v1/tamagotchi_pets?id=eq.${encodeURIComponent(snapshot.pet.id)}`, {
+        method: 'PATCH',
+        keepalive: true,
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    } catch (error) {
+      // O snapshot/outbox abaixo já garante a restauração ao reabrir.
+    }
+    enqueuePetSync(snapshot);
+    return true;
+  }
+
+  function retryPendingPetSync() {
+    if (syncRetryTimer) {
+      clearTimeout(syncRetryTimer);
+      syncRetryTimer = null;
+    }
+    syncRetryDelayMs = 2000;
+    if (pet?.codigo_acesso) {
+      const snapshot = readPetSnapshot(pet.codigo_acesso);
+      if (snapshot?.dirty || syncQueue.has(pet.codigo_acesso)) {
+        return syncPetToDB();
+      }
+    }
+    return drainPetSyncQueue();
+  }
+
+  function setColumnAvailabilityFromRecord(record) {
+    economyColumnsAvailable = hasEconomyColumns(record);
+    ownerNameColumnAvailable = hasOwnerNameColumn(record);
+    sceneColumnsAvailable = hasSceneColumns(record);
+    appearanceColumnsAvailable = hasAppearanceColumns(record);
+  }
+
+  function savePetLocalMirrors(p) {
+    saveLocalOwnerName(p.codigo_acesso, ownerName(p));
+    saveLocalScenes(p, !sceneColumnsAvailable);
+    saveLocalAppearance(p, !appearanceColumnsAvailable);
+  }
+
+  function preparePetFromDatabase(record) {
+    setColumnAvailabilityFromRecord(record);
+    let prepared = applyOwnerNameFromRecord(record);
+    prepared = applyScenesFromRecord(prepared);
+    prepared = applyAppearanceFromRecord(prepared);
+    prepared = normalizePetEconomy(prepared);
+    prepared = normalizePetScenes(prepared);
+    prepared = normalizePetAppearance(prepared);
+    return prepared;
+  }
+
+  function restorePetFromSnapshot(snapshot, databaseRecord = null) {
+    restorePetSnapshotMetadata(snapshot);
+    if (databaseRecord) setColumnAvailabilityFromRecord(databaseRecord);
+    const state = sanitizePetSnapshotState(snapshot.pet, snapshot.code);
+    if (databaseRecord) {
+      state.id = databaseRecord.id;
+      state.codigo_acesso = databaseRecord.codigo_acesso;
+      if (!state.dna) state.dna = cloneJsonValue(databaseRecord.dna);
+      if (!state.criado_em) state.criado_em = databaseRecord.criado_em || null;
+    }
+    pet = normalizePetEconomy(state);
+    pet = normalizePetScenes(pet);
+    pet = normalizePetAppearance(pet);
+    savePetLocalMirrors(pet);
+    return pet;
+  }
+
+  function finalizeLoadedPet() {
+    const stateTimestamp = pet.ultima_atualizacao;
+    pet = calculateTimeDecay(pet);
+    applySleepSchedule(pet, new Date(), { initial: true, stateTimestamp });
+    localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
+    checkDeathConditions();
+    const syncPromise = syncPetToDB();
+    lastKnownStage = pet.estagio;
+    updateUI();
+    sayGreeting('load');
+    return syncPromise;
+  }
+
   async function init() {
     updateSoundButtonUI();
     updateSkyByTime();
@@ -4192,32 +4663,55 @@
   }
 
   async function fetchPet(code) {
-    const { data, error } = await db
-      .from('tamagotchi_pets')
-      .select('*')
-      .eq('codigo_acesso', code.toUpperCase())
-      .single();
+    const normalizedCode = String(code || '').trim().toUpperCase();
+    if (!normalizedCode) return;
+
+    // Nunca troque/recarregue por cima de ações ainda não confirmadas.
+    if (pet?.codigo_acesso) syncPetToDB();
+
+    const snapshot = readPetSnapshot(normalizedCode);
+    let data = null;
+    let error = null;
+    try {
+      const result = await db
+        .from('tamagotchi_pets')
+        .select('*')
+        .eq('codigo_acesso', normalizedCode)
+        .single();
+      data = result.data;
+      error = result.error;
+    } catch (fetchError) {
+      error = fetchError;
+    }
 
     if (error || !data) {
+      if (snapshot) {
+        // Offline ou falha temporária: o snapshot local é a verdade
+        // mais recente deste aparelho e volta para a fila de sync.
+        restorePetFromSnapshot(snapshot);
+        await finalizeLoadedPet();
+        return;
+      }
       localStorage.removeItem('tamagotchi_code');
       document.getElementById('screen-egg').classList.remove('hidden');
       return;
     }
 
-    economyColumnsAvailable = hasEconomyColumns(data);
-    pet = applyOwnerNameFromRecord(data);
-    pet = applyScenesFromRecord(pet);
-    pet = applyAppearanceFromRecord(pet);
-    pet = normalizePetEconomy(pet);
-    pet = normalizePetAppearance(pet);
-    pet = calculateTimeDecay(pet);
-    applySleepSchedule(pet, new Date());
-    localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
-    checkDeathConditions();
-    await syncPetToDB();
-    lastKnownStage = pet.estagio;
-    updateUI();
-    sayGreeting('load');
+    const databaseTimestamp = validTimestampMs(data.ultima_atualizacao);
+    const samePet = !snapshot?.pet?.id || !data.id ||
+      String(snapshot.pet.id) === String(data.id);
+    const snapshotIsNewer = !!snapshot && samePet && (
+      snapshot.dirty
+        ? snapshot.savedAtMs >= databaseTimestamp
+        : snapshot.savedAtMs > databaseTimestamp
+    );
+
+    if (snapshotIsNewer) {
+      restorePetFromSnapshot(snapshot, data);
+    } else {
+      pet = preparePetFromDatabase(data);
+    }
+    await finalizeLoadedPet();
   }
 
   function calculateTimeDecay(p) {
@@ -4272,33 +4766,32 @@
     }
   }
 
-  async function syncPetToDB() {
+  function handlePetResume() {
     if (!pet) return;
-    pet.ultima_atualizacao = new Date().toISOString();
-    await db
-      .from('tamagotchi_pets')
-      .update({
-        nome: pet.nome,
-        fome: pet.fome,
-        felicidade: pet.felicidade,
-        higiene: pet.higiene,
-        energia: pet.energia,
-        saude: pet.saude,
-        doente: pet.doente,
-        dormindo: pet.dormindo,
-        cocozinhos: pet.cocozinhos,
-        crescimento_pelo: pet.crescimento_pelo || 0,
-        estagio: pet.estagio,
-        vivo: pet.vivo,
-        motivo_morte: pet.motivo_morte,
-        ultima_atualizacao: pet.ultima_atualizacao,
-        ...economyPayload(pet),
-        ...ownerNamePayload(pet),
-        ...scenePayload(pet),
-        ...appearancePayload(pet)
-      })
-      .eq('id', pet.id);
+    const hiddenForMs = lastHiddenAt ? Date.now() - lastHiddenAt : 0;
+    lastHiddenAt = 0;
+    if (hiddenForMs >= 30000) {
+      const stateTimestamp = pet.ultima_atualizacao;
+      pet = calculateTimeDecay(pet);
+      applySleepSchedule(pet, new Date(), { initial: true, stateTimestamp });
+      checkDeathConditions();
+      updateUI();
+      syncPetToDB();
+      return;
+    }
+    retryPendingPetSync();
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      lastHiddenAt = Date.now();
+      flushPetSyncKeepalive();
+    } else if (document.visibilityState === 'visible') {
+      handlePetResume();
+    }
+  });
+  window.addEventListener('pagehide', flushPetSyncKeepalive);
+  document.addEventListener('freeze', flushPetSyncKeepalive);
 
   function tapEgg() {
     eggTaps++;
@@ -4437,7 +4930,9 @@
     pet.nome_dono = ownerNameValue || null;
     lastWakeTimestamp = Date.now();
     autoSleepStartedAt = 0;
+    markCurrentSleepScheduleSlot();
     localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
+    syncPetToDB();
     document.getElementById('screen-name').classList.add('hidden');
     lastKnownStage = pet.estagio;
     updateUI();
@@ -4611,6 +5106,7 @@
     pet.dormindo = !pet.dormindo;
     soundFX.sleep(pet.dormindo);
 
+    markCurrentSleepScheduleSlot(new Date(nowMs));
     if (pet.dormindo) {
       autoSleepStartedAt = nowMs;
       sayGreeting('sleep', 3500);
@@ -5995,11 +6491,13 @@
   });
 
   window.addEventListener('offline', () => {
-    showRewardToast('Sem internet por aqui 📴 Para salvar o bichinho, precisa de conexão.');
+    if (pet) persistLocalPetSnapshot({ dirty: true });
+    showRewardToast('Sem internet 📴 Suas ações ficam guardadas no aparelho e sincronizam quando voltar.');
   });
 
   window.addEventListener('online', () => {
     showRewardToast('Internet voltou! 🌐💖');
+    retryPendingPetSync();
   });
 
   if ('serviceWorker' in navigator && window.isSecureContext) {
