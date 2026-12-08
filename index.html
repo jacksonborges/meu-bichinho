@@ -213,6 +213,33 @@
       color: #2B6CB0;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sound-btn {
+      background: #EDF2F7;
+      color: #2D3748;
+      border: none;
+      width: 30px;
+      height: 28px;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.9);
+      background: #E2E8F0;
+    }
+
     .code-badge {
       background: #EDF2F7;
       color: #4A5568;
@@ -635,7 +662,10 @@
         <h1 class="pet-name" id="ui-name">Carregando...</h1>
         <span class="stage-pill" id="ui-stage">Bebê 🌱</span>
       </div>
-      <div class="code-badge" id="ui-code" onclick="openSwitchModal()" title="Clique para trocar ou salvar código">---</div>
+      <div class="header-actions">
+        <button class="sound-btn" id="btn-sound" onclick="toggleSoundMute()" title="Ativar ou silenciar sons" aria-label="Ativar ou silenciar sons">🔊</button>
+        <div class="code-badge" id="ui-code" onclick="openSwitchModal()" title="Clique para trocar ou salvar código">---</div>
+      </div>
     </div>
     <div class="stats-grid">
       <div class="stat-item">
@@ -771,8 +801,10 @@
   // Motor de efeitos sonoros com Web Audio API (sem necessidade de arquivos externos)
   const soundFX = (() => {
     let ctx = null;
+    let muted = localStorage.getItem('tamagotchi_muted') === '1';
 
     function getCtx() {
+      if (muted) return null;
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return null;
       if (!ctx) ctx = new AudioContextClass();
@@ -840,8 +872,19 @@
     }
 
     return {
+      isMuted() {
+        return muted;
+      },
+      setMuted(value) {
+        muted = Boolean(value);
+        localStorage.setItem('tamagotchi_muted', muted ? '1' : '0');
+        if (!muted) {
+          getCtx();
+          playTone({ freq: 660, endFreq: 880, duration: 0.09, type: 'triangle', gain: 0.09 });
+        }
+      },
       unlock() {
-        getCtx();
+        if (!muted) getCtx();
       },
       eggTap(cracked = false) {
         playTone({ freq: cracked ? 320 : 250, endFreq: cracked ? 520 : 340, duration: 0.09, type: 'triangle', gain: 0.13 });
@@ -927,6 +970,19 @@
       }
     };
   })();
+
+  function updateSoundButtonUI() {
+    const btn = document.getElementById('btn-sound');
+    if (!btn) return;
+    const muted = soundFX.isMuted();
+    btn.innerText = muted ? '🔇' : '🔊';
+    btn.title = muted ? 'Som desligado (clique para ativar)' : 'Som ligado (clique para silenciar)';
+  }
+
+  function toggleSoundMute() {
+    soundFX.setMuted(!soundFX.isMuted());
+    updateSoundButtonUI();
+  }
 
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
@@ -1524,6 +1580,7 @@
   }
 
   async function init() {
+    updateSoundButtonUI();
     updateSkyByTime();
     const savedCode = localStorage.getItem('tamagotchi_code');
     if (!savedCode) {
