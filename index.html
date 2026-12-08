@@ -8,7 +8,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     /* ============================================================
-       APENAS APRESENTAÇÃO — lógica do jogo preservada integralmente
+       Visual fofo + missões diárias, moedas e lojinha.
+       A lógica original de cuidados foi preservada.
        ============================================================ */
     :root {
       --bg-day: linear-gradient(180deg, #87CEEB 0%, #E0F7FA 70%, #A5D6A7 70%, #81C784 100%);
@@ -487,6 +488,153 @@
     .jkp-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #E8B9D0; }
     .jkp-btn span.txt { font-size: 0.75rem; }
 
+
+    /* ---------- Moedas, missões e lojinha ---------- */
+    .economy-bar {
+      display: flex; align-items: center; gap: 7px;
+      margin: 2px 0 9px;
+    }
+    .coin-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      min-height: 34px; padding: 5px 12px; border-radius: 999px;
+      background: linear-gradient(160deg, #FFF8D6, #FFE58A);
+      border: 1.5px solid rgba(255,255,255,.95);
+      color: #7A4A00; font-weight: 700; font-size: .95rem;
+      box-shadow: 0 5px 12px rgba(190,140,20,.22), inset 0 1.5px 0 #fff;
+      white-space: nowrap;
+    }
+    .coin-pill.coin-pop { animation: coinPop .45s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes coinPop { 0% { transform: scale(1); } 45% { transform: scale(1.16) rotate(-2deg); } 100% { transform: scale(1); } }
+    .feature-btn {
+      flex: 1; min-height: 34px; padding: 6px 8px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border-radius: 999px; cursor: pointer; touch-action: manipulation;
+      border: 1.5px solid rgba(255,255,255,.95);
+      background: linear-gradient(160deg, #FFFFFF, #FFE3F0);
+      color: #8A2D5B; font-weight: 700; font-size: .82rem;
+      box-shadow: 0 5px 0 #E8A9C6, 0 9px 16px rgba(120,60,100,.16), inset 0 1.5px 0 #fff;
+      transition: transform .12s ease, box-shadow .12s ease, filter .15s ease;
+    }
+    .feature-btn.shop { background: linear-gradient(160deg, #FFFFFF, #D9F6FF); color: #166B7A; box-shadow: 0 5px 0 #8FD3E3, 0 9px 16px rgba(40,110,130,.16), inset 0 1.5px 0 #fff; }
+    .feature-btn:hover { filter: brightness(1.04); }
+    .feature-btn:active { transform: translateY(3px) scale(.98); box-shadow: 0 2px 0 rgba(120,90,110,.35), inset 0 1.5px 0 #fff; }
+    .feature-badge {
+      min-width: 30px; padding: 1px 6px; border-radius: 999px;
+      background: rgba(255,255,255,.82); color: #7A4A00;
+      font-size: .68rem; line-height: 1.35;
+      box-shadow: inset 0 0 0 1px rgba(190,140,20,.18);
+    }
+    .reward-toast {
+      position: absolute; left: 50%; top: 148px; z-index: 45;
+      transform: translate(-50%, -10px) scale(.94);
+      max-width: calc(100% - 36px); padding: 9px 16px; border-radius: 999px;
+      background: linear-gradient(160deg, rgba(255,248,214,.97), rgba(255,229,138,.96));
+      border: 2px solid rgba(255,255,255,.95); color: #7A4A00;
+      font-weight: 700; text-align: center; pointer-events: none;
+      box-shadow: 0 14px 30px rgba(120,80,10,.28), inset 0 1.5px 0 #fff;
+      opacity: 0; transition: opacity .22s ease, transform .22s cubic-bezier(.34,1.56,.64,1);
+    }
+    .reward-toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    .feature-overlay { z-index: 60; padding: 18px 14px calc(18px + env(safe-area-inset-bottom)); }
+    .feature-card {
+      width: min(100%, 386px); max-height: min(88dvh, 760px); overflow-y: auto;
+      -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+      background: linear-gradient(165deg, rgba(255,255,255,.97), rgba(255,244,248,.94));
+      -webkit-backdrop-filter: blur(16px) saturate(1.35);
+      backdrop-filter: blur(16px) saturate(1.35);
+      border: 2px solid rgba(255,255,255,.95); border-radius: 30px;
+      padding: 18px; color: #2D3748; text-align: left;
+      box-shadow: 0 24px 52px rgba(15,40,70,.38), inset 0 1.5px 0 #fff;
+      animation: featureCardIn .28s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes featureCardIn { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .feature-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .feature-header h2 { margin: 0; font-size: 1.45rem; line-height: 1.15; }
+    .feature-subtitle { margin: 5px 0 0; color: #64748B; font-size: .88rem; line-height: 1.35; }
+    .feature-close {
+      flex: 0 0 auto; width: 38px; height: 38px; border-radius: 14px;
+      border: 1.5px solid rgba(255,255,255,.95); cursor: pointer;
+      background: linear-gradient(160deg, #fff, #E8F2FA); color: #475569;
+      font-size: 1rem; font-weight: 700;
+      box-shadow: 0 4px 0 #C3D5E8, inset 0 1.5px 0 #fff;
+      touch-action: manipulation;
+    }
+    .feature-close:active { transform: translateY(3px); box-shadow: 0 1px 0 #C3D5E8; }
+    .feature-balance {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin: 15px 0; padding: 11px 14px; border-radius: 18px;
+      background: linear-gradient(160deg, #FFF8D6, #FFE58A);
+      border: 1.5px solid rgba(255,255,255,.95); color: #7A4A00; font-weight: 700;
+      box-shadow: inset 0 1.5px 0 #fff, 0 7px 16px rgba(190,140,20,.18);
+    }
+    .mission-list { display: grid; gap: 9px; }
+    .mission-row {
+      display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 10px;
+      padding: 11px 12px; border-radius: 19px;
+      background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(234,247,255,.9));
+      border: 1.5px solid rgba(255,255,255,.95);
+      box-shadow: 0 6px 14px rgba(70,110,150,.12), inset 0 1.5px 0 #fff;
+    }
+    .mission-row.done { background: linear-gradient(160deg, #F0FFF5, #D8F7E5); }
+    .mission-icon {
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border-radius: 15px; font-size: 1.35rem;
+      background: linear-gradient(160deg, #fff, #FFE3F0);
+      box-shadow: inset 0 1.5px 0 #fff, 0 4px 9px rgba(150,80,120,.14);
+    }
+    .mission-name { font-weight: 700; line-height: 1.2; }
+    .mission-progress-text { margin-top: 3px; color: #64748B; font-size: .78rem; font-weight: 600; }
+    .mission-track { height: 8px; margin-top: 7px; border-radius: 999px; overflow: hidden; background: rgba(180,205,228,.55); box-shadow: inset 0 2px 4px rgba(60,90,120,.22); }
+    .mission-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #FF9EC4, #FFC93D); transition: width .35s ease; }
+    .mission-row.done .mission-fill { background: linear-gradient(90deg, #4ADE80, #22C55E); }
+    .mission-reward { color: #9A6200; font-weight: 700; white-space: nowrap; font-size: .88rem; }
+    .mission-bonus {
+      margin-top: 11px; padding: 13px 14px; border-radius: 19px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: linear-gradient(160deg, #FFF8D6, #FFE8A3);
+      border: 1.5px dashed rgba(190,140,20,.45); color: #7A4A00;
+      font-weight: 700; line-height: 1.3;
+    }
+    .mission-bonus.done { background: linear-gradient(160deg, #F0FFF5, #CFF7DC); border-style: solid; border-color: rgba(34,197,94,.35); color: #166534; }
+    .feature-note { margin: 13px 2px 0; color: #64748B; font-size: .8rem; line-height: 1.4; text-align: center; }
+    .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .shop-item {
+      padding: 13px 10px 11px; border-radius: 22px; text-align: center;
+      background: linear-gradient(165deg, rgba(255,255,255,.98), rgba(255,240,246,.92));
+      border: 1.5px solid rgba(255,255,255,.95);
+      box-shadow: 0 8px 18px rgba(90,90,140,.13), inset 0 1.5px 0 #fff;
+    }
+    .shop-item.equipped { outline: 3px solid rgba(74,222,128,.55); background: linear-gradient(165deg, #F0FFF5, #DFF7E8); }
+    .shop-icon {
+      width: 58px; height: 58px; margin: 0 auto 8px; display: grid; place-items: center;
+      border-radius: 20px; font-size: 2rem;
+      background: radial-gradient(circle at 35% 28%, #fff, #FFE3F0 68%, #FFC9DE);
+      box-shadow: inset 0 2px 0 #fff, 0 7px 14px rgba(180,90,130,.18);
+    }
+    .shop-name { font-weight: 700; line-height: 1.18; min-height: 2.35em; display: grid; place-items: center; }
+    .shop-desc { color: #64748B; font-size: .76rem; line-height: 1.3; min-height: 2.6em; margin: 3px 0 9px; }
+    .shop-action {
+      width: 100%; min-height: 38px; padding: 8px 7px; border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,.95); cursor: pointer;
+      background: linear-gradient(160deg, #FFE58A, #FFC93D); color: #7A4A00;
+      font-weight: 700; font-size: .82rem; touch-action: manipulation;
+      box-shadow: 0 4px 0 #D99A16, inset 0 1.5px 0 rgba(255,255,255,.8);
+      transition: transform .12s ease, box-shadow .12s ease, filter .15s ease;
+    }
+    .shop-action.owned { background: linear-gradient(160deg, #D9F6FF, #8FD3E3); color: #155E6B; box-shadow: 0 4px 0 #5CA9BC, inset 0 1.5px 0 #fff; }
+    .shop-action.equipped { background: linear-gradient(160deg, #BBF7D0, #4ADE80); color: #14532D; box-shadow: 0 4px 0 #22A85A, inset 0 1.5px 0 #fff; }
+    .shop-action:disabled { cursor: not-allowed; filter: grayscale(.35); opacity: .62; box-shadow: 0 2px 0 rgba(120,110,90,.35); }
+    .shop-action:not(:disabled):active { transform: translateY(3px) scale(.98); box-shadow: 0 1px 0 rgba(120,90,40,.4); }
+    @media (max-width: 380px) {
+      .economy-bar { gap: 5px; }
+      .coin-pill { padding-inline: 9px; font-size: .88rem; }
+      .feature-btn { font-size: .76rem; padding-inline: 5px; }
+      .feature-badge { min-width: 27px; padding-inline: 4px; }
+      .feature-card { padding: 15px; border-radius: 26px; }
+      .mission-row { grid-template-columns: 38px 1fr auto; gap: 8px; padding: 10px; }
+      .mission-icon { width: 38px; height: 38px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -558,6 +706,18 @@
         <button class="sound-btn" id="btn-sound" onclick="toggleSoundMute()" title="Ativar ou silenciar sons" aria-label="Ativar ou silenciar sons">🔊</button>
         <div class="code-badge" id="ui-code" onclick="openSwitchModal()" title="Clique para trocar ou salvar código">---</div>
       </div>
+    </div>
+    <div class="economy-bar">
+      <div class="coin-pill" id="ui-coin-pill" aria-live="polite" aria-label="Saldo de moedas">
+        <span aria-hidden="true">🪙</span><strong id="ui-moedas">50</strong>
+      </div>
+      <button type="button" class="feature-btn" onclick="openMissionsModal()" aria-label="Abrir missões diárias">
+        <span aria-hidden="true">🎯</span> Missões
+        <span class="feature-badge" id="ui-missions-badge">0/5</span>
+      </button>
+      <button type="button" class="feature-btn shop" onclick="openShopModal()" aria-label="Abrir lojinha de acessórios">
+        <span aria-hidden="true">🛍️</span> Lojinha
+      </button>
     </div>
     <div class="stats-grid">
       <div class="stat-item">
@@ -669,6 +829,47 @@
       <button class="primary-btn" style="background:#718096; box-shadow:0 6px 0 #4A5568;" onclick="closeSwitchModal()">Fechar</button>
     </div>
   </div>
+
+  <div id="reward-toast" class="reward-toast" role="status" aria-live="polite"></div>
+
+  <!-- TELA 5: MISSÕES DIÁRIAS -->
+  <div id="screen-missions" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="missions-title">
+      <div class="feature-header">
+        <div>
+          <h2 id="missions-title">🎯 Missões do dia</h2>
+          <p class="feature-subtitle">Cuide do seu bichinho e ganhe moedas automaticamente.</p>
+        </div>
+        <button type="button" class="feature-close" onclick="closeMissionsModal()" aria-label="Fechar missões">✕</button>
+      </div>
+      <div class="feature-balance">
+        <span>Seu saldo</span>
+        <span>🪙 <span id="missions-balance">50</span> moedas</span>
+      </div>
+      <div class="mission-list" id="missions-list"></div>
+      <div class="mission-bonus" id="missions-bonus"></div>
+      <p class="feature-note">As missões renovam à meia-noite, pelo horário deste aparelho.</p>
+    </section>
+  </div>
+
+  <!-- TELA 6: LOJINHA -->
+  <div id="screen-shop" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+      <div class="feature-header">
+        <div>
+          <h2 id="shop-title">🛍️ Lojinha fofa</h2>
+          <p class="feature-subtitle">Compre um acessório e ele já entra equipado. Toque novamente para remover.</p>
+        </div>
+        <button type="button" class="feature-close" onclick="closeShopModal()" aria-label="Fechar lojinha">✕</button>
+      </div>
+      <div class="feature-balance">
+        <span>Seu saldo</span>
+        <span>🪙 <span id="shop-balance">50</span> moedas</span>
+      </div>
+      <div class="shop-grid" id="shop-grid"></div>
+      <p class="feature-note">Complete as missões todos os dias para juntar até 100 moedas por dia.</p>
+    </section>
+  </div>
 </div>
 
 <script>
@@ -689,6 +890,31 @@
     nightSleepStartHour: 19,
     morningWakeHour: 7
   };
+
+  /* ============================================================
+     Missões diárias, moedas e lojinha (persistidos no Supabase)
+     Ganho máximo por dia: 15 + 15 + 10 + 20 + 10 + bônus 30 = 100.
+     ============================================================ */
+  const DAILY_MISSIONS = [
+    { id: 'alimentar', icon: '🍎', label: 'Alimentar o bichinho', target: 1, reward: 15 },
+    { id: 'banho', icon: '🛁', label: 'Dar um banho', target: 1, reward: 15 },
+    { id: 'escovar', icon: '🪥', label: 'Escovar os dentinhos', target: 1, reward: 10 },
+    { id: 'minigame', icon: '🎈', label: 'Concluir um minigame', target: 1, reward: 20 },
+    { id: 'carinho', icon: '❤️', label: 'Fazer carinho 3 vezes', target: 3, reward: 10 }
+  ];
+  const DAILY_BONUS_REWARD = 30;
+  const STARTING_COINS = 50;
+
+  const SHOP_ITEMS = [
+    { id: 'lacinho', nome: 'Lacinho rosa', icon: '🎀', preco: 40, descricao: 'Um lacinho bem fofo na cabecinha.' },
+    { id: 'florzinha', nome: 'Florzinha', icon: '🌸', preco: 50, descricao: 'Uma flor delicada para passear.' },
+    { id: 'oculos-estrela', nome: 'Óculos de estrela', icon: '⭐', preco: 80, descricao: 'Brilho de estrela no olhar.' },
+    { id: 'chapeu-festa', nome: 'Chapéu de festa', icon: '🥳', preco: 90, descricao: 'Pronto para comemorar qualquer dia.' },
+    { id: 'bone-corrida', nome: 'Boné de corrida', icon: '🧢', preco: 100, descricao: 'Para acompanhar o ritmo da corrida.' },
+    { id: 'cachecol', nome: 'Cachecol quentinho', icon: '🧣', preco: 120, descricao: 'Aconchego para os dias fresquinhos.' },
+    { id: 'medalha-corrida', nome: 'Medalha de corrida', icon: '🏅', preco: 150, descricao: 'Medalha de quem não desiste.' },
+    { id: 'coroa', nome: 'Coroa real', icon: '👑', preco: 200, descricao: 'Para o bichinho mais majestoso.' }
+  ];
 
   // Motor de efeitos sonoros com Web Audio API (sem necessidade de arquivos externos)
   const soundFX = (() => {
@@ -886,6 +1112,8 @@
   let stinkInterval = null;
   let speechTimer = null;
   let actionSpeechActive = false;
+  let economyColumnsAvailable = false;
+  let rewardToastTimer = null;
 
   let lastWakeTimestamp = 0;
   let autoSleepStartedAt = 0;
@@ -984,6 +1212,319 @@
     }
   }
 
+
+  /* ============================================================
+     Economia: compatibilidade, missões, recompensas e lojinha.
+     Se as colunas novas ainda não existirem no Supabase, os
+     valores vivem só em memória e não são enviados no sync.
+     ============================================================ */
+  const ECONOMY_COLUMNS = ['moedas', 'itens_comprados', 'acessorio_equipado', 'missoes_diarias', 'missoes_data'];
+
+  function hasEconomyColumns(record) {
+    return !!record && ECONOMY_COLUMNS.every((column) =>
+      Object.prototype.hasOwnProperty.call(record, column));
+  }
+
+  function getLocalDateKey(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  function createDailyMissionsState() {
+    const progresso = {};
+    const recompensadas = {};
+    DAILY_MISSIONS.forEach((mission) => {
+      progresso[mission.id] = 0;
+      recompensadas[mission.id] = false;
+    });
+    return { progresso, recompensadas, bonus_resgatado: false };
+  }
+
+  function normalizeDailyMissionsState(value) {
+    const state = createDailyMissionsState();
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return state;
+
+    const progresso = value.progresso && typeof value.progresso === 'object' ? value.progresso : {};
+    const recompensadas = value.recompensadas && typeof value.recompensadas === 'object' ? value.recompensadas : {};
+    DAILY_MISSIONS.forEach((mission) => {
+      const raw = Number(progresso[mission.id]);
+      state.progresso[mission.id] = Number.isFinite(raw)
+        ? Math.max(0, Math.min(mission.target, Math.floor(raw)))
+        : 0;
+      state.recompensadas[mission.id] = recompensadas[mission.id] === true;
+    });
+    state.bonus_resgatado = value.bonus_resgatado === true;
+    return state;
+  }
+
+  function ensureDailyMissions(p = pet, now = new Date()) {
+    if (!p) return false;
+    p.missoes_diarias = normalizeDailyMissionsState(p.missoes_diarias);
+    const today = getLocalDateKey(now);
+    if (p.missoes_data !== today) {
+      p.missoes_data = today;
+      p.missoes_diarias = createDailyMissionsState();
+      return true;
+    }
+    return false;
+  }
+
+  function normalizePetEconomy(p) {
+    if (!p) return p;
+    const coins = Number(p.moedas);
+    p.moedas = Number.isFinite(coins) ? Math.max(0, Math.floor(coins)) : STARTING_COINS;
+
+    const validItemIds = new Set(SHOP_ITEMS.map((item) => item.id));
+    p.itens_comprados = Array.isArray(p.itens_comprados)
+      ? [...new Set(p.itens_comprados.filter((id) => validItemIds.has(id)))]
+      : [];
+    p.acessorio_equipado = validItemIds.has(p.acessorio_equipado) && p.itens_comprados.includes(p.acessorio_equipado)
+      ? p.acessorio_equipado
+      : null;
+
+    p.missoes_diarias = normalizeDailyMissionsState(p.missoes_diarias);
+    ensureDailyMissions(p);
+    return p;
+  }
+
+  function economyPayload(p = pet) {
+    if (!p || !economyColumnsAvailable) return {};
+    normalizePetEconomy(p);
+    return {
+      moedas: p.moedas,
+      itens_comprados: [...p.itens_comprados],
+      acessorio_equipado: p.acessorio_equipado,
+      missoes_diarias: JSON.parse(JSON.stringify(p.missoes_diarias)),
+      missoes_data: p.missoes_data
+    };
+  }
+
+  function showRewardToast(text) {
+    const toast = document.getElementById('reward-toast');
+    if (!toast) return;
+    toast.textContent = text;
+    toast.classList.add('show');
+    if (rewardToastTimer) clearTimeout(rewardToastTimer);
+    rewardToastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      rewardToastTimer = null;
+    }, 2800);
+  }
+
+  function popCoinPill() {
+    const pill = document.getElementById('ui-coin-pill');
+    if (!pill) return;
+    pill.classList.remove('coin-pop');
+    void pill.offsetWidth;
+    pill.classList.add('coin-pop');
+    setTimeout(() => pill.classList.remove('coin-pop'), 500);
+  }
+
+  function completedMissionsCount(p = pet) {
+    if (!p) return 0;
+    ensureDailyMissions(p);
+    return DAILY_MISSIONS.filter((mission) =>
+      p.missoes_diarias.progresso[mission.id] >= mission.target).length;
+  }
+
+  function renderMissionsModal() {
+    const list = document.getElementById('missions-list');
+    const bonus = document.getElementById('missions-bonus');
+    if (!list || !bonus || !pet) return;
+    ensureDailyMissions(pet);
+
+    list.innerHTML = DAILY_MISSIONS.map((mission) => {
+      const progress = pet.missoes_diarias.progresso[mission.id];
+      const done = progress >= mission.target;
+      const percent = Math.round((progress / mission.target) * 100);
+      return `
+        <div class="mission-row ${done ? 'done' : ''}">
+          <div class="mission-icon" aria-hidden="true">${done ? '✅' : mission.icon}</div>
+          <div>
+            <div class="mission-name">${mission.label}</div>
+            <div class="mission-progress-text">${done ? 'Concluída! Recompensa recebida.' : `Progresso: ${progress} de ${mission.target}`}</div>
+            <div class="mission-track" aria-hidden="true"><div class="mission-fill" style="width:${percent}%"></div></div>
+          </div>
+          <div class="mission-reward">+🪙 ${mission.reward}</div>
+        </div>`;
+    }).join('');
+
+    const allDone = completedMissionsCount(pet) === DAILY_MISSIONS.length;
+    const bonusDone = pet.missoes_diarias.bonus_resgatado === true;
+    bonus.className = `mission-bonus ${bonusDone ? 'done' : ''}`;
+    bonus.innerHTML = bonusDone
+      ? '<span>🏆 Bônus do dia recebido!</span><strong>+🪙 30</strong>'
+      : `<span>🏆 Complete todas as missões${allDone ? '' : ` (${completedMissionsCount(pet)}/${DAILY_MISSIONS.length})`}</span><strong>+🪙 ${DAILY_BONUS_REWARD}</strong>`;
+  }
+
+  function renderShopModal() {
+    const grid = document.getElementById('shop-grid');
+    if (!grid || !pet) return;
+    normalizePetEconomy(pet);
+
+    grid.innerHTML = SHOP_ITEMS.map((item) => {
+      const owned = pet.itens_comprados.includes(item.id);
+      const equipped = pet.acessorio_equipado === item.id;
+      const missing = Math.max(0, item.preco - pet.moedas);
+      let buttonText;
+      let buttonClass = 'shop-action';
+      let disabled = '';
+
+      if (equipped) {
+        buttonText = '✅ Equipado · Remover';
+        buttonClass += ' equipped';
+      } else if (owned) {
+        buttonText = 'Equipar';
+        buttonClass += ' owned';
+      } else if (missing > 0) {
+        buttonText = `Faltam 🪙 ${missing}`;
+        disabled = 'disabled';
+      } else {
+        buttonText = `Comprar · 🪙 ${item.preco}`;
+      }
+
+      return `
+        <article class="shop-item ${equipped ? 'equipped' : ''}">
+          <div class="shop-icon" aria-hidden="true">${item.icon}</div>
+          <div class="shop-name">${item.nome}</div>
+          <div class="shop-desc">${item.descricao}</div>
+          <button type="button" class="${buttonClass}" ${disabled}
+            onclick="buyOrToggleShopItem('${item.id}')"
+            aria-label="${equipped ? 'Remover' : owned ? 'Equipar' : 'Comprar'} ${item.nome}">
+            ${buttonText}
+          </button>
+        </article>`;
+    }).join('');
+  }
+
+  function renderEconomyUI() {
+    const coins = pet ? normalizePetEconomy(pet).moedas : STARTING_COINS;
+    const coinEl = document.getElementById('ui-moedas');
+    const badgeEl = document.getElementById('ui-missions-badge');
+    const missionsBalance = document.getElementById('missions-balance');
+    const shopBalance = document.getElementById('shop-balance');
+    if (coinEl) coinEl.textContent = String(coins);
+    if (badgeEl) badgeEl.textContent = `${pet ? completedMissionsCount(pet) : 0}/${DAILY_MISSIONS.length}`;
+    if (missionsBalance) missionsBalance.textContent = String(coins);
+    if (shopBalance) shopBalance.textContent = String(coins);
+
+    const missionsScreen = document.getElementById('screen-missions');
+    const shopScreen = document.getElementById('screen-shop');
+    if (missionsScreen && !missionsScreen.classList.contains('hidden')) renderMissionsModal();
+    if (shopScreen && !shopScreen.classList.contains('hidden')) renderShopModal();
+  }
+
+  function registerMissionProgress(missionId, amount = 1) {
+    if (!pet || pet.vivo === false) return false;
+    normalizePetEconomy(pet);
+    const mission = DAILY_MISSIONS.find((item) => item.id === missionId);
+    if (!mission) return false;
+
+    const state = pet.missoes_diarias;
+    const before = state.progresso[missionId] || 0;
+    const after = Math.min(mission.target, before + Math.max(0, amount));
+    if (after === before) return false;
+    state.progresso[missionId] = after;
+
+    let reward = 0;
+    let completedMission = false;
+    let completedBonus = false;
+
+    if (after >= mission.target && state.recompensadas[missionId] !== true) {
+      state.recompensadas[missionId] = true;
+      reward += mission.reward;
+      completedMission = true;
+    }
+
+    const allDone = DAILY_MISSIONS.every((item) =>
+      state.progresso[item.id] >= item.target);
+    if (allDone && state.bonus_resgatado !== true) {
+      state.bonus_resgatado = true;
+      reward += DAILY_BONUS_REWARD;
+      completedBonus = true;
+    }
+
+    if (reward > 0) {
+      pet.moedas += reward;
+      spawnParticles('🪙', completedBonus ? 8 : 5);
+      soundFX.win();
+      popCoinPill();
+      showRewardToast(completedBonus
+        ? `🏆 Todas as missões completas! +🪙 ${reward}`
+        : `🎯 Missão completa! +🪙 ${reward}`);
+    } else if (mission.target > 1) {
+      showRewardToast(`${mission.icon} ${mission.label}: ${after}/${mission.target}`);
+    }
+
+    renderEconomyUI();
+    return completedMission || completedBonus;
+  }
+
+  function openMissionsModal() {
+    if (!pet) return;
+    const changedDay = ensureDailyMissions(pet);
+    document.getElementById('screen-shop')?.classList.add('hidden');
+    document.getElementById('screen-missions')?.classList.remove('hidden');
+    renderEconomyUI();
+    renderMissionsModal();
+    if (changedDay) syncPetToDB();
+  }
+
+  function closeMissionsModal() {
+    document.getElementById('screen-missions')?.classList.add('hidden');
+  }
+
+  function openShopModal() {
+    if (!pet) return;
+    normalizePetEconomy(pet);
+    document.getElementById('screen-missions')?.classList.add('hidden');
+    document.getElementById('screen-shop')?.classList.remove('hidden');
+    renderEconomyUI();
+    renderShopModal();
+  }
+
+  function closeShopModal() {
+    document.getElementById('screen-shop')?.classList.add('hidden');
+  }
+
+  function buyOrToggleShopItem(itemId) {
+    if (!pet || pet.vivo === false) return;
+    normalizePetEconomy(pet);
+    const item = SHOP_ITEMS.find((candidate) => candidate.id === itemId);
+    if (!item) return;
+
+    const owned = pet.itens_comprados.includes(item.id);
+    if (owned) {
+      const removing = pet.acessorio_equipado === item.id;
+      pet.acessorio_equipado = removing ? null : item.id;
+      soundFX.pop();
+      spawnParticles(removing ? '✨' : item.icon, 4);
+      showRewardToast(removing ? `${item.icon} ${item.nome} removido` : `${item.icon} ${item.nome} equipado!`);
+    } else {
+      if (pet.moedas < item.preco) {
+        soundFX.lose();
+        showRewardToast(`🪙 Faltam ${item.preco - pet.moedas} moedas para ${item.nome}`);
+        renderEconomyUI();
+        renderShopModal();
+        return;
+      }
+      pet.moedas -= item.preco;
+      pet.itens_comprados.push(item.id);
+      pet.acessorio_equipado = item.id;
+      soundFX.win();
+      spawnParticles('✨', 6);
+      popCoinPill();
+      showRewardToast(`${item.icon} ${item.nome} comprado e equipado!`);
+    }
+
+    renderEconomyUI();
+    renderShopModal();
+    updateUI();
+    syncPetToDB();
+  }
+
   function isNightSleepWindow(hour) {
     return hour >= SLEEP_CONFIG.nightSleepStartHour || hour < SLEEP_CONFIG.morningWakeHour;
   }
@@ -1065,6 +1606,7 @@
       doente: !isOldAge,
       estagio: isOldAge ? 'idoso' : (pet.estagio || 'bebe'),
       hairLength: getEffectiveHairLength(pet, pet.dna),
+      acessorioEquipado: pet.acessorio_equipado || null,
       mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: isOldAge ? 0 : 2, hairLevel: 0 }
     });
     document.getElementById('screen-death').classList.remove('hidden');
@@ -1091,6 +1633,7 @@
     pet.ultima_atualizacao = new Date().toISOString();
     lastWakeTimestamp = Date.now();
     autoSleepStartedAt = 0;
+    normalizePetEconomy(pet);
 
     await db
       .from('tamagotchi_pets')
@@ -1109,7 +1652,8 @@
         cocozinhos: 0,
         ciclos: pet.ciclos,
         criado_em: pet.criado_em,
-        ultima_atualizacao: pet.ultima_atualizacao
+        ultima_atualizacao: pet.ultima_atualizacao,
+        ...economyPayload(pet)
       })
       .eq('id', pet.id);
 
@@ -1483,6 +2027,97 @@
       <ellipse cx="147" cy="124" rx="4" ry="2.4" fill="#FFFFFF" opacity="0.55"/>
     `;
 
+
+    // Acessório comprado na lojinha: desenhado por cima dos itens de estágio.
+    function starPoints(centerX, centerY, outerR, innerR) {
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const angle = -Math.PI / 2 + i * Math.PI / 5;
+        const radius = i % 2 === 0 ? outerR : innerR;
+        pts.push(`${(centerX + Math.cos(angle) * radius).toFixed(1)},${(centerY + Math.sin(angle) * radius).toFixed(1)}`);
+      }
+      return pts.join(' ');
+    }
+
+    let shopAccessorySVG = '';
+    const shopItemId = state.acessorioEquipado || state.acessorio_equipado || null;
+    if (shopItemId === 'lacinho') {
+      shopAccessorySVG = `
+        <g transform="rotate(14 148 48)">
+          <polygon points="148,48 122,34 126,62" fill="#FF85B3" stroke="#D53F8C" stroke-width="2.4" stroke-linejoin="round"/>
+          <polygon points="148,48 174,34 170,62" fill="#FF85B3" stroke="#D53F8C" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="148" cy="48" r="8" fill="#FFC2D9" stroke="#D53F8C" stroke-width="2.2"/>
+          <circle cx="145" cy="45" r="2.4" fill="#FFFFFF"/>
+        </g>`;
+    } else if (shopItemId === 'florzinha') {
+      shopAccessorySVG = `
+        <g>
+          <circle cx="148" cy="38" r="10" fill="#FFB7D5" stroke="#E58BB1" stroke-width="2"/>
+          <circle cx="162" cy="48" r="10" fill="#FFC9DE" stroke="#E58BB1" stroke-width="2"/>
+          <circle cx="157" cy="63" r="10" fill="#FFB7D5" stroke="#E58BB1" stroke-width="2"/>
+          <circle cx="139" cy="63" r="10" fill="#FFC9DE" stroke="#E58BB1" stroke-width="2"/>
+          <circle cx="134" cy="48" r="10" fill="#FFB7D5" stroke="#E58BB1" stroke-width="2"/>
+          <circle cx="148" cy="51" r="8" fill="#FFD93D" stroke="#D99A16" stroke-width="2"/>
+          <circle cx="145" cy="48" r="2.2" fill="#FFF7AE"/>
+        </g>`;
+    } else if (shopItemId === 'oculos-estrela') {
+      shopAccessorySVG = `
+        <g>
+          <path d="M62,98 L38,88 M158,98 L182,88 M101,101 Q110,95 119,101" stroke="#7C3AED" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <polygon points="${starPoints(85, 104, 27, 13)}" fill="rgba(255,217,61,.72)" stroke="#D99A16" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="${starPoints(135, 104, 27, 13)}" fill="rgba(255,217,61,.72)" stroke="#D99A16" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="76" cy="94" r="3.5" fill="#FFFFFF" opacity=".9"/>
+          <circle cx="126" cy="94" r="3.5" fill="#FFFFFF" opacity=".9"/>
+        </g>`;
+    } else if (shopItemId === 'chapeu-festa') {
+      shopAccessorySVG = `
+        <g transform="rotate(-7 110 48)">
+          <polygon points="80,62 110,6 140,62" fill="#FF85B3" stroke="#D53F8C" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M91,42 Q110,50 129,42 L135,54 Q110,63 85,54 Z" fill="#6FE3E6"/>
+          <path d="M99,25 Q110,31 121,25 L126,35 Q110,42 94,35 Z" fill="#FFD93D"/>
+          <ellipse cx="110" cy="63" rx="35" ry="8" fill="#B59CFF" stroke="#7C5CD6" stroke-width="2.4"/>
+          <circle cx="110" cy="7" r="9" fill="#FFF3B0" stroke="#ECC94B" stroke-width="2.2"/>
+        </g>`;
+    } else if (shopItemId === 'bone-corrida') {
+      shopAccessorySVG = `
+        <g>
+          <path d="M66,58 C70,24 150,24 154,58 Q110,70 66,58 Z" fill="#19B6D9" stroke="#0277BD" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M110,27 C104,39 102,50 103,62 M110,27 C117,39 119,50 118,62" stroke="#BDEFFF" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M126,58 Q164,52 184,62 Q164,74 128,68 Z" fill="#FF8C3B" stroke="#D95D0E" stroke-width="2.6" stroke-linejoin="round"/>
+          <circle cx="110" cy="27" r="6" fill="#FFD93D" stroke="#D99A16" stroke-width="2"/>
+          <text x="110" y="52" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">RUN</text>
+        </g>`;
+    } else if (shopItemId === 'cachecol') {
+      shopAccessorySVG = `
+        <g>
+          <path d="M62,158 Q110,178 158,158 L154,180 Q110,198 66,180 Z" fill="#F56565" stroke="#C53030" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M78,166 L76,184 M98,172 L97,190 M120,172 L121,190 M141,166 L143,184" stroke="#FFD6D6" stroke-width="5" stroke-linecap="round"/>
+          <path d="M136,176 L158,176 L154,210 L132,206 Z" fill="#E53E3E" stroke="#C53030" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M134,190 L156,192 M133,201 L155,203" stroke="#FFD6D6" stroke-width="4" stroke-linecap="round"/>
+        </g>`;
+    } else if (shopItemId === 'medalha-corrida') {
+      shopAccessorySVG = `
+        <g>
+          <polygon points="88,150 104,150 110,172 96,172" fill="#38BDF8" stroke="#0277BD" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="116,150 132,150 124,172 110,172" fill="#FF85B3" stroke="#D53F8C" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="110" cy="184" r="19" fill="#FFD93D" stroke="#D99A16" stroke-width="3"/>
+          <circle cx="110" cy="184" r="13.5" fill="#FFE98A" stroke="#E8B93D" stroke-width="1.6"/>
+          <polygon points="${starPoints(110, 184, 10, 4.8)}" fill="#F59E0B" stroke="#B45309" stroke-width="1.4" stroke-linejoin="round"/>
+        </g>`;
+    } else if (shopItemId === 'coroa') {
+      shopAccessorySVG = `
+        <g>
+          <polygon points="72,58 78,24 96,44 110,16 124,44 142,24 148,58" fill="#FFD93D" stroke="#D99A16" stroke-width="2.8" stroke-linejoin="round"/>
+          <rect x="70" y="54" width="80" height="13" rx="6" fill="#FFC93D" stroke="#D99A16" stroke-width="2.4"/>
+          <circle cx="78" cy="22" r="6" fill="#FF85B3" stroke="#D53F8C" stroke-width="2"/>
+          <circle cx="110" cy="14" r="7" fill="#6FE3E6" stroke="#1D9CA0" stroke-width="2"/>
+          <circle cx="142" cy="22" r="6" fill="#B59CFF" stroke="#7C5CD6" stroke-width="2"/>
+          <circle cx="90" cy="60" r="4" fill="#F56565"/>
+          <circle cx="110" cy="60" r="4.5" fill="#38BDF8"/>
+          <circle cx="130" cy="60" r="4" fill="#F687B3"/>
+        </g>`;
+    }
+
     const mustacheSVG = isElder
       ? `<path d="M90,130 Q100,124 110,130 Q120,124 130,130" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"/>`
       : '';
@@ -1544,6 +2179,7 @@
         ${teenWearSVG}
         ${babyHatSVG}
         ${glassesSVG}
+        ${shopAccessorySVG}
         ${state.dormindo ? '<text x="158" y="44" font-size="21" fill="#FFFFFF" font-weight="bold" opacity="0.95">Zzz...</text>' : ''}
       </svg>
     `;
@@ -1573,7 +2209,9 @@
       return;
     }
 
-    pet = calculateTimeDecay(data);
+    economyColumnsAvailable = hasEconomyColumns(data);
+    pet = normalizePetEconomy(data);
+    pet = calculateTimeDecay(pet);
     applySleepSchedule(pet, new Date());
     localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
     checkDeathConditions();
@@ -1651,7 +2289,8 @@
         estagio: pet.estagio,
         vivo: pet.vivo,
         motivo_morte: pet.motivo_morte,
-        ultima_atualizacao: pet.ultima_atualizacao
+        ultima_atualizacao: pet.ultima_atualizacao,
+        ...economyPayload(pet)
       })
       .eq('id', pet.id);
   }
@@ -1700,14 +2339,42 @@
       saude: 100,
       doente: false,
       dormindo: false,
-      cocozinhos: 0
+      cocozinhos: 0,
+      moedas: STARTING_COINS,
+      itens_comprados: [],
+      acessorio_equipado: null,
+      missoes_diarias: createDailyMissionsState(),
+      missoes_data: getLocalDateKey()
     };
 
-    const { data, error } = await db
+    let { data, error } = await db
       .from('tamagotchi_pets')
       .insert([newPet])
       .select()
       .single();
+
+    // Compatibilidade: se o SQL das novas colunas ainda não foi rodado,
+    // tenta novamente sem os campos de economia para não travar o nascimento.
+    if (error) {
+      const legacyPet = { ...newPet };
+      ECONOMY_COLUMNS.forEach((column) => delete legacyPet[column]);
+      const fallback = await db
+        .from('tamagotchi_pets')
+        .insert([legacyPet])
+        .select()
+        .single();
+      if (!fallback.error && fallback.data) {
+        data = {
+          ...fallback.data,
+          moedas: newPet.moedas,
+          itens_comprados: [],
+          acessorio_equipado: null,
+          missoes_diarias: newPet.missoes_diarias,
+          missoes_data: newPet.missoes_data
+        };
+        error = null;
+      }
+    }
 
     if (error) {
       alert('Erro ao salvar no Supabase. Verifique suas chaves e colunas!');
@@ -1715,7 +2382,8 @@
       return;
     }
 
-    pet = data;
+    economyColumnsAvailable = hasEconomyColumns(data);
+    pet = normalizePetEconomy(data);
     lastWakeTimestamp = Date.now();
     autoSleepStartedAt = 0;
     localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
@@ -1778,6 +2446,7 @@
     container.classList.add('bounce-happy');
     setTimeout(() => container.classList.remove('bounce-happy'), 600);
     say(pet.doente ? 'Estou dodói... preciso de remédio 🤒' : 'Hihihi! Faz cócegas! 😄', 3000);
+    registerMissionProgress('carinho');
     updateUI();
     syncPetToDB();
   }
@@ -1789,6 +2458,7 @@
     pet.higiene = Math.min(100, pet.higiene + hygieneGain);
     pet.felicidade = Math.min(100, pet.felicidade + happinessGain);
     say(customMessage || 'Escovei os dentinhos e ficaram brilhando! 🪥✨', 3800);
+    registerMissionProgress('escovar');
   }
 
   function actionBrushTeeth() {
@@ -1806,7 +2476,10 @@
   }
 
   function actionBrushTeethAfterMeal() {
+    if (!pet || !pet.vivo || pet.dormindo) return;
     performBrushTeeth(6, 4, 'Nham nham! Comi e já escovei os dentinhos! 🪥✨');
+    updateUI();
+    syncPetToDB();
   }
 
   function actionFeed() {
@@ -1828,6 +2501,7 @@
       pet.cocozinhos++;
     }
 
+    registerMissionProgress('alimentar');
     const needsBrushingAfterMeal = pet.higiene < 100;
     if (needsBrushingAfterMeal && Math.random() < 0.45) {
       setTimeout(() => actionBrushTeethAfterMeal(), 280);
@@ -1849,6 +2523,7 @@
     pet.saude = Math.min(100, pet.saude + 6);
     pet.felicidade = Math.min(100, pet.felicidade + 10);
     say('Cheirosinho e limpinho! ✨', 3500);
+    registerMissionProgress('banho');
     updateUI();
     syncPetToDB();
   }
@@ -1922,6 +2597,7 @@
     pet.energia = Math.max(0, pet.energia - 12);
     pet.fome = Math.max(0, pet.fome - 8);
     say(speechText, 4000);
+    registerMissionProgress('minigame');
     updateUI();
     syncPetToDB();
   }
@@ -2183,6 +2859,8 @@
   function updateUI() {
     updateSkyByTime();
     if (!pet) return;
+    normalizePetEconomy(pet);
+    renderEconomyUI();
 
     if (pet.vivo === false) {
       document.getElementById('death-title').innerText = pet.motivo_morte?.includes('7 dias')
@@ -2194,6 +2872,7 @@
         doente: true,
         estagio: 'idoso',
         hairLength: getEffectiveHairLength(pet, pet.dna),
+        acessorioEquipado: pet.acessorio_equipado || null,
         mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 2, hairLevel: 0 }
       });
       document.getElementById('screen-death').classList.remove('hidden');
@@ -2233,6 +2912,7 @@
       doente: pet.doente,
       estagio: pet.estagio,
       hairLength: getEffectiveHairLength(pet, pet.dna),
+      acessorioEquipado: pet.acessorio_equipado || null,
       mood
     });
 
@@ -2429,6 +3109,7 @@
       say('Hora de dormir... Zzz... 🌙', 3500);
     }
 
+    ensureDailyMissions(pet, now);
     checkDeathConditions();
     updateUI();
     syncPetToDB();
