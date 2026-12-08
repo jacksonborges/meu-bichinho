@@ -1875,6 +1875,14 @@
   let autoSleepStartedAt = 0;
   let lastAutoWakeSlotKey = '';
   let lastAutoSleepSlotKey = '';
+  // Metadados locais do sono (snapshot por código, sem novo SQL):
+  // sleepMode distingue cochilo diurno de sono da noite; o mau humor
+  // de um despertar manual noturno dura até dormir de novo ou 07:00.
+  let sleepMode = '';
+  let sleepStartedAt = 0;
+  let nightGrumpyUntil = 0;
+  let manualNightWakeAt = 0;
+  let lastSleepTransitionEvent = '';
 
   function lerp(a, b, t) {
     return a + (b - a) * Math.max(0, Math.min(1, t));
@@ -2161,6 +2169,52 @@
         `Oi de novo, {nome}! Que saudade! Vamos recomeçar juntinhos? 💖`
       ]);
     }
+    if (context === 'night-manual-wake') {
+      return pickPhrase([
+        'Hmm... {nome}, você me acordou no meio da noite... estou cansadinho e mau humorado 😾💤',
+        '{nome}... ainda é hora de dormir. Me acordou e eu fiquei com essa carinha 😒🌙',
+        'Bocejo... {nome}, eu estava dormindo tão bem. Tô cansado e emburrado 😴'
+      ]);
+    }
+    if (context === 'morning-wake') {
+      return pickPhrase([
+        'Bom dia, {nome}! Dormi a noite todinha e acordei às sete! ☀️',
+        'Bom dia, {nome}! Sono da noite concluído, energia recarregada! ⚡',
+        'Acordei, {nome}! Sete da manhã, hora de começar o dia! 😄'
+      ]);
+    }
+    if (context === 'nap-full') {
+      return pickPhrase([
+        'Acordei, {nome}! Meu cochilo encheu a energia todinha! ⚡😄',
+        '{nome}, energia carregada no cochilo! Pronto pra brincar! 🎈',
+        'Prontinho, {nome}! Dormi, recarreguei e acordei sozinho! ☀️'
+      ]);
+    }
+    if (context === 'day-manual-wake') {
+      return pickPhrase([
+        'Oi, {nome}... acordei do cochilo um pouquinho antes da hora 🥱',
+        '{nome}, você me acordou do cochilo. Ainda estava recarregando... 💤'
+      ]);
+    }
+    if (context === 'already-rested') {
+      return pickPhrase([
+        '{nome}, minha energia já está cheia! Não preciso cochilar agora ⚡😄',
+        'Já estou descansadinho, {nome}! Vamos brincar? 🎈'
+      ]);
+    }
+    if (context === 'night-sleep') {
+      return pickPhrase([
+        'Boa noite, {nome}... deu 19h, hora do meu sono da noite 🌙💤',
+        'Boa noite, {nome}! Vou dormir até às sete da manhã ✨',
+        'Hora de dormir, {nome}... até amanhã às sete! 💤'
+      ]);
+    }
+    if (context === 'nap-sleep') {
+      return pickPhrase([
+        'Vou tirar um cochilo pra recarregar, {nome}... acordo quando a energia encher 💤⚡',
+        '{nome}, soninho rápido pra carregar a bateria... já volto 😴'
+      ]);
+    }
     if (context === 'wake') {
       if (period === 'madrugada') {
         return pickPhrase([
@@ -2175,7 +2229,7 @@
       ]);
     }
     if (context === 'sleep') {
-      if (period === 'noite' || period === 'madrugada') {
+      if (isNightSleepWindow(now.getHours())) {
         return pickPhrase([
           'Boa noite, {nome}... vou descansar 🌙',
           'Boa noite, {nome}! Sonha comigo, tá? 💤',
@@ -2192,6 +2246,12 @@
         `${word}, {nome}... vou dormir mais um pouquinho 💤`,
         'Zzz... boa noite, {nome}... 💤'
       ]);
+    }
+    if (isNightGrumpy(now)) {
+      return pickStablePhrase('mau-humor-noturno', [
+        '{nome}... me acordaram de noite e eu continuo cansadinho e mau humorado 😾💤',
+        'Hmm, {nome}... ainda queria estar dormindo. Tô emburrado 😒🌙'
+      ], now);
     }
 
     const byPeriod = {
@@ -2230,6 +2290,13 @@
         'Zzz... boa noite, {nome}... 💤',
         'Zzz... dormindo feito um anjinho, {nome}... 💤',
         'Shhh, {nome}... estou sonhando com você 💤'
+      ], now);
+    }
+    if (mood.nightGrumpy) {
+      return pickStablePhrase('mau-humor-noturno', [
+        '{nome}... me acordaram de noite e eu continuo cansadinho e mau humorado 😾💤',
+        'Hmm, {nome}... ainda queria estar dormindo. Tô emburrado 😒🌙',
+        'Bocejo... {nome}, só volto ao normal quando eu dormir de novo ou der sete da manhã 😴'
       ], now);
     }
     if (mood.sickLevel === 2 || pet.doente) {
@@ -3322,6 +3389,65 @@
     return hour >= SLEEP_CONFIG.nightSleepStartHour || hour < SLEEP_CONFIG.morningWakeHour;
   }
 
+  function isNightAt(date = new Date()) {
+    return isNightSleepWindow(date.getHours());
+  }
+
+  function sleepBoundaryOn(date, hour) {
+    const boundary = new Date(date);
+    boundary.setHours(hour, 0, 0, 0);
+    return boundary;
+  }
+
+  function currentNightStart(now = new Date()) {
+    const start = sleepBoundaryOn(now, SLEEP_CONFIG.nightSleepStartHour);
+    if (now.getHours() < SLEEP_CONFIG.morningWakeHour) {
+      start.setDate(start.getDate() - 1);
+    }
+    return start;
+  }
+
+  function nextMorningWake(now = new Date()) {
+    const wake = sleepBoundaryOn(now, SLEEP_CONFIG.morningWakeHour);
+    if (now.getTime() >= wake.getTime()) wake.setDate(wake.getDate() + 1);
+    return wake;
+  }
+
+  function isNightGrumpy(now = new Date()) {
+    return !!pet && pet.vivo !== false && !pet.dormindo &&
+      isNightAt(now) && nightGrumpyUntil > now.getTime();
+  }
+
+  function resetSleepMetadata() {
+    sleepMode = '';
+    sleepStartedAt = 0;
+    nightGrumpyUntil = 0;
+    manualNightWakeAt = 0;
+    lastSleepTransitionEvent = '';
+    autoSleepStartedAt = 0;
+  }
+
+  function clearNightGrumpy() {
+    nightGrumpyUntil = 0;
+    manualNightWakeAt = 0;
+  }
+
+  function beginSleep(p, mode, now = new Date()) {
+    p.dormindo = true;
+    sleepMode = mode;
+    sleepStartedAt = now.getTime();
+    autoSleepStartedAt = sleepStartedAt;
+    clearNightGrumpy();
+  }
+
+  function finishSleep(p, now = new Date()) {
+    p.dormindo = false;
+    sleepMode = '';
+    sleepStartedAt = 0;
+    autoSleepStartedAt = 0;
+    lastWakeTimestamp = now.getTime();
+  }
+
   function sleepScheduleSlotKeys(now = new Date()) {
     const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
     return {
@@ -3336,70 +3462,97 @@
     else lastAutoWakeSlotKey = keys.wake;
   }
 
+  /*
+   * Reconcilia o estado no instante `now` e retorna o evento ocorrido
+   * ('' se nada mudou). Regra:
+   * - 19:00–07:00: sono da noite; energia cheia NÃO acorda. Só o
+   *   botão Acordar interrompe, deixando mau humor até dormir de
+   *   novo ou chegar às 07:00.
+   * - 07:00–19:00: cochilo manual só para recarregar; acorda
+   *   sozinho ao chegar a 100 de energia.
+   */
   function applySleepSchedule(p, now = new Date(), options = {}) {
-    if (!p || p.vivo === false) return false;
-
-    const hour = now.getHours();
-    const keys = sleepScheduleSlotKeys(now);
+    if (!p || p.vivo === false) return '';
+    const nowMs = now.getTime();
     const stateTimestamp = options.stateTimestamp
       ? new Date(options.stateTimestamp).getTime()
       : NaN;
-    let changed = false;
+    const keys = sleepScheduleSlotKeys(now);
+    let event = '';
 
-    if (hour >= SLEEP_CONFIG.morningWakeHour && hour < SLEEP_CONFIG.nightSleepStartHour) {
-      if (!p.dormindo) {
-        // Se já está acordado neste período, um cochilo manual depois
-        // não deve ser desfeito pelo próximo tick do agendamento.
-        lastAutoWakeSlotKey = keys.wake;
-        return false;
-      }
-      if (keys.wake === lastAutoWakeSlotKey) return false;
-
-      const wakePeriodStart = new Date(now);
-      wakePeriodStart.setHours(SLEEP_CONFIG.morningWakeHour, 0, 0, 0);
-      if (options.initial && Number.isFinite(stateTimestamp) &&
-          stateTimestamp >= wakePeriodStart.getTime()) {
-        // Estado restaurado já dormindo depois das 7h: foi um cochilo
-        // manual (ex.: colocou para dormir e bloqueou o celular).
-        lastAutoWakeSlotKey = keys.wake;
-        return false;
-      }
-
+    if (!isNightAt(now)) {
       lastAutoWakeSlotKey = keys.wake;
-      p.dormindo = false;
-      autoSleepStartedAt = 0;
-      lastWakeTimestamp = now.getTime();
-      changed = true;
-      return changed;
+      if (nightGrumpyUntil && nightGrumpyUntil <= nowMs) clearNightGrumpy();
+
+      if (!p.dormindo) {
+        sleepMode = '';
+        sleepStartedAt = 0;
+        autoSleepStartedAt = 0;
+        return '';
+      }
+
+      const wakeStart = sleepBoundaryOn(now, SLEEP_CONFIG.morningWakeHour).getTime();
+      const restoredFromNight = sleepMode === 'night' ||
+        (options.initial && Number.isFinite(stateTimestamp) && stateTimestamp < wakeStart);
+
+      if (restoredFromNight) {
+        finishSleep(p, now);
+        clearNightGrumpy();
+        event = 'morning-wake';
+      } else {
+        // Dormindo durante o dia = cochilo de recarga.
+        sleepMode = 'nap';
+        if (!sleepStartedAt) {
+          sleepStartedAt = Number.isFinite(stateTimestamp) ? stateTimestamp : nowMs;
+          autoSleepStartedAt = sleepStartedAt;
+        }
+        if (p.energia >= 100) {
+          p.energia = 100;
+          finishSleep(p, now);
+          event = 'nap-full';
+        }
+      }
+      lastSleepTransitionEvent = event;
+      return event;
     }
 
-    if (isNightSleepWindow(hour)) {
-      if (p.dormindo) {
-        lastAutoSleepSlotKey = keys.sleep;
-        return false;
+    // Período da noite (19:00–07:00).
+    lastAutoSleepSlotKey = keys.sleep;
+    if (p.dormindo) {
+      // Cochilo que atravessou as 19:00 vira sono da noite e não
+      // acorda ao encher a energia.
+      sleepMode = 'night';
+      if (!sleepStartedAt) {
+        sleepStartedAt = Number.isFinite(stateTimestamp) ? stateTimestamp : nowMs;
+        autoSleepStartedAt = sleepStartedAt;
       }
-      if (keys.sleep === lastAutoSleepSlotKey) return false;
-
-      const sleepPeriodStart = new Date(now);
-      sleepPeriodStart.setHours(SLEEP_CONFIG.nightSleepStartHour, 0, 0, 0);
-      if (hour < SLEEP_CONFIG.morningWakeHour) {
-        sleepPeriodStart.setDate(sleepPeriodStart.getDate() - 1);
-      }
-      if (options.initial && Number.isFinite(stateTimestamp) &&
-          stateTimestamp >= sleepPeriodStart.getTime()) {
-        // Estado restaurado acordado já dentro do período da noite:
-        // a pessoa acordou o bichinho manualmente; não force dormir.
-        lastAutoSleepSlotKey = keys.sleep;
-        return false;
-      }
-
-      lastAutoSleepSlotKey = keys.sleep;
-      p.dormindo = true;
-      autoSleepStartedAt = now.getTime();
-      changed = true;
+      clearNightGrumpy();
+      return '';
     }
 
-    return changed;
+    sleepMode = '';
+    sleepStartedAt = 0;
+    autoSleepStartedAt = 0;
+
+    if (nightGrumpyUntil > nowMs) {
+      // Despertar manual noturno: não volta a dormir sozinho.
+      return '';
+    }
+
+    if (options.initial && Number.isFinite(stateTimestamp) &&
+        stateTimestamp >= currentNightStart(now).getTime()) {
+      // Pet antigo restaurado já acordado dentro da noite, sem
+      // metadados: presume-se despertar manual e preserva-se o
+      // estado, com mau humor até às 07:00.
+      manualNightWakeAt = stateTimestamp;
+      nightGrumpyUntil = nextMorningWake(now).getTime();
+      return '';
+    }
+
+    beginSleep(p, 'night', now);
+    event = 'night-sleep';
+    lastSleepTransitionEvent = event;
+    return event;
   }
 
   function getEffectiveHairLength(p, dna) {
@@ -3436,6 +3589,7 @@
   function triggerDeath(reasonText, isOldAge = false) {
     pet.vivo = false;
     pet.dormindo = false;
+    resetSleepMetadata();
     pet.motivo_morte = reasonText;
 
     document.getElementById('death-title').innerText = isOldAge
@@ -3472,7 +3626,7 @@
     pet.criado_em = new Date().toISOString();
     pet.ultima_atualizacao = new Date().toISOString();
     lastWakeTimestamp = Date.now();
-    autoSleepStartedAt = 0;
+    resetSleepMetadata();
     markCurrentSleepScheduleSlot();
     normalizePetEconomy(pet);
     normalizePetScenes(pet);
@@ -3488,8 +3642,7 @@
     sayGreeting('revive', 3800);
   }
 
-  function getMoodState(p) {
-    const now = new Date();
+  function getMoodState(p, now = new Date()) {
     const exactHour = now.getHours() + now.getMinutes() / 60;
     const isNearNight = exactHour >= 17.5 && exactHour <= 18.5;
     const isLateNight = exactHour >= 19 || exactHour < 7;
@@ -3504,9 +3657,13 @@
     else if (p.fome < 40) hungerLevel = 2;
     else if (p.fome < 65) hungerLevel = 1;
 
+    const nightGrumpy = !!p && p.vivo !== false && !p.dormindo &&
+      isLateNight && nightGrumpyUntil > now.getTime();
     let tiredLevel = 0;
     if (!p.dormindo) {
-      if (p.energia < 18 || (isLateNight && p.energia < 40)) tiredLevel = 2;
+      // Acordado manualmente à noite: cansado/mau humorado mesmo
+      // com a energia cheia.
+      if (nightGrumpy || p.energia < 18 || (isLateNight && p.energia < 40)) tiredLevel = 2;
       else if (p.energia < 40 || isNearNight) tiredLevel = 1;
     }
 
@@ -3517,7 +3674,7 @@
     const hairGrowth = p.crescimento_pelo || 0;
     const hairLevel = hairGrowth >= 75 ? 2 : hairGrowth >= 40 ? 1 : 0;
 
-    return { dirtLevel, hungerLevel, tiredLevel, sickLevel, hairLevel, isNearNight, isLateNight };
+    return { dirtLevel, hungerLevel, tiredLevel, sickLevel, hairLevel, isNearNight, isLateNight, nightGrumpy };
   }
 
   function generateRandomDNA() {
@@ -3571,7 +3728,9 @@
     const isElder = stage === 'idoso';
 
     const isCryingSad = !state.dormindo && (mood.sickLevel === 2 || state.doente || (mood.hungerLevel === 3 && mood.dirtLevel >= 2));
-    const isGrumpy = !state.dormindo && !isCryingSad && (mood.hungerLevel >= 2 || mood.dirtLevel >= 2 || mood.tiredLevel >= 2);
+    const isNightGrumpyFace = !state.dormindo && mood.nightGrumpy === true;
+    const isGrumpy = !state.dormindo && !isCryingSad &&
+      (isNightGrumpyFace || mood.hungerLevel >= 2 || mood.dirtLevel >= 2 || mood.tiredLevel >= 2);
 
     let baseColor = palette.body;
     let furDark = palette.fur;
@@ -3919,6 +4078,15 @@
       `;
     }
 
+    const nightGrumpyMarksSVG = isNightGrumpyFace ? `
+      <g aria-hidden="true">
+        <path d="M66,80 L100,92 M154,80 L120,92" stroke="#3A2415" stroke-width="6" stroke-linecap="round"/>
+        <path d="M70,126 Q85,134 100,126 M120,126 Q135,134 150,126" stroke="#7C5AA6" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.8"/>
+        <path d="M184,84 l8,8 M192,84 l-8,8 M188,76 v24 M176,88 h24" stroke="#E85D75" stroke-width="3.6" stroke-linecap="round"/>
+        <text x="158" y="52" font-size="16" fill="#FFFFFF" font-weight="bold" opacity="0.95">Zzz</text>
+      </g>
+    ` : '';
+
     const cheekColor = isCryingSad ? '#FF9EBB' : (palette.cheek || '#FF8FAB');
     const blushSVG = `
       <ellipse cx="70" cy="126" rx="11.5" ry="7" fill="${cheekColor}" opacity="0.72"/>
@@ -4209,6 +4377,7 @@
         ${glassesSVG}
         ${faceAccessorySVG}
         ${headAccessorySVG}
+        ${nightGrumpyMarksSVG}
         ${state.dormindo ? '<text x="158" y="44" font-size="21" fill="#FFFFFF" font-weight="bold" opacity="0.95">Zzz...</text>' : ''}
         </g>
       </svg>
@@ -4363,7 +4532,11 @@
       lastAutoWakeSlotKey,
       lastAutoSleepSlotKey,
       autoSleepStartedAt,
-      lastWakeTimestamp
+      lastWakeTimestamp,
+      sleepMode,
+      sleepStartedAt,
+      nightGrumpyUntil,
+      manualNightWakeAt
     };
   }
 
@@ -4392,6 +4565,16 @@
     }
     if (Number.isFinite(Number(metadata.lastWakeTimestamp))) {
       lastWakeTimestamp = Number(metadata.lastWakeTimestamp);
+    }
+    sleepMode = ['nap', 'night'].includes(metadata.sleepMode) ? metadata.sleepMode : '';
+    sleepStartedAt = Number.isFinite(Number(metadata.sleepStartedAt))
+      ? Math.max(0, Number(metadata.sleepStartedAt)) : 0;
+    nightGrumpyUntil = Number.isFinite(Number(metadata.nightGrumpyUntil))
+      ? Math.max(0, Number(metadata.nightGrumpyUntil)) : 0;
+    manualNightWakeAt = Number.isFinite(Number(metadata.manualNightWakeAt))
+      ? Math.max(0, Number(metadata.manualNightWakeAt)) : 0;
+    if (sleepMode && !sleepStartedAt && autoSleepStartedAt) {
+      sleepStartedAt = autoSleepStartedAt;
     }
   }
 
@@ -4641,13 +4824,14 @@
   function finalizeLoadedPet() {
     const stateTimestamp = pet.ultima_atualizacao;
     pet = calculateTimeDecay(pet);
-    applySleepSchedule(pet, new Date(), { initial: true, stateTimestamp });
+    const decayEvent = lastSleepTransitionEvent;
+    const scheduleEvent = applySleepSchedule(pet, new Date(), { initial: true, stateTimestamp });
     localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
     checkDeathConditions();
     const syncPromise = syncPetToDB();
     lastKnownStage = pet.estagio;
     updateUI();
-    sayGreeting('load');
+    sayGreeting(scheduleEvent || decayEvent || 'load');
     return syncPromise;
   }
 
@@ -4670,6 +4854,7 @@
     if (pet?.codigo_acesso) syncPetToDB();
 
     const snapshot = readPetSnapshot(normalizedCode);
+    resetSleepMetadata();
     let data = null;
     let error = null;
     try {
@@ -4710,45 +4895,166 @@
       restorePetFromSnapshot(snapshot, data);
     } else {
       pet = preparePetFromDatabase(data);
+      // Mesmo quando o banco vence (ex.: snapshot já confirmado),
+      // os metadados locais de sono/mau humor deste aparelho valem
+      // se o snapshot não for mais antigo que o registro do banco.
+      if (snapshot && samePet &&
+          (!Number.isFinite(databaseTimestamp) || snapshot.savedAtMs >= databaseTimestamp)) {
+        restorePetSnapshotMetadata(snapshot);
+      }
     }
     await finalizeLoadedPet();
   }
 
-  function calculateTimeDecay(p) {
-    if (p.vivo === false) return p;
+  /*
+   * Avança o tempo decorrido em segmentos separados pelas fronteiras
+   * 07:00/19:00 e pelo momento em que um cochilo diurno enche a
+   * energia. Assim, bloquear/reabrir não aplica decay duas vezes nem
+   * mistura sono da noite com cochilo:
+   * - cochilo que enche antes das 19:00 acorda e depois decai acordado;
+   * - cochilo que cruza 19:00 vira sono da noite;
+   * - sono da noite que cruza 07:00 acorda e depois decai acordado;
+   * - despertar manual noturno (mau humor) continua acordado.
+   */
+  function calculateTimeDecay(p, now = new Date()) {
+    lastSleepTransitionEvent = '';
+    if (!p || p.vivo === false) return p;
 
-    const now = new Date();
-    const last = new Date(p.ultima_atualizacao);
-    const diffMinutes = Math.floor(((now - last) / 60000) * TEST_SPEED_MULTIPLIER);
+    const toMs = now.getTime();
+    let fromMs = validTimestampMs(p.ultima_atualizacao);
+    if (!Number.isFinite(fromMs) || fromMs >= toMs) {
+      const life = getLifeStageInfo(p);
+      p.estagio = life.stage === 'fim_vida' ? 'idoso' : life.stage;
+      return p;
+    }
 
-    if (diffMinutes >= 1) {
-      const ticks = Math.max(1, Math.floor(diffMinutes / 10));
-      p.fome = Math.max(0, p.fome - ticks * 3);
-      p.higiene = Math.max(0, p.higiene - ticks * 2);
-      p.felicidade = Math.max(0, p.felicidade - ticks * 2);
-      p.crescimento_pelo = Math.min(100, (p.crescimento_pelo || 0) + ticks * 2);
+    // Limita a simulação a 31 dias; os atributos já saturam muito
+    // antes disso e as fronteiras recentes continuam corretas.
+    fromMs = Math.max(fromMs, toMs - 31 * 24 * 60 * 60 * 1000);
+    let cursorMs = fromMs;
+    let event = '';
+    let poopAdded = false;
 
+    const clampStat = (value) => Math.max(0, Math.min(100, value));
+
+    function applySegment(durationMs) {
+      if (durationMs <= 0) return;
+      const minutes = (durationMs / 60000) * TEST_SPEED_MULTIPLIER;
+      const ticks = minutes / 10;
+      p.fome = clampStat(p.fome - ticks * 3);
+      p.higiene = clampStat(p.higiene - ticks * 2);
+      p.felicidade = clampStat(p.felicidade - ticks * 2);
+      p.crescimento_pelo = clampStat((p.crescimento_pelo || 0) + ticks * 2);
       if (p.dormindo) {
-        p.energia = Math.min(100, p.energia + ticks * 8);
+        p.energia = clampStat(p.energia + ticks * 8);
       } else {
-        p.energia = Math.max(0, p.energia - ticks * 2);
+        p.energia = clampStat(p.energia - ticks * 2);
       }
-
-      if (ticks >= 3 && p.cocozinhos < 3) {
+      if (!poopAdded && (toMs - fromMs) >= 30 * 60000 && p.cocozinhos < 3) {
         p.cocozinhos = Math.min(3, p.cocozinhos + 1);
+        poopAdded = true;
       }
-
       if (p.fome === 0 || p.higiene === 0) {
-        p.saude = Math.max(0, p.saude - ticks * 8);
+        p.saude = clampStat(p.saude - ticks * 8);
         if (p.saude <= 35) p.doente = true;
       } else if (p.fome < 20 || p.higiene < 20 || p.cocozinhos >= 3) {
-        p.saude = Math.max(0, p.saude - ticks * 4);
+        p.saude = clampStat(p.saude - ticks * 4);
         if (p.saude <= 40 || p.cocozinhos >= 3) p.doente = true;
       }
     }
 
+    // Estado inicial do período decorrido.
+    const startDate = new Date(cursorMs);
+    if (p.dormindo) {
+      if (isNightAt(startDate)) {
+        sleepMode = 'night';
+        clearNightGrumpy();
+      } else if (sleepMode === 'night') {
+        // Já passou das 07:00 com sono da noite registrado.
+        finishSleep(p, startDate);
+        clearNightGrumpy();
+        event = 'morning-wake';
+      } else {
+        sleepMode = 'nap';
+      }
+      if (!sleepStartedAt) {
+        sleepStartedAt = cursorMs;
+        autoSleepStartedAt = cursorMs;
+      }
+    } else {
+      sleepMode = '';
+      sleepStartedAt = 0;
+      autoSleepStartedAt = 0;
+      if (!isNightAt(startDate)) {
+        clearNightGrumpy();
+      } else if (!(nightGrumpyUntil > cursorMs)) {
+        // Acordado já dentro da noite no início do período: foi um
+        // despertar manual (ou pet antigo sem metadados).
+        manualNightWakeAt = manualNightWakeAt || cursorMs;
+        nightGrumpyUntil = nextMorningWake(startDate).getTime();
+      }
+    }
+
+    while (cursorMs < toMs) {
+      const cursorDate = new Date(cursorMs);
+      const night = isNightAt(cursorDate);
+      const boundary = night
+        ? nextMorningWake(cursorDate).getTime()
+        : sleepBoundaryOn(cursorDate, SLEEP_CONFIG.nightSleepStartHour).getTime();
+      let segmentEndMs = Math.min(toMs, boundary);
+      let napFillsAtEnd = false;
+
+      if (p.dormindo && !night && sleepMode === 'nap' && p.energia < 100) {
+        const minutesToFull = (100 - p.energia) / (0.8 * TEST_SPEED_MULTIPLIER);
+        const fullAtMs = cursorMs + Math.ceil(minutesToFull * 60000);
+        if (fullAtMs <= segmentEndMs) {
+          segmentEndMs = Math.max(cursorMs + 1, fullAtMs);
+          napFillsAtEnd = true;
+        }
+      }
+
+      applySegment(segmentEndMs - cursorMs);
+      cursorMs = segmentEndMs;
+
+      if (napFillsAtEnd && cursorMs < boundary) {
+        p.energia = 100;
+        finishSleep(p, new Date(cursorMs));
+        event = 'nap-full';
+        continue;
+      }
+
+      if (cursorMs === boundary && cursorMs < toMs || cursorMs === boundary && cursorMs === toMs) {
+        const boundaryDate = new Date(cursorMs);
+        if (boundaryDate.getHours() === SLEEP_CONFIG.nightSleepStartHour) {
+          if (p.dormindo) {
+            sleepMode = 'night';
+            clearNightGrumpy();
+          } else if (!(nightGrumpyUntil > cursorMs)) {
+            beginSleep(p, 'night', boundaryDate);
+            event = 'night-sleep';
+          }
+        } else if (boundaryDate.getHours() === SLEEP_CONFIG.morningWakeHour) {
+          if (p.dormindo) {
+            finishSleep(p, boundaryDate);
+            event = 'morning-wake';
+          }
+          clearNightGrumpy();
+        }
+      }
+    }
+
+    // Cochilo restaurado já com energia cheia acorda; sono da noite
+    // com energia cheia continua dormindo até às 07:00.
+    if (p.dormindo && !isNightAt(now) && sleepMode === 'nap' && p.energia >= 100) {
+      p.energia = 100;
+      finishSleep(p, now);
+      event = 'nap-full';
+    }
+
+    p.ultima_atualizacao = new Date(toMs).toISOString();
     const life = getLifeStageInfo(p);
     p.estagio = life.stage === 'fim_vida' ? 'idoso' : life.stage;
+    lastSleepTransitionEvent = event;
     return p;
   }
 
@@ -4773,9 +5079,15 @@
     if (hiddenForMs >= 30000) {
       const stateTimestamp = pet.ultima_atualizacao;
       pet = calculateTimeDecay(pet);
-      applySleepSchedule(pet, new Date(), { initial: true, stateTimestamp });
+      const decayEvent = lastSleepTransitionEvent;
+      const scheduleEvent = applySleepSchedule(pet, new Date(), { initial: true, stateTimestamp });
+      const event = scheduleEvent || decayEvent;
       checkDeathConditions();
       updateUI();
+      if (event) {
+        soundFX.sleep(event === 'night-sleep');
+        sayGreeting(event, 4200);
+      }
       syncPetToDB();
       return;
     }
@@ -4929,7 +5241,7 @@
     pet = normalizePetAppearance(pet);
     pet.nome_dono = ownerNameValue || null;
     lastWakeTimestamp = Date.now();
-    autoSleepStartedAt = 0;
+    resetSleepMetadata();
     markCurrentSleepScheduleSlot();
     localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
     syncPetToDB();
@@ -5102,18 +5414,35 @@
 
   function actionSleep() {
     if (!pet || !pet.vivo) return;
-    const nowMs = Date.now();
-    pet.dormindo = !pet.dormindo;
-    soundFX.sleep(pet.dormindo);
+    const now = new Date();
+    const nowMs = now.getTime();
+    markCurrentSleepScheduleSlot(now);
 
-    markCurrentSleepScheduleSlot(new Date(nowMs));
-    if (pet.dormindo) {
-      autoSleepStartedAt = nowMs;
-      sayGreeting('sleep', 3500);
+    if (!pet.dormindo) {
+      if (!isNightAt(now) && pet.energia >= 100) {
+        // Cochilo diurno é só recarga: já cheio, não dorme/acorda
+        // em loop.
+        pet.energia = 100;
+        sayGreeting('already-rested', 3500);
+        updateUI();
+        return;
+      }
+      const mode = isNightAt(now) ? 'night' : 'nap';
+      beginSleep(pet, mode, now);
+      soundFX.sleep(true);
+      sayGreeting(mode === 'night' ? 'night-sleep' : 'nap-sleep', 3800);
     } else {
-      autoSleepStartedAt = 0;
-      lastWakeTimestamp = nowMs;
-      sayGreeting('wake', 3500);
+      const wasNight = isNightAt(now);
+      finishSleep(pet, now);
+      soundFX.sleep(false);
+      if (wasNight) {
+        manualNightWakeAt = nowMs;
+        nightGrumpyUntil = nextMorningWake(now).getTime();
+        sayGreeting('night-manual-wake', 4500);
+      } else {
+        clearNightGrumpy();
+        sayGreeting(pet.energia >= 100 ? 'nap-full' : 'day-manual-wake', 3800);
+      }
     }
 
     updateUI();
@@ -6334,6 +6663,10 @@
     const life = getLifeStageInfo(pet);
     pet.estagio = life.stage === 'fim_vida' ? 'idoso' : life.stage;
 
+    // Fronteiras 07:00/19:00 primeiro: quem acordou decai acordado;
+    // quem dormiu às 19:00 já recarrega neste tick.
+    let sleepEvent = applySleepSchedule(pet, now);
+
     pet.crescimento_pelo = Math.min(100, (pet.crescimento_pelo || 0) + (2 * TEST_SPEED_MULTIPLIER));
 
     if (pet.dormindo) {
@@ -6353,19 +6686,16 @@
       }
     }
 
-    const wasSleeping = pet.dormindo;
-    applySleepSchedule(pet, now);
-    if (wasSleeping && !pet.dormindo) {
-      soundFX.sleep(false);
-      sayGreeting('wake', 3500);
-    } else if (!wasSleeping && pet.dormindo) {
-      soundFX.sleep(true);
-      sayGreeting('sleep', 3500);
-    }
+    // Cochilo diurno acorda ao encher; sono da noite, não.
+    sleepEvent = applySleepSchedule(pet, now) || sleepEvent;
 
     ensureDailyMissions(pet, now);
     checkDeathConditions();
     updateUI();
+    if (sleepEvent) {
+      soundFX.sleep(sleepEvent === 'night-sleep');
+      sayGreeting(sleepEvent, 4200);
+    }
     syncPetToDB();
   }, 20000);
 
