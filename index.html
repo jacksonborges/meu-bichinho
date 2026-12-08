@@ -648,12 +648,8 @@
   };
 
   const SLEEP_CONFIG = {
-    bebeIntervalMin: 20,
-    bebeNapDurationMin: 5,
-    criancaIntervalMin: 60,
-    criancaNapDurationMin: 10,
-    nightStartHour: 18,
-    morningWakeHour: 8
+    nightSleepStartHour: 19,
+    morningWakeHour: 7
   };
 
   let pet = null;
@@ -668,6 +664,7 @@
   let lastWakeTimestamp = 0;
   let autoSleepStartedAt = 0;
   let lastAutoWakeSlotKey = '';
+  let lastAutoSleepSlotKey = '';
 
   function lerp(a, b, t) {
     return a + (b - a) * Math.max(0, Math.min(1, t));
@@ -704,15 +701,13 @@
 
   const SKY_KEYFRAMES = [
     { hour: 0.0,  skyTop: '#070B19', skyMid: '#131C36', groundTop: '#162822', groundBot: '#0E1A16', starsOpacity: 1.00 },
-    { hour: 4.5,  skyTop: '#0B132B', skyMid: '#1C2541', groundTop: '#192E26', groundBot: '#101F19', starsOpacity: 0.90 },
-    { hour: 5.5,  skyTop: '#2D3A6E', skyMid: '#E5989B', groundTop: '#355E4B', groundBot: '#244234', starsOpacity: 0.45 },
-    { hour: 6.5,  skyTop: '#6BA4D8', skyMid: '#FCE1A8', groundTop: '#7EC488', groundBot: '#5CA66B', starsOpacity: 0.10 },
-    { hour: 8.0,  skyTop: '#7CC6FE', skyMid: '#D8F3FF', groundTop: '#9EE09E', groundBot: '#74C67A', starsOpacity: 0.00 },
+    { hour: 4.0,  skyTop: '#0B132B', skyMid: '#1C2541', groundTop: '#192E26', groundBot: '#101F19', starsOpacity: 0.90 },
+    { hour: 4.5,  skyTop: '#2D3A6E', skyMid: '#E5989B', groundTop: '#355E4B', groundBot: '#244234', starsOpacity: 0.35 },
+    { hour: 5.0,  skyTop: '#7CC6FE', skyMid: '#D8F3FF', groundTop: '#9EE09E', groundBot: '#74C67A', starsOpacity: 0.00 },
     { hour: 12.5, skyTop: '#5BB5F8', skyMid: '#E6F7FF', groundTop: '#A5E39B', groundBot: '#76C775', starsOpacity: 0.00 },
-    { hour: 16.0, skyTop: '#64A8E8', skyMid: '#FDE6B8', groundTop: '#8ED18C', groundBot: '#62B368', starsOpacity: 0.00 },
-    { hour: 17.5, skyTop: '#E07A5F', skyMid: '#F7B267', groundTop: '#6FA876', groundBot: '#4A7C59', starsOpacity: 0.15 },
-    { hour: 18.5, skyTop: '#4A3F7A', skyMid: '#D97268', groundTop: '#3C5E4E', groundBot: '#274035', starsOpacity: 0.55 },
-    { hour: 20.0, skyTop: '#141D38', skyMid: '#24325A', groundTop: '#1D332A', groundBot: '#12211B', starsOpacity: 0.90 },
+    { hour: 16.5, skyTop: '#64A8E8', skyMid: '#FDE6B8', groundTop: '#8ED18C', groundBot: '#62B368', starsOpacity: 0.00 },
+    { hour: 17.5, skyTop: '#E07A5F', skyMid: '#F7B267', groundTop: '#6FA876', groundBot: '#4A7C59', starsOpacity: 0.25 },
+    { hour: 18.0, skyTop: '#070B19', skyMid: '#131C36', groundTop: '#162822', groundBot: '#0E1A16', starsOpacity: 1.00 },
     { hour: 24.0, skyTop: '#070B19', skyMid: '#131C36', groundTop: '#162822', groundBot: '#0E1A16', starsOpacity: 1.00 }
   ];
 
@@ -759,62 +754,20 @@
   }
 
   function isNightSleepWindow(hour) {
-    return hour >= SLEEP_CONFIG.nightStartHour || hour < SLEEP_CONFIG.morningWakeHour;
+    return hour >= SLEEP_CONFIG.nightSleepStartHour || hour < SLEEP_CONFIG.morningWakeHour;
   }
 
   function applySleepSchedule(p, now = new Date()) {
     if (!p || p.vivo === false) return false;
 
-    const stage = p.estagio || 'bebe';
     const hour = now.getHours();
-    const minute = now.getMinutes();
     const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
     let changed = false;
 
-    if (stage === 'bebe') {
-      if (p.dormindo) {
-        const napMinutes = autoSleepStartedAt ? (now.getTime() - autoSleepStartedAt) / 60000 : 0;
-        if (p.energia >= 100 || napMinutes >= SLEEP_CONFIG.bebeNapDurationMin) {
-          p.dormindo = false;
-          autoSleepStartedAt = 0;
-          lastWakeTimestamp = now.getTime();
-          changed = true;
-        }
-      } else {
-        const minutesSinceWake = lastWakeTimestamp ? (now.getTime() - lastWakeTimestamp) / 60000 : SLEEP_CONFIG.bebeIntervalMin;
-        if (minutesSinceWake >= SLEEP_CONFIG.bebeIntervalMin) {
-          p.dormindo = true;
-          autoSleepStartedAt = now.getTime();
-          changed = true;
-        }
-      }
-      return changed;
-    }
-
-    if (stage === 'crianca') {
-      if (p.dormindo) {
-        const napMinutes = autoSleepStartedAt ? (now.getTime() - autoSleepStartedAt) / 60000 : 0;
-        if (p.energia >= 100 || napMinutes >= SLEEP_CONFIG.criancaNapDurationMin) {
-          p.dormindo = false;
-          autoSleepStartedAt = 0;
-          lastWakeTimestamp = now.getTime();
-          changed = true;
-        }
-      } else {
-        const minutesSinceWake = lastWakeTimestamp ? (now.getTime() - lastWakeTimestamp) / 60000 : SLEEP_CONFIG.criancaIntervalMin;
-        if (minutesSinceWake >= SLEEP_CONFIG.criancaIntervalMin) {
-          p.dormindo = true;
-          autoSleepStartedAt = now.getTime();
-          changed = true;
-        }
-      }
-      return changed;
-    }
-
-    const wakeSlotKey = `${dateKey}-8`;
-    if (hour === SLEEP_CONFIG.morningWakeHour && minute === 0 && wakeSlotKey !== lastAutoWakeSlotKey) {
-      lastAutoWakeSlotKey = wakeSlotKey;
-      if (p.dormindo) {
+    if (hour >= SLEEP_CONFIG.morningWakeHour && hour < SLEEP_CONFIG.nightSleepStartHour) {
+      const wakeSlotKey = `${dateKey}-wake`;
+      if (p.dormindo && wakeSlotKey !== lastAutoWakeSlotKey) {
+        lastAutoWakeSlotKey = wakeSlotKey;
         p.dormindo = false;
         autoSleepStartedAt = 0;
         lastWakeTimestamp = now.getTime();
@@ -824,8 +777,9 @@
     }
 
     if (isNightSleepWindow(hour)) {
-      const minutesSinceWake = lastWakeTimestamp ? (now.getTime() - lastWakeTimestamp) / 60000 : 9999;
-      if (!p.dormindo && minutesSinceWake >= 1) {
+      const sleepSlotKey = `${dateKey}-${hour >= SLEEP_CONFIG.nightSleepStartHour ? 'night' : 'early'}`;
+      if (!p.dormindo && sleepSlotKey !== lastAutoSleepSlotKey) {
+        lastAutoSleepSlotKey = sleepSlotKey;
         p.dormindo = true;
         autoSleepStartedAt = now.getTime();
         changed = true;
@@ -933,9 +887,10 @@
   }
 
   function getMoodState(p) {
-    const hour = new Date().getHours();
-    const isEndOfDay = hour >= 18 || hour < 8;
-    const isLateNight = hour >= 18 || hour < 8;
+    const now = new Date();
+    const exactHour = now.getHours() + now.getMinutes() / 60;
+    const isNearNight = exactHour >= 17.5 && exactHour <= 18.5;
+    const isLateNight = exactHour >= 19 || exactHour < 7;
 
     let dirtLevel = 0;
     if (p.higiene < 18 || p.cocozinhos >= 3) dirtLevel = 3;
@@ -949,8 +904,8 @@
 
     let tiredLevel = 0;
     if (!p.dormindo) {
-      if (p.energia < 18 || (isLateNight && p.energia < 55)) tiredLevel = 2;
-      else if (p.energia < 45 || isEndOfDay) tiredLevel = 1;
+      if (p.energia < 18 || (isLateNight && p.energia < 40)) tiredLevel = 2;
+      else if (p.energia < 40 || isNearNight) tiredLevel = 1;
     }
 
     let sickLevel = 0;
@@ -960,7 +915,7 @@
     const hairGrowth = p.crescimento_pelo || 0;
     const hairLevel = hairGrowth >= 75 ? 2 : hairGrowth >= 40 ? 1 : 0;
 
-    return { dirtLevel, hungerLevel, tiredLevel, sickLevel, hairLevel, isEndOfDay, isLateNight };
+    return { dirtLevel, hungerLevel, tiredLevel, sickLevel, hairLevel, isNearNight, isLateNight };
   }
 
   function generateRandomDNA() {
@@ -1940,15 +1895,17 @@
       } else if (mood.hairLevel === 2) {
         say('Meu cabelo tá gigante e caindo nos olhos! Corta pra mim? ✂️😅');
       } else if (mood.tiredLevel === 2) {
-        say('Bocejo... o dia acabou e estou exausto... 🥱🌙');
+        say('Bocejo... estou com muito sono e cansado... 🥱');
       } else if (mood.dirtLevel === 2) {
         say('Hum... tá subindo um cheirinho estranho... 💨');
       } else if (mood.hungerLevel === 2) {
         say('Tô com fome... me dá uma comidinha? 🥺🍔');
       } else if (mood.hairLevel === 1) {
         say('Meu cabelinho já cresceu bastante... 💇‍♂️');
-      } else if (mood.tiredLevel === 1) {
+      } else if (mood.isNearNight) {
         say('O dia tá acabando... já tô ficando cansadinho 😪');
+      } else if (mood.tiredLevel === 1) {
+        say('Tô ficando cansadinho... preciso descansar 😪');
       } else if (mood.hungerLevel === 1) {
         say('Humm... bateu uma fominha leve 😋');
       } else if (mood.dirtLevel === 1) {
