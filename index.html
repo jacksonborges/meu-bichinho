@@ -410,6 +410,12 @@
       outline: none;
     }
     input.cute-input:focus { border-color: #FF9EC4; box-shadow: 0 0 0 4px rgba(255,158,196,.35), 0 10px 24px rgba(0,0,0,.25); }
+    .owner-name-label { margin: 10px 0 0; font-weight: 700; }
+    input.owner-name-input { margin: 8px 0 14px; font-size: 1.05rem; }
+    #screen-name, #screen-code { overflow-y: auto; justify-content: flex-start; padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    #screen-name h2, #screen-code h2 { margin-bottom: 8px; }
+    .owner-name-feedback { min-height: 1.35em; margin: 10px 0 0; color: #BEE3F8; font-size: .9rem; font-weight: 700; }
+    button.primary-btn:disabled, input.cute-input:disabled { opacity: .55; cursor: not-allowed; }
     button.primary-btn {
       background: linear-gradient(165deg, #6FE3A5, #38B26A);
       color: white; border: 2px solid rgba(255,255,255,.85);
@@ -986,9 +992,11 @@
   <!-- TELA 2: DAR NOME AO BICHINHO -->
   <div id="screen-name" class="overlay hidden">
     <h2>Ele nasceu! 🎉</h2>
-    <div id="newborn-preview" style="width:180px; height:180px;"></div>
-    <p>Qual será o nome do seu novo amiguinho?</p>
-    <input type="text" id="input-pet-name" class="cute-input" placeholder="Ex: Fofucho, Bolota..." maxlength="15">
+    <div id="newborn-preview" style="width:150px; height:150px;"></div>
+    <label class="owner-name-label" for="input-pet-name">Qual será o nome do seu novo amiguinho?</label>
+    <input type="text" id="input-pet-name" class="cute-input owner-name-input" placeholder="Ex: Fofucho, Bolota..." maxlength="15" autocomplete="off">
+    <label class="owner-name-label" for="input-owner-name">Como o bichinho deve te chamar?</label>
+    <input type="text" id="input-owner-name" class="cute-input owner-name-input" placeholder="Ex: Jackson" maxlength="24" autocomplete="name">
     <button class="primary-btn" onclick="createPetInDB()">Começar Aventura!</button>
   </div>
 
@@ -1006,6 +1014,11 @@
     <h2>Código do Bichinho</h2>
     <p style="font-size:0.9rem; max-width:300px;">Anote este código para abrir seu bichinho em outro celular ou tablet:</p>
     <div id="display-current-code" style="font-size:1.6rem; font-weight:700; background:#2D3748; padding:10px 20px; border-radius:12px; margin:8px 0; color:#68D391;">---</div>
+    <hr style="width:80%; border-color:#4A5568; margin:16px 0;">
+    <label class="owner-name-label" for="input-owner-name-edit">Como o bichinho deve te chamar?</label>
+    <input type="text" id="input-owner-name-edit" class="cute-input owner-name-input" placeholder="Ex: Jackson" maxlength="24" autocomplete="name">
+    <button class="primary-btn" id="btn-save-owner-name" onclick="saveOwnerNameFromModal()">Salvar meu nome</button>
+    <p class="owner-name-feedback" id="owner-name-feedback" role="status" aria-live="polite"></p>
     <hr style="width:80%; border-color:#4A5568; margin:16px 0;">
     <p style="font-size:0.9rem;">Ou digite um código existente para carregar:</p>
     <input type="text" id="input-load-code" class="cute-input" placeholder="Ex: BIXO-1234" style="text-transform:uppercase;">
@@ -1299,6 +1312,8 @@
   let speechTimer = null;
   let actionSpeechActive = false;
   let economyColumnsAvailable = false;
+  let ownerNameColumnAvailable = false;
+  let lastKnownStage = null;
   let rewardToastTimer = null;
 
   let lastWakeTimestamp = 0;
@@ -1397,6 +1412,352 @@
       actionSpeechActive = false;
     }
   }
+
+  /* ============================================================
+     Interação personalizada: nome da pessoa, cumprimentos e
+     falas de necessidade. O nome é sempre exibido com innerText
+     ou textContent; nenhum HTML digitado pela pessoa é injetado.
+     ============================================================ */
+  const OWNER_NAME_MAX_LENGTH = 24;
+
+  function sanitizeOwnerName(value) {
+    if (typeof value !== 'string') return '';
+    const cleaned = Array.from(value
+      .replace(/[\u0000-\u001F\u007F<>]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim())
+      .slice(0, OWNER_NAME_MAX_LENGTH)
+      .join('')
+      .trim();
+    if (!cleaned) return '';
+    return cleaned.charAt(0).toLocaleUpperCase('pt-BR') + cleaned.slice(1);
+  }
+
+  function ownerNameStorageKey(code) {
+    return `tamagotchi_nome_dono_${String(code || '').trim().toUpperCase()}`;
+  }
+
+  function readLocalOwnerName(code) {
+    if (!code) return '';
+    try {
+      return sanitizeOwnerName(localStorage.getItem(ownerNameStorageKey(code)) || '');
+    } catch (error) {
+      return '';
+    }
+  }
+
+  function saveLocalOwnerName(code, name) {
+    if (!code) return;
+    const cleanName = sanitizeOwnerName(name);
+    try {
+      if (cleanName) localStorage.setItem(ownerNameStorageKey(code), cleanName);
+      else localStorage.removeItem(ownerNameStorageKey(code));
+    } catch (error) {
+      // O jogo continua funcionando mesmo se o navegador bloquear o storage.
+    }
+  }
+
+  function hasOwnerNameColumn(record) {
+    return !!record && Object.prototype.hasOwnProperty.call(record, 'nome_dono');
+  }
+
+  function applyOwnerNameFromRecord(record) {
+    ownerNameColumnAvailable = hasOwnerNameColumn(record);
+    if (!record) return record;
+    const databaseName = sanitizeOwnerName(record.nome_dono);
+    if (databaseName) {
+      record.nome_dono = databaseName;
+      saveLocalOwnerName(record.codigo_acesso, databaseName);
+    } else {
+      // Sem a coluna (ou com ela ainda vazia), usa só o fallback deste
+      // aparelho, sempre associado ao código deste bichinho.
+      record.nome_dono = readLocalOwnerName(record.codigo_acesso) || null;
+    }
+    return record;
+  }
+
+  function ownerName(p = pet) {
+    return sanitizeOwnerName(p?.nome_dono);
+  }
+
+  function ownerNamePayload(p = pet) {
+    return ownerNameColumnAvailable ? { nome_dono: ownerName(p) || null } : {};
+  }
+
+  function personalizePhrase(template) {
+    const name = ownerName();
+    let text = String(template || '');
+    if (name) return text.replaceAll('{nome}', name);
+    text = text
+      .replaceAll('{nome}, ', '')
+      .replaceAll(', {nome}', '')
+      .replaceAll('{nome} ', '')
+      .replaceAll('{nome}', '')
+      .replace(/\s+/g, ' ')
+      .replace(/\s+([!?.,])/g, '$1')
+      .trim();
+    return text ? text.charAt(0).toLocaleUpperCase('pt-BR') + text.slice(1) : text;
+  }
+
+  function stablePhraseIndex(seed, length, now = new Date()) {
+    if (!length) return 0;
+    const key = `${getLocalDateKey(now)}|${now.getHours()}|${seed}|${pet?.codigo_acesso || ''}`;
+    let hash = 0;
+    for (let i = 0; i < key.length; i++) {
+      hash = ((hash << 5) - hash + key.charCodeAt(i)) | 0;
+    }
+    return Math.abs(hash) % length;
+  }
+
+  function pickStablePhrase(seed, variants, now = new Date()) {
+    return personalizePhrase(variants[stablePhraseIndex(seed, variants.length, now)]);
+  }
+
+  function pickPhrase(variants) {
+    return personalizePhrase(variants[Math.floor(Math.random() * variants.length)]);
+  }
+
+  function greetingPeriod(now = new Date()) {
+    const hour = now.getHours();
+    if (hour >= 5 && hour < 12) return 'manha';
+    if (hour >= 12 && hour < 18) return 'tarde';
+    if (hour >= 18) return 'noite';
+    return 'madrugada';
+  }
+
+  function greetingWord(now = new Date()) {
+    return {
+      manha: 'Bom dia',
+      tarde: 'Boa tarde',
+      noite: 'Boa noite',
+      madrugada: 'Oi'
+    }[greetingPeriod(now)];
+  }
+
+  function ownerNameInvitePhrase(now = new Date()) {
+    return pickStablePhrase('convite-nome-dono', [
+      'Oi! Como você quer que eu te chame? Toque no meu código lá em cima para me contar 💖',
+      'Quero te chamar pelo seu nome! Toque no meu código lá em cima e me conte como devo te chamar ✨',
+      'Me conta seu nome? É só tocar no meu código lá em cima 💕'
+    ], now);
+  }
+
+  function greetingPhrase(context = 'load', now = new Date()) {
+    const period = greetingPeriod(now);
+    const word = greetingWord(now);
+    const petName = pet?.nome || 'Peludinho';
+
+    if (!ownerName() && (context === 'load' || context === 'create')) {
+      return context === 'create'
+        ? `Oi! Eu sou o ${petName}! Como você quer que eu te chame? 💖`
+        : ownerNameInvitePhrase(now);
+    }
+
+    if (context === 'create') {
+      return pickPhrase([
+        `${word}, {nome}! Eu sou o ${petName}! Que bom te conhecer! 💖`,
+        `Oi, {nome}! Nasci! Sou o ${petName} e já te adoro! 🎉`,
+        `${word}, {nome}! Vamos cuidar um do outro? Eu sou o ${petName}! ✨`
+      ]);
+    }
+    if (context === 'revive') {
+      return pickPhrase([
+        `${word}, {nome}! Nasci de novo! Sou o ${petName} outra vez! 🎉`,
+        `Voltei, {nome}! Bebê de novo e cheio de carinho pra você! 🌱`,
+        `Oi de novo, {nome}! Que saudade! Vamos recomeçar juntinhos? 💖`
+      ]);
+    }
+    if (context === 'wake') {
+      if (period === 'madrugada') {
+        return pickPhrase([
+          'Oi, {nome}... acordei um pouquinho. Fica comigo? 🌙',
+          '{nome}, acordei! Ainda é madrugada, mas adorei te ver ✨'
+        ]);
+      }
+      return pickPhrase([
+        `${word}, {nome}! Já acordei! ☀️`,
+        `${word}, {nome}! Dormi tão bem... vamos brincar? 😄`,
+        `Acordei, {nome}! Energia carregada! ⚡`
+      ]);
+    }
+    if (context === 'sleep') {
+      if (period === 'noite' || period === 'madrugada') {
+        return pickPhrase([
+          'Boa noite, {nome}... vou descansar 🌙',
+          'Boa noite, {nome}! Sonha comigo, tá? 💤',
+          'Hora de dormir, {nome}... até amanhã! ✨'
+        ]);
+      }
+      return pickPhrase([
+        'Vou tirar um soninho, {nome}... já volto 💤',
+        '{nome}, vou descansar um pouquinho, tá? 🌙'
+      ]);
+    }
+    if (pet?.dormindo) {
+      return pickPhrase([
+        `${word}, {nome}... vou dormir mais um pouquinho 💤`,
+        'Zzz... boa noite, {nome}... 💤'
+      ]);
+    }
+
+    const byPeriod = {
+      manha: [
+        'Bom dia, {nome}! Que bom te ver! ☀️',
+        'Bom dia, {nome}! Dormiu bem? Eu estava com saudade! 💖',
+        'Bom dia, {nome}! Vamos começar o dia com um hábito bom? 🌱'
+      ],
+      tarde: [
+        'Boa tarde, {nome}! Que bom que você veio! 😄',
+        'Boa tarde, {nome}! Estava esperando por você! 💖',
+        'Oi, {nome}! Uma pausa boa pra cuidar da gente, né? ✨'
+      ],
+      noite: [
+        'Boa noite, {nome}! Que bom te ver antes de descansar 🌙',
+        'Boa noite, {nome}! Estava com saudade de você 💖',
+        'Oi, {nome}! Vamos fechar o dia com carinho? ✨'
+      ],
+      madrugada: [
+        'Oi, {nome}... ainda acordado? Estou aqui com você 🌙',
+        'Oi, {nome}! Madrugada quietinha... que bom te ver ✨',
+        '{nome}, não esquece de descansar também, tá? 💤'
+      ]
+    };
+    return pickStablePhrase(`cumprimento-${period}`, byPeriod[period], now);
+  }
+
+  function sayGreeting(context = 'load', durationMs = 4200) {
+    if (!pet || pet.vivo === false) return;
+    say(greetingPhrase(context), durationMs);
+  }
+
+  function needSpeech(mood, now = new Date()) {
+    if (pet.dormindo) {
+      return pickStablePhrase('dormindo', [
+        'Zzz... boa noite, {nome}... 💤',
+        'Zzz... dormindo feito um anjinho, {nome}... 💤',
+        'Shhh, {nome}... estou sonhando com você 💤'
+      ], now);
+    }
+    if (mood.sickLevel === 2 || pet.doente) {
+      return pickStablePhrase('doente', [
+        '{nome}, estou dodói... me dá um remédio? 🤒',
+        'Ai ai, {nome}... não estou me sentindo bem. Preciso de remédio 🤒',
+        '{nome}, cuida de mim? Estou dodói... 💊'
+      ], now);
+    }
+    if (mood.dirtLevel === 3) {
+      return pickStablePhrase('sujeira-grave', [
+        '{nome}, preciso de um banho já! Estou fedendo demais! 💨🛁',
+        'Eca, {nome}! Me ajuda com um banho, por favor! 🛁',
+        '{nome}, banho urgente! Quero ficar cheirosinho de novo ✨'
+      ], now);
+    }
+    if (mood.hungerLevel === 3) {
+      return pickStablePhrase('fome-grave', [
+        '{nome}, minha barriguinha tá roncando muito... 🍎😫',
+        'Estou com muita fome, {nome}! Me dá uma comidinha? 🥺',
+        '{nome}, preciso comer agora... minha barriga fez barulho! 🍔'
+      ], now);
+    }
+    if (mood.hairLevel === 2) {
+      return pickStablePhrase('cabelo-grande', [
+        '{nome}, meu cabelo tá gigante e caindo nos olhos! Corta pra mim? ✂️',
+        'Olha esse cabelão, {nome}! Preciso de um corte ✂️😅',
+        '{nome}, quase não enxergo com esse pelo todo! Me ajuda? 💇'
+      ], now);
+    }
+    if (mood.tiredLevel === 2) {
+      return pickStablePhrase('sono-grave', [
+        '{nome}, estou com muito sono... posso descansar? 🥱',
+        'Bocejo... {nome}, estou cansadinho demais 😴',
+        '{nome}, meus olhinhos estão fechando... hora de dormir? 💤'
+      ], now);
+    }
+    if (mood.dirtLevel === 2) {
+      return pickStablePhrase('sujeira-media', [
+        '{nome}, tá subindo um cheirinho estranho... 💨',
+        'Hum, {nome}... acho que um banho cairia bem 🛁',
+        '{nome}, estou precisando ficar limpinho de novo ✨'
+      ], now);
+    }
+    if (mood.hungerLevel === 2) {
+      return pickStablePhrase('fome-media', [
+        '{nome}, tô com fome... me dá uma comidinha? 🥺🍔',
+        'Minha barriguinha pediu comida, {nome} 🍎',
+        '{nome}, que tal um lanchinho pra mim? 😋'
+      ], now);
+    }
+    if (mood.hairLevel === 1) {
+      return pickStablePhrase('cabelo-medio', [
+        '{nome}, meu cabelinho já cresceu bastante... 💇',
+        'Olha meu pelo, {nome}! Está ficando grandinho ✂️',
+        '{nome}, daqui a pouco vou precisar de um corte 😄'
+      ], now);
+    }
+    if (mood.isNearNight || mood.tiredLevel === 1) {
+      return pickStablePhrase('cansaco-leve', [
+        '{nome}, o dia tá acabando e já estou cansadinho 😪',
+        'Estou ficando com soninho, {nome}... 💤',
+        '{nome}, descansar também faz parte do cuidado, né? 🌙'
+      ], now);
+    }
+    if (mood.hungerLevel === 1) {
+      return pickStablePhrase('fome-leve', [
+        '{nome}, bateu uma fominha leve 😋',
+        'Humm, {nome}... uma comidinha cairia bem 🍓',
+        '{nome}, minha barriguinha fez um barulhinho pequeno 🍎'
+      ], now);
+    }
+    if (mood.dirtLevel === 1) {
+      return pickStablePhrase('sujeira-leve', [
+        '{nome}, peguei uma poeirinha brincando...',
+        'Estou só um pouquinho sujinho, {nome} ✨',
+        '{nome}, depois a gente capricha no banho, tá? 🛁'
+      ], now);
+    }
+    if (pet.felicidade < 35) {
+      return pickStablePhrase('quer-carinho', [
+        '{nome}, me faz um carinho? Estou precisando de você 💖',
+        'Vem cá, {nome}... quero um abraço bem fofinho 🥺',
+        '{nome}, toca em mim pra fazer cócegas? 😄'
+      ], now);
+    }
+    if (pet.felicidade < 55) {
+      return pickStablePhrase('quer-brincar', [
+        '{nome}, vamos brincar um pouquinho? 🎈',
+        'Estou com vontade de brincar, {nome}! 😄',
+        '{nome}, que tal um minigame juntinhos? 🎮'
+      ], now);
+    }
+
+    if (!ownerName()) return ownerNameInvitePhrase(now);
+
+    const variants = [
+      'Oi, {nome}! Eu sou o ' + pet.nome + ' e adoro quando você vem me ver! 💖',
+      '{nome}, cuidar de mim todo dia é um hábito tão bonito 🌱',
+      'Estou feliz, {nome}! Um passinho de cada vez, igual numa corrida boa 👟',
+      '{nome}, constância também é carinho. Obrigado por estar aqui ✨',
+      'Que bom te ver, {nome}! Hoje já valeu a pena 😄'
+    ];
+    if (completedMissionsCount(pet) < DAILY_MISSIONS.length) {
+      variants.push(
+        '{nome}, ainda tem missãozinha pra gente completar hoje, sem pressa 🎯',
+        'Quando quiser, {nome}, a gente termina as missões juntinhos 🎯'
+      );
+    } else {
+      variants.push('{nome}, missões de hoje completas! Que orgulho da gente! 🏆');
+    }
+    const equippedItem = SHOP_ITEMS.find((item) => item.id === pet.acessorio_equipado);
+    if (equippedItem) {
+      variants.push(`{nome}, você viu meu ${equippedItem.nome.toLocaleLowerCase('pt-BR')}? Fiquei estiloso, né? ${equippedItem.icon}`);
+    }
+    return pickStablePhrase(
+      `tudo-bem-${completedMissionsCount(pet)}-${pet.acessorio_equipado || 'sem-acessorio'}`,
+      variants,
+      now
+    );
+  }
+
 
 
   /* ============================================================
@@ -1637,9 +1998,9 @@
       spawnParticles('🪙', completedBonus ? 8 : 5);
       soundFX.win();
       popCoinPill();
-      showRewardToast(completedBonus
-        ? `🏆 Todas as missões completas! +🪙 ${reward}`
-        : `🎯 Missão completa! +🪙 ${reward}`);
+      showRewardToast(personalizePhrase(completedBonus
+        ? `🏆 {nome}, todas as missões completas! +🪙 ${reward}`
+        : `🎯 Missão completa, {nome}! +🪙 ${reward}`));
     } else if (mission.target > 1) {
       showRewardToast(`${mission.icon} ${mission.label}: ${after}/${mission.target}`);
     }
@@ -1839,13 +2200,15 @@
         ciclos: pet.ciclos,
         criado_em: pet.criado_em,
         ultima_atualizacao: pet.ultima_atualizacao,
-        ...economyPayload(pet)
+        ...economyPayload(pet),
+        ...ownerNamePayload(pet)
       })
       .eq('id', pet.id);
 
     document.getElementById('screen-death').classList.add('hidden');
+    lastKnownStage = pet.estagio;
     updateUI();
-    say(`Nasceu de novo! Sou o ${pet.nome} de novo! 🎉`, 3500);
+    sayGreeting('revive', 3800);
   }
 
   function getMoodState(p) {
@@ -2396,13 +2759,16 @@
     }
 
     economyColumnsAvailable = hasEconomyColumns(data);
-    pet = normalizePetEconomy(data);
+    pet = applyOwnerNameFromRecord(data);
+    pet = normalizePetEconomy(pet);
     pet = calculateTimeDecay(pet);
     applySleepSchedule(pet, new Date());
     localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
     checkDeathConditions();
     await syncPetToDB();
+    lastKnownStage = pet.estagio;
     updateUI();
+    sayGreeting('load');
   }
 
   function calculateTimeDecay(p) {
@@ -2476,7 +2842,8 @@
         vivo: pet.vivo,
         motivo_morte: pet.motivo_morte,
         ultima_atualizacao: pet.ultima_atualizacao,
-        ...economyPayload(pet)
+        ...economyPayload(pet),
+        ...ownerNamePayload(pet)
       })
       .eq('id', pet.id);
   }
@@ -2508,6 +2875,7 @@
   async function createPetInDB() {
     const nameInput = document.getElementById('input-pet-name').value.trim();
     const petName = nameInput || 'Peludinho';
+    const ownerNameValue = sanitizeOwnerName(document.getElementById('input-owner-name')?.value || '');
     const randomCode = 'BIXO-' + Math.floor(1000 + Math.random() * 9000);
 
     const newPet = {
@@ -2530,52 +2898,67 @@
       itens_comprados: [],
       acessorio_equipado: null,
       missoes_diarias: createDailyMissionsState(),
-      missoes_data: getLocalDateKey()
+      missoes_data: getLocalDateKey(),
+      nome_dono: ownerNameValue || null
     };
 
-    let { data, error } = await db
-      .from('tamagotchi_pets')
-      .insert([newPet])
-      .select()
-      .single();
+    // Compatibilidade: tenta preservar economia e nome_dono de forma
+    // independente. Se algum SQL ainda não foi rodado, remove só o
+    // grupo de colunas ausente e tenta de novo, sem travar o nascimento.
+    const withoutOwnerName = { ...newPet };
+    delete withoutOwnerName.nome_dono;
+    const withoutEconomy = { ...newPet };
+    ECONOMY_COLUMNS.forEach((column) => delete withoutEconomy[column]);
+    const legacyPet = { ...withoutEconomy };
+    delete legacyPet.nome_dono;
+    const insertAttempts = [newPet, withoutOwnerName, withoutEconomy, legacyPet];
 
-    // Compatibilidade: se o SQL das novas colunas ainda não foi rodado,
-    // tenta novamente sem os campos de economia para não travar o nascimento.
-    if (error) {
-      const legacyPet = { ...newPet };
-      ECONOMY_COLUMNS.forEach((column) => delete legacyPet[column]);
-      const fallback = await db
+    let data = null;
+    let error = null;
+    let usedAttempt = null;
+    for (const attempt of insertAttempts) {
+      const result = await db
         .from('tamagotchi_pets')
-        .insert([legacyPet])
+        .insert([attempt])
         .select()
         .single();
-      if (!fallback.error && fallback.data) {
-        data = {
-          ...fallback.data,
-          moedas: newPet.moedas,
-          itens_comprados: [],
-          acessorio_equipado: null,
-          missoes_diarias: newPet.missoes_diarias,
-          missoes_data: newPet.missoes_data
-        };
+      if (!result.error && result.data) {
+        data = result.data;
         error = null;
+        usedAttempt = attempt;
+        break;
       }
+      error = result.error;
     }
 
-    if (error) {
+    if (error || !data) {
       alert('Erro ao salvar no Supabase. Verifique suas chaves e colunas!');
       console.error(error);
       return;
     }
 
     economyColumnsAvailable = hasEconomyColumns(data);
+    ownerNameColumnAvailable = hasOwnerNameColumn(data);
+    if (!economyColumnsAvailable) {
+      data = {
+        ...data,
+        moedas: newPet.moedas,
+        itens_comprados: [],
+        acessorio_equipado: null,
+        missoes_diarias: newPet.missoes_diarias,
+        missoes_data: newPet.missoes_data
+      };
+    }
+    saveLocalOwnerName(randomCode, ownerNameValue);
     pet = normalizePetEconomy(data);
+    pet.nome_dono = ownerNameValue || null;
     lastWakeTimestamp = Date.now();
     autoSleepStartedAt = 0;
     localStorage.setItem('tamagotchi_code', pet.codigo_acesso);
     document.getElementById('screen-name').classList.add('hidden');
+    lastKnownStage = pet.estagio;
     updateUI();
-    say(`Oi! Eu sou o ${pet.nome}! 💖`, 3500);
+    sayGreeting('create', 4200);
   }
 
   function spawnParticles(emoji, count = 5) {
@@ -2631,7 +3014,9 @@
     const container = document.getElementById('pet-container');
     container.classList.add('bounce-happy');
     setTimeout(() => container.classList.remove('bounce-happy'), 600);
-    say(pet.doente ? 'Estou dodói... preciso de remédio 🤒' : 'Hihihi! Faz cócegas! 😄', 3000);
+    say(pet.doente
+      ? pickPhrase(['Estou dodói, {nome}... preciso de remédio 🤒', '{nome}, cuida de mim? Estou dodói... 💊'])
+      : pickPhrase(['Hihihi! Faz cócegas, {nome}! 😄', 'Adoro seu carinho, {nome}! 💖', 'Mais cócegas, {nome}! Hihihi! 😄']), 3000);
     registerMissionProgress('carinho');
     updateUI();
     syncPetToDB();
@@ -2643,7 +3028,7 @@
     spawnParticles('✨', 4);
     pet.higiene = Math.min(100, pet.higiene + hygieneGain);
     pet.felicidade = Math.min(100, pet.felicidade + happinessGain);
-    say(customMessage || 'Escovei os dentinhos e ficaram brilhando! 🪥✨', 3800);
+    say(personalizePhrase(customMessage || 'Escovei os dentinhos, {nome}! Ficaram brilhando! 🪥✨'), 3800);
     registerMissionProgress('escovar');
   }
 
@@ -2656,14 +3041,14 @@
       return say('Meus dentinhos já estão limpinhos! ✨😄', 2500);
     }
 
-    performBrushTeeth(8, 5, 'Escova-escova! Dentinhos limpinhos e brilhando! 🪥✨');
+    performBrushTeeth(8, 5, 'Escova-escova, {nome}! Dentinhos limpinhos e brilhando! 🪥✨');
     updateUI();
     syncPetToDB();
   }
 
   function actionBrushTeethAfterMeal() {
     if (!pet || !pet.vivo || pet.dormindo) return;
-    performBrushTeeth(6, 4, 'Nham nham! Comi e já escovei os dentinhos! 🪥✨');
+    performBrushTeeth(6, 4, 'Nham nham, {nome}! Comi e já escovei os dentinhos! 🪥✨');
     updateUI();
     syncPetToDB();
   }
@@ -2692,7 +3077,7 @@
     if (needsBrushingAfterMeal && Math.random() < 0.45) {
       setTimeout(() => actionBrushTeethAfterMeal(), 280);
     } else {
-      say('Nham nham! Que delícia! 🤤', 3500);
+      say(pickPhrase(['Nham nham, {nome}! Que delícia! 🤤', 'Obrigado pela comidinha, {nome}! 😋', 'Minha barriguinha agradece, {nome}! 💖']), 3500);
     }
 
     updateUI();
@@ -2708,7 +3093,7 @@
     pet.cocozinhos = 0;
     pet.saude = Math.min(100, pet.saude + 6);
     pet.felicidade = Math.min(100, pet.felicidade + 10);
-    say('Cheirosinho e limpinho! ✨', 3500);
+    say(pickPhrase(['Cheirosinho e limpinho, {nome}! ✨', 'Obrigado pelo banho, {nome}! Estou brilhando! 🛁', 'Que banho gostoso, {nome}! 💖']), 3500);
     registerMissionProgress('banho');
     updateUI();
     syncPetToDB();
@@ -2732,7 +3117,7 @@
     container.classList.add('bounce-happy');
     setTimeout(() => container.classList.remove('bounce-happy'), 500);
 
-    say('Tic-tac! Cortei o cabelo e fiquei estiloso! ✂️😎', 3500);
+    say(pickPhrase(['Tic-tac, {nome}! Cortei o cabelo e fiquei estiloso! ✂️😎', 'Novo visual, {nome}! Gostou? 💇✨']), 3500);
     updateUI();
     syncPetToDB();
   }
@@ -2745,11 +3130,11 @@
 
     if (pet.dormindo) {
       autoSleepStartedAt = nowMs;
-      say('Boa noite... Zzz... 🌙', 3500);
+      sayGreeting('sleep', 3500);
     } else {
       autoSleepStartedAt = 0;
       lastWakeTimestamp = nowMs;
-      say('Bom dia! Já acordei! ☀️', 3500);
+      sayGreeting('wake', 3500);
     }
 
     updateUI();
@@ -2766,7 +3151,7 @@
     pet.doente = false;
     pet.saude = 100;
     pet.felicidade = Math.min(100, pet.felicidade + 10);
-    say('Eba! Já melhorei! Obrigado! 🌟', 3500);
+    say(pickPhrase(['Eba, {nome}! Já melhorei! Obrigado! 🌟', 'Estou bem de novo, {nome}! Obrigado por cuidar de mim 💖']), 3500);
     updateUI();
     syncPetToDB();
   }
@@ -3755,6 +4140,8 @@
 
     const life = getLifeStageInfo(pet);
     pet.estagio = life.stage === 'fim_vida' ? 'idoso' : life.stage;
+    const stageChanged = !!lastKnownStage && lastKnownStage !== pet.estagio;
+    lastKnownStage = pet.estagio;
     const mood = getMoodState(pet);
 
     document.getElementById('ui-name').innerText = pet.nome;
@@ -3801,42 +4188,57 @@
       poopArea.appendChild(p);
     }
 
-    if (!actionSpeechActive) {
-      if (pet.dormindo) {
-        say('Zzz... dormindo feito um anjinho... 💤');
-      } else if (mood.sickLevel === 2 || pet.doente) {
-        say('Ai ai... estou dodói! Me dá remédio! 🤒');
-      } else if (mood.dirtLevel === 3) {
-        say('Eca!! Estou fedendo demais! Preciso de banho já! 💨🛁');
-      } else if (mood.hungerLevel === 3) {
-        say('Estou morrendo de fome!! Minha barriga tá roncando! 🍎😫');
-      } else if (mood.hairLevel === 2) {
-        say('Meu cabelo tá gigante e caindo nos olhos! Corta pra mim? ✂️😅');
-      } else if (mood.tiredLevel === 2) {
-        say('Bocejo... estou com muito sono e cansado... 🥱');
-      } else if (mood.dirtLevel === 2) {
-        say('Hum... tá subindo um cheirinho estranho... 💨');
-      } else if (mood.hungerLevel === 2) {
-        say('Tô com fome... me dá uma comidinha? 🥺🍔');
-      } else if (mood.hairLevel === 1) {
-        say('Meu cabelinho já cresceu bastante... 💇‍♂️');
-      } else if (mood.isNearNight) {
-        say('O dia tá acabando... já tô ficando cansadinho 😪');
-      } else if (mood.tiredLevel === 1) {
-        say('Tô ficando cansadinho... preciso descansar 😪');
-      } else if (mood.hungerLevel === 1) {
-        say('Humm... bateu uma fominha leve 😋');
-      } else if (mood.dirtLevel === 1) {
-        say('Peguei uma poeirinha brincando...');
-      } else {
-        say(`Oi! Eu sou o ${pet.nome}! 💖`);
-      }
+    if (stageChanged) {
+      const stageLabels = {
+        bebe: 'bebê',
+        crianca: 'criança',
+        adolescente: 'adolescente',
+        adulto: 'adulto',
+        idoso: 'idoso'
+      };
+      const stageLabel = stageLabels[pet.estagio] || pet.estagio;
+      say(personalizePhrase(`{nome}, eu cresci! Agora sou ${stageLabel}! 🎉`), 4500);
+    } else if (!actionSpeechActive) {
+      say(needSpeech(mood));
     }
   }
 
   function openSwitchModal() {
     document.getElementById('display-current-code').innerText = pet ? pet.codigo_acesso : 'Nenhum';
+    const ownerInput = document.getElementById('input-owner-name-edit');
+    const saveButton = document.getElementById('btn-save-owner-name');
+    const feedback = document.getElementById('owner-name-feedback');
+    if (ownerInput) {
+      ownerInput.value = ownerName();
+      ownerInput.disabled = !pet;
+    }
+    if (saveButton) saveButton.disabled = !pet;
+    if (feedback) {
+      feedback.textContent = pet
+        ? ''
+        : 'Primeiro faça seu bichinho nascer para cadastrar seu nome.';
+    }
     document.getElementById('screen-code').classList.remove('hidden');
+  }
+
+  async function saveOwnerNameFromModal() {
+    if (!pet) return;
+    const ownerInput = document.getElementById('input-owner-name-edit');
+    const feedback = document.getElementById('owner-name-feedback');
+    const cleanName = sanitizeOwnerName(ownerInput?.value || '');
+    if (ownerInput) ownerInput.value = cleanName;
+    pet.nome_dono = cleanName || null;
+    saveLocalOwnerName(pet.codigo_acesso, cleanName);
+    await syncPetToDB();
+    if (feedback) {
+      feedback.textContent = cleanName
+        ? `Pronto! Vou te chamar de ${cleanName} 💖`
+        : 'Nome removido. Quando quiser, é só cadastrar de novo.';
+    }
+    updateUI();
+    say(cleanName
+      ? `Obrigado, ${cleanName}! Adorei saber seu nome 💖`
+      : 'Tudo bem! Quando quiser, me conta como devo te chamar 💖', 3500);
   }
 
   function closeSwitchModal() {
@@ -3977,10 +4379,10 @@
     applySleepSchedule(pet, now);
     if (wasSleeping && !pet.dormindo) {
       soundFX.sleep(false);
-      say('Bom dia! Energia carregada! ☀️', 3500);
+      sayGreeting('wake', 3500);
     } else if (!wasSleeping && pet.dormindo) {
       soundFX.sleep(true);
-      say('Hora de dormir... Zzz... 🌙', 3500);
+      sayGreeting('sleep', 3500);
     }
 
     ensureDailyMissions(pet, now);
