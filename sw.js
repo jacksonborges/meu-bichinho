@@ -2,7 +2,7 @@
    Cache apenas do app shell (index, manifest e ícones).
    Chamadas ao Supabase e qualquer outra origem nunca são cacheadas:
    os dados do bichinho sempre vêm da rede. */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const CACHE_NAME = `bichinho-peludo-${CACHE_VERSION}`;
 const APP_SHELL = [
   './',
