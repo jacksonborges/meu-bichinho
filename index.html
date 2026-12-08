@@ -506,6 +506,134 @@
     .jkp-btn span.txt {
       font-size: 0.75rem;
     }
+
+
+    /* ===== Renovação visual: mundo de pelúcia (somente apresentação) ===== */
+    :root {
+      --card-bg: rgba(255, 250, 255, .88);
+      --text-main: #59465f;
+    }
+
+    body { background: radial-gradient(circle at 50% 20%, #d8f6f3, #a7c8d9 72%, #8da8bf); }
+
+    #app {
+      isolation: isolate;
+      max-width: 1080px;
+      border-radius: 30px;
+      background-color: #b9e8f1;
+      box-shadow: 0 24px 70px rgba(42, 66, 90, .28);
+    }
+
+    #app::before {
+      content: '';
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+      left: -8%; right: -8%; bottom: -8%; height: 34%;
+      background:
+        radial-gradient(ellipse at 12% 100%, #8bd49b 0 34%, transparent 35%),
+        radial-gradient(ellipse at 78% 100%, #79c98e 0 38%, transparent 39%),
+        linear-gradient(180deg, transparent 0%, rgba(143, 216, 155, .82) 34%, #75c58b 100%);
+      border-radius: 50% 50% 0 0 / 24% 24% 0 0;
+      filter: drop-shadow(0 -8px 18px rgba(255,255,255,.16));
+    }
+
+    #app::after {
+      content: '☁️';
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+      top: 15%; left: 8%;
+      font-size: clamp(2.4rem, 7vw, 5rem);
+      opacity: .5;
+      filter: blur(.2px);
+      animation: cloudDrift 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes cloudDrift { from { transform: translateX(0); } to { transform: translateX(42px); } }
+
+    .stars { z-index: 1; }
+    .top-bar, .stage, .actions-bar { position: relative; z-index: 2; }
+
+    .top-bar, .actions-bar {
+      background: rgba(255, 250, 255, .86);
+      border: 1px solid rgba(255,255,255,.78);
+      box-shadow: 0 12px 30px rgba(74, 91, 112, .14), inset 0 1px 0 rgba(255,255,255,.9);
+      backdrop-filter: blur(14px);
+    }
+
+    .top-bar { border-radius: 26px; padding: 14px 18px; }
+    .pet-name { color: #59465f; letter-spacing: -.4px; }
+    .stage-pill { background: #fce7f3; color: #a34d7a; border-radius: 999px; padding: 5px 11px; }
+    .code-badge { background: #f0eafa; color: #75618a; border-radius: 999px; }
+
+    .stats-grid { gap: 10px 14px; }
+    .stat-item { color: #705d76; }
+    .progress-bg { height: 12px; background: #eee8f1; border: 2px solid rgba(255,255,255,.8); box-shadow: inset 0 2px 4px rgba(80,60,90,.08); }
+    .progress-fill { box-shadow: inset 0 2px 3px rgba(255,255,255,.35); }
+
+    .stage { overflow: visible; }
+    #pet-container {
+      width: min( min(72vw, 360px), 42vh );
+      height: min( min(72vw, 360px), 42vh );
+      filter: drop-shadow(0 18px 16px rgba(66, 78, 103, .16));
+      animation: plushFloat 3.6s ease-in-out infinite;
+    }
+    #pet-container.stage-bebe { transform: scale(.72); }
+    #pet-container.stage-crianca { transform: scale(.84); }
+    #pet-container.stage-adolescente { transform: scale(.94); }
+    #pet-container.stage-adulto, #pet-container.stage-idoso { transform: scale(1); }
+    @keyframes plushFloat { 0%,100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+
+    .speech-bubble {
+      color: #66516c;
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 22px;
+      padding: 10px 18px;
+      box-shadow: 0 9px 22px rgba(70, 67, 95, .13);
+    }
+    .speech-bubble::after { border-color: rgba(255,255,255,.94) transparent transparent; }
+
+    .actions-bar { border-radius: 26px; padding: 10px; gap: 7px; }
+    .action-btn {
+      background: linear-gradient(180deg, #fff 0%, #fff5fb 100%);
+      border: 1px solid #f1dce9;
+      border-radius: 18px;
+      box-shadow: 0 4px 9px rgba(112, 78, 112, .07), inset 0 1px 0 #fff;
+      padding: 9px 2px;
+    }
+    .action-btn:active { background: #fce7f3; transform: translateY(2px) scale(.97); }
+    .action-btn span.icon { font-size: 1.45rem; filter: drop-shadow(0 2px 2px rgba(0,0,0,.08)); }
+    .action-btn span.label { color: #765c78; font-size: .66rem; }
+
+    .overlay { background: rgba(63, 55, 84, .78); backdrop-filter: blur(14px); }
+    .overlay h2 { text-shadow: 0 3px 12px rgba(30,20,45,.2); }
+    input.cute-input { border: 2px solid #f4d9e9; box-shadow: 0 8px 20px rgba(30,20,45,.12); }
+    button.primary-btn { background: linear-gradient(180deg, #83d8b1, #52b98e); box-shadow: 0 6px 0 #398f6c; }
+
+    @media (min-width: 700px) {
+      #app { padding: 22px 28px calc(22px + env(safe-area-inset-bottom)); }
+      .top-bar { width: min(100%, 820px); align-self: center; }
+      .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .stage { width: 100%; }
+      #pet-container { width: min(38vh, 410px); height: min(38vh, 410px); }
+      .actions-bar { width: min(100%, 820px); align-self: center; gap: 12px; padding: 12px; }
+      .action-btn { min-height: 76px; justify-content: center; }
+      .action-btn span.icon { font-size: 1.7rem; }
+      .action-btn span.label { font-size: .78rem; }
+    }
+
+    @media (max-width: 380px) {
+      #app { padding: 9px 9px calc(9px + env(safe-area-inset-bottom)); }
+      .top-bar { padding: 10px 12px; }
+      .pet-name { font-size: 1.15rem; }
+      .actions-bar { gap: 2px; padding: 6px; }
+      .action-btn { border-radius: 14px; padding: 7px 0; }
+      .action-btn span.icon { font-size: 1.18rem; }
+      .action-btn span.label { font-size: .55rem; }
+    }
+
   </style>
 </head>
 <body>
@@ -958,255 +1086,135 @@
     const hairLength = state.hairLength ?? dna.hairLength;
     const mood = state.mood || { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 };
     const stage = state.estagio || 'bebe';
-
     const isBaby = stage === 'bebe';
     const isKid = stage === 'crianca';
     const isTeen = stage === 'adolescente';
     const isElder = stage === 'idoso';
 
     let bodyColor = palette.body;
-    let furColor = isElder ? '#CBD5E0' : palette.fur;
+    let furColor = isElder ? '#D7DCE8' : palette.fur;
     if (mood.sickLevel === 2 || state.doente) {
-      bodyColor = '#9ACD32';
-      furColor = '#7BA02B';
+      bodyColor = '#B6D98B';
+      furColor = '#91B96C';
     } else if (mood.sickLevel === 1) {
-      bodyColor = '#C5D86D';
-      furColor = '#9FB848';
+      bodyColor = '#D5DF9A';
+      furColor = '#B6C878';
     }
 
-    let furPaths = '';
-    const numSpikes = mood.hairLevel === 2 ? 64 : mood.hairLevel === 1 ? 54 : 44;
-    for (let i = 0; i < numSpikes; i++) {
-      const angle = (i / numSpikes) * Math.PI * 2;
-      const rx = shape === 'square' ? 78 : 74;
-      const ry = shape === 'pear' ? 84 : 74;
-      const spread = mood.hairLevel === 2 ? 0.11 : 0.08;
-      const x1 = 100 + Math.cos(angle - spread) * (rx - 6);
-      const y1 = 110 + Math.sin(angle - spread) * (ry - 6);
-      const x2 = 100 + Math.cos(angle) * (rx + hairLength);
-      const y2 = 110 + Math.sin(angle) * (ry + hairLength);
-      const x3 = 100 + Math.cos(angle + spread) * (rx - 6);
-      const y3 = 110 + Math.sin(angle + spread) * (ry - 6);
-      furPaths += `<polygon points="${x1},${y1} ${x2},${y2} ${x3},${y3}" fill="${furColor}" />`;
+    const shapeScale = shape === 'pear' ? { rx: 91, ry: 101, cy: 143 } :
+      shape === 'square' ? { rx: 91, ry: 88, cy: 137 } :
+      shape === 'bean' ? { rx: 94, ry: 88, cy: 143 } : { rx: 91, ry: 94, cy: 140 };
+
+    // Pequenas mechas arredondadas ao redor do corpo dão volume de pelúcia sem mudar o DNA salvo.
+    let furTufts = '';
+    const tuftCount = mood.hairLevel >= 2 ? 48 : mood.hairLevel === 1 ? 42 : 36;
+    for (let i = 0; i < tuftCount; i++) {
+      const a = (Math.PI * 2 * i) / tuftCount;
+      const wobble = Math.sin(i * 2.37) * 3;
+      const x = 130 + Math.cos(a) * (shapeScale.rx - 3);
+      const y = shapeScale.cy + Math.sin(a) * (shapeScale.ry - 3);
+      const r = 10 + (i % 3) * 1.8 + (hairLength > 15 ? 1.5 : 0);
+      furTufts += `<circle cx="${x.toFixed(1)}" cy="${(y + wobble).toFixed(1)}" r="${r.toFixed(1)}" fill="${furColor}" opacity=".96"/>`;
     }
 
-    let accSVG = '';
-    const showBaseAcc = !isBaby || babyItem !== 'baby_hat';
-    if (showBaseAcc) {
-      if (accessory === 'antennas') {
-        accSVG = `
-          <path d="M75,40 Q60,10 50,15" stroke="${furColor}" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <circle cx="50" cy="15" r="7" fill="${palette.belly}"/>
-          <path d="M125,40 Q140,10 150,15" stroke="${furColor}" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <circle cx="150" cy="15" r="7" fill="${palette.belly}"/>
-        `;
-      } else if (accessory === 'horns') {
-        accSVG = `
-          <path d="M65,45 Q45,15 60,10 Q75,20 80,40 Z" fill="#FFF59D" stroke="#FBC02D" stroke-width="2"/>
-          <path d="M135,45 Q155,15 140,10 Q125,20 120,40 Z" fill="#FFF59D" stroke="#FBC02D" stroke-width="2"/>
-        `;
-      } else if (accessory === 'ears') {
-        accSVG = `
-          <ellipse cx="45" cy="55" rx="14" ry="28" transform="rotate(-30 45 55)" fill="${furColor}"/>
-          <ellipse cx="155" cy="55" rx="14" ry="28" transform="rotate(30 155 55)" fill="${furColor}"/>
-        `;
-      } else {
-        accSVG = `<path d="M85,35 Q75,2 95,12 Q100,-5 110,12 Q125,2 115,35 Z" fill="${furColor}"/>`;
-      }
+    let accessorySVG = '';
+    if (accessory === 'antennas') {
+      accessorySVG = `<g stroke="${furColor}" stroke-width="8" stroke-linecap="round" fill="none"><path d="M91 63 Q75 24 57 31 M169 63 Q185 24 203 31"/></g><circle cx="57" cy="31" r="10" fill="${palette.belly}"/><circle cx="203" cy="31" r="10" fill="${palette.belly}"/>`;
+    } else if (accessory === 'horns') {
+      accessorySVG = `<path d="M72 78 Q49 35 70 34 Q91 43 94 73Z M188 78 Q211 35 190 34 Q169 43 166 73Z" fill="#FFF0B8" stroke="#E6B85C" stroke-width="4" stroke-linejoin="round"/>`;
+    } else if (accessory === 'ears') {
+      accessorySVG = `<g><ellipse cx="48" cy="113" rx="27" ry="43" transform="rotate(-25 48 113)" fill="${furColor}"/><ellipse cx="212" cy="113" rx="27" ry="43" transform="rotate(25 212 113)" fill="${furColor}"/><ellipse cx="48" cy="117" rx="13" ry="25" transform="rotate(-25 48 117)" fill="#F7A6B8" opacity=".75"/><ellipse cx="212" cy="117" rx="13" ry="25" transform="rotate(25 212 117)" fill="#F7A6B8" opacity=".75"/></g>`;
+    } else {
+      accessorySVG = `<path d="M105 64 Q91 22 116 38 Q130 9 145 39 Q166 20 157 66Z" fill="${furColor}" stroke="${bodyColor}" stroke-width="3"/>`;
     }
 
-    let babyHatSVG = '';
-    let babyBibSVG = '';
-    if (isBaby) {
-      if (babyItem === 'baby_hat') {
-        babyHatSVG = `
-          <path d="M52,55 C55,20 145,20 148,55 Z" fill="#90CDF4" stroke="#3182CE" stroke-width="3"/>
-          <circle cx="100" cy="24" r="9" fill="#FFF9C4" stroke="#ECC94B" stroke-width="2"/>
-        `;
-      } else if (babyItem === 'bib') {
-        babyBibSVG = `
-          <path d="M66,158 Q100,192 134,158 L124,186 Q100,202 76,186 Z" fill="#FBB6CE" stroke="#D53F8C" stroke-width="2.5"/>
-          <circle cx="100" cy="176" r="6" fill="#FFF"/>
-        `;
-      }
+    let outfitSVG = '';
+    if (isBaby && babyItem === 'baby_hat') {
+      outfitSVG = `<path d="M72 83 Q80 43 130 45 Q180 43 188 83Z" fill="#91C9F5" stroke="#5D9BD1" stroke-width="4"/><circle cx="130" cy="48" r="11" fill="#FFE28A"/>`;
+    } else if (isBaby && babyItem === 'bib') {
+      outfitSVG = `<path d="M91 190 Q130 211 169 190 L160 224 Q130 243 100 224Z" fill="#F7AFCB" stroke="#D979A6" stroke-width="4"/><circle cx="130" cy="211" r="7" fill="#FFF5FA"/>`;
+    } else if (isKid && kidItem === 'cap') {
+      outfitSVG = `<path d="M77 78 Q84 45 130 46 Q176 45 183 78Z" fill="#F6B66B" stroke="#D88742" stroke-width="4"/><path d="M132 77 Q173 72 195 88" stroke="#D88742" stroke-width="10" stroke-linecap="round"/>`;
+    } else if (isKid && kidItem === 'bow') {
+      outfitSVG = `<path d="M130 57 Q92 25 92 61 Q93 83 130 67 Q167 83 168 61 Q168 25 130 57Z" fill="#F58DBB" stroke="#D95F97" stroke-width="4"/><circle cx="130" cy="62" r="9" fill="#FFD2E5"/>`;
+    } else if (isTeen && teenItem === 'headset') {
+      outfitSVG = `<path d="M54 139 Q48 61 130 61 Q212 61 206 139" fill="none" stroke="#4C526B" stroke-width="11" stroke-linecap="round"/><rect x="43" y="119" width="24" height="48" rx="11" fill="#F2A36B" stroke="#4C526B" stroke-width="4"/><rect x="193" y="119" width="24" height="48" rx="11" fill="#F2A36B" stroke="#4C526B" stroke-width="4"/>`;
+    } else if (isTeen && teenItem === 'mohawk') {
+      outfitSVG = `<path d="M111 67 L130 17 L149 67Z" fill="#F28B86" stroke="#C85D68" stroke-width="3"/>`;
     }
 
-    let kidWearSVG = '';
-    if (isKid) {
-      if (kidItem === 'cap') {
-        kidWearSVG = `
-          <path d="M56,48 C62,18 138,18 144,48 Z" fill="#F6AD55" stroke="#DD6B20" stroke-width="2.5"/>
-          <path d="M80,45 L156,47" stroke="#DD6B20" stroke-width="5" stroke-linecap="round"/>
-        `;
-      } else if (kidItem === 'bow') {
-        kidWearSVG = `
-          <polygon points="100,34 80,22 84,44" fill="#F687B3" stroke="#D53F8C" stroke-width="2"/>
-          <polygon points="100,34 120,22 116,44" fill="#F687B3" stroke="#D53F8C" stroke-width="2"/>
-          <circle cx="100" cy="34" r="6" fill="#FBB6CE"/>
-        `;
-      }
-    }
+    let dirtSVG = '';
+    if (mood.dirtLevel >= 1) dirtSVG += `<circle cx="78" cy="177" r="7" fill="#795548" opacity=".45"/>`;
+    if (mood.dirtLevel >= 2) dirtSVG += `<circle cx="184" cy="168" r="9" fill="#795548" opacity=".5"/><circle cx="103" cy="205" r="6" fill="#795548" opacity=".5"/>`;
+    if (mood.dirtLevel >= 3) dirtSVG += `<circle cx="164" cy="210" r="10" fill="#65483D" opacity=".55"/><circle cx="69" cy="130" r="8" fill="#65483D" opacity=".5"/>`;
 
-    let teenWearSVG = '';
-    if (isTeen) {
-      if (teenItem === 'headset') {
-        teenWearSVG = `
-          <path d="M34,105 C34,35 166,35 166,105" stroke="#4A5568" stroke-width="6" fill="none"/>
-          <rect x="22" y="90" width="16" height="32" rx="7" fill="#ED8936" stroke="#2D3748" stroke-width="2.5"/>
-          <rect x="162" y="90" width="16" height="32" rx="7" fill="#ED8936" stroke="#2D3748" stroke-width="2.5"/>
-        `;
-      } else if (teenItem === 'mohawk') {
-        teenWearSVG = `<polygon points="88,36 100,4 112,36" fill="#F56565" stroke="#2D3748" stroke-width="2"/>`;
-      }
-    }
-
-    let dirtSpotsSVG = '';
-    if (mood.dirtLevel >= 1) dirtSpotsSVG += `<circle cx="62" cy="138" r="7" fill="#6D4C41" opacity="0.45"/>`;
-    if (mood.dirtLevel >= 2) {
-      dirtSpotsSVG += `
-        <circle cx="136" cy="128" r="9" fill="#5D4037" opacity="0.55"/>
-        <circle cx="82" cy="160" r="6" fill="#4E342E" opacity="0.5"/>
-      `;
-    }
-    if (mood.dirtLevel >= 3) {
-      dirtSpotsSVG += `
-        <circle cx="122" cy="158" r="10" fill="#4E342E" opacity="0.65"/>
-        <circle cx="52" cy="96" r="8" fill="#5D4037" opacity="0.55"/>
-        <circle cx="148" cy="95" r="7" fill="#4E342E" opacity="0.55"/>
-      `;
-    }
-
+    const eyePositions = eyes === 1 ? [{ x: 130, y: 132, r: 27 }] :
+      eyes === 2 ? [{ x: 99, y: 130, r: 24 }, { x: 161, y: 130, r: 24 }] :
+      [{ x: 87, y: 135, r: 18 }, { x: 130, y: 124, r: 22 }, { x: 173, y: 135, r: 18 }];
     let eyesSVG = '';
+    let browsSVG = '';
     let glassesSVG = '';
-    const eyePositions = eyes === 1 ? [{ x: 100, y: 85, r: 22 }] :
-                         eyes === 2 ? [{ x: 76, y: 85, r: 16 }, { x: 124, y: 85, r: 16 }] :
-                                      [{ x: 68, y: 88, r: 13 }, { x: 100, y: 78, r: 15 }, { x: 132, y: 88, r: 13 }];
-
-    eyePositions.forEach(e => {
+    eyePositions.forEach((e, i) => {
       if (state.dormindo) {
-        eyesSVG += `<path d="M${e.x - e.r + 4},${e.y} Q${e.x},${e.y + 8} ${e.x + e.r - 4},${e.y}" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+        eyesSVG += `<path d="M${e.x-e.r+3} ${e.y} Q${e.x} ${e.y+13} ${e.x+e.r-3} ${e.y}" fill="none" stroke="#493B48" stroke-width="6" stroke-linecap="round"/>`;
       } else {
-        eyesSVG += `
-          <circle cx="${e.x}" cy="${e.y}" r="${e.r}" fill="#FFFFFF" stroke="#2D3748" stroke-width="3"/>
-          <circle cx="${e.x + 2}" cy="${e.y + (mood.tiredLevel > 0 ? 3 : 0)}" r="${e.r * 0.48}" fill="#2D3748"/>
-          <circle cx="${e.x + 5}" cy="${e.y - 4}" r="${e.r * 0.18}" fill="#FFFFFF"/>
-        `;
-        if (mood.tiredLevel === 1) {
-          eyesSVG += `<path d="M${e.x - e.r},${e.y - 2} Q${e.x},${e.y - e.r + 4} ${e.x + e.r},${e.y - 2} Z" fill="${bodyColor}" stroke="#2D3748" stroke-width="2"/>`;
-        } else if (mood.tiredLevel >= 2) {
-          eyesSVG += `<path d="M${e.x - e.r},${e.y + 2} Q${e.x},${e.y - e.r + 10} ${e.x + e.r},${e.y + 2} Z" fill="${bodyColor}" stroke="#2D3748" stroke-width="2.5"/>`;
-        }
+        const pupilY = e.y + (mood.tiredLevel > 0 ? 5 : 0);
+        eyesSVG += `<ellipse cx="${e.x}" cy="${e.y}" rx="${e.r+3}" ry="${e.r+5}" fill="#FFFDFE" stroke="#604B58" stroke-width="3"/><ellipse cx="${e.x+2}" cy="${pupilY+1}" rx="${e.r*.63}" ry="${e.r*.72}" fill="#3C8E9C"/><ellipse cx="${e.x+3}" cy="${pupilY+3}" rx="${e.r*.38}" ry="${e.r*.48}" fill="#222A3B"/><circle cx="${e.x+e.r*.28}" cy="${e.y-e.r*.27}" r="${Math.max(4,e.r*.23)}" fill="#FFFFFF"/><circle cx="${e.x-e.r*.23}" cy="${e.y+e.r*.24}" r="${Math.max(2,e.r*.10)}" fill="#FFFFFF" opacity=".85"/>`;
+        if (mood.tiredLevel >= 1) eyesSVG += `<path d="M${e.x-e.r-2} ${e.y-5} Q${e.x} ${e.y-e.r+2} ${e.x+e.r+2} ${e.y-5} L${e.x+e.r+2} ${e.y-15} L${e.x-e.r-2} ${e.y-15}Z" fill="${bodyColor}" opacity=".88"/>`;
       }
-      if (isElder) {
-        glassesSVG += `<circle cx="${e.x}" cy="${e.y}" r="${e.r + 4}" fill="none" stroke="#E2E8F0" stroke-width="2.5"/>`;
+      if (!state.dormindo && (mood.sickLevel >= 1 || mood.hungerLevel >= 2)) {
+        browsSVG += `<path d="M${e.x-e.r*.7} ${e.y-e.r-10} Q${e.x} ${e.y-e.r-18} ${e.x+e.r*.7} ${e.y-e.r-8}" fill="none" stroke="#765866" stroke-width="5" stroke-linecap="round"/>`;
       }
+      if (isElder) glassesSVG += `<circle cx="${e.x}" cy="${e.y}" r="${e.r+8}" fill="none" stroke="#8B7B91" stroke-width="4"/>`;
     });
-
-    if (isElder && eyes >= 2) {
-      glassesSVG += `<line x1="${eyePositions[0].x + eyePositions[0].r + 4}" y1="${eyePositions[0].y}" x2="${eyePositions[1].x - eyePositions[1].r - 4}" y2="${eyePositions[1].y}" stroke="#E2E8F0" stroke-width="2.5"/>`;
-    }
-
-    const bangsSVG = mood.hairLevel >= 2
-      ? `<path d="M55,48 Q70,74 84,54 Q100,78 116,54 Q130,74 145,48 Q125,30 100,30 Q75,30 55,48 Z" fill="${furColor}" opacity="0.92"/>`
-      : mood.hairLevel === 1
-      ? `<path d="M68,42 Q80,58 92,42 Q100,56 108,42 Q120,58 132,42 Q115,30 100,30 Q85,30 68,42 Z" fill="${furColor}" opacity="0.75"/>`
-      : '';
+    if (isElder && eyes >= 2) glassesSVG += `<path d="M${eyePositions[0].x+eyePositions[0].r+7} ${eyePositions[0].y} L${eyePositions[1].x-eyePositions[1].r-7} ${eyePositions[1].y}" stroke="#8B7B91" stroke-width="4"/>`;
 
     let mouthSVG = '';
-    if (mood.sickLevel === 2 || state.doente) {
-      mouthSVG = `
-        <path d="M78,132 Q89,122 100,132 Q111,142 122,132" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <rect x="108" y="122" width="28" height="6" rx="3" transform="rotate(20 108 122)" fill="#FFF" stroke="#E53E3E" stroke-width="1.5"/>
-        <path d="M148,75 Q154,86 148,92 Q142,86 148,75 Z" fill="#63B3ED"/>
-      `;
-    } else if (mood.sickLevel === 1) {
-      mouthSVG = `<path d="M82,130 Q100,122 118,130" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    if (mood.sickLevel >= 2 || state.doente) {
+      mouthSVG = `<path d="M111 190 Q130 176 149 190" fill="none" stroke="#60434F" stroke-width="6" stroke-linecap="round"/><path d="M194 113 Q207 130 194 141 Q181 130 194 113Z" fill="#8ED5F2"/>`;
     } else if (mood.hungerLevel >= 3) {
-      mouthSVG = `
-        <ellipse cx="100" cy="130" rx="18" ry="15" fill="#742A2A" stroke="#2D3748" stroke-width="3"/>
-        <ellipse cx="100" cy="138" rx="10" ry="6" fill="#FF7675"/>
-        <text x="128" y="152" font-size="18" fill="#2D3748" font-weight="bold">~</text>
-      `;
-    } else if (mood.hungerLevel === 2) {
-      mouthSVG = `
-        <path d="M80,134 Q100,118 120,134" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <circle cx="62" cy="98" r="4" fill="#63B3ED"/>
-      `;
-    } else if (mood.hungerLevel === 1) {
-      mouthSVG = `<path d="M84,128 Q100,121 116,128" stroke="#2D3748" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
-    } else if (mood.dirtLevel >= 3) {
-      mouthSVG = `<path d="M78,128 Q90,120 100,128 Q110,136 122,126" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+      mouthSVG = `<ellipse cx="130" cy="190" rx="15" ry="19" fill="#70404D"/><ellipse cx="130" cy="199" rx="9" ry="6" fill="#F18AAB"/>`;
+    } else if (mood.hungerLevel >= 1 || mood.dirtLevel >= 3) {
+      mouthSVG = `<path d="M112 190 Q130 178 148 190" fill="none" stroke="#60434F" stroke-width="6" stroke-linecap="round"/>`;
     } else if (mood.tiredLevel >= 2 && !state.dormindo) {
-      mouthSVG = `<ellipse cx="100" cy="129" rx="11" ry="12" fill="#742A2A" stroke="#2D3748" stroke-width="3"/>`;
+      mouthSVG = `<ellipse cx="130" cy="190" rx="10" ry="14" fill="#70404D"/>`;
     } else if (isBaby && babyItem === 'pacifier') {
-      mouthSVG = `
-        <circle cx="100" cy="130" r="11" fill="#4FD1C5" stroke="#2C7A7B" stroke-width="2.5"/>
-        <circle cx="100" cy="130" r="5" fill="#B2F5EA"/>
-      `;
-    } else if (isBaby) {
-      mouthSVG = `<path d="M84,124 Q100,138 116,124" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-    } else if (isKid) {
-      mouthSVG = `
-        <path d="M78,122 Q100,144 122,122 Z" fill="#742A2A" stroke="#2D3748" stroke-width="2"/>
-        <rect x="91" y="123" width="8" height="8" rx="1.5" fill="#FFFFFF"/>
-        <rect x="101" y="123" width="8" height="8" rx="1.5" fill="#FFFFFF"/>
-      `;
-    } else if (mouth === 'toothy') {
-      mouthSVG = `
-        <path d="M75,122 Q100,145 125,122 Z" fill="#742A2A"/>
-        <rect x="88" y="123" width="10" height="10" rx="2" fill="#FFFFFF"/>
-        <rect x="102" y="123" width="10" height="10" rx="2" fill="#FFFFFF"/>
-      `;
+      mouthSVG = `<circle cx="130" cy="190" r="13" fill="#79D8D0" stroke="#438E91" stroke-width="4"/><circle cx="130" cy="190" r="6" fill="#D8FFFA"/>`;
     } else if (mouth === 'derp') {
-      mouthSVG = `
-        <path d="M78,125 Q100,138 122,125" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <path d="M98,131 Q105,148 114,130" fill="#FF7675" stroke="#D63031" stroke-width="2"/>
-      `;
+      mouthSVG = `<path d="M108 184 Q130 203 152 184" fill="none" stroke="#60434F" stroke-width="6" stroke-linecap="round"/><path d="M130 194 Q139 218 151 194" fill="#F28BA6" stroke="#D96D8A" stroke-width="3"/>`;
     } else if (mouth === 'vampire') {
-      mouthSVG = `
-        <path d="M78,125 Q100,140 122,125" stroke="#2D3748" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <polygon points="84,126 89,137 94,127" fill="#FFFFFF"/>
-        <polygon points="106,127 111,137 116,126" fill="#FFFFFF"/>
-      `;
+      mouthSVG = `<path d="M108 184 Q130 204 152 184" fill="none" stroke="#60434F" stroke-width="6" stroke-linecap="round"/><path d="M115 187 L123 201 L128 190 M137 190 L144 201 L150 186" fill="#FFF"/>`;
     } else {
-      mouthSVG = `
-        <path d="M75,120 Q100,148 125,120 Z" fill="#E53E3E"/>
-        <path d="M85,134 Q100,126 115,134 Z" fill="#FEB2B2"/>
-      `;
+      mouthSVG = `<path d="M106 182 Q130 211 154 182 Q130 197 106 182Z" fill="#713E50"/><path d="M116 185 Q130 193 144 185" fill="none" stroke="#FFF8FA" stroke-width="5" stroke-linecap="round"/><path d="M120 199 Q130 205 140 199" fill="none" stroke="#F28BA6" stroke-width="4" stroke-linecap="round"/>`;
     }
 
-    const mustacheSVG = isElder
-      ? `<path d="M78,118 Q89,112 100,118 Q111,112 122,118" stroke="#F8FAFC" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
-      : '';
-
-    let bodyShapeSVG = `<ellipse cx="100" cy="110" rx="75" ry="75" fill="${bodyColor}"/>`;
-    if (shape === 'pear') {
-      bodyShapeSVG = `<path d="M100,32 C142,32 178,80 178,135 C178,175 145,190 100,190 C55,190 22,175 22,135 C22,80 58,32 100,32 Z" fill="${bodyColor}"/>`;
-    } else if (shape === 'square') {
-      bodyShapeSVG = `<rect x="25" y="35" width="150" height="150" rx="45" fill="${bodyColor}"/>`;
-    }
+    const blushOpacity = mood.sickLevel >= 2 ? '.18' : '.62';
+    const bellyRx = shape === 'pear' ? 54 : 48;
+    const bodyPath = shape === 'square'
+      ? `<rect x="39" y="52" width="182" height="178" rx="76" fill="url(#bodyGrad)"/>`
+      : `<ellipse cx="130" cy="${shapeScale.cy}" rx="${shapeScale.rx}" ry="${shapeScale.ry}" fill="url(#bodyGrad)"/>`;
 
     return `
-      <svg viewBox="0 0 200 210" width="100%" height="100%">
-        <ellipse cx="70" cy="186" rx="18" ry="10" fill="${furColor}"/>
-        <ellipse cx="130" cy="186" rx="18" ry="10" fill="${furColor}"/>
-        ${accSVG}
-        ${furPaths}
-        ${bodyShapeSVG}
-        <ellipse cx="100" cy="142" rx="46" ry="34" fill="${palette.belly}" opacity="0.65"/>
-        ${babyBibSVG}
-        ${dirtSpotsSVG}
-        <circle cx="58" cy="108" r="${isBaby ? 11 : 9}" fill="#FF7675" opacity="0.55"/>
-        <circle cx="142" cy="108" r="${isBaby ? 11 : 9}" fill="#FF7675" opacity="0.55"/>
-        ${eyesSVG}
-        ${bangsSVG}
-        ${babyHatSVG}
-        ${kidWearSVG}
-        ${teenWearSVG}
-        ${glassesSVG}
-        ${mouthSVG}
-        ${mustacheSVG}
-        ${state.dormindo ? '<text x="145" y="45" font-size="24" fill="#FFF" font-weight="bold">Zzz...</text>' : ''}
+      <svg viewBox="0 0 260 270" width="100%" height="100%" role="img" aria-label="Bichinho de pelúcia">
+        <defs>
+          <radialGradient id="bodyGrad" cx="34%" cy="24%" r="78%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="35%" stop-color="${bodyColor}"/><stop offset="100%" stop-color="${furColor}"/></radialGradient>
+          <radialGradient id="bellyGrad" cx="38%" cy="25%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity=".8"/><stop offset="100%" stop-color="${palette.belly}"/></radialGradient>
+          <filter id="plushShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="8"/><feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <ellipse cx="130" cy="250" rx="78" ry="12" fill="#425C66" opacity=".16"/>
+        ${accessorySVG}
+        <g filter="url(#plushShadow)">
+          ${furTufts}
+          ${bodyPath}
+          <ellipse cx="130" cy="194" rx="${bellyRx}" ry="42" fill="url(#bellyGrad)" opacity=".9"/>
+          <ellipse cx="88" cy="224" rx="25" ry="15" fill="${furColor}"/><ellipse cx="172" cy="224" rx="25" ry="15" fill="${furColor}"/>
+          ${outfitSVG}
+          ${dirtSVG}
+          <ellipse cx="78" cy="169" rx="18" ry="11" fill="#F48FA8" opacity="${blushOpacity}"/><ellipse cx="182" cy="169" rx="18" ry="11" fill="#F48FA8" opacity="${blushOpacity}"/>
+          ${eyesSVG}${browsSVG}${glassesSVG}${mouthSVG}
+          <path d="M68 105 Q82 87 98 91 M162 91 Q180 87 192 105" fill="none" stroke="#FFFFFF" stroke-width="5" opacity=".28" stroke-linecap="round"/>
+        </g>
+        ${state.dormindo ? '<g fill="#FFFFFF" font-family="Fredoka, sans-serif" font-weight="700"><text x="190" y="66" font-size="25">Z</text><text x="211" y="43" font-size="18">z</text><text x="226" y="27" font-size="13">z</text></g>' : ''}
       </svg>
     `;
   }
