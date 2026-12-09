@@ -756,11 +756,11 @@
     .feature-btn.shop { background: linear-gradient(160deg, #FFFFFF, #D9F6FF); color: #166B7A; box-shadow: 0 5px 0 #8FD3E3, 0 9px 16px rgba(40,110,130,.16), inset 0 1.5px 0 #fff; }
     .feature-btn.scenes { min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #E4DEFF); color: #5B3FA8; box-shadow: 0 5px 0 #B7A6EA, 0 9px 16px rgba(90,65,160,.16), inset 0 1.5px 0 #fff; }
     .feature-btn.visual { min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #FFE8A3); color: #8A5A00; box-shadow: 0 5px 0 #E8C86A, 0 9px 16px rgba(160,120,20,.16), inset 0 1.5px 0 #fff; }
-    .feature-btn.install { min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #FFE3F0); color: #B8326E; box-shadow: 0 5px 0 #F2A7C3, 0 9px 16px rgba(180,60,110,.16), inset 0 1.5px 0 #fff; }
+    .feature-btn.install { grid-column: 1 / -1; min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #FFE3F0); color: #B8326E; box-shadow: 0 5px 0 #F2A7C3, 0 9px 16px rgba(180,60,110,.16), inset 0 1.5px 0 #fff; }
     .feature-btn.install[hidden] { display: none; }
-    .feature-btn.alerts { min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #FFE8D6); color: #9A4A00; box-shadow: 0 5px 0 #F2C49B, 0 9px 16px rgba(180,110,40,.16), inset 0 1.5px 0 #fff; }
+    .feature-btn.alerts { min-height: 30px; padding-inline: 3px; gap: 4px; font-size: .74rem; background: linear-gradient(160deg, #FFFFFF, #FFE8D6); color: #9A4A00; box-shadow: 0 5px 0 #F2C49B, 0 9px 16px rgba(180,110,40,.16), inset 0 1.5px 0 #fff; }
     .feature-btn.alerts.is-on { background: linear-gradient(160deg, #FFFFFF, #D8F7E5); color: #166534; box-shadow: 0 5px 0 #86D9A8, 0 9px 16px rgba(40,140,90,.16), inset 0 1.5px 0 #fff; }
-    .economy-bar.install-hidden .feature-btn.alerts { grid-column: span 2; }
+    #btn-alerts-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .alerts-status {
       margin: 15px 0; padding: 14px; border-radius: 19px; line-height: 1.45;
       background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(255,240,230,.92));
@@ -1422,11 +1422,11 @@
       <button type="button" class="feature-btn visual" onclick="openCustomizationModal()" aria-label="Personalizar nome, cor, forma e tamanho do bichinho">
         <span aria-hidden="true">🎨</span> Visual
       </button>
-      <button type="button" class="feature-btn install" id="btn-install-app" onclick="installApp()" aria-label="Instalar o jogo como aplicativo no celular">
-        <span aria-hidden="true">📲</span> Instalar app
-      </button>
       <button type="button" class="feature-btn alerts" id="btn-alerts" onclick="openAlertsModal()" aria-label="Configurar alertas quando o bichinho estiver em estado crítico">
         <span aria-hidden="true">🔔</span> <span id="btn-alerts-label">Alertas</span>
+      </button>
+      <button type="button" class="feature-btn install" id="btn-install-app" onclick="installApp()" aria-label="Instalar o jogo como aplicativo no celular">
+        <span aria-hidden="true">📲</span> Instalar app
       </button>
     </div>
     <div class="stats-grid">
