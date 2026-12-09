@@ -1,9 +1,14 @@
 /* Bichinho Peludo Virtual — service worker
    Cache apenas do app shell (index, manifest e ícones).
    Chamadas ao Supabase e qualquer outra origem nunca são cacheadas:
-   os dados do bichinho sempre vêm da rede. */
-const CACHE_VERSION = 'v9';
+   os dados do bichinho sempre vêm da rede.
+   Também cuida dos alertas push: toda mensagem push mostra uma
+   notificação visível (som é o padrão do sistema; o modo silencioso
+   e o não perturbe do celular continuam valendo). */
+const CACHE_VERSION = 'v10';
 const CACHE_NAME = `bichinho-peludo-${CACHE_VERSION}`;
+const PUSH_BINDING_CACHE = 'bichinho-push-binding-v1';
+const PUSH_BINDING_KEY = './push-binding.json';
 const APP_SHELL = [
   './',
   './index.html',
@@ -34,9 +39,37 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+async function savePushBinding(binding) {
+  const cache = await caches.open(PUSH_BINDING_CACHE);
+  if (!binding) {
+    await cache.delete(PUSH_BINDING_KEY);
+    return;
+  }
+  await cache.put(
+    PUSH_BINDING_KEY,
+    new Response(JSON.stringify(binding), {
+      headers: { 'Content-Type': 'application/json' }
+    })
+  );
+}
+
+async function readPushBinding() {
+  try {
+    const cache = await caches.open(PUSH_BINDING_CACHE);
+    const response = await cache.match(PUSH_BINDING_KEY);
+    return response ? await response.json() : null;
+  } catch (error) {
+    return null;
+  }
+}
+
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
+  if (!event.data) return;
+  if (event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
+  }
+  if (event.data.type === 'PUSH_BINDING') {
+    event.waitUntil(savePushBinding(event.data.binding || null));
   }
 });
 
@@ -90,4 +123,129 @@ self.addEventListener('fetch', (event) => {
       return cached || network;
     })
   );
+});
+
+/* ---------- Alertas push ---------- */
+
+function pushPayload(event) {
+  const fallback = {
+    title: '🚨 Seu bichinho precisa de você!',
+    body: 'Ele está em estado crítico. Abra o jogo para cuidar dele agora. 💖',
+    tag: 'bichinho-critico',
+    url: './'
+  };
+  if (!event.data) return fallback;
+  try {
+    const data = event.data.json();
+    return {
+      title: String(data.title || fallback.title).slice(0, 120),
+      body: String(data.body || fallback.body).slice(0, 240),
+      tag: String(data.tag || fallback.tag).slice(0, 64),
+      url: String(data.url || './')
+    };
+  } catch (error) {
+    const text = event.data.text();
+    return { ...fallback, body: text ? text.slice(0, 240) : fallback.body };
+  }
+}
+
+self.addEventListener('push', (event) => {
+  const payload = pushPayload(event);
+  // Sempre uma notificação visível, com tag única para não empilhar.
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      tag: payload.tag,
+      renotify: true,
+      vibrate: [200, 100, 200],
+      timestamp: Date.now(),
+      data: { url: payload.url }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = new URL(
+    event.notification.data?.url || './',
+    self.registration.scope
+  );
+  // Só abre o próprio jogo, nunca um endereço externo vindo no payload.
+  if (targetUrl.origin !== self.location.origin) {
+    targetUrl.href = self.registration.scope;
+  }
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({
+      type: 'window',
+      includeUncontrolled: true
+    });
+    for (const client of windows) {
+      const clientUrl = new URL(client.url);
+      if (clientUrl.origin === self.location.origin && 'focus' in client) {
+        if ('navigate' in client && clientUrl.href !== targetUrl.href) {
+          try { await client.navigate(targetUrl.href); } catch (error) {}
+        }
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(targetUrl.href);
+  })());
+});
+
+async function callPushRpc(binding, functionName, payload) {
+  const response = await fetch(
+    `${String(binding.supabaseUrl).replace(/\/$/, '')}/rest/v1/rpc/${functionName}`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: binding.supabaseAnonKey
+      },
+      body: JSON.stringify(payload)
+    }
+  );
+  if (!response.ok) throw new Error(`rpc_${response.status}`);
+}
+
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil((async () => {
+    const oldSubscription = event.oldSubscription || null;
+    let newSubscription = event.newSubscription || null;
+    if (!newSubscription && oldSubscription?.options?.applicationServerKey) {
+      newSubscription = await self.registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: oldSubscription.options.applicationServerKey
+      });
+    }
+    if (!newSubscription) return;
+
+    const binding = await readPushBinding();
+    if (binding?.supabaseUrl && binding?.supabaseAnonKey && binding?.codigoAcesso) {
+      const json = newSubscription.toJSON();
+      await callPushRpc(binding, 'registrar_push_bichinho', {
+        p_endpoint: newSubscription.endpoint,
+        p_p256dh: json.keys?.p256dh || '',
+        p_auth: json.keys?.auth || '',
+        p_codigo_acesso: binding.codigoAcesso,
+        p_nome_dono: binding.nomeDono || null,
+        p_timezone: binding.timezone || 'America/Sao_Paulo'
+      });
+      if (oldSubscription && oldSubscription.endpoint !== newSubscription.endpoint) {
+        await callPushRpc(binding, 'remover_push_bichinho', {
+          p_endpoint: oldSubscription.endpoint
+        }).catch(() => null);
+      }
+      await savePushBinding({ ...binding, endpoint: newSubscription.endpoint });
+    }
+
+    const windows = await self.clients.matchAll({
+      type: 'window',
+      includeUncontrolled: true
+    });
+    windows.forEach((client) => client.postMessage({
+      type: 'PUSH_SUBSCRIPTION_CHANGED'
+    }));
+  })().catch(() => null));
 });
