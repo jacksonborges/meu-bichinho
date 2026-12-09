@@ -728,12 +728,12 @@
 
     /* ---------- Moedas, missões e lojinha ---------- */
     .economy-bar {
-      display: grid; grid-template-columns: auto 1fr 1fr;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
       align-items: center; gap: 6px;
       margin: 2px 0 9px;
     }
     .coin-pill {
-      display: inline-flex; align-items: center; gap: 5px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       min-height: 34px; padding: 5px 12px; border-radius: 999px;
       background: linear-gradient(160deg, #FFF8D6, #FFE58A);
       border: 1.5px solid rgba(255,255,255,.95);
@@ -758,7 +758,20 @@
     .feature-btn.visual { min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #FFE8A3); color: #8A5A00; box-shadow: 0 5px 0 #E8C86A, 0 9px 16px rgba(160,120,20,.16), inset 0 1.5px 0 #fff; }
     .feature-btn.install { min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #FFE3F0); color: #B8326E; box-shadow: 0 5px 0 #F2A7C3, 0 9px 16px rgba(180,60,110,.16), inset 0 1.5px 0 #fff; }
     .feature-btn.install[hidden] { display: none; }
-    .economy-bar.install-hidden .feature-btn.scenes { grid-column: 1 / 3; }
+    .feature-btn.alerts { min-height: 30px; background: linear-gradient(160deg, #FFFFFF, #FFE8D6); color: #9A4A00; box-shadow: 0 5px 0 #F2C49B, 0 9px 16px rgba(180,110,40,.16), inset 0 1.5px 0 #fff; }
+    .feature-btn.alerts.is-on { background: linear-gradient(160deg, #FFFFFF, #D8F7E5); color: #166534; box-shadow: 0 5px 0 #86D9A8, 0 9px 16px rgba(40,140,90,.16), inset 0 1.5px 0 #fff; }
+    .economy-bar.install-hidden .feature-btn.alerts { grid-column: span 2; }
+    .alerts-status {
+      margin: 15px 0; padding: 14px; border-radius: 19px; line-height: 1.45;
+      background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(255,240,230,.92));
+      border: 1.5px solid rgba(255,255,255,.95); color: #334155; font-weight: 600;
+      box-shadow: 0 6px 14px rgba(180,110,40,.12), inset 0 1.5px 0 #fff;
+    }
+    .alerts-status strong { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+    .alerts-actions { display: grid; gap: 10px; margin-top: 14px; }
+    .alerts-actions .primary-btn { width: 100%; margin: 0; }
+    .alerts-actions .primary-btn[hidden] { display: none; }
+    .alerts-actions .primary-btn:disabled { opacity: .55; cursor: not-allowed; }
     .install-hero { display: flex; align-items: center; gap: 14px; margin: 14px 0 4px; }
     .install-hero img { width: 76px; height: 76px; border-radius: 20px; box-shadow: 0 10px 22px rgba(180,60,110,.28); }
     .install-hero p { margin: 0; color: #475569; font-size: .92rem; line-height: 1.4; font-weight: 600; }
@@ -1412,6 +1425,9 @@
       <button type="button" class="feature-btn install" id="btn-install-app" onclick="installApp()" aria-label="Instalar o jogo como aplicativo no celular">
         <span aria-hidden="true">📲</span> Instalar app
       </button>
+      <button type="button" class="feature-btn alerts" id="btn-alerts" onclick="openAlertsModal()" aria-label="Configurar alertas quando o bichinho estiver em estado crítico">
+        <span aria-hidden="true">🔔</span> <span id="btn-alerts-label">Alertas</span>
+      </button>
     </div>
     <div class="stats-grid">
       <div class="stat-item">
@@ -1657,7 +1673,30 @@
     </section>
   </div>
 
-  <!-- TELA 10: ANIVERSÁRIO SURPRESA DE MUDANÇA DE FASE -->
+  <!-- TELA 10: ALERTAS PUSH (ESTADO CRÍTICO) -->
+  <div id="screen-alerts" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="alerts-title">
+      <div class="feature-header">
+        <div>
+          <h2 id="alerts-title">🔔 Alertas do bichinho</h2>
+          <p class="feature-subtitle">Receba um aviso no celular, mesmo com o app fechado, quando ele estiver em estado crítico.</p>
+        </div>
+        <button type="button" class="feature-close" onclick="closeAlertsModal()" aria-label="Fechar alertas">✕</button>
+      </div>
+      <div class="alerts-status" id="alerts-status" role="status" aria-live="polite">
+        <strong>Verificando…</strong>
+        <span>Um instante.</span>
+      </div>
+      <div class="alerts-actions">
+        <button type="button" class="primary-btn" id="btn-alerts-enable" onclick="enablePushAlerts()">🔔 Ativar alertas</button>
+        <button type="button" class="primary-btn" id="btn-alerts-test" onclick="testPushAlert()" hidden>Enviar alerta de teste</button>
+        <button type="button" class="primary-btn" id="btn-alerts-disable" onclick="disablePushAlerts()" style="background:#718096; box-shadow:0 6px 0 #4A5568;" hidden>Desativar alertas</button>
+      </div>
+      <p class="feature-note">O aviso usa o som padrão do celular e respeita o modo silencioso/não perturbe. Das 19h às 7h, enquanto ele dorme e se recupera, não enviamos alerta. No máximo um aviso a cada 3 horas.</p>
+    </section>
+  </div>
+
+  <!-- TELA 11: ANIVERSÁRIO SURPRESA DE MUDANÇA DE FASE -->
   <div id="screen-birthday" class="overlay birthday-overlay hidden">
     <div class="birthday-bunting" aria-hidden="true">
       <svg viewBox="0 0 440 82" preserveAspectRatio="none" aria-hidden="true">
@@ -5863,6 +5902,7 @@
     const syncPromise = syncPetToDB();
     lastKnownStage = pet.estagio;
     updateUI();
+    queuePushBindingSync();
     sayGreeting(scheduleEvent || decayEvent || 'load');
     maybeShowBirthdayCelebration();
     return syncPromise;
@@ -6363,6 +6403,7 @@
     document.getElementById('screen-name').classList.add('hidden');
     lastKnownStage = pet.estagio;
     updateUI();
+    queuePushBindingSync();
     sayGreeting('create', 4200);
   }
 
@@ -7668,6 +7709,7 @@
         : 'Nome removido. Quando quiser, é só cadastrar de novo.';
     }
     updateUI();
+    queuePushBindingSync();
     say(cleanName
       ? `Obrigado, ${cleanName}! Adorei saber seu nome 💖`
       : 'Tudo bem! Quando quiser, me conta como devo te chamar 💖', 3500);
@@ -7831,6 +7873,444 @@
 
 
   /* ============================================================
+     ALERTAS PUSH: aviso com celular bloqueado/app fechado quando
+     o bichinho estiver em estado crítico. A permissão só é pedida
+     no toque da pessoa. A chave pública VAPID vem da Edge Function
+     (ação config); a inscrição é registrada via RPC no Supabase,
+     vinculada ao código do pet, nome de quem cuida e fuso do
+     aparelho. Se o backend ainda não estiver configurado, o jogo
+     continua normal e mostramos uma mensagem amigável.
+     ============================================================ */
+  const PUSH_ENABLED_STORAGE_KEY = 'tamagotchi_push_alertas_ativados';
+  let pushAlertState = 'unknown';
+  let pushSubscriptionCache = null;
+  let pushServiceWorkerRegistration = null;
+  let pushBusy = false;
+  let pushLastError = '';
+  let pushBindingSyncPromise = null;
+
+  function pushAlertsSupported() {
+    return window.isSecureContext &&
+      'serviceWorker' in navigator &&
+      'PushManager' in window &&
+      'Notification' in window;
+  }
+
+  function pushIsIOS() {
+    const ua = window.navigator.userAgent || '';
+    return /iPhone|iPad|iPod/i.test(ua) ||
+      (window.navigator.platform === 'MacIntel' &&
+        window.navigator.maxTouchPoints > 1);
+  }
+
+  function pushLocallyEnabled() {
+    try {
+      return localStorage.getItem(PUSH_ENABLED_STORAGE_KEY) !== '0';
+    } catch (error) {
+      return true;
+    }
+  }
+
+  function setPushLocallyEnabled(enabled) {
+    try {
+      localStorage.setItem(PUSH_ENABLED_STORAGE_KEY, enabled ? '1' : '0');
+    } catch (error) {
+      // Sem storage o estado continua valendo nesta sessão.
+    }
+  }
+
+  function renderPushAlertState() {
+    const button = document.getElementById('btn-alerts');
+    const label = document.getElementById('btn-alerts-label');
+    const status = document.getElementById('alerts-status');
+    const enableButton = document.getElementById('btn-alerts-enable');
+    const testButton = document.getElementById('btn-alerts-test');
+    const disableButton = document.getElementById('btn-alerts-disable');
+    if (!button || !label || !status) return;
+
+    const petName = pet?.nome || 'seu bichinho';
+    let buttonLabel = 'Alertas';
+    let title = 'Alertas desligados';
+    let text = `Ative para receber um aviso quando ${petName} estiver com fome, higiene ou saúde em estado crítico.`;
+    let showEnable = true;
+    let showTest = false;
+    let showDisable = false;
+
+    if (pushBusy) {
+      title = 'Um instante…';
+      text = 'Estou falando com o servidor de alertas.';
+    } else if (pushAlertState === 'unsupported') {
+      buttonLabel = 'Indisponível';
+      title = 'Alertas indisponíveis neste aparelho';
+      text = pushIsIOS()
+        ? 'No iPhone/iPad, primeiro instale o jogo na Tela de Início (botão 📲 Instalar app) e abra pelo ícone. Os alertas precisam do iOS 16.4 ou mais novo.'
+        : 'Este navegador não oferece alertas push para o jogo. Tente o Chrome atualizado ou instale o app na tela inicial.';
+      showEnable = false;
+    } else if (pushAlertState === 'denied') {
+      buttonLabel = 'Bloqueados';
+      title = 'Alertas bloqueados';
+      text = 'O celular bloqueou as notificações deste app. Libere nas configurações de notificações do aparelho e volte aqui.';
+      showEnable = false;
+    } else if (pushAlertState === 'subscribed') {
+      buttonLabel = 'Ativados';
+      title = 'Alertas ativados ✅';
+      text = `Se ${petName} entrar em estado crítico, você recebe um aviso neste aparelho — mesmo com o app fechado.`;
+      showEnable = false;
+      showTest = true;
+      showDisable = true;
+    } else if (pushAlertState === 'backend-error') {
+      title = 'Alertas ainda não ligados no servidor';
+      text = pushLastError ||
+        'O servidor de alertas ainda não foi configurado. O jogo continua normal; tente de novo depois da instalação dos alertas.';
+      showTest = !!pushSubscriptionCache;
+      showDisable = !!pushSubscriptionCache;
+    } else if (!pet) {
+      title = 'Primeiro, seu bichinho';
+      text = 'Faça seu bichinho nascer ou carregue pelo código para ativar os alertas dele.';
+      showEnable = false;
+    }
+
+    label.textContent = buttonLabel;
+    button.classList.toggle('is-on', pushAlertState === 'subscribed');
+    button.setAttribute('aria-label',
+      `Alertas do bichinho: ${buttonLabel.toLowerCase()}. Toque para configurar.`);
+    status.innerHTML = '';
+    const strong = document.createElement('strong');
+    strong.textContent = title;
+    const span = document.createElement('span');
+    span.textContent = text;
+    status.appendChild(strong);
+    status.appendChild(span);
+    if (enableButton) {
+      enableButton.hidden = !showEnable;
+      enableButton.disabled = pushBusy || !pet;
+    }
+    if (testButton) {
+      testButton.hidden = !showTest;
+      testButton.disabled = pushBusy;
+    }
+    if (disableButton) {
+      disableButton.hidden = !showDisable;
+      disableButton.disabled = pushBusy;
+    }
+  }
+
+  function setPushAlertState(state, errorMessage = '') {
+    pushAlertState = state;
+    pushLastError = errorMessage;
+    renderPushAlertState();
+  }
+
+  async function getPushRegistration() {
+    if (pushServiceWorkerRegistration) return pushServiceWorkerRegistration;
+    const registration = await navigator.serviceWorker.register('./sw.js');
+    pushServiceWorkerRegistration = registration;
+    return registration;
+  }
+
+  function pushFunctionUrl() {
+    return `${SUPABASE_URL}/functions/v1/bichinho-push-alerts`;
+  }
+
+  async function callPushFunction(payload) {
+    const response = await fetch(pushFunctionUrl(), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify(payload)
+    });
+    let data = null;
+    try {
+      data = await response.json();
+    } catch (error) {
+      data = null;
+    }
+    return { response, data };
+  }
+
+  function urlBase64ToUint8Array(base64Url) {
+    const padding = '='.repeat((4 - (base64Url.length % 4)) % 4);
+    const base64 = (base64Url + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = window.atob(base64);
+    const output = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) output[i] = raw.charCodeAt(i);
+    return output;
+  }
+
+  function subscriptionUsesKey(subscription, applicationServerKey) {
+    const currentKey = subscription?.options?.applicationServerKey;
+    if (!currentKey) return true;
+    const current = new Uint8Array(currentKey);
+    if (current.length !== applicationServerKey.length) return false;
+    return current.every((byte, index) => byte === applicationServerKey[index]);
+  }
+
+  function pushTimezone() {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone ||
+        'America/Sao_Paulo';
+    } catch (error) {
+      return 'America/Sao_Paulo';
+    }
+  }
+
+  async function sendPushBindingToServiceWorker(subscription) {
+    try {
+      const registration = await getPushRegistration();
+      const worker = registration.active || registration.waiting ||
+        registration.installing || navigator.serviceWorker.controller;
+      if (!worker) return;
+      worker.postMessage({
+        type: 'PUSH_BINDING',
+        binding: subscription && pet ? {
+          endpoint: subscription.endpoint,
+          codigoAcesso: pet.codigo_acesso,
+          nomeDono: ownerName() || null,
+          timezone: pushTimezone(),
+          supabaseUrl: SUPABASE_URL,
+          supabaseAnonKey: SUPABASE_ANON_KEY
+        } : null
+      });
+    } catch (error) {
+      // A renovação automática é um extra; o vínculo principal já foi salvo.
+    }
+  }
+
+  async function registerPushSubscriptionWithServer(subscription) {
+    const json = subscription.toJSON();
+    const { error } = await db.rpc('registrar_push_bichinho', {
+      p_endpoint: subscription.endpoint,
+      p_p256dh: json.keys?.p256dh || '',
+      p_auth: json.keys?.auth || '',
+      p_codigo_acesso: pet.codigo_acesso,
+      p_nome_dono: ownerName() || null,
+      p_timezone: pushTimezone()
+    });
+    if (error) throw error;
+    await sendPushBindingToServiceWorker(subscription);
+  }
+
+  async function refreshPushAlertState(options = {}) {
+    if (!pushAlertsSupported()) {
+      pushSubscriptionCache = null;
+      setPushAlertState('unsupported');
+      return null;
+    }
+    if (Notification.permission === 'denied') {
+      setPushAlertState('denied');
+      return null;
+    }
+    try {
+      const registration = await getPushRegistration();
+      const subscription = await registration.pushManager.getSubscription();
+      pushSubscriptionCache = subscription;
+      if (subscription && pushLocallyEnabled()) {
+        setPushAlertState('subscribed');
+        if (options.syncBinding && pet) {
+          await registerPushSubscriptionWithServer(subscription);
+        }
+      } else {
+        setPushAlertState(Notification.permission === 'granted'
+          ? 'granted-unsubscribed'
+          : 'default');
+      }
+      return subscription;
+    } catch (error) {
+      if (pushSubscriptionCache && pushLocallyEnabled()) {
+        setPushAlertState('backend-error',
+          'Não consegui confirmar o vínculo dos alertas agora. Confira a internet e tente de novo.');
+      } else {
+        setPushAlertState('backend-error',
+          'Não consegui verificar os alertas agora. O jogo continua normal; tente de novo com internet.');
+      }
+      return pushSubscriptionCache;
+    }
+  }
+
+  function queuePushBindingSync() {
+    if (!pet || !pushAlertsSupported() || !pushLocallyEnabled()) {
+      renderPushAlertState();
+      return;
+    }
+    if (pushBindingSyncPromise) return;
+    pushBindingSyncPromise = refreshPushAlertState({ syncBinding: true })
+      .catch(() => null)
+      .finally(() => { pushBindingSyncPromise = null; });
+  }
+
+  function openAlertsModal() {
+    document.getElementById('screen-alerts').classList.remove('hidden');
+    renderPushAlertState();
+    refreshPushAlertState({ syncBinding: true });
+  }
+
+  function closeAlertsModal() {
+    document.getElementById('screen-alerts').classList.add('hidden');
+  }
+
+  async function enablePushAlerts() {
+    if (pushBusy) return;
+    if (!pet) {
+      showRewardToast('Primeiro faça seu bichinho nascer 💖');
+      return;
+    }
+    if (!pushAlertsSupported()) {
+      setPushAlertState('unsupported');
+      return;
+    }
+
+    pushBusy = true;
+    renderPushAlertState();
+    let createdSubscription = false;
+    let subscription = null;
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        setPushAlertState(permission === 'denied' ? 'denied' : 'default');
+        return;
+      }
+
+      const { response, data } = await callPushFunction({ action: 'config' });
+      if (!response.ok || !data?.vapidPublicKey) {
+        setPushAlertState('backend-error',
+          'O servidor de alertas ainda não foi configurado (função ou chaves faltando). O jogo continua normal.');
+        return;
+      }
+      const applicationServerKey = urlBase64ToUint8Array(data.vapidPublicKey);
+      if (applicationServerKey.length !== 65 || applicationServerKey[0] !== 4) {
+        setPushAlertState('backend-error',
+          'A chave pública dos alertas veio inválida do servidor. Confira a configuração no Supabase.');
+        return;
+      }
+
+      const registration = await getPushRegistration();
+      subscription = await registration.pushManager.getSubscription();
+      if (subscription && !subscriptionUsesKey(subscription, applicationServerKey)) {
+        await subscription.unsubscribe();
+        subscription = null;
+      }
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey
+        });
+        createdSubscription = true;
+      }
+      pushSubscriptionCache = subscription;
+      await registerPushSubscriptionWithServer(subscription);
+      setPushLocallyEnabled(true);
+      setPushAlertState('subscribed');
+      showRewardToast('Alertas ativados! 🔔💖');
+      say(personalizePhrase(
+        '{nome}, agora eu te aviso se eu precisar de cuidados! 🔔'), 4200);
+    } catch (error) {
+      if (createdSubscription && subscription) {
+        try { await subscription.unsubscribe(); } catch (ignored) {}
+        pushSubscriptionCache = null;
+      }
+      if (Notification.permission === 'denied') {
+        setPushAlertState('denied');
+      } else {
+        setPushAlertState('backend-error',
+          'Não consegui ativar agora. Confira se o SQL, a função e as chaves dos alertas já foram instalados no Supabase.');
+      }
+    } finally {
+      pushBusy = false;
+      renderPushAlertState();
+    }
+  }
+
+  async function disablePushAlerts() {
+    if (pushBusy) return;
+    pushBusy = true;
+    renderPushAlertState();
+    let serverRemoved = true;
+    try {
+      const registration = await getPushRegistration();
+      const subscription = pushSubscriptionCache ||
+        await registration.pushManager.getSubscription();
+      if (subscription) {
+        try {
+          const { error } = await db.rpc('remover_push_bichinho', {
+            p_endpoint: subscription.endpoint
+          });
+          if (error) serverRemoved = false;
+        } catch (error) {
+          serverRemoved = false;
+        }
+        await subscription.unsubscribe();
+      }
+      pushSubscriptionCache = null;
+      setPushLocallyEnabled(false);
+      await sendPushBindingToServiceWorker(null);
+      setPushAlertState(Notification.permission === 'denied'
+        ? 'denied'
+        : 'default');
+      showRewardToast(serverRemoved
+        ? 'Alertas desativados 🔕'
+        : 'Alertas desativados neste aparelho 🔕');
+    } catch (error) {
+      setPushAlertState('backend-error',
+        'Não consegui desativar agora. Tente de novo com internet.');
+    } finally {
+      pushBusy = false;
+      renderPushAlertState();
+    }
+  }
+
+  async function testPushAlert() {
+    if (pushBusy || !pet) return;
+    pushBusy = true;
+    renderPushAlertState();
+    try {
+      const subscription = pushSubscriptionCache ||
+        await refreshPushAlertState({ syncBinding: true });
+      if (!subscription) {
+        setPushAlertState('default');
+        showRewardToast('Ative os alertas primeiro 🔔');
+        return;
+      }
+      const { response, data } = await callPushFunction({
+        action: 'test',
+        endpoint: subscription.endpoint,
+        codigoAcesso: pet.codigo_acesso
+      });
+      if (response.ok && data?.ok) {
+        showRewardToast('Alerta de teste enviado! 🔔');
+      } else if (response.status === 429) {
+        showRewardToast('Espera um minutinho para testar de novo ⏳');
+        setPushAlertState('subscribed');
+      } else if (response.status === 410) {
+        pushSubscriptionCache = null;
+        setPushAlertState('default');
+        showRewardToast('A inscrição expirou. Ative os alertas de novo 🔔');
+      } else {
+        setPushAlertState('backend-error',
+          'O teste não foi enviado. Confira se a função e as chaves dos alertas já foram instaladas no Supabase.');
+      }
+    } catch (error) {
+      setPushAlertState('backend-error',
+        'O teste não foi enviado. Confira a internet e a configuração dos alertas no Supabase.');
+    } finally {
+      pushBusy = false;
+      renderPushAlertState();
+    }
+  }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data?.type === 'PUSH_SUBSCRIPTION_CHANGED') {
+        queuePushBindingSync();
+      }
+    });
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      queuePushBindingSync();
+    });
+  }
+
+  /* ============================================================
      PWA: instalar como app no celular.
      Caminhos sempre relativos, para funcionar na raiz ou em
      subpasta do GitHub Pages. Nada aqui altera a lógica do jogo.
@@ -7964,6 +8444,8 @@
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js')
         .then((registration) => {
+          pushServiceWorkerRegistration = registration;
+          queuePushBindingSync();
           registration.addEventListener('updatefound', () => {
             const newWorker = registration.installing;
             if (!newWorker) return;
@@ -7981,6 +8463,7 @@
   }
 
   updateInstallButtonVisibility();
+  renderPushAlertState();
 
   init();
 </script>
