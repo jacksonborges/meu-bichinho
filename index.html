@@ -1734,6 +1734,13 @@
     morningWakeHour: 7
   };
 
+  // Sono da noite (19:00-07:00) e periodo de protecao/recuperacao:
+  // dormindo nesse horario o bichinho nao morre (nem por saude/fome/
+  // higiene, nem por fim de vida) e a saude se recupera aos poucos.
+  // Acordado a noite ou em cochilo diurno, valem as regras normais.
+  const NIGHT_RECOVERY_HEALTH_PER_HOUR = 6;
+  const NIGHT_RECOVERY_SICK_CLEAR_HEALTH = 65;
+
   /* ============================================================
      Missões diárias, moedas e lojinha (persistidos no Supabase)
      Ganho máximo por dia: 15 + 15 + 10 + 20 + 10 + bônus 30 = 100.
@@ -2129,6 +2136,10 @@
   let nightGrumpyUntil = 0;
   let manualNightWakeAt = 0;
   let lastSleepTransitionEvent = '';
+  // Morte ocorrida num segmento offline sem protecao (dia/cochilo/
+  // acordado a noite): registrada na simulacao para a noite seguinte
+  // nao "reviver" o bichinho com a recuperacao.
+  let pendingDeathInfo = null;
 
   function lerp(a, b, t) {
     return a + (b - a) * Math.max(0, Math.min(1, t));
@@ -2424,8 +2435,8 @@
     }
     if (context === 'morning-wake') {
       return pickPhrase([
-        'Bom dia, {nome}! Dormi a noite todinha e acordei às sete! ☀️',
-        'Bom dia, {nome}! Sono da noite concluído, energia recarregada! ⚡',
+        'Bom dia, {nome}! Dormi a noite todinha, me recuperei e acordei às sete! ☀️',
+        'Bom dia, {nome}! Sono da noite concluído, energia e saúde recarregadas! ⚡',
         'Acordei, {nome}! Sete da manhã, hora de começar o dia! 😄'
       ]);
     }
@@ -2450,8 +2461,8 @@
     }
     if (context === 'night-sleep') {
       return pickPhrase([
-        'Boa noite, {nome}... deu 19h, hora do meu sono da noite 🌙💤',
-        'Boa noite, {nome}! Vou dormir até às sete da manhã ✨',
+        'Boa noite, {nome}... deu 19h, hora do meu sono da noite para me recuperar 🌙💤',
+        'Boa noite, {nome}! Vou descansar e me recuperar até às sete da manhã ✨',
         'Hora de dormir, {nome}... até amanhã às sete! 💤'
       ]);
     }
@@ -3674,6 +3685,22 @@
       isNightAt(now) && nightGrumpyUntil > now.getTime();
   }
 
+  // Protecao do sono da noite: vale estar DORMINDO entre 19:00 e
+  // 07:00 (automatico ou manual, apos despertar e dormir de novo).
+  // Acordado a noite e cochilo diurno nao sao protegidos.
+  function isProtectedNightSleep(p, date = new Date()) {
+    return !!p && p.vivo !== false && p.dormindo === true && isNightAt(date);
+  }
+
+  function recoverHealthDuringNightSleep(p, hours) {
+    if (!(hours > 0)) return;
+    p.saude = Math.max(0, Math.min(100,
+      p.saude + NIGHT_RECOVERY_HEALTH_PER_HOUR * hours));
+    // Doenca so some apos recuperacao suficiente, nunca de repente
+    // ao dar 19:00.
+    if (p.saude >= NIGHT_RECOVERY_SICK_CLEAR_HEALTH) p.doente = false;
+  }
+
   // Item fofo do sono da noite (bebê e criança): um por noite, estável
   // durante toda a noite das 19h às 07h e sempre diferente da noite
   // anterior. Determinístico pela data de início da noite — sem SQL,
@@ -3892,9 +3919,9 @@
     return base + extra;
   }
 
-  function getLifeStageInfo(p) {
+  function getLifeStageInfo(p, now = new Date()) {
     const startRef = new Date(p.criado_em || p.ultima_atualizacao);
-    const elapsedMs = Math.max(0, Date.now() - startRef.getTime()) * TEST_SPEED_MULTIPLIER;
+    const elapsedMs = Math.max(0, now.getTime() - startRef.getTime()) * TEST_SPEED_MULTIPLIER;
     const ageDays = elapsedMs / (1000 * 60 * 60 * 24);
     const dayNumber = Math.min(7, Math.floor(ageDays) + 1);
 
@@ -3917,6 +3944,7 @@
   }
 
   function triggerDeath(reasonText, isOldAge = false) {
+    pendingDeathInfo = null;
     hideBirthdayCelebration();
     if (birthdayState) birthdayState.pending = null;
     pet.vivo = false;
@@ -5931,12 +5959,13 @@
    */
   function calculateTimeDecay(p, now = new Date()) {
     lastSleepTransitionEvent = '';
+    pendingDeathInfo = null;
     if (!p || p.vivo === false) return p;
 
     const toMs = now.getTime();
     let fromMs = validTimestampMs(p.ultima_atualizacao);
     if (!Number.isFinite(fromMs) || fromMs >= toMs) {
-      const life = getLifeStageInfo(p);
+      const life = getLifeStageInfo(p, now);
       p.estagio = life.stage === 'fim_vida' ? 'idoso' : life.stage;
       return p;
     }
@@ -5949,8 +5978,15 @@
     let poopAdded = false;
 
     const clampStat = (value) => Math.max(0, Math.min(100, value));
+    // Instante em que a idade alcanca o fim de vida (7 dias).
+    const lifeStartMs = validTimestampMs(p.criado_em || p.ultima_atualizacao);
+    const endOfLifeMs = Number.isFinite(lifeStartMs)
+      ? lifeStartMs + (LIFE_SCHEDULE_DAYS.fimVida * 24 * 60 * 60 * 1000) /
+          TEST_SPEED_MULTIPLIER
+      : Infinity;
+    let diedDuringDecay = false;
 
-    function applySegment(durationMs) {
+    function applySegment(durationMs, segmentStartMs) {
       if (durationMs <= 0) return;
       const minutes = (durationMs / 60000) * TEST_SPEED_MULTIPLIER;
       const ticks = minutes / 10;
@@ -5967,13 +6003,43 @@
         p.cocozinhos = Math.min(3, p.cocozinhos + 1);
         poopAdded = true;
       }
-      if (p.fome === 0 || p.higiene === 0) {
+      if (isProtectedNightSleep(p, new Date(segmentStartMs))) {
+        // Dormindo entre 19:00 e 07:00: a saude nao cai, ela se
+        // recupera proporcional ao tempo dormido, mesmo com fome/
+        // higiene baixas. Fome/higiene/felicidade seguem o decay
+        // normal, mas nao anulam a recuperacao nem causam morte.
+        recoverHealthDuringNightSleep(p, (minutes / 60));
+      } else if (p.fome === 0 || p.higiene === 0) {
         p.saude = clampStat(p.saude - ticks * 8);
         if (p.saude <= 35) p.doente = true;
       } else if (p.fome < 20 || p.higiene < 20 || p.cocozinhos >= 3) {
         p.saude = clampStat(p.saude - ticks * 4);
         if (p.saude <= 40 || p.cocozinhos >= 3) p.doente = true;
       }
+    }
+
+    // Morte so pode acontecer em segmento SEM protecao (dia, cochilo
+    // diurno ou acordado a noite). Se acontecer, a simulacao para
+    // ali: a recuperacao da noite seguinte nao revive o bichinho.
+    // Fim de vida alcancado dormindo a noite e adiado ate acordar.
+    function checkSegmentDeath(segmentStartMs, segmentEndMs) {
+      if (isProtectedNightSleep(p, new Date(segmentStartMs))) return false;
+      const reachedEndOfLife = endOfLifeMs <= segmentEndMs;
+      if (!reachedEndOfLife && p.saude > 0) return false;
+      diedDuringDecay = true;
+      p.vivo = false;
+      p.dormindo = false;
+      pendingDeathInfo = reachedEndOfLife
+        ? {
+            oldAge: true,
+            reason: `${p.nome} completou a semana inteira até a fase idosa e agora vai descansar.`
+          }
+        : {
+            oldAge: false,
+            reason: `${p.nome} ficou muito tempo sem comer e sem higiene e não aguentou...`
+          };
+      p.ultima_atualizacao = new Date(segmentEndMs).toISOString();
+      return true;
     }
 
     // Estado inicial do período decorrido.
@@ -6030,8 +6096,11 @@
         }
       }
 
-      applySegment(segmentEndMs - cursorMs);
+      const segmentStartMs = cursorMs;
+      applySegment(segmentEndMs - cursorMs, segmentStartMs);
       cursorMs = segmentEndMs;
+
+      if (checkSegmentDeath(segmentStartMs, segmentEndMs)) break;
 
       if (napFillsAtEnd && cursorMs < boundary) {
         p.energia = 100;
@@ -6070,23 +6139,46 @@
       event = 'nap-full';
     }
 
-    p.ultima_atualizacao = new Date(toMs).toISOString();
-    const life = getLifeStageInfo(p);
+    if (!diedDuringDecay) {
+      p.ultima_atualizacao = new Date(toMs).toISOString();
+    }
+    const life = getLifeStageInfo(p, now);
     p.estagio = life.stage === 'fim_vida' ? 'idoso' : life.stage;
     lastSleepTransitionEvent = event;
     return p;
   }
 
-  function checkDeathConditions() {
-    if (!pet || pet.vivo === false) return;
+  function checkDeathConditions(now = new Date()) {
+    if (!pet) return;
 
-    const life = getLifeStageInfo(pet);
+    // Morte ja ocorrida num periodo sem protecao durante a
+    // simulacao offline: vale mesmo se agora ele estiver no sono
+    // da noite, porque aconteceu antes da protecao.
+    if (pendingDeathInfo) {
+      const death = pendingDeathInfo;
+      pendingDeathInfo = null;
+      triggerDeath(death.reason, death.oldAge);
+      return;
+    }
+    if (pet.vivo === false) return;
+
+    // Dormindo entre 19:00 e 07:00 ele nao morre: e o periodo de
+    // recuperacao. Ao acordar (07:00 ou manualmente), esta funcao
+    // volta a valer normalmente.
+    if (isProtectedNightSleep(pet, now)) return;
+
+    const life = getLifeStageInfo(pet, now);
     if (life.stage === 'fim_vida') {
       triggerDeath(`${pet.nome} completou a semana inteira até a fase idosa e agora vai descansar.`, true);
       return;
     }
 
-    if (pet.saude <= 0 || (pet.fome === 0 && pet.higiene === 0)) {
+    // Fome e higiene zeradas derrubam a saude aos poucos; a morte e
+    // quando a saude chega a zero. Assim, acordar as 07:00 com fome/
+    // higiene zeradas apos uma noite de recuperacao nao mata na
+    // hora: da tempo de cuidar, e sem cuidado a saude volta a cair
+    // durante o dia ate a regra normal valer.
+    if (pet.saude <= 0) {
       triggerDeath(`${pet.nome} ficou muito tempo sem comer e sem higiene e não aguentou...`, false);
     }
   }
@@ -6457,6 +6549,10 @@
     } else {
       const wasNight = isNightAt(now);
       finishSleep(pet, now);
+      // Acordou: a protecao do sono da noite acaba e as regras
+      // normais voltam a valer neste momento.
+      checkDeathConditions(now);
+      if (pet.vivo === false) return;
       soundFX.sleep(false);
       if (wasNight) {
         manualNightWakeAt = nowMs;
@@ -7701,6 +7797,10 @@
 
     if (pet.dormindo) {
       pet.energia = Math.min(100, pet.energia + 4);
+      if (isProtectedNightSleep(pet, now)) {
+        // Tick de 20s: recuperacao proporcional (+6 de saude/hora).
+        recoverHealthDuringNightSleep(pet, 20 / 3600);
+      }
     } else {
       pet.fome = Math.max(0, pet.fome - 2);
       pet.higiene = Math.max(0, pet.higiene - 2);
