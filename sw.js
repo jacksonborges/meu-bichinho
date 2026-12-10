@@ -5,13 +5,11 @@
    Também cuida dos alertas push: toda mensagem push mostra uma
    notificação visível (som é o padrão do sistema; o modo silencioso
    e o não perturbe do celular continuam valendo). */
-const CACHE_VERSION = 'v13';
+const CACHE_VERSION = 'v14';
 const CACHE_NAME = `bichinho-peludo-${CACHE_VERSION}`;
 const PUSH_BINDING_CACHE = 'bichinho-push-binding-v1';
 const PUSH_BINDING_KEY = './push-binding.json';
-const APP_SHELL = [
-  './',
-  './index.html',
+const APP_SHELL_ASSETS = [
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
@@ -19,12 +17,41 @@ const APP_SHELL = [
   './apple-touch-icon.png'
 ];
 
+/* v14 — correção da alternância antiga/nova entre aberturas.
+   O GitHub Pages serve os arquivos com cache HTTP (max-age de
+   minutos). Com cache.addAll()/fetch(request) no modo padrão, o
+   service worker novo podia guardar o index.html ANTIGO vindo do
+   cache HTTP dentro do cache novo, e a navegação "network-first"
+   podia re-servir (e re-gravar no cache) a versão velha mesmo com
+   internet. Resultado: sair/entrar alternava versão antiga e nova.
+   Por isso todo fetch do app shell aqui usa cache: 'reload', que
+   ignora o cache HTTP e busca direto da rede (atualizando-o). */
+async function fetchFresh(url) {
+  const response = await fetch(url, {
+    cache: 'reload',
+    credentials: 'same-origin'
+  });
+  if (!response || !response.ok) {
+    throw new Error(`app-shell ${url}: ${response ? response.status : 'sem resposta'}`);
+  }
+  return response;
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    // Busca o index uma única vez, direto da rede, e guarda a MESMA
+    // resposta em './' e './index.html' para as duas URLs nunca
+    // divergirem de versão.
+    const indexResponse = await fetchFresh('./index.html');
+    await cache.put('./index.html', indexResponse.clone());
+    await cache.put('./', indexResponse);
+    await Promise.all(APP_SHELL_ASSETS.map(async (asset) => {
+      const response = await fetchFresh(asset);
+      await cache.put(asset, response);
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
@@ -86,24 +113,36 @@ self.addEventListener('fetch', (event) => {
     (request.headers.get('accept') || '').includes('text/html');
 
   if (isNavigation) {
-    // Network-first: atualizações do GitHub aparecem na hora;
-    // sem internet, abre a última versão guardada.
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+    // Network-first de verdade: cache 'reload' ignora o cache HTTP
+    // do GitHub Pages, então com internet a abertura sempre recebe
+    // a versão publicada mais recente — nunca a antiga guardada no
+    // aparelho. A resposta fresca substitui as duas chaves do
+    // index ('./' e './index.html') antes de a página abrir.
+    // Sem internet, abre a última versão guardada.
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request.url, {
+          cache: 'reload',
+          credentials: 'same-origin',
+          headers: { Accept: 'text/html,application/xhtml+xml' }
+        });
+        if (response && response.ok) {
+          try {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put('./index.html', response.clone());
+            await cache.put('./', response.clone());
+          } catch (error) {
+            // Sem conseguir guardar, a página fresca abre do mesmo jeito.
           }
-          return response;
-        })
-        .catch(async () => {
-          const cache = await caches.open(CACHE_NAME);
-          return (await cache.match('./index.html')) ||
-                 (await cache.match('./')) ||
-                 Response.error();
-        })
-    );
+        }
+        return response;
+      } catch (error) {
+        const cache = await caches.open(CACHE_NAME);
+        return (await cache.match('./index.html')) ||
+               (await cache.match('./')) ||
+               Response.error();
+      }
+    })());
     return;
   }
 
@@ -114,7 +153,10 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
       const cached = await cache.match(request, { ignoreSearch: true });
-      const network = fetch(request)
+      const network = fetch(request.url, {
+        cache: 'no-cache',
+        credentials: 'same-origin'
+      })
         .then((response) => {
           if (response && response.ok) cache.put(request, response.clone());
           return response;
