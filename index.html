@@ -379,6 +379,151 @@
       100% { opacity: 0; transform: translateY(-105px) scale(1.45) rotate(10deg); }
     }
 
+
+    /* ---------- Cuidados interativos (arrastar) ---------- */
+    #app.care-active .top-bar,
+    #app.care-active .actions-bar { pointer-events: none; filter: saturate(.72); }
+    .clean-poop-btn {
+      position: absolute; right: 10px; bottom: 58px; z-index: 25;
+      border: 2px solid rgba(255,255,255,.95); border-radius: 999px;
+      padding: 9px 14px; cursor: pointer; touch-action: manipulation;
+      background: linear-gradient(160deg,#fff,#D9F99D); color: #365314;
+      font: inherit; font-size: .86rem; font-weight: 800;
+      box-shadow: 0 5px 0 #84CC16, 0 10px 18px rgba(60,90,30,.25), inset 0 1.5px 0 #fff;
+    }
+    .clean-poop-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #84CC16; }
+    .clean-poop-btn:focus-visible, .care-cancel:focus-visible,
+    .care-choice:focus-visible, .care-tool:focus-visible {
+      outline: 3px solid #2563EB; outline-offset: 3px;
+    }
+    .poop { border: 0; background: transparent; padding: 4px; cursor: pointer; pointer-events: auto; }
+    .care-layer {
+      position: absolute; inset: 0; z-index: 30; overflow: hidden;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+      background: radial-gradient(circle at 50% 58%, rgba(255,255,255,.08), rgba(15,23,42,.10) 78%);
+    }
+    .care-layer[hidden] { display: none !important; }
+    .care-header {
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      width: min(94%, 392px); z-index: 8; padding: 10px 12px;
+      border-radius: 22px; border: 1.5px solid rgba(255,255,255,.92);
+      background: linear-gradient(160deg, rgba(255,255,255,.94), rgba(255,244,248,.88));
+      box-shadow: 0 10px 24px rgba(35,80,110,.22), inset 0 1px 0 #fff;
+      color: #334155;
+    }
+    .care-header-row { display: flex; align-items: center; gap: 10px; }
+    .care-instruction { flex: 1; min-width: 0; font-size: .92rem; line-height: 1.3; font-weight: 800; }
+    .care-cancel {
+      flex: 0 0 auto; border: 0; border-radius: 999px; padding: 8px 11px;
+      background: #FFE4E6; color: #9F1239; font: inherit; font-size: .8rem;
+      font-weight: 800; cursor: pointer; touch-action: manipulation;
+    }
+    .care-progress {
+      height: 11px; margin-top: 9px; overflow: hidden; border-radius: 999px;
+      background: rgba(148,163,184,.35); box-shadow: inset 0 2px 4px rgba(51,65,85,.25);
+    }
+    .care-progress-fill {
+      width: 0%; height: 100%; border-radius: inherit;
+      background: linear-gradient(90deg,#38BDF8,#4ADE80,#FACC15);
+      transition: width .16s ease;
+    }
+    .care-choices {
+      position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+      z-index: 8; display: flex; gap: 7px; max-width: 96%; padding: 7px;
+      border-radius: 999px; background: rgba(255,255,255,.78);
+      box-shadow: 0 8px 20px rgba(35,80,110,.20); backdrop-filter: blur(8px);
+    }
+    .care-choices:empty { display: none; }
+    .care-choice {
+      width: 52px; height: 52px; border-radius: 50%; border: 2px solid #fff;
+      background: linear-gradient(160deg,#fff,#FFE4F1); cursor: pointer;
+      font-size: 1.65rem; line-height: 1; touch-action: manipulation;
+      box-shadow: 0 4px 0 #F2A7C3, 0 8px 14px rgba(120,60,100,.18);
+    }
+    .care-choice[aria-pressed="true"] { background: linear-gradient(160deg,#FEF9C3,#FDE68A); transform: translateY(-4px) scale(1.06); }
+    .care-tool {
+      position: absolute; z-index: 9; width: 78px; height: 78px; margin: -39px 0 0 -39px;
+      border-radius: 50%; border: 3px solid rgba(255,255,255,.96);
+      background: radial-gradient(circle at 35% 28%, #fff, #FFE4F1 72%);
+      box-shadow: 0 8px 0 rgba(190,110,150,.55), 0 16px 26px rgba(35,80,110,.28);
+      cursor: grab; touch-action: none; font-size: 2.75rem; line-height: 1;
+      display: grid; place-items: center; padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .care-tool.dragging { cursor: grabbing; scale: 1.1; }
+    .care-tool.armed { box-shadow: 0 8px 0 rgba(37,99,235,.45), 0 0 0 6px rgba(59,130,246,.28), 0 16px 26px rgba(35,80,110,.28); }
+    .care-tool.consumed { transition: scale .55s ease, opacity .55s ease; scale: .25; opacity: 0; }
+    .care-tool-badge {
+      position: absolute; right: -5px; top: -8px; font-size: 1.45rem;
+      filter: drop-shadow(0 3px 3px rgba(0,0,0,.25));
+    }
+    .care-target {
+      position: absolute; z-index: 4; border: 3px dashed rgba(255,255,255,.95);
+      border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none;
+      background: rgba(255,255,255,.13); box-shadow: 0 0 0 5px rgba(56,189,248,.20), inset 0 0 24px rgba(255,255,255,.35);
+      animation: careTargetPulse 1.15s ease-in-out infinite alternate;
+    }
+    @keyframes careTargetPulse { from { scale: .94; opacity: .75; } to { scale: 1.05; opacity: 1; } }
+    .care-bathtub, .care-shower, .care-trash { position: absolute; pointer-events: none; }
+    .care-bathtub {
+      left: 50%; bottom: 4%; width: min(88%, 350px); height: 112px; z-index: 6;
+      transform: translateX(-50%); border-radius: 28px 28px 54px 54px;
+      background: linear-gradient(180deg,#F0F9FF 0 18%,#BAE6FD 19% 34%,#38BDF8 35%,#0284C7);
+      border: 4px solid rgba(255,255,255,.95);
+      box-shadow: inset 0 18px 0 rgba(255,255,255,.72), 0 16px 26px rgba(2,80,120,.28);
+    }
+    .care-bathtub::before {
+      content: '🫧  🫧   🫧'; position: absolute; top: -24px; left: 12%; right: 12%;
+      text-align: center; font-size: 1.55rem; letter-spacing: .35rem;
+    }
+    .care-bathtub::after {
+      content: ''; position: absolute; left: 12%; right: 12%; bottom: -18px; height: 18px;
+      border-left: 12px solid #E0F2FE; border-right: 12px solid #E0F2FE;
+    }
+    .care-shower { top: 15%; right: 7%; z-index: 7; font-size: 3.3rem; filter: drop-shadow(0 6px 6px rgba(0,0,0,.2)); }
+    .care-shower::after {
+      content: '💧 💧 💧'; position: absolute; top: 52px; right: 2px; width: 92px;
+      font-size: 1.05rem; letter-spacing: .25rem; animation: careDrops .65s linear infinite;
+    }
+    @keyframes careDrops { from { transform: translateY(-5px); opacity: .45; } to { transform: translateY(18px); opacity: 1; } }
+    .care-layer.rinsing .care-shower::after { content: '💧💧💧💧💧'; font-size: 1.35rem; }
+    .care-trash {
+      right: 18px; bottom: 48px; z-index: 7; width: 88px; height: 98px;
+      display: grid; place-items: center; font-size: 4.3rem;
+      border: 3px dashed rgba(255,255,255,.9); border-radius: 24px;
+      background: rgba(255,255,255,.28); filter: drop-shadow(0 10px 14px rgba(35,80,110,.25));
+    }
+    .care-particle {
+      position: absolute; z-index: 10; pointer-events: none; font-size: 1.55rem;
+      transform: translate(-50%,-50%); animation: careParticle .95s ease-out forwards;
+      text-shadow: 0 3px 5px rgba(255,255,255,.75);
+    }
+    .care-particle.falling { animation-name: careParticleFall; color: #92400E; font-weight: 900; }
+    @keyframes careParticle {
+      0% { opacity: 0; transform: translate(-50%,-50%) scale(.55); }
+      25% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%,-145%) scale(1.25) rotate(10deg); }
+    }
+    @keyframes careParticleFall {
+      0% { opacity: 1; transform: translate(-50%,-50%) rotate(-18deg); }
+      100% { opacity: 0; transform: translate(-35%,190%) rotate(35deg); }
+    }
+    #pet-container.care-chewing { animation: careChew .28s ease-in-out 3 !important; }
+    #pet-container.care-happy { animation: jump .45s ease 2 !important; }
+    @keyframes careChew {
+      0%,100% { transform: scale(1,1); }
+      50% { transform: scale(1.045,.94) rotate(-1deg); }
+    }
+    @media (max-width: 380px) {
+      .care-tool { width: 70px; height: 70px; margin: -35px 0 0 -35px; font-size: 2.45rem; }
+      .care-choice { width: 47px; height: 47px; font-size: 1.45rem; }
+      .care-instruction { font-size: .84rem; }
+      .care-trash { width: 76px; height: 86px; font-size: 3.7rem; right: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .care-target, .care-shower::after, #pet-container.care-chewing { animation: none !important; }
+    }
+
     /* ---------- Barra de ações ---------- */
     .actions-bar {
       flex-shrink: 0;
@@ -1453,22 +1598,43 @@
     <div class="speech-bubble" id="ui-speech">Oi! Vamos brincar?</div>
     <div id="pet-container" onclick="petTickle()"></div>
     <div class="poop-area" id="poop-area"></div>
+    <button type="button" class="clean-poop-btn" id="btn-clean-poop" onclick="actionCleanPoop()" aria-label="Limpar os cocozinhos com pá e lixeira" hidden>🧹 Limpar</button>
+    <div class="care-layer" id="care-layer" hidden aria-label="Cuidado interativo">
+      <div class="care-bathtub" id="care-bathtub" hidden aria-hidden="true"></div>
+      <div class="care-shower" id="care-shower" hidden aria-hidden="true">🚿</div>
+      <div class="care-target" id="care-target" aria-hidden="true"></div>
+      <div class="care-trash" id="care-trash" hidden aria-hidden="true">🗑️</div>
+      <div class="care-header">
+        <div class="care-header-row">
+          <div class="care-instruction" id="care-instruction" role="status" aria-live="polite"></div>
+          <button type="button" class="care-cancel" id="care-cancel" aria-label="Cancelar cuidado sem aplicar efeito">✕ Cancelar</button>
+        </div>
+        <div class="care-progress" id="care-progress" role="progressbar" aria-label="Progresso do cuidado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="care-progress-fill" id="care-progress-fill"></div>
+        </div>
+      </div>
+      <div class="care-choices" id="care-choices" aria-label="Escolhas do cuidado"></div>
+      <button type="button" class="care-tool" id="care-tool" aria-label="Ferramenta do cuidado. Arraste até o alvo ou toque nela e depois no alvo." aria-pressed="false">
+        <span id="care-tool-icon" aria-hidden="true">🍔</span>
+        <span class="care-tool-badge" id="care-tool-badge" aria-hidden="true" hidden>💩</span>
+      </button>
+    </div>
   </div>
 
   <div class="actions-bar">
-    <button class="action-btn" onclick="actionFeed()">
+    <button type="button" class="action-btn" onclick="actionFeed()" aria-label="Comer: escolher e arrastar a comidinha até a boca">
       <span class="icon">🍔</span>
       <span class="label">Comer</span>
     </button>
-    <button class="action-btn" onclick="actionBrushTeeth()">
+    <button type="button" class="action-btn" onclick="actionBrushTeeth()" aria-label="Escovar os dentes arrastando a escova">
       <span class="icon">🪥</span>
       <span class="label">Escovar</span>
     </button>
-    <button class="action-btn" onclick="actionBath()">
+    <button type="button" class="action-btn" onclick="actionBath()" aria-label="Dar banho esfregando com a bucha na banheira">
       <span class="icon">🧼</span>
       <span class="label">Banho</span>
     </button>
-    <button class="action-btn" onclick="actionHaircut()">
+    <button type="button" class="action-btn" onclick="actionHaircut()" aria-label="Cortar o cabelo arrastando a tesoura">
       <span class="icon">✂️</span>
       <span class="label">Cortar</span>
     </button>
@@ -1480,7 +1646,7 @@
       <span class="icon" id="sleep-icon">🌙</span>
       <span class="label" id="sleep-label">Dormir</span>
     </button>
-    <button class="action-btn" onclick="actionHeal()">
+    <button type="button" class="action-btn" onclick="actionHeal()" aria-label="Dar remédio ou injeção arrastando até o bichinho">
       <span class="icon">💊</span>
       <span class="label">Remédio</span>
     </button>
@@ -2130,6 +2296,7 @@
   let generatedAppearance = null;
   let eggTaps = 0;
   let miniGameActive = false;
+  let careInteraction = null;
   let activeMiniGameCleanup = null;
   let lastGameType = '';
   let stinkInterval = null;
@@ -3821,6 +3988,7 @@
   }
 
   function beginSleep(p, mode, now = new Date(), origin = null) {
+    if (careInteraction) cancelCareInteraction();
     p.dormindo = true;
     sleepMode = mode;
     sleepOrigin = origin || (mode === 'night' ? 'auto-night' : 'manual');
@@ -3983,6 +4151,7 @@
   }
 
   function triggerDeath(reasonText, isOldAge = false) {
+    if (careInteraction) cancelCareInteraction();
     pendingDeathInfo = null;
     hideBirthdayCelebration();
     if (birthdayState) birthdayState.pending = null;
@@ -4008,6 +4177,7 @@
 
   async function reviveSamePet() {
     if (!pet) return;
+    if (careInteraction) cancelCareInteraction();
     soundFX.hatch();
     pet.vivo = true;
     pet.estagio = 'bebe';
@@ -4185,7 +4355,7 @@
   }
 
   function birthdayCelebrationBlocked() {
-    if (!pet || pet.vivo === false || pet.dormindo || miniGameActive) return true;
+    if (!pet || pet.vivo === false || pet.dormindo || miniGameActive || careInteraction) return true;
     if (document.visibilityState === 'hidden') return true;
     return [...document.querySelectorAll('.overlay')].some((el) =>
       el.id !== 'screen-birthday' && !el.classList.contains('hidden'));
@@ -5689,17 +5859,24 @@
     normalizePetEconomy(p);
     normalizePetScenes(p);
     normalizePetAppearance(p);
+    // Colunas inteiras no Supabase: o decay/recuperação noturna gera
+    // decimais no jogo (ex.: saúde +6/h fracionado), mas só o payload
+    // enviado ao banco é arredondado — o estado local mantém a fração
+    // para o cálculo do tempo continuar preciso. Sem isso, o PATCH
+    // falha com 22P02 "invalid input syntax for type integer".
+    const intStat = (value, fallback) =>
+      Math.round(clampPetNumber(value, 0, 100, fallback));
     const payload = {
       nome: sanitizePetName(p.nome) || 'Peludinho',
-      fome: p.fome,
-      felicidade: p.felicidade,
-      higiene: p.higiene,
-      energia: p.energia,
-      saude: p.saude,
+      fome: intStat(p.fome, 85),
+      felicidade: intStat(p.felicidade, 90),
+      higiene: intStat(p.higiene, 95),
+      energia: intStat(p.energia, 95),
+      saude: intStat(p.saude, 100),
       doente: p.doente === true,
       dormindo: p.dormindo === true,
-      cocozinhos: p.cocozinhos,
-      crescimento_pelo: p.crescimento_pelo || 0,
+      cocozinhos: Math.max(0, Math.min(3, Math.floor(Number(p.cocozinhos) || 0))),
+      crescimento_pelo: intStat(p.crescimento_pelo || 0, 0),
       estagio: p.estagio,
       vivo: p.vivo !== false,
       motivo_morte: p.motivo_morte || null,
@@ -5923,6 +6100,7 @@
     const normalizedCode = String(code || '').trim().toUpperCase();
     if (!normalizedCode) return;
 
+    if (careInteraction) cancelCareInteraction();
     // Nunca troque/recarregue por cima de ações ainda não confirmadas.
     if (pet?.codigo_acesso) syncPetToDB();
 
@@ -6290,6 +6468,7 @@
   }
 
   async function createPetInDB() {
+    if (careInteraction) cancelCareInteraction();
     const petName = sanitizePetName(document.getElementById('input-pet-name').value) || 'Peludinho';
     if (!generatedAppearance) generatedAppearance = randomAppearance();
     const ownerNameValue = sanitizeOwnerName(document.getElementById('input-owner-name')?.value || '');
@@ -6448,7 +6627,7 @@
   }
 
   function petTickle() {
-    if (!pet || !pet.vivo) return;
+    if (!pet || !pet.vivo || careInteraction) return;
     if (pet.dormindo) {
       soundFX.tickle(true);
       say('Shhh... estou dormindo! 💤', 2500);
@@ -6478,98 +6657,697 @@
     registerMissionProgress('escovar');
   }
 
-  function actionBrushTeeth() {
-    if (!pet || !pet.vivo) return;
-    if (pet.dormindo) return say('Acorde ele primeiro para escovar os dentes!', 2500);
+  /* ============================================================
+     CUIDADOS INTERATIVOS
+     Os botões só abrem o modo de arrastar. Estatísticas, missões
+     e sincronização acontecem uma única vez nas funções
+     complete*Care(), depois que a interação termina.
+     ============================================================ */
+  const CARE_FOODS = [
+    { id: 'hamburguer', icon: '🍔', label: 'hambúrguer' },
+    { id: 'maca', icon: '🍎', label: 'maçã' },
+    { id: 'pizza', icon: '🍕', label: 'pizza' },
+    { id: 'melancia', icon: '🍉', label: 'melancia' },
+    { id: 'cupcake', icon: '🧁', label: 'cupcake' }
+  ];
+  const CARE_MEDICINES = [
+    { id: 'comprimido', icon: '💊', label: 'remédio', target: 'mouth' },
+    { id: 'xarope', icon: '🧪', label: 'xarope', target: 'mouth' },
+    { id: 'seringa', icon: '💉', label: 'seringa', target: 'arm' }
+  ];
 
-    const needsBrushing = pet.higiene < 100 || pet.fome < 95;
-    if (!needsBrushing) {
-      return say('Meus dentinhos já estão limpinhos! ✨😄', 2500);
+  function anyCareBlockingOverlayOpen() {
+    return [...document.querySelectorAll('.overlay')].some((el) =>
+      !el.classList.contains('hidden'));
+  }
+
+  function canStartCareInteraction(sleepMessage) {
+    if (!pet || !pet.vivo || careInteraction) return false;
+    if (pet.dormindo) {
+      say(sleepMessage, 2500);
+      return false;
     }
+    if (miniGameActive) {
+      say('Termine a brincadeira primeiro! 🎈', 2500);
+      return false;
+    }
+    if (anyCareBlockingOverlayOpen()) return false;
+    return true;
+  }
 
+  function careEls() {
+    return {
+      app: document.getElementById('app'),
+      stage: document.getElementById('stage'),
+      layer: document.getElementById('care-layer'),
+      instruction: document.getElementById('care-instruction'),
+      progress: document.getElementById('care-progress'),
+      progressFill: document.getElementById('care-progress-fill'),
+      choices: document.getElementById('care-choices'),
+      tool: document.getElementById('care-tool'),
+      toolIcon: document.getElementById('care-tool-icon'),
+      toolBadge: document.getElementById('care-tool-badge'),
+      target: document.getElementById('care-target'),
+      bathtub: document.getElementById('care-bathtub'),
+      shower: document.getElementById('care-shower'),
+      trash: document.getElementById('care-trash'),
+      cleanButton: document.getElementById('btn-clean-poop'),
+      petContainer: document.getElementById('pet-container')
+    };
+  }
+
+  function updateCleanPoopButton() {
+    const btn = document.getElementById('btn-clean-poop');
+    if (!btn) return;
+    btn.hidden = !(pet && pet.vivo && !pet.dormindo &&
+      (pet.cocozinhos || 0) > 0 && !careInteraction);
+  }
+
+  function setCareInstruction(text) {
+    const el = document.getElementById('care-instruction');
+    if (el) el.textContent = text;
+  }
+
+  function setCareProgress(value) {
+    if (!careInteraction) return;
+    careInteraction.progress = Math.max(0, Math.min(100, value));
+    const { progress, progressFill } = careEls();
+    if (progressFill) progressFill.style.width = careInteraction.progress + '%';
+    if (progress) progress.setAttribute('aria-valuenow', String(Math.round(careInteraction.progress)));
+  }
+
+  function carePetGeometry() {
+    const { stage, petContainer } = careEls();
+    const stageRect = stage.getBoundingClientRect();
+    const petRect = petContainer.getBoundingClientRect();
+    return {
+      stageWidth: stageRect.width,
+      stageHeight: stageRect.height,
+      petLeft: petRect.left - stageRect.left,
+      petTop: petRect.top - stageRect.top,
+      petWidth: petRect.width,
+      petHeight: petRect.height
+    };
+  }
+
+  function careTargetGeometry() {
+    if (!careInteraction) return null;
+    const g = carePetGeometry();
+    const centerX = g.petLeft + g.petWidth / 2;
+    const mouth = {
+      x: centerX,
+      y: g.petTop + g.petHeight * 0.58,
+      radius: Math.max(58, g.petWidth * 0.28),
+      label: 'boquinha'
+    };
+    if (careInteraction.type === 'feed' || careInteraction.type === 'brush') return mouth;
+    if (careInteraction.type === 'heal') {
+      const medicine = CARE_MEDICINES.find((item) => item.id === careInteraction.selected) || CARE_MEDICINES[0];
+      return medicine.target === 'arm'
+        ? { x: g.petLeft + g.petWidth * 0.79, y: g.petTop + g.petHeight * 0.64,
+            radius: Math.max(58, g.petWidth * 0.27), label: 'bracinho' }
+        : mouth;
+    }
+    if (careInteraction.type === 'haircut') {
+      return { x: centerX, y: g.petTop + g.petHeight * 0.27,
+        radius: Math.max(72, g.petWidth * 0.42), label: 'cabelinho' };
+    }
+    if (careInteraction.type === 'bath') {
+      return { x: centerX, y: g.petTop + g.petHeight * 0.62,
+        radius: Math.max(88, g.petWidth * 0.48), label: 'corpinho' };
+    }
+    return null;
+  }
+
+  function positionCareTarget() {
+    if (!careInteraction) return;
+    const { target } = careEls();
+    const geometry = careTargetGeometry();
+    if (!target || !geometry) {
+      if (target) target.hidden = true;
+      return;
+    }
+    target.hidden = false;
+    target.style.left = geometry.x + 'px';
+    target.style.top = geometry.y + 'px';
+    target.style.width = (geometry.radius * 2) + 'px';
+    target.style.height = (geometry.radius * 2) + 'px';
+  }
+
+  function setCareToolPosition(x, y) {
+    if (!careInteraction) return;
+    const { stage, tool } = careEls();
+    const width = stage.clientWidth || 360;
+    const height = stage.clientHeight || 420;
+    careInteraction.toolX = Math.max(38, Math.min(width - 38, x));
+    careInteraction.toolY = Math.max(92, Math.min(height - 42, y));
+    tool.style.left = careInteraction.toolX + 'px';
+    tool.style.top = careInteraction.toolY + 'px';
+  }
+
+  function setCareTool(icon, label) {
+    const { tool, toolIcon } = careEls();
+    toolIcon.textContent = icon;
+    tool.setAttribute('aria-label',
+      `${label}. Arraste até o alvo, ou toque na ferramenta e depois no alvo.`);
+  }
+
+  function renderCareChoices(items, selectedId, onSelect) {
+    const { choices } = careEls();
+    choices.innerHTML = '';
+    items.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'care-choice';
+      btn.textContent = item.icon;
+      btn.setAttribute('aria-label', `Escolher ${item.label}`);
+      btn.setAttribute('aria-pressed', String(item.id === selectedId));
+      btn.addEventListener('click', () => {
+        if (!careInteraction || careInteraction.completing) return;
+        choices.querySelectorAll('.care-choice').forEach((choice) =>
+          choice.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        onSelect(item);
+      });
+      choices.appendChild(btn);
+    });
+  }
+
+  function spawnCareParticle(icon, x, y, falling = false) {
+    const { layer } = careEls();
+    if (!layer || layer.hidden) return;
+    const el = document.createElement('div');
+    el.className = 'care-particle' + (falling ? ' falling' : '');
+    el.textContent = icon;
+    el.style.left = (x + (Math.random() * 34 - 17)) + 'px';
+    el.style.top = (y + (Math.random() * 24 - 12)) + 'px';
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+  }
+
+  function openCareInteraction(type) {
+    const els = careEls();
+    careInteraction = {
+      type,
+      petCode: pet.codigo_acesso,
+      progress: 0,
+      selected: type === 'feed' ? 'hamburguer' : (type === 'heal' ? 'comprimido' : ''),
+      dragging: false,
+      armed: false,
+      completing: false,
+      pointerId: null,
+      lastX: 0,
+      lastY: 0,
+      lastParticleProgress: 0,
+      carryingPoop: false,
+      removedPoops: 0,
+      initialPoops: pet.cocozinhos || 0,
+      dirtyRemoved: false,
+      timer: null,
+      toolX: 0,
+      toolY: 0
+    };
+
+    els.layer.hidden = false;
+    els.layer.classList.remove('rinsing');
+    els.bathtub.hidden = type !== 'bath';
+    els.shower.hidden = type !== 'bath';
+    els.trash.hidden = type !== 'clean';
+    els.toolBadge.hidden = true;
+    els.tool.classList.remove('dragging', 'armed', 'consumed');
+    els.tool.setAttribute('aria-pressed', 'false');
+    els.choices.innerHTML = '';
+    els.app.classList.add('care-active');
+    document.querySelectorAll('.top-bar, .actions-bar').forEach((el) => {
+      if ('inert' in el) el.inert = true;
+    });
+    updateCleanPoopButton();
+    setCareProgress(0);
+
+    const stageWidth = els.stage.clientWidth || 360;
+    const stageHeight = els.stage.clientHeight || 420;
+    setCareToolPosition(type === 'clean' ? stageWidth * 0.18 : stageWidth * 0.82,
+      stageHeight * 0.78);
+
+    if (type === 'feed') {
+      setCareInstruction('Escolha a comidinha e arraste até a boquinha! 🍔');
+      setCareTool('🍔', 'Hambúrguer');
+      renderCareChoices(CARE_FOODS, careInteraction.selected, (food) => {
+        careInteraction.selected = food.id;
+        setCareTool(food.icon, food.label);
+        setCareInstruction(`Arraste ${food.label} até a boquinha! ${food.icon}`);
+      });
+    } else if (type === 'brush') {
+      setCareInstruction('Arraste a escova de um lado para o outro na boquinha! 🪥');
+      setCareTool('🪥', 'Escova de dentes');
+    } else if (type === 'bath') {
+      setCareInstruction('Esfregue a bucha no corpinho até fazer bastante espuma! 🧽🫧');
+      setCareTool('🧽', 'Bucha de banho');
+    } else if (type === 'haircut') {
+      setCareInstruction('Passe a tesoura pelo cabelinho para cortar os pelinhos! ✂️');
+      setCareTool('✂️', 'Tesoura');
+    } else if (type === 'heal') {
+      setCareInstruction('Escolha remédio, xarope ou seringa e arraste até o bichinho! 💊');
+      setCareTool('💊', 'Remédio');
+      renderCareChoices(CARE_MEDICINES, careInteraction.selected, (medicine) => {
+        careInteraction.selected = medicine.id;
+        setCareTool(medicine.icon, medicine.label);
+        setCareInstruction(medicine.id === 'seringa'
+          ? 'Arraste a seringa até o bracinho! 💉'
+          : `Arraste o ${medicine.label} até a boquinha! ${medicine.icon}`);
+        positionCareTarget();
+      });
+    } else if (type === 'clean') {
+      setCareInstruction('Arraste a pá até um cocozinho para pegar! 🪏💩');
+      setCareTool('🪏', 'Pá para limpar cocô');
+    }
+    positionCareTarget();
+    els.tool.focus({ preventScroll: true });
+  }
+
+  function closeCareInteraction() {
+    if (!careInteraction) return;
+    const els = careEls();
+    if (careInteraction.timer) clearTimeout(careInteraction.timer);
+    careInteraction = null;
+    els.layer.hidden = true;
+    els.layer.classList.remove('rinsing');
+    els.layer.querySelectorAll('.care-particle').forEach((el) => el.remove());
+    els.choices.innerHTML = '';
+    els.tool.classList.remove('dragging', 'armed', 'consumed');
+    els.toolBadge.hidden = true;
+    els.petContainer.classList.remove('care-chewing', 'care-happy');
+    els.app.classList.remove('care-active');
+    document.querySelectorAll('.top-bar, .actions-bar').forEach((el) => {
+      if ('inert' in el) el.inert = false;
+    });
+    updateCleanPoopButton();
+  }
+
+  function cancelCareInteraction() {
+    if (!careInteraction) return;
+    const shouldSyncClean = careInteraction.type === 'clean' &&
+      careInteraction.dirtyRemoved && pet && pet.codigo_acesso === careInteraction.petCode;
+    closeCareInteraction();
+    if (shouldSyncClean) {
+      updateUI();
+      syncPetToDB();
+    }
+  }
+
+  function finishCareWithEffect(effect, applyEffect) {
+    if (!careInteraction || careInteraction.completing) return;
+    const state = careInteraction;
+    state.completing = true;
+    state.dragging = false;
+    setCareProgress(100);
+    const els = careEls();
+    els.tool.classList.remove('dragging', 'armed');
+    if (effect.consumeTool) els.tool.classList.add('consumed');
+    if (effect.rinse) els.layer.classList.add('rinsing');
+    if (effect.petClass) els.petContainer.classList.add(effect.petClass);
+    const target = careTargetGeometry();
+    const x = target ? target.x : state.toolX;
+    const y = target ? target.y : state.toolY;
+    (effect.particles || []).forEach((icon, index) => {
+      setTimeout(() => {
+        if (careInteraction === state) spawnCareParticle(icon, x, y, effect.fallingParticles);
+      }, index * 110);
+    });
+    if (effect.sound) effect.sound();
+    state.timer = setTimeout(() => {
+      if (careInteraction !== state) return;
+      if (!pet || !pet.vivo || pet.dormindo || pet.codigo_acesso !== state.petCode) {
+        cancelCareInteraction();
+        return;
+      }
+      closeCareInteraction();
+      applyEffect();
+    }, effect.delay || 720);
+  }
+
+  function carePointInTarget(x, y, generous = 1) {
+    const target = careTargetGeometry();
+    if (!target) return false;
+    return Math.hypot(x - target.x, y - target.y) <= target.radius * generous;
+  }
+
+  function addCareScrubProgress(amount, x, y) {
+    if (!careInteraction || careInteraction.completing) return;
+    const before = careInteraction.progress;
+    setCareProgress(before + amount);
+    if (careInteraction.progress - careInteraction.lastParticleProgress >= 8) {
+      careInteraction.lastParticleProgress = careInteraction.progress;
+      if (careInteraction.type === 'bath') {
+        spawnCareParticle(Math.random() < 0.72 ? '🫧' : '✨', x, y);
+      } else if (careInteraction.type === 'brush') {
+        spawnCareParticle(Math.random() < 0.72 ? '🫧' : '✨', x, y);
+      } else if (careInteraction.type === 'haircut') {
+        spawnCareParticle('〰️', x, y, true);
+        if (Math.random() < 0.35) spawnCareParticle('✂️', x, y);
+      }
+    }
+    if (careInteraction.progress >= 100) {
+      if (careInteraction.type === 'bath') {
+        setCareInstruction('Enxaguando... ficou limpinho! 🚿✨');
+        finishCareWithEffect({
+          rinse: true, petClass: 'care-happy',
+          particles: ['🫧', '✨', '🫧', '💖'], sound: () => soundFX.bath(), delay: 820
+        }, completeBathCare);
+      } else if (careInteraction.type === 'brush') {
+        finishCareWithEffect({
+          petClass: 'care-happy', particles: ['🫧', '✨', '🪥', '✨'],
+          sound: () => soundFX.brushTeeth()
+        }, completeBrushCare);
+      } else if (careInteraction.type === 'haircut') {
+        finishCareWithEffect({
+          petClass: 'care-happy', particles: ['〰️', '✂️', '〰️', '✨'],
+          fallingParticles: true, sound: () => soundFX.haircut()
+        }, completeHaircutCare);
+      }
+    }
+  }
+
+  function evaluateCareScrub(x, y, distance) {
+    if (!careInteraction || !['bath', 'brush', 'haircut'].includes(careInteraction.type)) return;
+    if (!carePointInTarget(x, y, 1.05)) return;
+    const neededDistance = careInteraction.type === 'bath' ? 300
+      : careInteraction.type === 'brush' ? 240 : 260;
+    addCareScrubProgress((distance / neededDistance) * 100, x, y);
+  }
+
+  function completeFeedCare(food) {
+    soundFX.eat();
+    spawnParticles(food.icon, 5);
+    pet.fome = Math.min(100, pet.fome + 22);
+    pet.saude = Math.min(100, pet.saude + 5);
+    pet.energia = Math.min(100, pet.energia + 5);
+    pet.higiene = Math.max(0, pet.higiene - 5);
+    if (Math.random() < 0.35 && pet.cocozinhos < 3) pet.cocozinhos++;
+    registerMissionProgress('alimentar');
+    say(pickPhrase([
+      `Nham nham, {nome}! Adorei ${food.label}! 🤤`,
+      `Obrigado pela comidinha, {nome}! 😋`,
+      'Minha barriguinha agradece, {nome}! 💖'
+    ]), 3500);
+    updateUI();
+    syncPetToDB();
+  }
+
+  function completeBrushCare() {
     performBrushTeeth(8, 5, 'Escova-escova, {nome}! Dentinhos limpinhos e brilhando! 🪥✨');
     updateUI();
     syncPetToDB();
   }
 
-  function actionBrushTeethAfterMeal() {
-    if (!pet || !pet.vivo || pet.dormindo) return;
-    performBrushTeeth(6, 4, 'Nham nham, {nome}! Comi e já escovei os dentinhos! 🪥✨');
-    updateUI();
-    syncPetToDB();
-  }
-
-  function actionFeed() {
-    if (!pet || !pet.vivo) return;
-    if (pet.dormindo) return say('Acorde ele primeiro para comer!', 2500);
-    if (pet.fome >= 100) return say('Barriguinha cheia! Não aguento mais 😋', 2500);
-
-    soundFX.eat();
-    const foods = ['🍎', '🍓', '🍔', '🍕', '🍉', '🧁'];
-    const chosenFood = foods[Math.floor(Math.random() * foods.length)];
-    spawnParticles(chosenFood, 5);
-
-    pet.fome = Math.min(100, pet.fome + 22);
-    pet.saude = Math.min(100, pet.saude + 5);
-    pet.energia = Math.min(100, pet.energia + 5);
-    pet.higiene = Math.max(0, pet.higiene - 5);
-
-    if (Math.random() < 0.35 && pet.cocozinhos < 3) {
-      pet.cocozinhos++;
-    }
-
-    registerMissionProgress('alimentar');
-    const needsBrushingAfterMeal = pet.higiene < 100;
-    if (needsBrushingAfterMeal && Math.random() < 0.45) {
-      setTimeout(() => actionBrushTeethAfterMeal(), 280);
-    } else {
-      say(pickPhrase(['Nham nham, {nome}! Que delícia! 🤤', 'Obrigado pela comidinha, {nome}! 😋', 'Minha barriguinha agradece, {nome}! 💖']), 3500);
-    }
-
-    updateUI();
-    syncPetToDB();
-  }
-
-  function actionBath() {
-    if (!pet || !pet.vivo) return;
-    if (pet.dormindo) return say('Não pode dar banho dormindo!', 2500);
-    soundFX.bath();
-    spawnParticles('🫧', 8);
+  function completeBathCare() {
     pet.higiene = 100;
-    pet.cocozinhos = 0;
     pet.saude = Math.min(100, pet.saude + 6);
     pet.felicidade = Math.min(100, pet.felicidade + 10);
-    say(pickPhrase(['Cheirosinho e limpinho, {nome}! ✨', 'Obrigado pelo banho, {nome}! Estou brilhando! 🛁', 'Que banho gostoso, {nome}! 💖']), 3500);
     registerMissionProgress('banho');
+    say(pet.cocozinhos > 0
+      ? personalizePhrase('Banho tomado, {nome}! Agora é só limpar os cocozinhos com a pá. 🛁')
+      : pickPhrase(['Cheirosinho e limpinho, {nome}! ✨', 'Obrigado pelo banho, {nome}! Estou brilhando! 🛁', 'Que banho gostoso, {nome}! 💖']), 3800);
     updateUI();
     syncPetToDB();
   }
 
-  function actionHaircut() {
-    if (!pet || !pet.vivo) return;
-    if (pet.dormindo) return say('Espere ele acordar para cortar o cabelo!', 2500);
-    if ((pet.crescimento_pelo || 0) < 10) {
-      return say('Meu cabelinho ainda está curtinho! 💇‍♂️', 2500);
-    }
-
-    soundFX.haircut();
-    spawnParticles('✂️', 5);
-    spawnParticles('💈', 3);
+  function completeHaircutCare() {
     pet.crescimento_pelo = 0;
     pet.felicidade = Math.min(100, pet.felicidade + 10);
     pet.higiene = Math.min(100, pet.higiene + 5);
-
-    const container = document.getElementById('pet-container');
-    container.classList.add('bounce-happy');
-    setTimeout(() => container.classList.remove('bounce-happy'), 500);
-
     say(pickPhrase(['Tic-tac, {nome}! Cortei o cabelo e fiquei estiloso! ✂️😎', 'Novo visual, {nome}! Gostou? 💇✨']), 3500);
     updateUI();
     syncPetToDB();
   }
 
+  function completeHealCare(medicine) {
+    pet.doente = false;
+    pet.saude = 100;
+    pet.felicidade = Math.min(100, pet.felicidade + 10);
+    say(medicine.id === 'seringa'
+      ? personalizePhrase('Ai, foi rapidinho, {nome}! Já melhorei! 💉💖')
+      : pickPhrase(['Eba, {nome}! Já melhorei! Obrigado! 🌟', 'Estou bem de novo, {nome}! Obrigado por cuidar de mim 💖']), 3800);
+    updateUI();
+    syncPetToDB();
+  }
+
+  function evaluateCareDragTarget(x, y) {
+    if (!careInteraction || careInteraction.completing) return;
+    if (careInteraction.type === 'feed' && carePointInTarget(x, y)) {
+      const food = CARE_FOODS.find((item) => item.id === careInteraction.selected) || CARE_FOODS[0];
+      setCareInstruction(`Mastigando ${food.label}... nham nham! 😋`);
+      finishCareWithEffect({
+        consumeTool: true, petClass: 'care-chewing',
+        particles: [food.icon, '✨', '💖'], sound: () => soundFX.eat(), delay: 820
+      }, () => completeFeedCare(food));
+    } else if (careInteraction.type === 'heal' && carePointInTarget(x, y)) {
+      const medicine = CARE_MEDICINES.find((item) => item.id === careInteraction.selected) || CARE_MEDICINES[0];
+      setCareInstruction(medicine.id === 'seringa' ? 'Aplicando a injeção... pronto! 💉' : 'Tomando o remedinho... 💊');
+      finishCareWithEffect({
+        consumeTool: true, petClass: 'care-happy',
+        particles: ['💖', '✨', '💖'], sound: () => soundFX.heal(), delay: 760
+      }, () => completeHealCare(medicine));
+    } else if (careInteraction.type === 'clean') {
+      evaluateCleanCarePoint(x, y);
+    }
+  }
+
+  function carePoopCenters() {
+    const { stage } = careEls();
+    const stageRect = stage.getBoundingClientRect();
+    return [...document.querySelectorAll('#poop-area .poop')].map((el) => {
+      const rect = el.getBoundingClientRect();
+      return {
+        x: rect.left - stageRect.left + rect.width / 2,
+        y: rect.top - stageRect.top + rect.height / 2
+      };
+    });
+  }
+
+  function evaluateCleanCarePoint(x, y) {
+    if (!careInteraction || careInteraction.type !== 'clean' || careInteraction.completing) return;
+    const els = careEls();
+    if (!careInteraction.carryingPoop) {
+      const nearPoop = carePoopCenters().some((point) =>
+        Math.hypot(x - point.x, y - point.y) <= 72);
+      if (!nearPoop || pet.cocozinhos <= 0) return;
+      careInteraction.carryingPoop = true;
+      careInteraction.removedPoops++;
+      careInteraction.dirtyRemoved = true;
+      pet.cocozinhos = Math.max(0, pet.cocozinhos - 1);
+      pet.higiene = Math.min(100, pet.higiene + 4);
+      pet.felicidade = Math.min(100, pet.felicidade + 2);
+      els.toolBadge.hidden = false;
+      setCareProgress((careInteraction.removedPoops / Math.max(1, careInteraction.initialPoops)) * 100);
+      setCareInstruction('Pegou! Agora arraste a pá até a lixeira! 🗑️');
+      spawnCareParticle('✨', x, y);
+      updateUI();
+      return;
+    }
+
+    const stageRect = els.stage.getBoundingClientRect();
+    const trashRect = els.trash.getBoundingClientRect();
+    const trashX = trashRect.left - stageRect.left + trashRect.width / 2;
+    const trashY = trashRect.top - stageRect.top + trashRect.height / 2;
+    if (Math.hypot(x - trashX, y - trashY) > 82) return;
+
+    careInteraction.carryingPoop = false;
+    careInteraction.dirtyRemoved = false;
+    els.toolBadge.hidden = true;
+    spawnCareParticle('✨', trashX, trashY);
+    spawnCareParticle('💖', trashX, trashY);
+    soundFX.tickle(false);
+    updateUI();
+    syncPetToDB();
+    if (pet.cocozinhos <= 0) {
+      const state = careInteraction;
+      state.completing = true;
+      setCareProgress(100);
+      setCareInstruction('Tudo limpinho! Obrigado! ✨');
+      say(personalizePhrase('Tudo limpinho, {nome}! Obrigado! ✨'), 3400);
+      state.timer = setTimeout(() => {
+        if (careInteraction === state) closeCareInteraction();
+      }, 720);
+    } else {
+      setCareInstruction('Muito bem! Pegue o próximo cocozinho com a pá! 🪏');
+    }
+  }
+
+  function handleCareTapPoint(x, y) {
+    if (!careInteraction || !careInteraction.armed || careInteraction.completing) return;
+    if (careInteraction.type === 'clean') {
+      setCareToolPosition(x, y);
+      evaluateCleanCarePoint(x, y);
+    } else if (['bath', 'brush', 'haircut'].includes(careInteraction.type)) {
+      if (carePointInTarget(x, y, 1.2)) {
+        setCareToolPosition(x, y);
+        addCareScrubProgress(20, x, y);
+      }
+    } else if (carePointInTarget(x, y, 1.2)) {
+      setCareToolPosition(x, y);
+      evaluateCareDragTarget(x, y);
+    }
+  }
+
+  function initCareInteraction() {
+    const els = careEls();
+    if (!els.layer || els.layer.dataset.ready === '1') return;
+    els.layer.dataset.ready = '1';
+
+    document.getElementById('care-cancel').addEventListener('click', cancelCareInteraction);
+
+    els.tool.addEventListener('pointerdown', (event) => {
+      if (!careInteraction || careInteraction.completing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      careInteraction.dragging = true;
+      careInteraction.armed = true;
+      careInteraction.pointerId = event.pointerId;
+      careInteraction.lastX = careInteraction.toolX;
+      careInteraction.lastY = careInteraction.toolY;
+      careInteraction.dragDistance = 0;
+      els.tool.classList.add('dragging', 'armed');
+      els.tool.setAttribute('aria-pressed', 'true');
+      try { els.tool.setPointerCapture(event.pointerId); } catch (error) {}
+    });
+
+    els.tool.addEventListener('pointermove', (event) => {
+      if (!careInteraction || !careInteraction.dragging ||
+          event.pointerId !== careInteraction.pointerId) return;
+      event.preventDefault();
+      const stageRect = els.stage.getBoundingClientRect();
+      const x = event.clientX - stageRect.left;
+      const y = event.clientY - stageRect.top;
+      const distance = Math.hypot(x - careInteraction.lastX, y - careInteraction.lastY);
+      careInteraction.dragDistance += distance;
+      careInteraction.lastX = x;
+      careInteraction.lastY = y;
+      setCareToolPosition(x, y);
+      evaluateCareScrub(careInteraction.toolX, careInteraction.toolY, distance);
+      evaluateCareDragTarget(careInteraction.toolX, careInteraction.toolY);
+    });
+
+    const endDrag = (event) => {
+      if (!careInteraction || event.pointerId !== careInteraction.pointerId) return;
+      careInteraction.dragging = false;
+      careInteraction.pointerId = null;
+      els.tool.classList.remove('dragging');
+    };
+    els.tool.addEventListener('pointerup', endDrag);
+    els.tool.addEventListener('pointercancel', endDrag);
+
+    els.tool.addEventListener('click', (event) => {
+      // Clique de teclado (detail 0): alternativa acessível ao arrastar.
+      if (!careInteraction || careInteraction.completing || event.detail !== 0) return;
+      if (!careInteraction.armed) {
+        careInteraction.armed = true;
+        els.tool.classList.add('armed');
+        els.tool.setAttribute('aria-pressed', 'true');
+        return;
+      }
+      const target = careTargetGeometry();
+      if (careInteraction.type === 'clean') {
+        const point = careInteraction.carryingPoop
+          ? (() => {
+              const stageRect = els.stage.getBoundingClientRect();
+              const trashRect = els.trash.getBoundingClientRect();
+              return {
+                x: trashRect.left - stageRect.left + trashRect.width / 2,
+                y: trashRect.top - stageRect.top + trashRect.height / 2
+              };
+            })()
+          : carePoopCenters()[0];
+        if (point) handleCareTapPoint(point.x, point.y);
+      } else if (target) {
+        handleCareTapPoint(target.x, target.y);
+      }
+    });
+
+    els.tool.addEventListener('keydown', (event) => {
+      if (!careInteraction || careInteraction.completing) return;
+      const step = event.shiftKey ? 34 : 18;
+      const moves = {
+        ArrowLeft: [-step, 0], ArrowRight: [step, 0],
+        ArrowUp: [0, -step], ArrowDown: [0, step]
+      };
+      if (!moves[event.key]) return;
+      event.preventDefault();
+      careInteraction.armed = true;
+      els.tool.classList.add('armed');
+      els.tool.setAttribute('aria-pressed', 'true');
+      const oldX = careInteraction.toolX;
+      const oldY = careInteraction.toolY;
+      setCareToolPosition(oldX + moves[event.key][0], oldY + moves[event.key][1]);
+      const distance = Math.hypot(careInteraction.toolX - oldX, careInteraction.toolY - oldY);
+      evaluateCareScrub(careInteraction.toolX, careInteraction.toolY, distance);
+      evaluateCareDragTarget(careInteraction.toolX, careInteraction.toolY);
+    });
+
+    els.layer.addEventListener('pointerdown', (event) => {
+      if (!careInteraction || event.target.closest('button')) return;
+      event.preventDefault();
+      const stageRect = els.stage.getBoundingClientRect();
+      handleCareTapPoint(event.clientX - stageRect.left, event.clientY - stageRect.top);
+    });
+
+    window.addEventListener('resize', () => {
+      if (!careInteraction) return;
+      positionCareTarget();
+      setCareToolPosition(careInteraction.toolX, careInteraction.toolY);
+    });
+  }
+  initCareInteraction();
+
+  function actionBrushTeeth() {
+    if (!canStartCareInteraction('Acorde ele primeiro para escovar os dentes!')) return;
+    const needsBrushing = pet.higiene < 100 || pet.fome < 95;
+    if (!needsBrushing) {
+      return say('Meus dentinhos já estão limpinhos! ✨😄', 2500);
+    }
+    openCareInteraction('brush');
+  }
+
+  function actionFeed() {
+    if (!canStartCareInteraction('Acorde ele primeiro para comer!')) return;
+    if (pet.fome >= 100) return say('Barriguinha cheia! Não aguento mais 😋', 2500);
+    openCareInteraction('feed');
+  }
+
+  function actionBath() {
+    if (!canStartCareInteraction('Não pode dar banho dormindo!')) return;
+    openCareInteraction('bath');
+  }
+
+  function actionHaircut() {
+    if (!canStartCareInteraction('Espere ele acordar para cortar o cabelo!')) return;
+    if ((pet.crescimento_pelo || 0) < 10) {
+      return say('Meu cabelinho ainda está curtinho! 💇‍♂️', 2500);
+    }
+    openCareInteraction('haircut');
+  }
+
+  function actionHeal() {
+    if (!pet || !pet.vivo || careInteraction) return;
+    if (!pet.doente && pet.saude >= 95) {
+      return say('Já estou super saudável! 💪', 2500);
+    }
+    if (!canStartCareInteraction('Acorde ele primeiro para dar o remédio!')) return;
+    openCareInteraction('heal');
+  }
+
+  function actionCleanPoop() {
+    if (!canStartCareInteraction('Acorde ele primeiro para limpar os cocozinhos!')) return;
+    if ((pet.cocozinhos || 0) <= 0) {
+      updateCleanPoopButton();
+      return say('Está tudo limpinho por aqui! ✨', 2500);
+    }
+    openCareInteraction('clean');
+  }
+
   function actionSleep() {
     if (!pet || !pet.vivo) return;
+    if (careInteraction) cancelCareInteraction();
     const now = new Date();
     const nowMs = now.getTime();
     markCurrentSleepScheduleSlot(now);
@@ -6653,6 +7431,7 @@
     if (!pet || !pet.vivo) return;
     if (pet.dormindo) return say('Ele está dormindo agora!', 2500);
     if (pet.energia < 15) return say('Estou muito cansado para brincar... 😴', 2500);
+    if (careInteraction) return say('Termine o cuidado primeiro! 💖', 2500);
     if (miniGameActive) return;
 
     soundFX.gameMove();
@@ -7592,6 +8371,7 @@
     renderEconomyUI();
 
     if (pet.vivo === false) {
+      if (careInteraction) cancelCareInteraction();
       hideBirthdayCelebration();
       document.getElementById('death-title').innerText = pet.motivo_morte?.includes('7 dias')
         ? `${pet.nome} completou seus 7 dias com muito carinho! 🌟`
@@ -7652,11 +8432,15 @@
     const poopArea = document.getElementById('poop-area');
     poopArea.innerHTML = '';
     for (let i = 0; i < pet.cocozinhos; i++) {
-      const p = document.createElement('div');
+      const p = document.createElement('button');
+      p.type = 'button';
       p.className = 'poop';
       p.innerText = '💩';
+      p.setAttribute('aria-label', 'Limpar cocozinhos com pá e lixeira');
+      p.addEventListener('click', actionCleanPoop);
       poopArea.appendChild(p);
     }
+    updateCleanPoopButton();
 
     // Festa pendente aparece assim que for apropriado (acordado,
     // fora de minigame/modal); se estiver bloqueada, fica guardada.
