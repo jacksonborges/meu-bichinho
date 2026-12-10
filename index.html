@@ -363,6 +363,54 @@
       filter: drop-shadow(0 3px 2px rgba(50,90,120,.12));
     }
     @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    /* ---------- Perguntas educativas Sim/Não ---------- */
+    .edu-card {
+      position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+      width: min(94%, 384px); z-index: 28; padding: 12px 14px;
+      border-radius: 24px; border: 2px solid rgba(255,255,255,.95);
+      background: linear-gradient(165deg, rgba(255,255,255,.96), rgba(255,244,248,.92));
+      box-shadow: 0 14px 30px rgba(35,80,110,.28), inset 0 1px 0 #fff;
+      color: #2D3748; text-align: center;
+      animation: eduPop .35s ease;
+    }
+    .edu-card[hidden] { display: none !important; }
+    @keyframes eduPop { from { opacity: 0; transform: translateX(-50%) translateY(14px) scale(.96); } to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); } }
+    .edu-question { font-size: 1.02rem; font-weight: 700; line-height: 1.35; margin: 2px 26px 10px; }
+    .edu-actions[hidden], .edu-skip[hidden], .edu-done[hidden] { display: none !important; }
+    .edu-actions { display: flex; gap: 10px; justify-content: center; }
+    .edu-btn {
+      flex: 1; max-width: 150px; border: 0; border-radius: 999px;
+      padding: 13px 10px; font: inherit; font-size: 1.05rem; font-weight: 800;
+      cursor: pointer; touch-action: manipulation; color: #fff;
+    }
+    .edu-btn-yes { background: linear-gradient(160deg,#4ADE80,#16A34A); box-shadow: 0 5px 0 #15803D, 0 10px 18px rgba(22,101,52,.3); }
+    .edu-btn-no { background: linear-gradient(160deg,#FDA4AF,#F43F5E); box-shadow: 0 5px 0 #BE123C, 0 10px 18px rgba(159,18,57,.28); }
+    .edu-btn:active { transform: translateY(3px); }
+    .edu-btn:focus-visible, .edu-skip:focus-visible, .edu-close:focus-visible, .edu-done:focus-visible {
+      outline: 3px solid #2563EB; outline-offset: 3px;
+    }
+    .edu-skip {
+      margin-top: 9px; border: 0; background: none; cursor: pointer;
+      font: inherit; font-size: .86rem; font-weight: 700; color: #64748B;
+      text-decoration: underline; padding: 6px 10px; touch-action: manipulation;
+    }
+    .edu-close {
+      position: absolute; top: 6px; right: 8px; width: 30px; height: 30px;
+      border: 0; border-radius: 50%; background: #F1F5F9; color: #64748B;
+      font: inherit; font-size: .9rem; font-weight: 800; cursor: pointer;
+      touch-action: manipulation;
+    }
+    .edu-done {
+      border: 0; border-radius: 999px; padding: 11px 26px; cursor: pointer;
+      background: linear-gradient(160deg,#F9A8D4,#EC4899); color: #fff;
+      font: inherit; font-size: 1rem; font-weight: 800; touch-action: manipulation;
+      box-shadow: 0 5px 0 #BE185D, 0 10px 18px rgba(190,24,93,.28);
+    }
+    .edu-done:active { transform: translateY(3px); }
+    @media (prefers-reduced-motion: reduce) {
+      .edu-card { animation: none; }
+    }
+
     .poop-area {
       position: absolute; bottom: 14px; width: 100%;
       display: flex; justify-content: space-around; pointer-events: none; z-index: 6;
@@ -1596,6 +1644,16 @@
 
   <div class="stage" id="stage">
     <div class="speech-bubble" id="ui-speech">Oi! Vamos brincar?</div>
+    <div class="edu-card" id="edu-card" hidden role="group" aria-label="Pergunta do bichinho">
+      <button type="button" class="edu-close" id="edu-close" aria-label="Fechar a pergunta sem responder">✕</button>
+      <div class="edu-question" id="edu-question" role="status" aria-live="polite"></div>
+      <div class="edu-actions" id="edu-actions">
+        <button type="button" class="edu-btn edu-btn-yes" id="edu-yes">Sim 😊</button>
+        <button type="button" class="edu-btn edu-btn-no" id="edu-no">Não 🙈</button>
+      </div>
+      <button type="button" class="edu-skip" id="edu-skip">Agora não</button>
+      <button type="button" class="edu-done" id="edu-done" hidden>Entendi 💖</button>
+    </div>
     <div id="pet-container" onclick="petTickle()"></div>
     <div class="poop-area" id="poop-area"></div>
     <button type="button" class="clean-poop-btn" id="btn-clean-poop" onclick="actionCleanPoop()" aria-label="Limpar os cocozinhos com pá e lixeira" hidden>🧹 Limpar</button>
@@ -2292,7 +2350,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v14';
+  const APP_VERSION = 'v15';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -2748,6 +2806,357 @@
     if (!pet || pet.vivo === false) return;
     say(greetingPhrase(context), durationMs);
   }
+
+  /* ============================================================
+     Perguntas educativas Sim/Não (v15): depois do cumprimento, o
+     bichinho faz no máximo 2 perguntas por dia, em períodos
+     diferentes, com respostas sempre gentis. Alguns dias são de
+     descanso (só cumprimento). O histórico fica só neste aparelho,
+     por código do pet (localStorage, sem SQL novo), e responder
+     não dá moedas nem muda estatísticas — é só conversa e hábito.
+     ============================================================ */
+  const EDU_MAX_PER_DAY = 2;
+  const EDU_VACATION_VALID_DAYS = 5;
+  // windows: [horaInicial, horaFinal) no horário local.
+  const EDU_QUESTIONS = [
+    { id: 'cama', windows: [[7, 11]], q: '{nome}, você já arrumou sua cama hoje? 🛏️',
+      yes: ['Muito bem, {nome}! Seu quarto deve estar bem aconchegante 🌟', 'Arrasou, {nome}! Cama arrumada deixa o dia mais leve ✨'],
+      no: ['Sem problema, {nome}! Que tal arrumar rapidinho agora? Eu espero você 🛏️', 'Tudo bem! Um minutinho arrumando a cama e o quarto já muda, {nome} 😊'] },
+    { id: 'dentes-manha', windows: [[7, 11.5]], q: '{nome}, você já escovou os dentes hoje de manhã? 🪥',
+      yes: ['Dentinhos brilhando, {nome}! Que orgulho 🪥✨', 'Muito bem, {nome}! Sorriso limpinho é tudo 😁'],
+      no: ['Que tal escovar agora, {nome}? Seus dentinhos vão agradecer 🪥', 'Sem pressa, {nome}: escova, pasta e um sorriso novinho 😊'] },
+    { id: 'cafe', windows: [[7, 10.5]], q: '{nome}, você já tomou café da manhã? ☕🍞',
+      yes: ['Que ótimo, {nome}! Café da manhã dá energia pro dia todo ☀️', 'Muito bem, {nome}! Barriguinha abastecida, dia começando bem 🍞'],
+      no: ['Então aproveita pra comer alguma coisinha, {nome}. Seu corpinho precisa de energia 🍎', 'Um cafezinho da manhã faz diferença, {nome}. Que tal agora? ☕'] },
+    { id: 'pijama', windows: [[7, 11]], q: '{nome}, você já trocou o pijama? 👕',
+      yes: ['Prontinho pra começar o dia, {nome}! 👕✨', 'Muito bem, {nome}! Roupa do dia, energia nova 🌈'],
+      no: ['Sem problema, {nome}! Trocar o pijama ajuda o corpo a acordar de vez 😊', 'Que tal trocar agora, {nome}? Aí o dia começa pra valer ☀️'] },
+    { id: 'dormiu-bem', windows: [[7, 11]], q: '{nome}, você dormiu bem essa noite? 🌙',
+      yes: ['Que bom, {nome}! Dormir bem deixa a gente forte e feliz ☀️', 'Fico feliz, {nome}! Sono bom é superpoder 💪'],
+      no: ['Sinto muito, {nome}. Hoje tenta descansar um pouquinho mais cedo, tá? 💖', 'Poxa, {nome}... um dia calminho ajuda. Estou aqui com você 💕'] },
+    { id: 'agua', windows: [[9, 18.5]], q: '{nome}, você já bebeu água hoje? 💧',
+      yes: ['Muito bem, {nome}! Água deixa o corpinho funcionando direitinho 💧', 'Isso aí, {nome}! Hidratação é cuidado de verdade ✨'],
+      no: ['Que tal um copinho de água agora, {nome}? 💧', 'Sem problema! Um gole de água e pronto, {nome} 😊'] },
+    { id: 'almoco', windows: [[12, 14.5]], q: '{nome}, você já almoçou? 🍽️',
+      yes: ['Que ótimo, {nome}! Comer bem ajuda a ter energia pra brincar e aprender 🍽️', 'Muito bem, {nome}! Almoço feito, tarde com energia ☀️'],
+      no: ['Então aproveita pra almoçar com calma, {nome}. Seu corpinho precisa de energia 🍎', 'Hora boa de almoçar, {nome}. Come devagarinho e aproveita 😋'] },
+    { id: 'merenda', windows: [[15, 17.5]], q: '{nome}, você já merendou hoje à tarde? 🍌',
+      yes: ['Que delícia, {nome}! Merenda feita, energia renovada 🍌', 'Muito bem, {nome}! Lanchinho da tarde é tudo de bom 😋'],
+      no: ['Que tal uma frutinha ou um lanchinho, {nome}? 🍎', 'Sem problema, {nome}: se bater a fominha, merenda com calma 😊'] },
+    { id: 'jantar', windows: [[17.5, 19]], q: '{nome}, você já jantou? 🍲',
+      yes: ['Muito bem, {nome}! Jantar feito, noite tranquila 🌙', 'Que ótimo, {nome}! Barriguinha feliz antes de descansar 🍲'],
+      no: ['Então aproveita pra jantar com calma, {nome}, antes de descansar 🍲', 'Um jantarzinho leve cai bem agora, {nome} 😊'] },
+    { id: 'leitura', windows: [[9, 18.5]], weekendWeight: 2.2, q: '{nome}, você já leu alguma história hoje? 📚',
+      yes: ['Que legal, {nome}! Ler é viajar sem sair do lugar 📚✨', 'Muito bem, {nome}! Cada história deixa a imaginação mais forte 🌈'],
+      no: ['Que tal um livrinho rapidinho, {nome}? Pode ser bem curtinho 📖', 'Sem problema! Depois, se quiser, a gente lê uma historinha, {nome} 😊'] },
+    { id: 'mochila', windows: [[12, 18.5]], weekdayOnly: true, q: '{nome}, sua mochila está arrumada? 🎒',
+      yes: ['Muito bem, {nome}! Mochila pronta, cabeça tranquila 🎒✨', 'Arrasou, {nome}! Organização também é cuidado 🌟'],
+      no: ['Que tal arrumar rapidinho, {nome}? Amanhã você vai agradecer 🎒', 'Sem pressa, {nome}: um item de cada vez e pronto 😊'] },
+    { id: 'brinquedos', windows: [[12, 18.5]], weekendWeight: 1.8, q: '{nome}, você já guardou seus brinquedos? 🧸',
+      yes: ['Muito bem, {nome}! Quarto arrumadinho é tão gostoso 🧸✨', 'Que orgulho, {nome}! Cada brinquedo no seu lugar 🌈'],
+      no: ['Que tal guardar juntinhos, um por um, {nome}? Vira até brincadeira 🧸', 'Sem problema, {nome}! Guardar um pouquinho já ajuda muito 😊'] },
+    { id: 'banho', windows: [[15, 19]], q: '{nome}, você já tomou banho hoje? 🛁',
+      yes: ['Cheirosinho e limpinho, {nome}! Que delícia 🛁✨', 'Muito bem, {nome}! Banho tomado, corpo renovado 💧'],
+      no: ['Que tal um banho gostoso mais tarde, {nome}? 🛁', 'Sem problema! Banho antes de dormir deixa a noite mais leve, {nome} 🌙'] },
+    { id: 'maos', windows: [[11.5, 13.5], [17.5, 19]], q: '{nome}, você lavou as mãos antes de comer? 🧼',
+      yes: ['Muito bem, {nome}! Mãozinhas limpas protegem a saúde 🧼✨', 'Isso aí, {nome}! Hábito de campeão 🌟'],
+      no: ['Que tal lavar rapidinho, {nome}? Água e sabão e pronto 🧼', 'Sem problema, {nome}: mãos limpas antes de comer, combinado? 😊'] },
+    { id: 'dentes-refeicao', windows: [[12.5, 16]], q: '{nome}, você escovou os dentes depois de comer? 🪥',
+      yes: ['Dentinhos protegidos, {nome}! Muito bem 🪥✨', 'Que sorriso lindo e limpinho, {nome} 😁'],
+      no: ['Que tal escovar agora, {nome}? Seus dentes agradecem 🪥', 'Sem pressa, {nome}: uma escovadinha e pronto 😊'] },
+    { id: 'cabelo', windows: [[7, 12], [15, 18.5]], q: '{nome}, você já penteou o cabelo hoje? 💇',
+      yes: ['Que cabelo arrumadinho, {nome}! Ficou lindo ✨', 'Muito bem, {nome}! Prontinho pra brilhar 🌈'],
+      no: ['Que tal pentear rapidinho, {nome}? Fica tão bonitinho 💇', 'Sem problema, {nome}! Uma penteadinha e pronto 😊'] },
+    { id: 'movimento', windows: [[9, 18.5]], weekendWeight: 2.2, q: '{nome}, você já brincou ou se movimentou hoje? 🤸',
+      yes: ['Que ótimo, {nome}! Mexer o corpo deixa a gente forte e feliz 🤸✨', 'Muito bem, {nome}! Energia boa é assim 🌈'],
+      no: ['Que tal pular, dançar ou brincar um pouquinho, {nome}? 🤸', 'Sem problema, {nome}: um alongamento rapidinho já ajuda 😊'] },
+    { id: 'ajudou', windows: [[12, 18.5]], q: '{nome}, você ajudou alguém hoje? 💖',
+      yes: ['Que coração lindo, {nome}! Ajudar faz o dia de todo mundo melhor 💖', 'Muito bem, {nome}! Gentileza é superpoder ✨'],
+      no: ['Tudo bem, {nome}! Ainda dá tempo de um gestinho gentil hoje 💕', 'Sem problema! Um sorriso pra alguém já é ajuda, {nome} 😊'] },
+    { id: 'obrigado', windows: [[9, 18.5]], q: '{nome}, você disse “obrigado” pra alguém hoje? 🙏',
+      yes: ['Que bonito, {nome}! Gratidão deixa o coração quentinho 💖', 'Muito bem, {nome}! Palavrinhas mágicas são poderosas ✨'],
+      no: ['Tudo bem, {nome}! Quando alguém te ajudar, um “obrigado” faz mágica 🙏', 'Sem problema, {nome}: ainda pode aparecer uma chance hoje 😊'] },
+    { id: 'sentindo-bem', windows: [[7, 18.5]], q: '{nome}, você está se sentindo bem hoje? 💭',
+      yes: ['Que bom, {nome}! Fico muito feliz em saber 💖', 'Oba, {nome}! Dia bom é pra aproveitar 🌈'],
+      no: ['Sinto muito, {nome}. Se quiser, conte pra um adulto em quem você confia. Estou aqui com você 💖', 'Poxa, {nome}... respira fundo. Falar com um adulto de confiança pode ajudar. Estou aqui 💕'] },
+    { id: 'ferias', windows: [[9, 17.5]], weekdayOnly: true, special: 'ferias', weight: 1.4,
+      q: '{nome}, você está de férias da escola? ☀️', yes: [], no: [] },
+    { id: 'atividade', windows: [[12, 18]], weekdayOnly: true, special: 'atividade', weight: 1.4,
+      q: '{nome}, você tem alguma atividade da escola pra fazer? ✏️', yes: [], no: [] }
+  ];
+  const EDU_BRANCH = {
+    feriasSim: 'Que legal, {nome}! Aproveita pra brincar, descansar e se divertir muito nas férias ☀️🎈',
+    atividadePergunta: '{nome}, você tem alguma atividade da escola pra fazer? ✏️',
+    atividadeNao: 'Então que tal ler um livrinho ou desenhar alguma coisa legal, {nome}? 📚🎨',
+    fezPergunta: '{nome}, você já fez sua atividade? ✏️',
+    fezSim: 'Muito bem, {nome}! Atividade feita, agora pode brincar tranquilo 🎉',
+    fezNao: 'Que tal fazer um pouquinho agora, {nome}? Depois sobra mais tempo pra brincar 😊'
+  };
+  let eduQuestionActive = false;
+  let eduCurrent = null;
+  let eduPending = false;
+  let eduScheduleTimer = null;
+  let eduAutoCloseTimer = null;
+  let eduMemoryState = null;
+
+  function eduHash(text) {
+    let hash = 0;
+    const key = String(text || '');
+    for (let i = 0; i < key.length; i++) {
+      hash = ((hash << 5) - hash + key.charCodeAt(i)) | 0;
+    }
+    return Math.abs(hash);
+  }
+
+  function eduStorageKey(code) {
+    return `tamagotchi_perguntas_${String(code || '').trim().toUpperCase()}`;
+  }
+
+  function eduEmptyState() {
+    return { version: 1, days: {}, lastAsked: {}, vacation: null };
+  }
+
+  function eduReadState(code) {
+    const normalized = String(code || '').trim().toUpperCase();
+    if (eduMemoryState && eduMemoryState.code === normalized) return eduMemoryState.state;
+    let state = eduEmptyState();
+    try {
+      const parsed = JSON.parse(localStorage.getItem(eduStorageKey(normalized)) || 'null');
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        state = {
+          version: 1,
+          days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {},
+          lastAsked: parsed.lastAsked && typeof parsed.lastAsked === 'object' ? parsed.lastAsked : {},
+          vacation: parsed.vacation && typeof parsed.vacation === 'object' ? parsed.vacation : null
+        };
+      }
+    } catch (error) { /* storage bloqueado: usa memória da sessão */ }
+    eduMemoryState = { code: normalized, state };
+    return state;
+  }
+
+  function eduSaveState(code, state) {
+    const normalized = String(code || '').trim().toUpperCase();
+    eduMemoryState = { code: normalized, state };
+    try {
+      localStorage.setItem(eduStorageKey(normalized), JSON.stringify(state));
+    } catch (error) { /* segue só em memória nesta sessão */ }
+  }
+
+  function eduDateKeyOffset(dateKey, offsetDays) {
+    const [y, m, d] = String(dateKey).split('-').map(Number);
+    const date = new Date(y, (m || 1) - 1, d || 1);
+    date.setDate(date.getDate() + offsetDays);
+    return getLocalDateKey(date);
+  }
+
+  function eduPeriod(now = new Date()) {
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    if (minutes >= 7 * 60 && minutes < 12 * 60) return 'manha';
+    if (minutes >= 12 * 60 && minutes < 17.5 * 60) return 'tarde';
+    if (minutes >= 17.5 * 60 && minutes < 19 * 60) return 'noite';
+    return null;
+  }
+
+  function eduVacationKnown(state, todayKey) {
+    return !!(state.vacation && typeof state.vacation.value === 'boolean' &&
+      state.vacation.validUntil && todayKey <= state.vacation.validUntil);
+  }
+
+  function eduPickQuestion(now = new Date()) {
+    if (!pet?.codigo_acesso) return null;
+    const period = eduPeriod(now);
+    if (!period) return null;
+    const todayKey = getLocalDateKey(now);
+    const yesterdayKey = eduDateKeyOffset(todayKey, -1);
+    // Alguns dias são de descanso: só o cumprimento, sem pergunta.
+    if (eduHash(`${todayKey}|${pet.codigo_acesso}|descanso`) % 4 === 0) return null;
+    const state = eduReadState(pet.codigo_acesso);
+    const day = state.days[todayKey] || { count: 0, periods: [], ids: [] };
+    if ((day.count || 0) >= EDU_MAX_PER_DAY) return null;
+    if (Array.isArray(day.periods) && day.periods.includes(period)) return null;
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    const weekend = now.getDay() === 0 || now.getDay() === 6;
+    const vacationKnown = eduVacationKnown(state, todayKey);
+    const candidates = EDU_QUESTIONS.filter((entry) => {
+      if (entry.weekdayOnly && weekend) return false;
+      if (!entry.windows.some(([start, end]) => minutes >= start * 60 && minutes < end * 60)) return false;
+      if (Array.isArray(day.ids) && day.ids.includes(entry.id)) return false;
+      if (state.lastAsked[entry.id] === yesterdayKey) return false;
+      if (entry.special === 'ferias' && vacationKnown) return false;
+      if (entry.special === 'atividade' && !(vacationKnown && state.vacation.value === false)) return false;
+      return true;
+    });
+    if (!candidates.length) return null;
+    // Rotação estável por dia+período+pet: recarregar não troca a
+    // pergunta escolhida, e o fim de semana favorece leitura,
+    // brincadeira e organização.
+    let best = null;
+    let bestScore = Infinity;
+    candidates.forEach((entry) => {
+      const weight = (entry.weight || 1) * (weekend ? (entry.weekendWeight || 1) : 1);
+      const score = (eduHash(`${todayKey}|${period}|${pet.codigo_acesso}|${entry.id}`) % 10000) / weight;
+      if (score < bestScore) { bestScore = score; best = entry; }
+    });
+    return best ? { entry: best, period, todayKey } : null;
+  }
+
+  function eduBlocked() {
+    if (!pet || pet.vivo === false || pet.dormindo) return true;
+    if (miniGameActive || careInteraction || birthdayShowingStage) return true;
+    if (document.visibilityState === 'hidden') return true;
+    if ([...document.querySelectorAll('.overlay')].some((el) =>
+      !el.classList.contains('hidden'))) return true;
+    // Estado crítico do bichinho vem primeiro: nada de pergunta.
+    if (pet.saude <= 35 || (pet.doente && pet.saude < 45) ||
+        pet.fome < 18 || pet.higiene < 18) return true;
+    return false;
+  }
+
+  function eduMarkShown(pick) {
+    const state = eduReadState(pet.codigo_acesso);
+    const day = state.days[pick.todayKey] || { count: 0, periods: [], ids: [] };
+    day.count = (day.count || 0) + 1;
+    day.periods = Array.isArray(day.periods) ? day.periods : [];
+    day.ids = Array.isArray(day.ids) ? day.ids : [];
+    if (!day.periods.includes(pick.period)) day.periods.push(pick.period);
+    if (!day.ids.includes(pick.entry.id)) day.ids.push(pick.entry.id);
+    state.days[pick.todayKey] = day;
+    state.lastAsked[pick.entry.id] = pick.todayKey;
+    // Poda o histórico antigo para não crescer sem parar.
+    Object.keys(state.days).forEach((key) => {
+      if (key < eduDateKeyOffset(pick.todayKey, -14)) delete state.days[key];
+    });
+    eduSaveState(pet.codigo_acesso, state);
+  }
+
+  function eduEls() {
+    return {
+      card: document.getElementById('edu-card'),
+      question: document.getElementById('edu-question'),
+      actions: document.getElementById('edu-actions'),
+      skip: document.getElementById('edu-skip'),
+      done: document.getElementById('edu-done')
+    };
+  }
+
+  function eduShowQuestionText(template) {
+    const text = personalizePhrase(template);
+    const els = eduEls();
+    if (els.question) els.question.textContent = text;
+    say(text);
+    return text;
+  }
+
+  function tryShowEduQuestion(now = new Date()) {
+    if (eduQuestionActive) return true;
+    const pick = eduPickQuestion(now);
+    if (!pick) { eduPending = false; return false; }
+    if (eduBlocked()) { eduPending = true; return false; }
+    eduPending = false;
+    eduMarkShown(pick);
+    eduCurrent = {
+      id: pick.entry.id,
+      step: pick.entry.special === 'atividade' ? 'atividade' : 'main',
+      period: pick.period,
+      todayKey: pick.todayKey,
+      code: pet.codigo_acesso
+    };
+    eduQuestionActive = true;
+    const els = eduEls();
+    if (els.card) els.card.hidden = false;
+    if (els.actions) els.actions.hidden = false;
+    if (els.skip) els.skip.hidden = false;
+    if (els.done) els.done.hidden = true;
+    eduShowQuestionText(pick.entry.q);
+    return true;
+  }
+
+  function scheduleEduQuestion(delayMs = 2800) {
+    eduPending = true;
+    if (eduScheduleTimer) clearTimeout(eduScheduleTimer);
+    eduScheduleTimer = setTimeout(() => {
+      eduScheduleTimer = null;
+      tryShowEduQuestion();
+    }, delayMs);
+  }
+
+  function closeEduQuestion(silent = false) {
+    const wasActive = eduQuestionActive;
+    eduQuestionActive = false;
+    eduCurrent = null;
+    if (eduAutoCloseTimer) { clearTimeout(eduAutoCloseTimer); eduAutoCloseTimer = null; }
+    const els = eduEls();
+    if (els.card) els.card.hidden = true;
+    if (wasActive && !silent) {
+      say(personalizePhrase('Tudo bem, {nome}! A gente conversa depois 💖'), 3500);
+    }
+  }
+
+  function eduShowReaction(template) {
+    const text = personalizePhrase(template);
+    const els = eduEls();
+    if (els.question) els.question.textContent = text;
+    if (els.actions) els.actions.hidden = true;
+    if (els.skip) els.skip.hidden = true;
+    if (els.done) els.done.hidden = false;
+    say(text, 8000);
+    soundFX.pop();
+    const container = document.getElementById('pet-container');
+    if (container) {
+      container.classList.add('bounce-happy');
+      setTimeout(() => container.classList.remove('bounce-happy'), 1100);
+    }
+    if (eduAutoCloseTimer) clearTimeout(eduAutoCloseTimer);
+    eduAutoCloseTimer = setTimeout(() => closeEduQuestion(true), 8000);
+  }
+
+  function eduFollowUp(step, template) {
+    if (eduCurrent) eduCurrent.step = step;
+    eduShowQuestionText(template);
+  }
+
+  function answerEduQuestion(yes) {
+    if (!eduQuestionActive || !eduCurrent || !pet) return;
+    if (eduCurrent.code !== pet.codigo_acesso) { closeEduQuestion(true); return; }
+    const entry = EDU_QUESTIONS.find((candidate) => candidate.id === eduCurrent.id);
+    if (eduCurrent.step === 'main' && eduCurrent.id === 'ferias') {
+      const state = eduReadState(pet.codigo_acesso);
+      state.vacation = {
+        value: !!yes,
+        answeredAt: eduCurrent.todayKey,
+        validUntil: eduDateKeyOffset(eduCurrent.todayKey, EDU_VACATION_VALID_DAYS)
+      };
+      eduSaveState(pet.codigo_acesso, state);
+      if (yes) eduShowReaction(EDU_BRANCH.feriasSim);
+      else eduFollowUp('atividade', EDU_BRANCH.atividadePergunta);
+      return;
+    }
+    if (eduCurrent.step === 'atividade') {
+      if (yes) eduFollowUp('fez', EDU_BRANCH.fezPergunta);
+      else eduShowReaction(EDU_BRANCH.atividadeNao);
+      return;
+    }
+    if (eduCurrent.step === 'fez') {
+      eduShowReaction(yes ? EDU_BRANCH.fezSim : EDU_BRANCH.fezNao);
+      return;
+    }
+    if (!entry) { closeEduQuestion(true); return; }
+    const variants = yes ? entry.yes : entry.no;
+    const index = eduHash(`${eduCurrent.todayKey}|${entry.id}|${yes ? 'sim' : 'nao'}`) % variants.length;
+    eduShowReaction(variants[index]);
+  }
+
+  document.getElementById('edu-yes')?.addEventListener('click', () => answerEduQuestion(true));
+  document.getElementById('edu-no')?.addEventListener('click', () => answerEduQuestion(false));
+  document.getElementById('edu-skip')?.addEventListener('click', () => closeEduQuestion(false));
+  document.getElementById('edu-close')?.addEventListener('click', () => closeEduQuestion(false));
+  document.getElementById('edu-done')?.addEventListener('click', () => closeEduQuestion(true));
+  // Pergunta adiada (modal, minigame, cuidado, sono...) aparece na
+  // próxima oportunidade apropriada, sem empilhar.
+  setInterval(() => {
+    if (eduPending && !eduQuestionActive) tryShowEduQuestion();
+  }, 5000);
 
   function needSpeech(mood, now = new Date()) {
     if (pet.dormindo) {
@@ -6130,6 +6539,7 @@
     queuePushBindingSync();
     sayGreeting(scheduleEvent || decayEvent || 'load');
     maybeShowBirthdayCelebration();
+    scheduleEduQuestion(2800);
     return syncPromise;
   }
 
@@ -6149,6 +6559,8 @@
     if (!normalizedCode) return;
 
     if (careInteraction) cancelCareInteraction();
+    closeEduQuestion(true);
+    eduPending = false;
     // Nunca troque/recarregue por cima de ações ainda não confirmadas.
     if (pet?.codigo_acesso) syncPetToDB();
 
@@ -6468,9 +6880,11 @@
       }
       syncPetToDB();
       maybeShowBirthdayCelebration();
+      scheduleEduQuestion(2800);
       return;
     }
     retryPendingPetSync();
+    if (eduPending) scheduleEduQuestion(600);
   }
 
   document.addEventListener('visibilitychange', () => {
@@ -6896,6 +7310,7 @@
   }
 
   function openCareInteraction(type) {
+    if (eduQuestionActive) closeEduQuestion(true);
     const els = careEls();
     careInteraction = {
       type,
@@ -7398,6 +7813,7 @@
   function actionSleep() {
     if (!pet || !pet.vivo) return;
     if (careInteraction) cancelCareInteraction();
+    if (eduQuestionActive) closeEduQuestion(true);
     const now = new Date();
     const nowMs = now.getTime();
     markCurrentSleepScheduleSlot(now);
@@ -7483,6 +7899,7 @@
     if (pet.energia < 15) return say('Estou muito cansado para brincar... 😴', 2500);
     if (careInteraction) return say('Termine o cuidado primeiro! 💖', 2500);
     if (miniGameActive) return;
+    if (eduQuestionActive) closeEduQuestion(true);
 
     soundFX.gameMove();
     const games = ['baloes', 'velha', 'alvo', 'jokenpo', 'memoria', 'comidinhas', 'corridinha'];
@@ -8422,6 +8839,7 @@
 
     if (pet.vivo === false) {
       if (careInteraction) cancelCareInteraction();
+      if (eduQuestionActive) closeEduQuestion(true);
       hideBirthdayCelebration();
       document.getElementById('death-title').innerText = pet.motivo_morte?.includes('7 dias')
         ? `${pet.nome} completou seus 7 dias com muito carinho! 🌟`
@@ -8505,7 +8923,7 @@
       };
       const stageLabel = stageLabels[pet.estagio] || pet.estagio;
       say(personalizePhrase(`{nome}, eu cresci! Agora sou ${stageLabel}! 🎉`), 4500);
-    } else if (!birthdayShown && !actionSpeechActive) {
+    } else if (!birthdayShown && !actionSpeechActive && !eduQuestionActive) {
       say(needSpeech(mood));
     }
   }
