@@ -2291,6 +2291,8 @@
 
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
+  // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
+  const APP_VERSION = 'v14';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -3216,24 +3218,41 @@
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
       const unlocked = sanitizeUnlockedScenes(parsed.cenarios_desbloqueados);
+      const updatedAt = Number(parsed.atualizado_em);
       return {
         cenarios_desbloqueados: unlocked,
         cenario_atual: sanitizeCurrentScene(parsed.cenario_atual, unlocked),
-        pendente_sql: parsed.pendente_sql === true
+        pendente_sql: parsed.pendente_sql === true,
+        // Espelhos antigos (antes da v14) não têm timestamp: 0.
+        atualizado_em: Number.isFinite(updatedAt) && updatedAt > 0 ? updatedAt : 0
       };
     } catch (error) {
       return null;
     }
   }
 
-  function saveLocalScenes(p, pendenteSql) {
+  function saveLocalScenes(p, pendenteSql, atualizadoEm) {
     if (!p?.codigo_acesso) return;
     normalizePetScenes(p);
+    // Timestamp da última troca feita NESTE aparelho. Sem um valor
+    // explícito, preserva o anterior quando o cenário não mudou —
+    // assim só uma troca de verdade deixa o espelho "mais novo" que
+    // o registro do banco (ver applyScenesFromRecord).
+    let updatedAt = Number(atualizadoEm);
+    if (!Number.isFinite(updatedAt) || updatedAt < 0) {
+      const existing = readLocalScenes(p.codigo_acesso);
+      const sameScene = existing &&
+        existing.cenario_atual === p.cenario_atual &&
+        existing.cenarios_desbloqueados.join(',') ===
+          p.cenarios_desbloqueados.join(',');
+      updatedAt = sameScene ? existing.atualizado_em : Date.now();
+    }
     try {
       localStorage.setItem(sceneStorageKey(p.codigo_acesso), JSON.stringify({
         cenarios_desbloqueados: [...p.cenarios_desbloqueados],
         cenario_atual: p.cenario_atual,
-        pendente_sql: pendenteSql === true
+        pendente_sql: pendenteSql === true,
+        atualizado_em: updatedAt
       }));
     } catch (error) {
       // O jogo continua funcionando mesmo se o navegador bloquear o storage.
@@ -3248,22 +3267,48 @@
     if (sceneColumnsAvailable) {
       const databaseUnlocked = sanitizeUnlockedScenes(record.cenarios_desbloqueados);
       const databaseCurrent = sanitizeCurrentScene(record.cenario_atual, databaseUnlocked);
-      if (local?.pendente_sql) {
-        // Desbloqueios feitos antes do SQL não se perdem: unem com o banco
-        // uma única vez e depois o banco volta a ser a fonte principal.
+      const databaseTimestamp = validTimestampMs(record.ultima_atualizacao);
+      // A troca de cenário vale na hora neste aparelho (espelho local
+      // + snapshot) e só depois pousa no Supabase. Se a pessoa sair
+      // antes de a gravação confirmar, o banco ainda tem o cenário
+      // antigo — e ele NÃO pode desfazer a troca ao reabrir. O
+      // espelho local vence quando é mais novo que a última gravação
+      // do banco, quando ainda falta o SQL, ou quando o snapshot
+      // pendente (outbox) confirma a mesma troca.
+      const snapshot = readPetSnapshot(record.codigo_acesso);
+      const pendingSnapshotAgrees = !!snapshot && snapshot.dirty &&
+        snapshot.pet?.cenario_atual === local?.cenario_atual &&
+        local?.cenario_atual !== databaseCurrent;
+      const localIsNewer = !!local && (
+        local.pendente_sql ||
+        (Number.isFinite(databaseTimestamp) &&
+          local.atualizado_em > databaseTimestamp) ||
+        pendingSnapshotAgrees
+      );
+      if (localIsNewer) {
         record.cenarios_desbloqueados = sanitizeUnlockedScenes([
           ...databaseUnlocked,
           ...local.cenarios_desbloqueados
         ]);
-        record.cenario_atual = local.cenario_atual !== 'campinho'
-          ? sanitizeCurrentScene(local.cenario_atual, record.cenarios_desbloqueados)
-          : databaseCurrent;
+        // No caso legado pendente_sql, "campinho" local pode ser só o
+        // padrão de antes do SQL; nos demais, foi escolha da pessoa.
+        record.cenario_atual = local.pendente_sql &&
+            local.cenario_atual === 'campinho' &&
+            !(local.atualizado_em > databaseTimestamp)
+          ? databaseCurrent
+          : sanitizeCurrentScene(local.cenario_atual, record.cenarios_desbloqueados);
+        normalizePetScenes(record);
+        // Preserva o timestamp da troca: o espelho continua vencendo
+        // até a gravação no banco confirmar (aí o banco passa a ser
+        // mais novo, já com o cenário certo).
+        saveLocalScenes(record, false, local.atualizado_em);
       } else {
         record.cenarios_desbloqueados = databaseUnlocked;
         record.cenario_atual = databaseCurrent;
+        normalizePetScenes(record);
+        saveLocalScenes(record, false,
+          Number.isFinite(databaseTimestamp) ? databaseTimestamp : 0);
       }
-      normalizePetScenes(record);
-      saveLocalScenes(record, false);
     } else if (local) {
       record.cenarios_desbloqueados = local.cenarios_desbloqueados;
       record.cenario_atual = local.cenario_atual;
@@ -3847,7 +3892,11 @@
 
     pet.cenario_atual = scene.id;
     normalizePetScenes(pet);
-    saveLocalScenes(pet, !sceneColumnsAvailable);
+    // Aplica já e persiste já: espelho local com timestamp da troca
+    // e snapshot síncrono (dentro do syncPetToDB) antes de qualquer
+    // efeito visual — sair do app em seguida não desfaz a troca.
+    saveLocalScenes(pet, !sceneColumnsAvailable, Date.now());
+    syncPetToDB();
     closeScenesModal();
     updateUI();
     spawnParticles(scene.icon, 6);
@@ -3855,7 +3904,6 @@
       ? `${scene.icon} Cenário alterado para ${scene.nome}!`
       : `${scene.icon} ${scene.nome} desbloqueado!`);
     say(personalizePhrase(phrase), 4500);
-    syncPetToDB();
   }
 
   function isNightSleepWindow(hour) {
@@ -6431,6 +6479,8 @@
       flushPetSyncKeepalive();
     } else if (document.visibilityState === 'visible') {
       handlePetResume();
+      checkForServiceWorkerUpdate();
+      tryReloadForAppUpdate();
     }
   });
   window.addEventListener('pagehide', flushPetSyncKeepalive);
@@ -8672,6 +8722,15 @@
   let pushBusy = false;
   let pushLastError = '';
   let pushBindingSyncPromise = null;
+  // Atualização do PWA (v14): registro único do service worker e
+  // reload único quando uma versão nova assume o controle.
+  let serviceWorkerRegistrationPromise = null;
+  let hadServiceWorkerController =
+    'serviceWorker' in navigator && !!navigator.serviceWorker.controller;
+  let appUpdateReloadPending = false;
+  let appUpdateReloadTimer = null;
+  let appUpdateToastShown = false;
+  let lastServiceWorkerUpdateCheckAt = 0;
 
   function pushAlertsSupported() {
     return window.isSecureContext &&
@@ -8785,11 +8844,79 @@
     renderPushAlertState();
   }
 
+  function appUpdateBusy() {
+    // Não recarregar no meio de um cuidado, minigame ou modal: a
+    // atualização espera a pessoa terminar (tryReloadForAppUpdate
+    // tenta de novo a cada poucos segundos e ao voltar ao app).
+    if (careInteraction || miniGameActive) return true;
+    return [...document.querySelectorAll('.overlay')]
+      .some((el) => !el.classList.contains('hidden'));
+  }
+
+  function tryReloadForAppUpdate() {
+    if (!appUpdateReloadPending) return;
+    if (appUpdateBusy()) {
+      if (!appUpdateToastShown) {
+        appUpdateToastShown = true;
+        showRewardToast('Tem uma versão novinha do jogo! Ela entra assim que você terminar ✨');
+      }
+      if (!appUpdateReloadTimer) {
+        appUpdateReloadTimer = setTimeout(() => {
+          appUpdateReloadTimer = null;
+          tryReloadForAppUpdate();
+        }, 2000);
+      }
+      return;
+    }
+    appUpdateReloadPending = false;
+    // Trava anti-loop: no máximo um reload de atualização por minuto
+    // nesta sessão. Se algo der errado, a próxima abertura com
+    // internet já recebe a versão nova pela navegação do SW.
+    try {
+      const lastReloadAt = Number(
+        sessionStorage.getItem('bichinho_update_reload_at') || 0);
+      if (Date.now() - lastReloadAt < 60000) return;
+      sessionStorage.setItem('bichinho_update_reload_at', String(Date.now()));
+    } catch (error) {
+      // Sem sessionStorage, o reload único desta página já basta.
+    }
+    // Nada se perde: snapshot local síncrono antes de recarregar.
+    if (pet?.codigo_acesso) persistLocalPetSnapshot({ dirty: true });
+    window.location.reload();
+  }
+
+  function registerServiceWorkerOnce() {
+    if (serviceWorkerRegistrationPromise) {
+      return serviceWorkerRegistrationPromise;
+    }
+    // updateViaCache 'none': o sw.js é sempre buscado da rede na
+    // checagem de atualização, nunca do cache HTTP do aparelho.
+    serviceWorkerRegistrationPromise =
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then((registration) => {
+          pushServiceWorkerRegistration = registration;
+          lastServiceWorkerUpdateCheckAt = Date.now();
+          registration.update().catch(() => {});
+          return registration;
+        })
+        .catch((error) => {
+          serviceWorkerRegistrationPromise = null;
+          throw error;
+        });
+    return serviceWorkerRegistrationPromise;
+  }
+
+  function checkForServiceWorkerUpdate() {
+    if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+    if (Date.now() - lastServiceWorkerUpdateCheckAt < 60000) return;
+    lastServiceWorkerUpdateCheckAt = Date.now();
+    registerServiceWorkerOnce()
+      .then((registration) => registration.update())
+      .catch(() => {});
+  }
+
   async function getPushRegistration() {
-    if (pushServiceWorkerRegistration) return pushServiceWorkerRegistration;
-    const registration = await navigator.serviceWorker.register('./sw.js');
-    pushServiceWorkerRegistration = registration;
-    return registration;
+    return registerServiceWorkerOnce();
   }
 
   function pushFunctionUrl() {
@@ -9091,6 +9218,17 @@
     });
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       queuePushBindingSync();
+      if (!hadServiceWorkerController) {
+        // Primeira instalação assumindo o controle: a página já é a
+        // versão atual, não precisa recarregar.
+        hadServiceWorkerController = true;
+        return;
+      }
+      // Uma versão nova assumiu: recarrega uma única vez (adiado se
+      // estiver no meio de cuidado/minigame/modal) para a página e
+      // o service worker ficarem na mesma versão, sem alternar.
+      appUpdateReloadPending = true;
+      tryReloadForAppUpdate();
     });
   }
 
@@ -9226,20 +9364,8 @@
 
   if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js')
-        .then((registration) => {
-          pushServiceWorkerRegistration = registration;
-          queuePushBindingSync();
-          registration.addEventListener('updatefound', () => {
-            const newWorker = registration.installing;
-            if (!newWorker) return;
-            newWorker.addEventListener('statechange', () => {
-              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                showRewardToast('Tem uma versão novinha do jogo! Feche e abra de novo para atualizar ✨');
-              }
-            });
-          });
-        })
+      registerServiceWorkerOnce()
+        .then(() => queuePushBindingSync())
         .catch(() => {
           // Sem service worker o jogo continua funcionando normalmente.
         });
