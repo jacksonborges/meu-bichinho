@@ -6,6 +6,21 @@
   <title>Bichinho Peludo Virtual</title>
   <meta name="description" content="Cuide do seu bichinho peludo: alimente, brinque, cumpra missões e desbloqueie cenários.">
   <meta name="theme-color" content="#ec4899">
+  <script>
+    /* Fase do céu já na primeira pintura (v16): sem flash de dia à
+       noite. Roda antes do CSS e de qualquer script externo; o jogo
+       remove data-boot-phase/booting no init, já com o céu certo. */
+    (function () {
+      var now = new Date();
+      var h = now.getHours() + now.getMinutes() / 60;
+      var phase = (h >= 18 || h < 4.5) ? 'night'
+        : h < 7 ? 'dawn'
+        : h >= 16.5 ? 'dusk'
+        : 'day';
+      document.documentElement.dataset.bootPhase = phase;
+      document.documentElement.classList.add('booting');
+    })();
+  </script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -40,6 +55,21 @@
     #app[data-phase="day"]   { --celestial-x: 82%; --celestial-y: 25%; }
     #app[data-phase="dusk"]  { --celestial-x: 16%; --celestial-y: 42%; --celestial-core: #FFC98A; --celestial-glow: rgba(255,140,70,.95); --hill-far: rgba(90,150,110,.55); --hill-near: rgba(52,130,84,.8); --grass:#3E9A5C; --firefly-opacity:.35; --butterfly-opacity:.35; }
     #app[data-phase="night"] { --celestial-x: 82%; --celestial-y: 25%; --celestial-core: #F4F6FF; --celestial-glow: rgba(190,205,255,.8); --hill-far: rgba(24,58,48,.7); --hill-near: rgba(16,44,36,.9); --grass:#1E4D34; --firefly-opacity:1; --butterfly-opacity:0; }
+    /* Primeira pintura coerente com o horário (v16): o script do
+       <head> marca data-boot-phase antes do CSS; sem isso o #app
+       nascia "day" e piscava dia à noite até o pet carregar. */
+    html[data-boot-phase="dawn"] #app  { background: linear-gradient(180deg, #7CC6FE 0%, #D8F3FF 69%, #9EE09E 69%, #74C67A 100%); }
+    html[data-boot-phase="day"] #app   { background: var(--bg-day); }
+    html[data-boot-phase="dusk"] #app  { background: var(--bg-dusk); }
+    html[data-boot-phase="night"] #app { background: var(--bg-night); }
+    html[data-boot-phase="night"] .stars { opacity: 1; }
+    html[data-boot-phase="night"] .clouds-layer { opacity: 0; }
+    html[data-boot-phase="dusk"] .stars { opacity: .25; }
+    html[data-boot-phase="dusk"] .clouds-layer { opacity: .58; }
+    html.booting #app, html.booting .stars, html.booting .clouds-layer,
+    html.booting .celestial, html.booting .rainbow {
+      transition: none !important;
+    }
 
     * {
       box-sizing: border-box;
@@ -451,6 +481,11 @@
       background: radial-gradient(circle at 50% 58%, rgba(255,255,255,.08), rgba(15,23,42,.10) 78%);
     }
     .care-layer[hidden] { display: none !important; }
+    /* [hidden] precisa vencer o display:grid da lixeira (v16):
+       sem isto a lixeira aparecia em todas as ações. */
+    .care-layer [hidden], .care-trash[hidden], .care-bathtub[hidden],
+    .care-shower[hidden], .care-tool-badge[hidden],
+    .clean-poop-btn[hidden] { display: none !important; }
     .care-header {
       position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
       width: min(94%, 392px); z-index: 8; padding: 10px 12px;
@@ -1334,6 +1369,7 @@
 <body>
 
 <div id="app" data-phase="day" data-scene="campinho">
+<script>document.getElementById('app').dataset.phase = document.documentElement.dataset.bootPhase || 'day';</script>
   <!-- Cenário decorativo em camadas (não interfere nos controles) -->
   <div class="scenery" aria-hidden="true">
     <div class="rainbow campinho-only"></div>
@@ -1643,7 +1679,18 @@
   </div>
 
   <div class="stage" id="stage">
-    <div class="speech-bubble" id="ui-speech">Oi! Vamos brincar?</div>
+    <div class="speech-bubble" id="ui-speech">Só um instantinho... 💖</div>
+    <script>
+      (function () {
+        var h = new Date().getHours();
+        var el = document.getElementById('ui-speech');
+        if (!el) return;
+        el.textContent = (h >= 18 || h < 5)
+          ? 'Boa noite... só um instantinho 🌙'
+          : h < 12 ? 'Bom dia... só um instantinho ☀️'
+          : 'Boa tarde... só um instantinho 😄';
+      })();
+    </script>
     <div class="edu-card" id="edu-card" hidden role="group" aria-label="Pergunta do bichinho">
       <button type="button" class="edu-close" id="edu-close" aria-label="Fechar a pergunta sem responder">✕</button>
       <div class="edu-question" id="edu-question" role="status" aria-live="polite"></div>
@@ -2350,7 +2397,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v15';
+  const APP_VERSION = 'v16';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -6546,6 +6593,13 @@
   async function init() {
     updateSoundButtonUI();
     updateSkyByTime();
+    // Céu e fase já estão certos: solta as marcas de boot (v16).
+    delete document.documentElement.dataset.bootPhase;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.documentElement.classList.remove('booting');
+      });
+    });
     const savedCode = localStorage.getItem('tamagotchi_code');
     if (!savedCode) {
       document.getElementById('screen-egg').classList.remove('hidden');
@@ -7396,6 +7450,9 @@
     if (careInteraction.timer) clearTimeout(careInteraction.timer);
     careInteraction = null;
     els.layer.hidden = true;
+    els.bathtub.hidden = true;
+    els.shower.hidden = true;
+    els.trash.hidden = true;
     els.layer.classList.remove('rinsing');
     els.layer.querySelectorAll('.care-particle').forEach((el) => el.remove());
     els.choices.innerHTML = '';
