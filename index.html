@@ -664,7 +664,8 @@
     .bottom-nav { grid-template-columns: 1fr 1.3fr 1fr; }
     .bottom-nav .action-btn span.label { font-size: .72rem; }
     .economy-bar.top-menu-v19 {
-      display: flex; flex-direction: row; justify-content: flex-end; align-items: center; gap: 8px;
+      /* v21: moedas e Missões à esquerda (antes: alinhados à direita). */
+      display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px;
       margin: 2px 0 9px;
     }
     .economy-bar.top-menu-v19 .coin-pill,
@@ -2605,7 +2606,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v20';
+  const APP_VERSION = 'v21';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
