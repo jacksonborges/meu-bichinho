@@ -291,16 +291,17 @@
       box-shadow: 0 12px 28px rgba(35,80,110,.20), inset 0 1px 0 #fff;
       z-index: 10; position: relative;
     }
-    .pet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
-    .pet-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
-    .pet-name { font-size: 1.35rem; font-weight: 700; color: var(--text-main); margin: 0; letter-spacing: .2px; }
+    .pet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; min-height: 28px; }
+    .pet-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; flex: 1 1 auto; }
+    .pet-name { font-size: 1.15rem; line-height: 1.15; font-weight: 700; color: var(--text-main); margin: 0; letter-spacing: .2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 56px; flex: 0 1 auto; }
     .stage-pill {
-      font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.64rem; font-weight: 700; height: 26px; line-height: 24px; padding: 0 9px; border-radius: 999px;
       background: linear-gradient(135deg,#DFF3FF,#FFE3F0); color: #2B6CB0;
       border: 1px solid rgba(255,255,255,.9); box-shadow: 0 3px 8px rgba(80,140,190,.18);
-      white-space: nowrap;
+      white-space: nowrap; flex: 0 1 auto; min-width: 0; max-width: 150px;
+      overflow: hidden; text-overflow: ellipsis;
     }
-    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
     .sound-btn {
       background: linear-gradient(160deg,#fff,#E8F2FA); color: #2D3748;
       border: 1.5px solid rgba(255,255,255,.95);
@@ -313,13 +314,16 @@
     .code-badge {
       background: linear-gradient(160deg,#fff,#E8F2FA); color: #4A5568;
       border: 1.5px solid rgba(255,255,255,.95);
-      font-size: 0.75rem; padding: 5px 11px; border-radius: 999px; font-weight: 600;
-      cursor: pointer; white-space: nowrap;
+      font-size: 0.68rem; height: 26px; padding: 0 10px; border-radius: 999px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex: 0 0 auto;
+      display: inline-flex; align-items: center; justify-content: center;
       box-shadow: 0 4px 10px rgba(60,100,140,.16), inset 0 1px 0 #fff;
     }
     .code-badge:active { transform: scale(.95); }
-    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 12px; }
-    .stat-item { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; color: #4A5568; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 12px; align-items: center; }
+    .stat-item { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; color: #4A5568; min-width: 0; }
+    .stat-item > span:first-child { flex: 0 0 22px; display: inline-flex; align-items: center; justify-content: center; }
+    .stat-item .progress-bg { min-width: 0; }
     .progress-bg {
       flex: 1; height: 12px; background: rgba(190,210,228,.55);
       border-radius: 999px; overflow: hidden;
@@ -647,6 +651,40 @@
       .action-btn span.label { font-size: 0.54rem; }
       .action-btn span.icon { font-size: 1.2rem; }
       .pet-name { font-size: 1.18rem; }
+    }
+
+    /* ---------- Layout v19: menus Loja / Ações / Ajustes ---------- */
+    /* Só posicionamento/visibilidade. Os botões continuam usando as
+       classes que já existiam (.actions-bar, .action-btn, .feature-btn). */
+    .actions-bar[hidden] { display: none !important; }
+    .action-btn[hidden] { display: none !important; }
+    .bottom-panel { margin-bottom: 8px; }
+    .bottom-panel.panel-loja,
+    .bottom-panel.panel-ajustes { grid-template-columns: repeat(3, 1fr); }
+    .bottom-nav { grid-template-columns: 1fr 1.3fr 1fr; }
+    .bottom-nav .action-btn span.label { font-size: .72rem; }
+    .economy-bar.top-menu-v19 {
+      display: flex; flex-direction: row; justify-content: flex-end; align-items: center; gap: 8px;
+      margin: 2px 0 9px;
+    }
+    .economy-bar.top-menu-v19 .coin-pill,
+    .economy-bar.top-menu-v19 .feature-btn { height: 34px; min-height: 34px; flex: 0 0 auto; }
+
+    /* ---------- Alinhamento do topo (v20) ---------- */
+    /* Só alinhamento: mesma altura/centro vertical na linha 1, moedas
+       e Missões na mesma linha com a mesma altura na linha 2, e ícones
+       das barras com largura fixa para as barras começarem e terminarem
+       no mesmo eixo. Cores, gradientes e formatos não mudam. */
+    @media (max-width: 380px) {
+      .pet-name { font-size: 1rem; }
+      .stage-pill { font-size: 0.56rem; padding: 0 6px; max-width: 140px; }
+      .code-badge { font-size: 0.62rem; padding: 0 7px; }
+      .pet-header, .pet-title-wrap { gap: 6px; }
+    }
+    @media (max-width: 340px) {
+      .pet-name { font-size: 0.95rem; min-width: 40px; }
+      .stage-pill { font-size: 0.54rem; max-width: 120px; }
+      .code-badge { font-size: 0.6rem; }
     }
 
     /* ---------- Overlays / telas ---------- */
@@ -1651,32 +1689,16 @@
         <span class="stage-pill" id="ui-stage">Bebê 🌱</span>
       </div>
       <div class="header-actions">
-        <button class="sound-btn" id="btn-sound" onclick="toggleSoundMute()" title="Ativar ou silenciar sons" aria-label="Ativar ou silenciar sons">🔊</button>
         <div class="code-badge" id="ui-code" onclick="openSwitchModal()" title="Clique para trocar ou salvar código">---</div>
       </div>
     </div>
-    <div class="economy-bar">
+    <div class="economy-bar top-menu-v19">
       <div class="coin-pill" id="ui-coin-pill" aria-live="polite" aria-label="Saldo de moedas">
         <span aria-hidden="true">🪙</span><strong id="ui-moedas">50</strong>
       </div>
       <button type="button" class="feature-btn" onclick="openMissionsModal()" aria-label="Abrir missões diárias">
         <span aria-hidden="true">🎯</span> Missões
         <span class="feature-badge" id="ui-missions-badge">0/5</span>
-      </button>
-      <button type="button" class="feature-btn shop" onclick="openShopModal()" aria-label="Abrir lojinha de acessórios">
-        <span aria-hidden="true">🛍️</span> Lojinha
-      </button>
-      <button type="button" class="feature-btn scenes" onclick="openScenesModal()" aria-label="Abrir cenários desbloqueáveis">
-        <span aria-hidden="true">🌄</span> Cenários
-      </button>
-      <button type="button" class="feature-btn visual" onclick="openCustomizationModal()" aria-label="Personalizar nome, cor, forma e tamanho do bichinho">
-        <span aria-hidden="true">🎨</span> Visual
-      </button>
-      <button type="button" class="feature-btn alerts" id="btn-alerts" onclick="openAlertsModal()" aria-label="Configurar alertas quando o bichinho estiver em estado crítico">
-        <span aria-hidden="true">🔔</span> <span id="btn-alerts-label">Alertas</span>
-      </button>
-      <button type="button" class="feature-btn install" id="btn-install-app" onclick="installApp()" aria-label="Instalar o jogo como aplicativo no celular">
-        <span aria-hidden="true">📲</span> Instalar app
       </button>
     </div>
     <div class="stats-grid">
@@ -1747,7 +1769,22 @@
     </div>
   </div>
 
-  <div class="actions-bar">
+  <div class="actions-bar bottom-panel panel-loja" id="panel-loja" hidden>
+    <button type="button" class="action-btn" onclick="openShopModal()" aria-label="Abrir lojinha de acessórios">
+      <span class="icon">🛍️</span>
+      <span class="label">Lojinha</span>
+    </button>
+    <button type="button" class="action-btn" onclick="openScenesModal()" aria-label="Abrir cenários desbloqueáveis">
+      <span class="icon">🌄</span>
+      <span class="label">Cenários</span>
+    </button>
+    <button type="button" class="action-btn" onclick="openCustomizationModal()" aria-label="Personalizar nome, cor, forma e tamanho do bichinho">
+      <span class="icon">🎨</span>
+      <span class="label">Visual</span>
+    </button>
+  </div>
+
+  <div class="actions-bar bottom-panel panel-acoes" id="panel-acoes" hidden>
     <button type="button" class="action-btn" onclick="actionFeed()" aria-label="Comer: escolher e arrastar a comidinha até a boca">
       <span class="icon">🍔</span>
       <span class="label">Comer</span>
@@ -1775,6 +1812,36 @@
     <button type="button" class="action-btn" onclick="actionHeal()" aria-label="Dar remédio ou injeção arrastando até o bichinho">
       <span class="icon">💊</span>
       <span class="label">Remédio</span>
+    </button>
+  </div>
+
+  <div class="actions-bar bottom-panel panel-ajustes" id="panel-ajustes" hidden>
+    <button type="button" class="action-btn" id="btn-sound" onclick="toggleSoundMute()" aria-label="Ativar ou silenciar sons">
+      <span class="icon" id="sound-icon">🔊</span>
+      <span class="label" id="sound-label">Som ligado</span>
+    </button>
+    <button type="button" class="action-btn" id="btn-alerts" onclick="toggleAlertsFromSettings()" aria-label="Configurar alertas quando o bichinho estiver em estado crítico">
+      <span class="icon">🔔</span>
+      <span class="label" id="btn-alerts-label">Alertas</span>
+    </button>
+    <button type="button" class="action-btn" id="btn-install-app" onclick="installApp()" aria-label="Instalar o jogo como aplicativo no celular">
+      <span class="icon">📲</span>
+      <span class="label">Instalar app</span>
+    </button>
+  </div>
+
+  <div class="actions-bar bottom-nav">
+    <button type="button" class="action-btn" id="btn-nav-loja" onclick="toggleBottomPanel('loja')" aria-expanded="false" aria-controls="panel-loja" aria-label="Abrir loja: lojinha, cenários e visual">
+      <span class="icon">🛒</span>
+      <span class="label">Loja</span>
+    </button>
+    <button type="button" class="action-btn" id="btn-nav-acoes" onclick="toggleBottomPanel('acoes')" aria-expanded="false" aria-controls="panel-acoes" aria-label="Abrir ações do bichinho">
+      <span class="icon">🎈</span>
+      <span class="label">Ações</span>
+    </button>
+    <button type="button" class="action-btn" id="btn-nav-ajustes" onclick="toggleBottomPanel('ajustes')" aria-expanded="false" aria-controls="panel-ajustes" aria-label="Abrir ajustes: som, alertas e instalar app">
+      <span class="icon">⚙️</span>
+      <span class="label">Ajustes</span>
     </button>
   </div>
 
@@ -2483,7 +2550,11 @@
     const btn = document.getElementById('btn-sound');
     if (!btn) return;
     const muted = soundFX.isMuted();
-    btn.innerText = muted ? '🔇' : '🔊';
+    const icon = document.getElementById('sound-icon');
+    const label = document.getElementById('sound-label');
+    if (icon) icon.textContent = muted ? '🔇' : '🔊';
+    else btn.innerText = muted ? '🔇' : '🔊';
+    if (label) label.textContent = muted ? 'Som desligado' : 'Som ligado';
     btn.title = muted ? 'Som desligado (clique para ativar)' : 'Som ligado (clique para silenciar)';
   }
 
@@ -2492,10 +2563,49 @@
     updateSoundButtonUI();
   }
 
+  // v19: painéis Loja / Ações / Ajustes. Só layout: os handlers dos
+  // botões continuam os mesmos de antes; o painel só abre/fecha.
+  let activeBottomPanel = null;
+
+  function setBottomPanel(name) {
+    activeBottomPanel = name;
+    ['loja', 'acoes', 'ajustes'].forEach((key) => {
+      const panel = document.getElementById(`panel-${key}`);
+      if (panel) panel.hidden = key !== name;
+      const navBtn = document.getElementById(`btn-nav-${key}`);
+      if (navBtn) navBtn.setAttribute('aria-expanded', String(key === name));
+    });
+  }
+
+  function toggleBottomPanel(name) {
+    setBottomPanel(activeBottomPanel === name ? null : name);
+  }
+
+  function closeBottomPanel() {
+    if (activeBottomPanel) setBottomPanel(null);
+  }
+
+  // Ajustes > Alertas: se já está inscrito, desliga; se não, liga.
+  // Em erro de servidor/bloqueio, abre o modal de alertas atual.
+  async function toggleAlertsFromSettings() {
+    closeBottomPanel();
+    if (pushAlertState === 'subscribed' || pushSubscriptionCache) {
+      await disablePushAlerts();
+      return;
+    }
+    if (pushAlertState === 'backend-error' ||
+        pushAlertState === 'denied' ||
+        pushAlertState === 'unsupported') {
+      openAlertsModal();
+      return;
+    }
+    await enablePushAlerts();
+  }
+
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v18';
+  const APP_VERSION = 'v20';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -4089,6 +4199,7 @@
   }
 
   function openMissionsModal() {
+    closeBottomPanel();
     if (!pet) return;
     const changedDay = ensureDailyMissions(pet);
     document.getElementById('screen-shop')?.classList.add('hidden');
@@ -4106,6 +4217,7 @@
   }
 
   function openShopModal() {
+    closeBottomPanel();
     if (!pet) return;
     normalizePetEconomy(pet);
     document.getElementById('screen-missions')?.classList.add('hidden');
@@ -4166,6 +4278,7 @@
      Fechar/cancelar não altera o pet; salvar aplica e sincroniza.
      ============================================================ */
   function openCustomizationModal() {
+    closeBottomPanel();
     if (!pet) return;
     normalizePetEconomy(pet);
     normalizePetAppearance(pet);
@@ -4389,6 +4502,7 @@
   }
 
   function openScenesModal() {
+    closeBottomPanel();
     if (!pet) return;
     normalizePetEconomy(pet);
     normalizePetScenes(pet);
@@ -7496,6 +7610,7 @@
   }
 
   function openCareInteraction(type) {
+    closeBottomPanel();
     if (eduQuestionActive) closeEduQuestion(true);
     const els = careEls();
     careInteraction = {
@@ -8001,6 +8116,7 @@
 
   function actionSleep() {
     if (!pet || !pet.vivo) return;
+    closeBottomPanel();
     if (careInteraction) cancelCareInteraction();
     if (eduQuestionActive) closeEduQuestion(true);
     const now = new Date();
@@ -8096,6 +8212,7 @@
     const chosenGame = candidates[Math.floor(Math.random() * candidates.length)];
     lastGameType = chosenGame;
     miniGameActive = true;
+    closeBottomPanel();
 
     if (chosenGame === 'baloes') {
       playBalloonsGame();
@@ -9118,6 +9235,7 @@
   }
 
   function openSwitchModal() {
+    closeBottomPanel();
     document.getElementById('display-current-code').innerText = pet ? pet.codigo_acesso : 'Nenhum';
     const ownerInput = document.getElementById('input-owner-name-edit');
     const saveButton = document.getElementById('btn-save-owner-name');
@@ -9750,6 +9868,7 @@
   }
 
   function openAlertsModal() {
+    closeBottomPanel();
     document.getElementById('screen-alerts').classList.remove('hidden');
     renderPushAlertState();
     refreshPushAlertState({ syncBinding: true });
@@ -9992,6 +10111,7 @@
   }
 
   function openInstallModal() {
+    closeBottomPanel();
     const list = document.getElementById('install-steps');
     if (list) {
       list.innerHTML = '';
