@@ -2606,7 +2606,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v21';
+  const APP_VERSION = 'v22';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -8155,21 +8155,6 @@
       }
     }
 
-    updateUI();
-    syncPetToDB();
-  }
-
-  function actionHeal() {
-    if (!pet || !pet.vivo) return;
-    if (!pet.doente && pet.saude >= 95) {
-      return say('Já estou super saudável! 💪', 2500);
-    }
-    soundFX.heal();
-    spawnParticles('💖', 6);
-    pet.doente = false;
-    pet.saude = 100;
-    pet.felicidade = Math.min(100, pet.felicidade + 10);
-    say(pickPhrase(['Eba, {nome}! Já melhorei! Obrigado! 🌟', 'Estou bem de novo, {nome}! Obrigado por cuidar de mim 💖']), 3500);
     updateUI();
     syncPetToDB();
   }
