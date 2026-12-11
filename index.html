@@ -359,12 +359,10 @@
     /* A escala de crescimento por fase vive dentro do SVG
        (STAGE_GROWTH), para valer igual na tela principal,
        aniversário, prévia do Visual e corridinha. */
-    #pet-container.stage-idoso { animation: elderSway 5s ease-in-out infinite; }
     #pet-container.tired-slow { animation: sleepySway 4.5s ease-in-out infinite; }
     #pet-container:active { filter: drop-shadow(0 12px 16px rgba(30,60,45,0.3)) brightness(0.98); }
     #pet-container svg { overflow: visible; }
     @keyframes breathe { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
-    @keyframes elderSway { 0%, 100% { translate: 0 0; rotate: -1deg; } 50% { translate: 0 3px; rotate: 1deg; } }
     @keyframes sleepySway { 0%, 100% { translate: 0 2px; rotate: -1.5deg; } 50% { translate: 0 5px; rotate: 1.5deg; } }
     .bounce-happy { animation: jump 0.5s ease infinite !important; }
     @keyframes jump { 0%, 100% { translate: 0 0; } 50% { translate: 0 -28px; } }
@@ -1157,6 +1155,50 @@
     }
     .mission-bonus.done { background: linear-gradient(160deg, #F0FFF5, #CFF7DC); border-style: solid; border-color: rgba(34,197,94,.35); color: #166534; }
     .feature-note { margin: 13px 2px 0; color: #64748B; font-size: .8rem; line-height: 1.4; text-align: center; }
+    /* ---------- Álbum de formas especiais e conquistas (v23) ---------- */
+    .feature-btn.album { background: linear-gradient(160deg, #FFFFFF, #E9D5FF); color: #6B21A8; box-shadow: 0 5px 0 #C4A5F5, 0 9px 16px rgba(120,60,180,.16), inset 0 1.5px 0 #fff; }
+    .album-section-title { margin: 16px 0 8px; font-size: 1rem; font-weight: 800; color: #4A5568; }
+    .album-section-title:first-of-type { margin-top: 4px; }
+    .album-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .album-form {
+      padding: 9px 6px; border-radius: 18px; text-align: center; cursor: pointer;
+      background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(234,247,255,.9));
+      border: 1.5px solid rgba(255,255,255,.95);
+      box-shadow: 0 6px 14px rgba(70,110,150,.12), inset 0 1.5px 0 #fff;
+      font: inherit; touch-action: manipulation;
+    }
+    .album-form:active { transform: translateY(2px); }
+    .album-form.locked { opacity: .62; filter: grayscale(.55); cursor: default; }
+    .album-form.active-form { outline: 3px solid #22C55E; outline-offset: 1px; }
+    .album-form-icon { font-size: 1.7rem; line-height: 1.1; }
+    .album-form-name { font-weight: 800; font-size: .74rem; line-height: 1.15; margin-top: 3px; }
+    .album-form-rarity { font-size: .62rem; font-weight: 800; margin-top: 2px; }
+    .rarity-especial { color: #0284C7; }
+    .rarity-raro { color: #7C3AED; }
+    .rarity-epico { color: #D97706; }
+    .rarity-mitico { color: #DB2777; }
+    .album-form-hint { font-size: .62rem; color: #64748B; font-weight: 600; line-height: 1.25; margin-top: 3px; }
+    .album-form-btn {
+      margin-top: 6px; border: 0; border-radius: 999px; padding: 5px 10px; cursor: pointer;
+      background: linear-gradient(160deg, #4ADE80, #16A34A); color: #fff; font: inherit; font-size: .68rem; font-weight: 800;
+      box-shadow: 0 3px 0 #15803D; touch-action: manipulation;
+    }
+    .album-form-btn.remove { background: linear-gradient(160deg, #FCA5A5, #DC2626); box-shadow: 0 3px 0 #991B1B; }
+    .album-title-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 18px; margin-top: 8px;
+      background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(255,244,248,.9));
+      border: 1.5px solid rgba(255,255,255,.95);
+      box-shadow: 0 6px 14px rgba(70,110,150,.10), inset 0 1.5px 0 #fff;
+    }
+    .album-title-row.locked { opacity: .6; filter: grayscale(.4); }
+    .album-title-row .album-title-name { font-weight: 800; font-size: .9rem; }
+    .album-title-row .album-title-hint { font-size: .72rem; color: #64748B; font-weight: 600; }
+    .conquest-hero { font-size: 3.4rem; text-align: center; line-height: 1.1; margin: 6px 0 2px; }
+    .conquest-hero-name { text-align: center; font-size: 1.25rem; font-weight: 800; margin: 2px 0 4px; }
+    .conquest-hero-text { text-align: center; color: #64748B; font-weight: 600; line-height: 1.45; margin: 0 0 12px; }
+    .conquest-actions { display: grid; gap: 9px; }
+    .conquest-actions .primary-btn { width: 100%; margin: 0; }
     .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
     .shop-item {
       padding: 13px 10px 11px; border-radius: 22px; text-align: center;
@@ -1701,6 +1743,10 @@
         <span aria-hidden="true">🎯</span> Missões
         <span class="feature-badge" id="ui-missions-badge">0/5</span>
       </button>
+      <button type="button" class="feature-btn album" onclick="openAlbumModal()" aria-label="Abrir álbum de formas especiais e conquistas">
+        <span aria-hidden="true">📖</span> Álbum
+        <span class="feature-badge" id="ui-album-badge">0/11</span>
+      </button>
     </div>
     <div class="stats-grid">
       <div class="stat-item">
@@ -1938,6 +1984,44 @@
     </section>
   </div>
 
+  <!-- TELA 5B: ÁLBUM DE FORMAS ESPECIAIS E CONQUISTAS (v23) -->
+  <div id="screen-album" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="album-title">
+      <div class="feature-header">
+        <div>
+          <h2 id="album-title">📖 Álbum do bichinho</h2>
+          <p class="feature-subtitle">Formas especiais, Missões de Conquista e títulos — tudo se ganha cuidando e brincando. Nada aqui se compra com moedas.</p>
+        </div>
+        <button type="button" class="feature-close" onclick="closeAlbumModal()" aria-label="Fechar álbum">✕</button>
+      </div>
+      <div class="feature-balance">
+        <span>Formas especiais</span>
+        <span>✨ <span id="album-progress">0/11</span></span>
+      </div>
+      <h3 class="album-section-title">🌟 Formas especiais</h3>
+      <div class="album-grid" id="album-forms"></div>
+      <h3 class="album-section-title">🎯 Missões de Conquista</h3>
+      <div class="mission-list" id="album-missions"></div>
+      <h3 class="album-section-title">🏅 Meus títulos</h3>
+      <div id="album-titles"></div>
+      <p class="feature-note">Toque numa forma desbloqueada para vestir ou tirar. O título ativo aparece junto ao nome do bichinho.</p>
+    </section>
+  </div>
+
+  <!-- COMEMORAÇÃO DE CONQUISTA (v23) -->
+  <div id="conquest-celebration" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="conquest-title">
+      <h2 id="conquest-title" style="text-align:center; margin:0;">🎉 Nova forma especial!</h2>
+      <div class="conquest-hero" id="conquest-hero">⭐</div>
+      <div class="conquest-hero-name" id="conquest-hero-name"></div>
+      <p class="conquest-hero-text" id="conquest-hero-text"></p>
+      <div class="conquest-actions">
+        <button type="button" class="primary-btn" onclick="closeConquestCelebration(); openAlbumModal();">Ver no Álbum 📖</button>
+        <button type="button" class="primary-btn" style="background:#718096; box-shadow:0 6px 0 #4A5568;" onclick="closeConquestCelebration()">Que legal! 💖</button>
+      </div>
+    </section>
+  </div>
+
   <!-- TELA 6: LOJINHA -->
   <div id="screen-shop" class="overlay feature-overlay hidden">
     <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="shop-title">
@@ -2129,74 +2213,86 @@
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   const TEST_SPEED_MULTIPLIER = 1;
-  // v17: cada fase dura 7 dias — bebê 0–7, criança 7–14,
-  // adolescente 14–21, adulto 21–28, idoso 28–35, fim de vida 35 dias.
+  // v23: ciclo novo, sem idoso e sem morte por velhice — bebê 0–2,
+  // criança 2–6, adolescente 6–14, adulto a partir de 14 dias,
+  // PERMANENTE. A morte só acontece por falta de cuidado (saúde 0).
   const LIFE_SCHEDULE_DAYS = {
+    crianca: 2.0,
+    adolescente: 6.0,
+    adulto: 14.0
+  };
+  // Agenda v17 (7 dias por fase: criança 7, adolescente 14, adulto
+  // 21, idoso 28, fim de vida 35). Só é usada uma única vez, na
+  // migração de um pet já existente, para descobrir há quanto tempo
+  // ele já está na fase atual.
+  const LIFE_SCHEDULE_DAYS_V17 = {
     crianca: 7.0,
     adolescente: 14.0,
     adulto: 21.0,
     idoso: 28.0,
     fimVida: 35.0
   };
-  // Agenda antiga (v16 e anteriores: ciclo total de 7 dias).
-  // Só é usada uma única vez, na migração de um pet já existente,
-  // para descobrir há quanto tempo ele já está na fase atual.
-  const LIFE_SCHEDULE_DAYS_V1 = {
-    crianca: 1.0,
-    adolescente: 2.5,
-    adulto: 4.5,
-    idoso: 6.0,
-    fimVida: 7.0
-  };
-  const LIFE_STAGE_ORDER = ['bebe', 'crianca', 'adolescente', 'adulto', 'idoso'];
+  const LIFE_STAGE_ORDER = ['bebe', 'crianca', 'adolescente', 'adulto'];
   const LIFE_STAGE_START_DAYS = {
-    bebe: 0, crianca: 7, adolescente: 14, adulto: 21, idoso: 28
+    bebe: 0, crianca: 2, adolescente: 6, adulto: 14
   };
-  const LIFE_TOTAL_DAYS = 35;
+  // Duração de cada fase na agenda v23 (adulto é permanente).
+  const LIFE_STAGE_DURATION_DAYS = {
+    bebe: 2, crianca: 4, adolescente: 8, adulto: Infinity
+  };
   const DAY_MS = 24 * 60 * 60 * 1000;
-  // Âncora da agenda v17 (nascimento efetivo, em ms): para um pet
+  // Âncora da agenda v23 (nascimento efetivo, em ms): para um pet
   // novo é o próprio criado_em; para um pet migrado é recuada de
   // forma que a fase atual comece no instante inferido pela agenda
-  // antiga — o pet não pula nem volta de fase ao instalar a v17.
+  // v17 — o pet não pula nem volta de fase ao instalar a v23.
   let lifeAnchorMs = null;
   let lifeScheduleVersion = 0;
 
-  function lifeStageStartDaysV1(stage) {
+  function lifeStageStartDaysV17(stage) {
     if (stage === 'bebe') return 0;
-    return LIFE_SCHEDULE_DAYS_V1[stage] ?? 0;
+    return LIFE_SCHEDULE_DAYS_V17[stage] ?? 0;
   }
 
-  // Calcula e guarda a âncora v17 de um pet já existente, uma única
-  // vez. Se a fase atual não bater com a idade antiga (ex.: fase
-  // registrada mais adiantada que o criado_em permite), a fase atual
-  // recomeça do zero a partir de agora — 7 dias inteiros nela — em
-  // vez de pular ou morrer. Pet já idoso e perto do antigo fim de
-  // vida não morre na hora: ganha o restante dos 7 dias da fase
-  // idosa (começou aos 6 dias da agenda antiga) e só depois chega
-  // aos 35 dias efetivos.
+  // Calcula e guarda a âncora v23 de um pet já existente, uma única
+  // vez. A fase atual é preservada, aproveitando o tempo já passado
+  // nela (inferido pela agenda v17). Pet idoso vira adulto
+  // permanente, sem visual de idoso. Se a fase atual não bater com
+  // a idade (ex.: já passou mais tempo nela do que a nova duração),
+  // a fase recomeça do zero a partir de agora, em vez de pular.
+  // Pet já morto não passa por aqui: continua morto.
   function ensureLifeMigration(p, now = new Date()) {
     if (!p) return;
-    if (lifeScheduleVersion === 2 && Number.isFinite(lifeAnchorMs)) return;
+    if (lifeScheduleVersion === 3 && Number.isFinite(lifeAnchorMs)) return;
     const nowMs = now.getTime();
     const createdMs = validTimestampMs(p.criado_em);
-    const stage = LIFE_STAGE_ORDER.includes(p.estagio) ? p.estagio : 'bebe';
-    if (lifeScheduleVersion === 2) {
+    const stage = LIFE_STAGE_ORDER.includes(p.estagio)
+      ? p.estagio
+      : (p.estagio === 'idoso' ? 'adulto' : 'bebe');
+    if (lifeScheduleVersion === 3) {
       lifeAnchorMs = Number.isFinite(createdMs) ? createdMs : nowMs;
       return;
     }
-    if (!Number.isFinite(createdMs)) {
-      lifeAnchorMs = nowMs - LIFE_STAGE_START_DAYS[stage] * DAY_MS;
-      lifeScheduleVersion = 2;
-      return;
+    // Início da fase atual inferido pela agenda v17: pet com âncora
+    // v17 usa a âncora guardada; pet sem migração usa o criado_em.
+    const v17Stage = p.estagio === 'idoso' ? 'idoso' : stage;
+    let stageStartMs;
+    if (lifeScheduleVersion === 2 && Number.isFinite(lifeAnchorMs)) {
+      stageStartMs = lifeAnchorMs + lifeStageStartDaysV17(v17Stage) * DAY_MS;
+    } else if (Number.isFinite(createdMs)) {
+      stageStartMs = createdMs + lifeStageStartDaysV17(v17Stage) * DAY_MS;
+    } else {
+      stageStartMs = nowMs;
     }
-    const oldStageStartMs = createdMs + lifeStageStartDaysV1(stage) * DAY_MS;
-    // Início da fase atual inferido; se for no futuro ou já tiver
-    // mais de 7 dias nela (dados inconsistentes), recomeça a fase.
-    const stageStartMs = (oldStageStartMs > nowMs || nowMs - oldStageStartMs >= 7 * DAY_MS)
-      ? nowMs
-      : oldStageStartMs;
-    lifeAnchorMs = stageStartMs - LIFE_STAGE_START_DAYS[stage] * DAY_MS;
-    lifeScheduleVersion = 2;
+    const durationMs = LIFE_STAGE_DURATION_DAYS[stage] * DAY_MS;
+    // Início no futuro ou tempo na fase maior que a nova duração:
+    // recomeça a fase do zero a partir de agora. Na igualdade
+    // exata (ex.: 2,0 dias como bebê), a fase vira normalmente.
+    if (stageStartMs > nowMs || nowMs - stageStartMs > durationMs) {
+      lifeAnchorMs = nowMs - LIFE_STAGE_START_DAYS[stage] * DAY_MS;
+    } else {
+      lifeAnchorMs = stageStartMs - LIFE_STAGE_START_DAYS[stage] * DAY_MS;
+    }
+    lifeScheduleVersion = 3;
   }
 
   function lifeAnchorFor(p) {
@@ -2344,14 +2440,13 @@
      personalização é a base e a fase multiplica. Bebê bem
      pequenininho e redondinho (olhos/bochechas maiores, patinhas
      curtas), criança mais altinha, adolescente levemente esguio
-     com pelo mais longo, adulto cheio/firme e idoso com o MESMO
-     tamanho do adulto (só pelagem grisalha e postura suave). */
+     com pelo mais longo e adulto cheio/firme. Adulto é a última
+     fase e é permanente. */
   const STAGE_GROWTH = {
     bebe:        { scale: 0.60, bodyX: 1.06, bodyY: 0.94, eye: 1.18, cheek: 1.28, paw: 0.82, arm: 0.80, fur: 0.88 },
     crianca:     { scale: 0.78, bodyX: 1.02, bodyY: 0.99, eye: 1.08, cheek: 1.12, paw: 0.92, arm: 0.95, fur: 0.96 },
     adolescente: { scale: 0.93, bodyX: 0.94, bodyY: 1.06, eye: 0.97, cheek: 0.90, paw: 1.06, arm: 1.10, fur: 1.14 },
-    adulto:      { scale: 1.03, bodyX: 1.00, bodyY: 1.00, eye: 1.00, cheek: 1.00, paw: 1.00, arm: 1.00, fur: 1.00 },
-    idoso:       { scale: 1.03, bodyX: 0.99, bodyY: 0.98, eye: 0.95, cheek: 0.86, paw: 1.00, arm: 0.98, fur: 1.06 }
+    adulto:      { scale: 1.03, bodyX: 1.00, bodyY: 1.00, eye: 1.00, cheek: 1.00, paw: 1.00, arm: 1.00, fur: 1.00 }
   };
 
   /* Item próprio de cada bebê: sorteado no nascimento (DNA) e
@@ -2606,7 +2701,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v22';
+  const APP_VERSION = 'v23';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -2619,6 +2714,7 @@
   let speechTimer = null;
   let actionSpeechActive = false;
   let economyColumnsAvailable = false;
+  // v23: disponibilidade da coluna `conquistas` vive no módulo de conquistas.
   let ownerNameColumnAvailable = false;
   let sceneColumnsAvailable = false;
   let appearanceColumnsAvailable = false;
@@ -3375,6 +3471,7 @@
   function answerEduQuestion(yes) {
     if (!eduQuestionActive || !eduCurrent || !pet) return;
     if (eduCurrent.code !== pet.codigo_acesso) { closeEduQuestion(true); return; }
+    if (eduCurrent.step === 'main') recordEduAnswer();
     const entry = EDU_QUESTIONS.find((candidate) => candidate.id === eduCurrent.id);
     if (eduCurrent.step === 'main' && eduCurrent.id === 'ferias') {
       const state = eduReadState(pet.codigo_acesso);
@@ -3723,6 +3820,7 @@
 
   function petRenderState(p = pet, extra = {}) {
     if (p) normalizePetAppearance(p);
+    if (p) ensureConquests(p);
     return {
       ...extra,
       // Sono da noite (não cochilo) só entra no desenho quando o pet
@@ -3735,6 +3833,7 @@
       felicidade: extra.felicidade !== undefined
         ? extra.felicidade : (p?.felicidade ?? 90),
       aparencia: p?.aparencia || null,
+      formaEspecial: p ? (ensureConquests(p).forma_ativa || null) : null,
       acessoriosEquipados: p?.acessorios_equipados || {},
       acessorioEquipado: p?.acessorio_equipado || null
     };
@@ -4140,6 +4239,8 @@
     const scenesBalance = document.getElementById('scenes-balance');
     if (coinEl) coinEl.textContent = String(coins);
     if (badgeEl) badgeEl.textContent = `${pet ? completedMissionsCount(pet) : 0}/${DAILY_MISSIONS.length}`;
+    const albumBadgeEl = document.getElementById('ui-album-badge');
+    if (albumBadgeEl && pet) albumBadgeEl.textContent = `${ensureConquests(pet).formas.length}/${SPECIAL_FORMS.length}`;
     if (missionsBalance) missionsBalance.textContent = String(coins);
     if (shopBalance) shopBalance.textContent = String(coins);
     if (scenesBalance) scenesBalance.textContent = String(coins);
@@ -4151,6 +4252,8 @@
     if (missionsScreen && !missionsScreen.classList.contains('hidden')) renderMissionsModal();
     if (shopScreen && !shopScreen.classList.contains('hidden')) renderShopModal();
     if (scenesScreen && !scenesScreen.classList.contains('hidden')) renderScenesModal();
+    const albumScreen = document.getElementById('screen-album');
+    if (albumScreen && !albumScreen.classList.contains('hidden')) renderAlbumModal();
   }
 
   function registerMissionProgress(missionId, amount = 1) {
@@ -4181,6 +4284,7 @@
       state.bonus_resgatado = true;
       reward += DAILY_BONUS_REWARD;
       completedBonus = true;
+      recordDailyMissionsDay();
     }
 
     if (reward > 0) {
@@ -4199,6 +4303,408 @@
     return completedMission || completedBonus;
   }
 
+
+  /* ============================================================
+     Álbum, formas especiais e Missões de Conquista (v23).
+     Público infantil: nada aqui fala da vida de corrida de
+     ninguém — só amizade, natureza, festa, magia, mar e espaço.
+     Formas especiais NÃO se compram com moedas: cada uma é
+     desbloqueada por uma Missão de Conquista, uma única vez.
+     Persistência: coluna `conquistas` (jsonb) na tabela
+     tamagotchi_pets; antes do SQL, espelho em localStorage por
+     código do pet, no mesmo padrão de aparência e cenários.
+     ============================================================ */
+  const CONQUEST_COLUMNS = ['conquistas'];
+  let conquestColumnsAvailable = false;
+
+  const SPECIAL_FORMS = [
+    { id: 'estrela', nome: 'Bichinho Estrela', icon: '⭐', raridade: 'especial', descricao: 'Brilha como uma estrelinha cadente.', palette: { body: '#FFE58A', fur: '#FFC93D', light: '#FFF7AE', shadow: '#E8A93D', belly: '#FFF3C4' } },
+    { id: 'nuvem', nome: 'Bichinho Nuvem', icon: '☁️', raridade: 'especial', descricao: 'Fofinho e leve como uma nuvem.', palette: { body: '#F8FAFC', fur: '#DCE6F2', light: '#FFFFFF', shadow: '#A8B8CC', belly: '#FFFFFF' } },
+    { id: 'flor', nome: 'Bichinho Flor', icon: '🌸', raridade: 'especial', descricao: 'Cheio de pétalas coloridas.', palette: { body: '#FFD6E8', fur: '#FF9EC4', light: '#FFE3F0', shadow: '#E58BB1', belly: '#FFF0F7' } },
+    { id: 'arco-iris', nome: 'Bichinho Arco-íris', icon: '🌈', raridade: 'raro', descricao: 'Um arco-íris inteiro no pelo.', palette: { body: '#BDEFFF', fur: '#7DD3FC', light: '#E0F7FF', shadow: '#38BDF8', belly: '#F0F9FF' } },
+    { id: 'sereia', nome: 'Bichinho Sereia', icon: '🧜', raridade: 'raro', descricao: 'Veio do fundo do mar para brincar.', palette: { body: '#A5F3FC', fur: '#22D3EE', light: '#CFFAFE', shadow: '#0891B2', belly: '#ECFEFF' } },
+    { id: 'abelhinha', nome: 'Bichinho Abelhinha', icon: '🐝', raridade: 'raro', descricao: 'Zum-zum! Adora flores e mel.', palette: { body: '#FDE68A', fur: '#F59E0B', light: '#FEF3C7', shadow: '#D97706', belly: '#FFFBEB' } },
+    { id: 'unicornio', nome: 'Bichinho Unicórnio', icon: '🦄', raridade: 'epico', descricao: 'Um chifre mágico e crina de arco-íris.', palette: { body: '#EDE9FE', fur: '#C4B5FD', light: '#F5F3FF', shadow: '#8B5CF6', belly: '#FAF5FF' } },
+    { id: 'dragaozinho', nome: 'Bichinho Dragãozinho', icon: '🐉', raridade: 'epico', descricao: 'Asinhas verdes e um coração valente.', palette: { body: '#BBF7D0', fur: '#4ADE80', light: '#DCFCE7', shadow: '#16A34A', belly: '#F0FDF4' } },
+    { id: 'fenix', nome: 'Bichinho Fênix', icon: '🔥', raridade: 'epico', descricao: 'Renasce das chamas, sempre brilhando.', palette: { body: '#FED7AA', fur: '#FB923C', light: '#FFEDD5', shadow: '#EA580C', belly: '#FFF7ED' } },
+    { id: 'lua', nome: 'Bichinho da Lua', icon: '🌙', raridade: 'mitico', descricao: 'Guardião das noites de sonho.', palette: { body: '#C7D2FE', fur: '#818CF8', light: '#E0E7FF', shadow: '#4F46E5', belly: '#EEF2FF' } },
+    { id: 'arco-iris-dourado', nome: 'Bichinho Arco-íris Dourado', icon: '✨', raridade: 'mitico', descricao: 'O mais raro de todos: arco-íris de ouro.', palette: { body: '#FDE68A', fur: '#F59E0B', light: '#FFF7AE', shadow: '#B45309', belly: '#FFFBEB' } }
+  ];
+  const RARITY_LABELS = { especial: 'Especial', raro: 'Raro', epico: 'Épico', mitico: 'Mítico' };
+
+  const CONQUEST_MISSIONS = [
+    { id: 'cuidado-7', formId: 'estrela', icon: '⭐', nome: 'Uma semana de carinho', descricao: 'Cuidar bem do bichinho por 7 dias seguidos.', target: 7, kind: 'streak' },
+    { id: 'missoes-3', formId: 'nuvem', icon: '☁️', nome: 'Três dias de missão completa', descricao: 'Completar todas as missões diárias em 3 dias.', target: 3, kind: 'dias_missoes' },
+    { id: 'jogos-3', formId: 'flor', icon: '🌸', nome: 'Brincar de três jeitos', descricao: 'Brincar em 3 minigames diferentes.', target: 3, kind: 'jogos_tipos' },
+    { id: 'perguntas-10', formId: 'arco-iris', icon: '🌈', nome: 'Dez perguntinhas', descricao: 'Responder 10 perguntas do bichinho.', target: 10, kind: 'perguntas' },
+    { id: 'saude-5', formId: 'sereia', icon: '🧜', nome: 'Cinco dias bem saudável', descricao: 'Manter a saúde bem alta em 5 dias.', target: 5, kind: 'dias_saude' },
+    { id: 'itens-3', formId: 'abelhinha', icon: '🐝', nome: 'Três coisinhas na lojinha', descricao: 'Ter 3 itens comprados na lojinha.', target: 3, kind: 'itens' },
+    { id: 'cuidado-14', formId: 'unicornio', icon: '🦄', nome: 'Duas semanas de carinho', descricao: 'Cuidar bem do bichinho por 14 dias seguidos.', target: 14, kind: 'streak' },
+    { id: 'missoes-10', formId: 'dragaozinho', icon: '🐉', nome: 'Dez dias de missão completa', descricao: 'Completar todas as missões diárias em 10 dias.', target: 10, kind: 'dias_missoes' },
+    { id: 'jogos-20', formId: 'fenix', icon: '🔥', nome: 'Vinte brincadeiras', descricao: 'Terminar 20 minigames.', target: 20, kind: 'jogos_total' },
+    { id: 'itens-10', formId: 'lua', icon: '🌙', nome: 'Dez coisinhas na lojinha', descricao: 'Ter 10 itens comprados na lojinha.', target: 10, kind: 'itens' },
+    { id: 'adulto-30', formId: 'arco-iris-dourado', icon: '✨', nome: 'Um mês de adulto', descricao: 'Passar 30 dias como adulto cuidando bem dele.', target: 30, kind: 'dias_adulto' }
+  ];
+
+  const CONQUEST_TITLES = [
+    { id: 'amigo-fiel', nome: 'Amigo Fiel', icon: '🤝', descricao: 'Conquistar a primeira forma especial.', target: 1, kind: 'formas' },
+    { id: 'guardiao-amizade', nome: 'Guardião da Amizade', icon: '💖', descricao: 'Conquistar 3 formas especiais.', target: 3, kind: 'formas' },
+    { id: 'cuidador-estrela', nome: 'Cuidador Estrela', icon: '🌟', descricao: 'Conquistar 5 formas especiais.', target: 5, kind: 'formas' },
+    { id: 'colecionador-estrela', nome: 'Colecionador Estrela', icon: '🏅', descricao: 'Completar um conjunto inteiro de raridade.', target: 1, kind: 'conjunto' }
+  ];
+
+  function createConquestState() {
+    return {
+      formas: [], forma_ativa: null,
+      titulos: [], titulo_ativo: null,
+      dias_cuidado: [], dias_missoes: [], dias_saude: [], dias_adulto: [],
+      minigames_tipos: [], minigames_total: 0, perguntas: 0
+    };
+  }
+
+  function normalizeConquestState(value) {
+    const state = createConquestState();
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return state;
+    const validForms = new Set(SPECIAL_FORMS.map((form) => form.id));
+    const validTitles = new Set(CONQUEST_TITLES.map((title) => title.id));
+    const cleanDays = (raw) => Array.isArray(raw)
+      ? [...new Set(raw.filter((d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))]
+      : [];
+    state.formas = Array.isArray(value.formas)
+      ? [...new Set(value.formas.filter((id) => validForms.has(id)))] : [];
+    state.forma_ativa = validForms.has(value.forma_ativa) && state.formas.includes(value.forma_ativa)
+      ? value.forma_ativa : null;
+    state.titulos = Array.isArray(value.titulos)
+      ? [...new Set(value.titulos.filter((id) => validTitles.has(id)))] : [];
+    state.titulo_ativo = validTitles.has(value.titulo_ativo) && state.titulos.includes(value.titulo_ativo)
+      ? value.titulo_ativo : null;
+    state.dias_cuidado = cleanDays(value.dias_cuidado);
+    state.dias_missoes = cleanDays(value.dias_missoes);
+    state.dias_saude = cleanDays(value.dias_saude);
+    state.dias_adulto = cleanDays(value.dias_adulto);
+    state.minigames_tipos = Array.isArray(value.minigames_tipos)
+      ? [...new Set(value.minigames_tipos.filter((id) => typeof id === 'string'))] : [];
+    state.minigames_total = Math.max(0, Math.floor(Number(value.minigames_total) || 0));
+    state.perguntas = Math.max(0, Math.floor(Number(value.perguntas) || 0));
+    return state;
+  }
+
+  function ensureConquests(p = pet) {
+    if (!p) return createConquestState();
+    p.conquistas = normalizeConquestState(p.conquistas);
+    return p.conquistas;
+  }
+
+  function hasConquestColumns(record) {
+    return !!record && CONQUEST_COLUMNS.every((column) =>
+      Object.prototype.hasOwnProperty.call(record, column));
+  }
+
+  function conquestStorageKey(code) {
+    return `tamagotchi_conquistas_${String(code || '').trim().toUpperCase()}`;
+  }
+
+  function readLocalConquests(code) {
+    if (!code) return null;
+    try {
+      const raw = localStorage.getItem(conquestStorageKey(code));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      return { conquistas: parsed.conquistas, pendente_sql: parsed.pendente_sql === true };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function saveLocalConquests(p, pendenteSql) {
+    if (!p?.codigo_acesso) return;
+    ensureConquests(p);
+    try {
+      localStorage.setItem(conquestStorageKey(p.codigo_acesso), JSON.stringify({
+        conquistas: JSON.parse(JSON.stringify(p.conquistas)),
+        pendente_sql: pendenteSql === true
+      }));
+    } catch (error) {
+      // O jogo continua funcionando mesmo se o navegador bloquear o storage.
+    }
+  }
+
+  function applyConquestsFromRecord(record) {
+    conquestColumnsAvailable = hasConquestColumns(record);
+    if (!record) return record;
+    const local = readLocalConquests(record.codigo_acesso);
+    const useLocal = !!local && (!conquestColumnsAvailable || local.pendente_sql);
+    if (useLocal) record.conquistas = local.conquistas;
+    ensureConquests(record);
+    if (conquestColumnsAvailable) saveLocalConquests(record, false);
+    return record;
+  }
+
+  function conquestPayload(p = pet) {
+    if (!p || !conquestColumnsAvailable) return {};
+    ensureConquests(p);
+    return { conquistas: JSON.parse(JSON.stringify(p.conquistas)) };
+  }
+
+  function careStreakDays(state, now = new Date()) {
+    const days = new Set(state.dias_cuidado);
+    let streak = 0;
+    const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    // Hoje ainda pode não estar registrado: começa por ontem se hoje faltar.
+    if (!days.has(getLocalDateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+    while (days.has(getLocalDateKey(cursor))) {
+      streak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return streak;
+  }
+
+  function conquestProgress(mission, state, p = pet) {
+    switch (mission.kind) {
+      case 'streak': return Math.min(mission.target, careStreakDays(state));
+      case 'dias_missoes': return Math.min(mission.target, state.dias_missoes.length);
+      case 'jogos_tipos': return Math.min(mission.target, state.minigames_tipos.length);
+      case 'perguntas': return Math.min(mission.target, state.perguntas);
+      case 'dias_saude': return Math.min(mission.target, state.dias_saude.length);
+      case 'itens': return Math.min(mission.target, Array.isArray(p?.itens_comprados) ? p.itens_comprados.length : 0);
+      case 'jogos_total': return Math.min(mission.target, state.minigames_total);
+      case 'dias_adulto': return Math.min(mission.target, state.dias_adulto.length);
+      default: return 0;
+    }
+  }
+
+  function titleProgress(title, state) {
+    if (title.kind === 'formas') return Math.min(title.target, state.formas.length);
+    if (title.kind === 'conjunto') {
+      const byRarity = {};
+      state.formas.forEach((formId) => {
+        const form = SPECIAL_FORMS.find((item) => item.id === formId);
+        if (form) byRarity[form.raridade] = (byRarity[form.raridade] || 0) + 1;
+      });
+      return Object.keys(byRarity).some((rarity) =>
+        byRarity[rarity] >= SPECIAL_FORMS.filter((form) => form.raridade === rarity).length) ? 1 : 0;
+    }
+    return 0;
+  }
+
+  let conquestCelebrationQueue = [];
+  let conquestCelebrationShowing = false;
+
+  function showConquestCelebration(form) {
+    conquestCelebrationQueue.push(form);
+    if (conquestCelebrationShowing) return;
+    showNextConquestCelebration();
+  }
+
+  function showNextConquestCelebration() {
+    const form = conquestCelebrationQueue.shift();
+    if (!form) { conquestCelebrationShowing = false; return; }
+    conquestCelebrationShowing = true;
+    const hero = document.getElementById('conquest-hero');
+    const name = document.getElementById('conquest-hero-name');
+    const text = document.getElementById('conquest-hero-text');
+    if (hero) hero.textContent = form.icon;
+    if (name) name.textContent = form.nome;
+    if (text) text.textContent = `${form.descricao} Ela já está no seu Álbum — toque nela para vestir no seu bichinho!`;
+    document.getElementById('conquest-celebration')?.classList.remove('hidden');
+    soundFX.win();
+    spawnParticles('🎉', 10);
+    spawnParticles(form.icon, 5);
+  }
+
+  function closeConquestCelebration() {
+    document.getElementById('conquest-celebration')?.classList.add('hidden');
+    conquestCelebrationShowing = false;
+    showNextConquestCelebration();
+  }
+
+  // Verifica conquistas e títulos; desbloqueia o que completou,
+  // comemora (confetes + cartão) e salva. Chamado após cada evento
+  // que pode completar uma conquista.
+  function checkConquests() {
+    if (!pet || pet.vivo === false) return [];
+    const state = ensureConquests(pet);
+    const newlyUnlocked = [];
+    CONQUEST_MISSIONS.forEach((mission) => {
+      if (state.formas.includes(mission.formId)) return;
+      if (conquestProgress(mission, state, pet) < mission.target) return;
+      state.formas.push(mission.formId);
+      const form = SPECIAL_FORMS.find((item) => item.id === mission.formId);
+      if (form) newlyUnlocked.push(form);
+    });
+    CONQUEST_TITLES.forEach((title) => {
+      if (state.titulos.includes(title.id)) return;
+      if (titleProgress(title, state) < title.target) return;
+      state.titulos.push(title.id);
+      if (!state.titulo_ativo) state.titulo_ativo = title.id;
+    });
+    if (newlyUnlocked.length) {
+      saveLocalConquests(pet, !conquestColumnsAvailable);
+      renderEconomyUI();
+      newlyUnlocked.forEach((form) => {
+        showRewardToast(`🎉 Nova forma especial: ${form.nome}!`);
+        say(`Uau! Desbloqueei a forma ${form.nome}! 🎉`, 5000);
+        showConquestCelebration(form);
+      });
+      syncPetToDB();
+    } else {
+      saveLocalConquests(pet, !conquestColumnsAvailable);
+    }
+    return newlyUnlocked;
+  }
+
+  function activeConquestTitle() {
+    if (!pet) return null;
+    const state = ensureConquests(pet);
+    return CONQUEST_TITLES.find((title) => title.id === state.titulo_ativo) || null;
+  }
+
+  function noteDailyCare(now = new Date()) {
+    if (!pet || pet.vivo === false) return;
+    const state = ensureConquests(pet);
+    const today = getLocalDateKey(now);
+    let changed = false;
+    const addDay = (list) => {
+      if (!list.includes(today)) { list.push(today); changed = true; }
+    };
+    if (pet.saude >= 70 && pet.fome >= 40 && pet.higiene >= 40) {
+      addDay(state.dias_cuidado);
+      if (pet.saude >= 90) addDay(state.dias_saude);
+      if (pet.estagio === 'adulto') addDay(state.dias_adulto);
+    }
+    if (changed) {
+      saveLocalConquests(pet, !conquestColumnsAvailable);
+      checkConquests();
+    }
+  }
+
+  function recordDailyMissionsDay(now = new Date()) {
+    if (!pet || pet.vivo === false) return;
+    const state = ensureConquests(pet);
+    const today = getLocalDateKey(now);
+    if (!state.dias_missoes.includes(today)) {
+      state.dias_missoes.push(today);
+      saveLocalConquests(pet, !conquestColumnsAvailable);
+      checkConquests();
+    }
+  }
+
+  function recordMiniGamePlayed(gameType) {
+    if (!pet || pet.vivo === false) return;
+    const state = ensureConquests(pet);
+    state.minigames_total += 1;
+    if (gameType && !state.minigames_tipos.includes(gameType)) state.minigames_tipos.push(gameType);
+    saveLocalConquests(pet, !conquestColumnsAvailable);
+    checkConquests();
+  }
+
+  function recordEduAnswer() {
+    if (!pet || pet.vivo === false) return;
+    const state = ensureConquests(pet);
+    state.perguntas += 1;
+    saveLocalConquests(pet, !conquestColumnsAvailable);
+    checkConquests();
+  }
+
+  function setSpecialForm(formId) {
+    if (!pet || pet.vivo === false) return;
+    const state = ensureConquests(pet);
+    if (formId && !state.formas.includes(formId)) return;
+    state.forma_ativa = formId || null;
+    saveLocalConquests(pet, !conquestColumnsAvailable);
+    soundFX.pop();
+    spawnParticles(formId ? '✨' : '💖', 5);
+    showRewardToast(formId
+      ? `✨ Forma ${SPECIAL_FORMS.find((f) => f.id === formId)?.nome || ''} vestida!`
+      : '💖 Forma especial removida.');
+    renderAlbumModal();
+    renderEconomyUI();
+    updateUI();
+    syncPetToDB();
+  }
+
+  function setActiveTitle(titleId) {
+    if (!pet) return;
+    const state = ensureConquests(pet);
+    if (titleId && !state.titulos.includes(titleId)) return;
+    state.titulo_ativo = titleId || null;
+    saveLocalConquests(pet, !conquestColumnsAvailable);
+    soundFX.pop();
+    renderAlbumModal();
+    updateUI();
+    syncPetToDB();
+  }
+
+  function renderAlbumModal() {
+    const formsEl = document.getElementById('album-forms');
+    const missionsEl = document.getElementById('album-missions');
+    const titlesEl = document.getElementById('album-titles');
+    const progressEl = document.getElementById('album-progress');
+    if (!formsEl || !missionsEl || !titlesEl || !pet) return;
+    const state = ensureConquests(pet);
+    if (progressEl) progressEl.textContent = `${state.formas.length}/${SPECIAL_FORMS.length}`;
+    formsEl.innerHTML = SPECIAL_FORMS.map((form) => {
+      const unlocked = state.formas.includes(form.id);
+      const active = state.forma_ativa === form.id;
+      const mission = CONQUEST_MISSIONS.find((item) => item.formId === form.id);
+      return `
+        <button type="button" class="album-form ${unlocked ? '' : 'locked'} ${active ? 'active-form' : ''}" onclick="setSpecialForm(${unlocked ? `'${form.id}'` : 'null'})" ${unlocked ? '' : 'disabled'}>
+          <div class="album-form-icon" aria-hidden="true">${unlocked ? form.icon : '🔒'}</div>
+          <div class="album-form-name">${form.nome}</div>
+          <div class="album-form-rarity rarity-${form.raridade}">${RARITY_LABELS[form.raridade]}</div>
+          <div class="album-form-hint">${unlocked ? form.descricao : `Para desbloquear: ${mission ? mission.descricao : ''}`}</div>
+          ${unlocked ? `<span class="album-form-btn ${active ? 'remove' : ''}">${active ? 'Tirar' : 'Vestir'}</span>` : ''}
+        </button>`;
+    }).join('');
+    missionsEl.innerHTML = CONQUEST_MISSIONS.map((mission) => {
+      const form = SPECIAL_FORMS.find((item) => item.id === mission.formId);
+      const done = state.formas.includes(mission.formId);
+      const progress = conquestProgress(mission, state, pet);
+      const percent = Math.round((progress / mission.target) * 100);
+      return `
+        <div class="mission-row ${done ? 'done' : ''}">
+          <div class="mission-icon" aria-hidden="true">${done ? '✅' : mission.icon}</div>
+          <div>
+            <div class="mission-name">${mission.nome}</div>
+            <div class="mission-progress-text">${done ? `Concluída! Você ganhou ${form ? form.nome : ''}.` : `${mission.descricao} (${progress} de ${mission.target})`}</div>
+            <div class="mission-track" aria-hidden="true"><div class="mission-fill" style="width:${percent}%"></div></div>
+          </div>
+          <div class="mission-reward">${form ? form.icon : ''} ${form ? RARITY_LABELS[form.raridade] : ''}</div>
+        </div>`;
+    }).join('');
+    titlesEl.innerHTML = CONQUEST_TITLES.map((title) => {
+      const unlocked = state.titulos.includes(title.id);
+      const active = state.titulo_ativo === title.id;
+      const progress = titleProgress(title, state);
+      return `
+        <div class="album-title-row ${unlocked ? '' : 'locked'}">
+          <div>
+            <div class="album-title-name">${title.icon} ${title.nome}</div>
+            <div class="album-title-hint">${unlocked ? title.descricao : `${title.descricao} (${progress} de ${title.target})`}</div>
+          </div>
+          ${unlocked ? `<button type="button" class="album-form-btn ${active ? 'remove' : ''}" onclick="setActiveTitle(${active ? 'null' : `'${title.id}'`})">${active ? 'Tirar' : 'Usar'}</button>` : '<span aria-hidden="true">🔒</span>'}
+        </div>`;
+    }).join('');
+  }
+
+  function openAlbumModal() {
+    closeBottomPanel();
+    if (!pet) return;
+    ensureConquests(pet);
+    document.getElementById('screen-missions')?.classList.add('hidden');
+    document.getElementById('screen-shop')?.classList.add('hidden');
+    document.getElementById('screen-scenes')?.classList.add('hidden');
+    document.getElementById('screen-custom')?.classList.add('hidden');
+    document.getElementById('screen-album')?.classList.remove('hidden');
+    renderEconomyUI();
+    renderAlbumModal();
+  }
+
+  function closeAlbumModal() {
+    document.getElementById('screen-album')?.classList.add('hidden');
+  }
+
   function openMissionsModal() {
     closeBottomPanel();
     if (!pet) return;
@@ -4206,7 +4712,7 @@
     document.getElementById('screen-shop')?.classList.add('hidden');
     document.getElementById('screen-custom')?.classList.add('hidden');
     document.getElementById('screen-scenes')?.classList.add('hidden');
-    document.getElementById('screen-custom')?.classList.add('hidden');
+    document.getElementById('screen-album')?.classList.add('hidden');
     document.getElementById('screen-missions')?.classList.remove('hidden');
     renderEconomyUI();
     renderMissionsModal();
@@ -4224,6 +4730,7 @@
     document.getElementById('screen-missions')?.classList.add('hidden');
     document.getElementById('screen-scenes')?.classList.add('hidden');
     document.getElementById('screen-custom')?.classList.add('hidden');
+    document.getElementById('screen-album')?.classList.add('hidden');
     document.getElementById('screen-shop')?.classList.remove('hidden');
     renderEconomyUI();
     renderShopModal();
@@ -4267,6 +4774,7 @@
     }
 
     saveLocalAppearance(pet, !appearanceColumnsAvailable);
+    checkConquests();
     renderEconomyUI();
     renderShopModal();
     updateUI();
@@ -4290,6 +4798,7 @@
     document.getElementById('screen-missions')?.classList.add('hidden');
     document.getElementById('screen-shop')?.classList.add('hidden');
     document.getElementById('screen-scenes')?.classList.add('hidden');
+    document.getElementById('screen-album')?.classList.add('hidden');
     document.getElementById('screen-custom')?.classList.remove('hidden');
     const nameInput = document.getElementById('input-custom-pet-name');
     if (nameInput) nameInput.value = customizationDraft.nome;
@@ -4509,6 +5018,7 @@
     normalizePetScenes(pet);
     document.getElementById('screen-missions')?.classList.add('hidden');
     document.getElementById('screen-shop')?.classList.add('hidden');
+    document.getElementById('screen-album')?.classList.add('hidden');
     document.getElementById('screen-scenes')?.classList.remove('hidden');
     const feedback = document.getElementById('scenes-feedback');
     if (feedback) feedback.textContent = '';
@@ -4845,34 +5355,35 @@
 
   function getLifeStageInfo(p, now = new Date()) {
     // Pet carregado (mesmo código do pet global): garante a migração
-    // v17 antes de calcular — sem ela, um pet antigo regrediria de
+    // v23 antes de calcular — sem ela, um pet antigo regrediria de
     // fase só por trocar a agenda. Pet novo/fabricado sem âncora usa
     // o próprio criado_em como nascimento efetivo.
     if (p && (!pet || p.codigo_acesso === pet.codigo_acesso)) ensureLifeMigration(p, now);
     const startRef = new Date(lifeAnchorFor(p));
     const elapsedMs = Math.max(0, now.getTime() - startRef.getTime()) * TEST_SPEED_MULTIPLIER;
     const ageDays = elapsedMs / (1000 * 60 * 60 * 24);
-    const dayNumber = Math.min(LIFE_TOTAL_DAYS, Math.floor(ageDays) + 1);
+    const dayNumber = Math.floor(ageDays) + 1;
     const labelFor = (stage, emoji) => {
       const dayInStage = Math.max(1, Math.floor(ageDays - LIFE_STAGE_START_DAYS[stage]) + 1);
+      const stageName = stage === 'bebe' ? 'Bebê' : stage === 'crianca' ? 'Criança' : stage === 'adolescente' ? 'Adolescente' : 'Adulto';
+      // Adulto é permanente por definição (v23): o rótulo fica curto
+      // para o número do dia não ser cortado pela pílula.
       return {
         stage,
-        label: `${stage === 'bebe' ? 'Bebê' : stage === 'crianca' ? 'Criança' : stage === 'adolescente' ? 'Adolescente' : stage === 'adulto' ? 'Adulto' : 'Idoso'} ${emoji} · Dia ${dayNumber} de ${LIFE_TOTAL_DAYS}`,
+        label: `${stageName} ${emoji} · Dia ${dayNumber}`,
         ageDays, dayNumber, dayInStage
       };
     };
 
-    if (ageDays >= LIFE_SCHEDULE_DAYS.fimVida) {
-      return { stage: 'fim_vida', label: `Idoso 👓 · Dia ${LIFE_TOTAL_DAYS} de ${LIFE_TOTAL_DAYS}`, ageDays, dayNumber: LIFE_TOTAL_DAYS, dayInStage: 7 };
-    }
-    if (ageDays >= LIFE_SCHEDULE_DAYS.idoso) return labelFor('idoso', '👓');
     if (ageDays >= LIFE_SCHEDULE_DAYS.adulto) return labelFor('adulto', '⭐');
     if (ageDays >= LIFE_SCHEDULE_DAYS.adolescente) return labelFor('adolescente', '😎');
     if (ageDays >= LIFE_SCHEDULE_DAYS.crianca) return labelFor('crianca', '🎈');
     return labelFor('bebe', '🌱');
   }
 
-  function triggerDeath(reasonText, isOldAge = false) {
+  // v23: morte SÓ por falta de cuidado (saúde 0). Não existe mais
+  // morte por velhice nem fim de vida por idade.
+  function triggerDeath(reasonText) {
     if (careInteraction) cancelCareInteraction();
     pendingDeathInfo = null;
     hideBirthdayCelebration();
@@ -4882,16 +5393,14 @@
     resetSleepMetadata();
     pet.motivo_morte = reasonText;
 
-    document.getElementById('death-title').innerText = isOldAge
-      ? `${pet.nome} completou seus 35 dias com muito carinho! 🌟`
-      : `${pet.nome} precisava de cuidados... 😢`;
+    document.getElementById('death-title').innerText = `${pet.nome} precisava de cuidados... 😢`;
     document.getElementById('death-reason').innerText = reasonText;
     document.getElementById('death-preview').innerHTML = renderPetSVG(pet.dna, petRenderState(pet, {
       dormindo: true,
-      doente: !isOldAge,
-      estagio: isOldAge ? 'idoso' : (pet.estagio || 'bebe'),
+      doente: true,
+      estagio: pet.estagio || 'adulto',
       hairLength: getEffectiveHairLength(pet, pet.dna),
-      mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: isOldAge ? 0 : 2, hairLevel: 0 }
+      mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 2, hairLevel: 0 }
     }));
     document.getElementById('screen-death').classList.remove('hidden');
     syncPetToDB();
@@ -4916,9 +5425,10 @@
     pet.ciclos = (pet.ciclos || 1) + 1;
     pet.criado_em = new Date().toISOString();
     pet.ultima_atualizacao = new Date().toISOString();
-    // Renascimento: novo ciclo de 35 dias, bebê do dia 1.
+    // Renascimento: novo ciclo v23 (bebê 2 dias, criança 4,
+    // adolescente 8, adulto permanente), bebê do dia 1.
     lifeAnchorMs = Date.now();
-    lifeScheduleVersion = 2;
+    lifeScheduleVersion = 3;
     lastWakeTimestamp = Date.now();
     resetBirthdayForNewCycle(pet.ciclos);
     resetSleepMetadata();
@@ -4940,8 +5450,9 @@
   /* ============================================================
      Aniversário surpresa de mudança de fase.
      - Celebra uma vez por transição e por ciclo de vida:
-       bebe→crianca, crianca→adolescente, adolescente→adulto,
-       adulto→idoso. Nascimento/renascimento (bebê) não celebra.
+       bebe→crianca, crianca→adolescente, adolescente→adulto.
+       Nascimento/renascimento (bebê) não celebra. Adulto é a
+       última fase e é permanente: não há festa de idoso.
      - O estado { cycle, knownStage, celebrated, pending } vive
        nos metadados do snapshot local, por código do pet, sem
        SQL novo. Pet já existente quando a função estreia (ou sem
@@ -4954,7 +5465,7 @@
      - Nada aqui altera moedas, status, acessórios ou o
        envelhecimento: o chapéu de festa é só do desenho da festa.
      ============================================================ */
-  const BIRTHDAY_STAGE_ORDER = ['bebe', 'crianca', 'adolescente', 'adulto', 'idoso'];
+  const BIRTHDAY_STAGE_ORDER = ['bebe', 'crianca', 'adolescente', 'adulto'];
   const BIRTHDAY_STAGE_INFO = {
     crianca: {
       label: 'criança',
@@ -4973,12 +5484,6 @@
       message: (owner) => owner
         ? `Agora sou adulto, ${owner}! Obrigado por cada dia ao meu lado ⭐💖`
         : 'Agora sou adulto! Obrigado por cada dia ao meu lado ⭐💖'
-    },
-    idoso: {
-      label: 'idoso',
-      message: (owner) => owner
-        ? `Cheguei à fase idosa cercado de carinho. Obrigado por essa vida linda, ${owner} 💖`
-        : 'Cheguei à fase idosa cercado de carinho. Obrigado por essa vida linda 💖'
     }
   };
 
@@ -5362,7 +5867,6 @@
     const isBaby = stage === 'bebe';
     const isKid = stage === 'crianca';
     const isTeen = stage === 'adolescente';
-    const isElder = stage === 'idoso';
 
     /* Expressão única com prioridade coerente com as falas:
        dormindo > doente > nervoso (despertar noturno / sujeira
@@ -5415,16 +5919,17 @@
     let furShadow = palette.shadow || palette.fur;
     let bellyColor = palette.belly;
 
-    if (isElder) {
-      // Grisalho sem apagar a identidade: a cor original continua
-      // presente, bem dessaturada, com fios brancos por cima.
-      baseColor = mixHexColor(palette.body, '#D8DEE9', 0.74);
-      furDark = mixHexColor(palette.fur, '#93A3B8', 0.68);
-      furLight = mixHexColor(palette.light || palette.body, '#F2F5F9', 0.82);
-      furShadow = mixHexColor(palette.shadow || palette.fur, '#718096', 0.62);
-      bellyColor = mixHexColor(palette.belly, '#F7FAFC', 0.78);
+    // Forma especial ativa (v23): paleta própria do bichinho
+    // especial, sem apagar a forma/tamanho escolhidos no Visual.
+    const specialForm = SPECIAL_FORMS.find((form) => form.id === state.formaEspecial) || null;
+    if (specialForm?.palette) {
+      baseColor = specialForm.palette.body;
+      furDark = specialForm.palette.fur;
+      furLight = specialForm.palette.light;
+      furShadow = specialForm.palette.shadow;
+      bellyColor = specialForm.palette.belly;
     }
-    if (isSickFace && !isElder) {
+    if (isSickFace) {
       baseColor = mixHexColor(baseColor, '#8CE08A', 0.62);
       furDark = mixHexColor(furDark, '#5CB85C', 0.58);
       furLight = mixHexColor(furLight, '#BAF2B8', 0.62);
@@ -5448,8 +5953,7 @@
     const ry = metrics.ry * growth.bodyY;
     // Base do corpo ancorada: crescer muda o topo, não o chão.
     const cy = metrics.cy + (metrics.ry - ry) * 0.55;
-    const headDy = Math.max(-16, Math.min(18, (cy - ry) - 52)) +
-      (isElder ? 4 : 0);
+    const headDy = Math.max(-16, Math.min(18, (cy - ry) - 52));
 
     function shapePoint(theta, radiusX, radiusY, jitter = 0, centerY = cy) {
       const cos = Math.cos(theta);
@@ -5529,9 +6033,6 @@
     const topFur = buildFurRing(cy - 7, rx - 12, ry - 14, 44, Math.max(6, outerSpikeLen * 0.48), 0.19, furLight, 5);
     const strandsDark = buildFurStrands(120, 11, [furDark, furShadow, baseColor], 2.1, 0.29);
     const strandsLight = buildFurStrands(105, 47, [furLight, '#FFFFFF', baseColor], 1.9, 0.32);
-    const elderGrayStrands = isElder
-      ? buildFurStrands(150, 91, ['#FFFFFF', '#E8EEF5', '#CBD5E1'], 2.2, 0.55)
-      : '';
 
     let patternSVG = '';
     if (appearance.padrao === 'manchinhas') {
@@ -5557,10 +6058,8 @@
       </g>`;
     }
 
-    const earColor = isElder
-      ? mixHexColor(palette.paw || palette.fur, '#CBD5E0', 0.72)
-      : (palette.paw || furDark);
-    const earInner = isElder ? '#EDF2F7' : '#FFC6DC';
+    const earColor = (palette.paw || furDark);
+    const earInner = '#FFC6DC';
 
     let earsOrHornsSVG = '';
     if (shapeId === 'orelhudo') {
@@ -5790,14 +6289,7 @@
         `;
       }
 
-      if (isElder) {
-        glassesSVG += `<circle cx="${e.x}" cy="${e.y}" r="${e.r + 4}" fill="rgba(255,255,255,0.10)" stroke="#8A9BB0" stroke-width="2.8"/>`;
-      }
     });
-
-    if (isElder && eyes >= 2) {
-      glassesSVG += `<line x1="${eyePositions[0].x + eyePositions[0].r + 4}" y1="${eyePositions[0].y}" x2="${eyePositions[1].x - eyePositions[1].r - 4}" y2="${eyePositions[1].y}" stroke="#8A9BB0" stroke-width="2.8"/>`;
-    }
 
     let noseAndMouthSVG = '';
     const noseSVG = `<ellipse cx="110" cy="125" rx="4.6" ry="3.3" fill="#E87999"/>`;
@@ -6263,9 +6755,40 @@
       return '';
     })();
 
-    const mustacheSVG = isElder
-      ? `<path d="M88,131 Q99,123 110,130 Q121,123 132,131" stroke="#AEBBD0" stroke-width="6" fill="none" stroke-linecap="round"/>`
-      : '';
+    const mustacheSVG = '';
+
+    // Detalhe visual da forma especial (v23): chifre, asas, arco-íris,
+    // lua etc. desenhados por cima do bichinho, no mesmo SVG.
+    const specialFormSVG = (() => {
+      if (!specialForm) return '';
+      const sparkle = (x, y, s, fill) => `<path d="M${x},${y - 8 * s} L${x + 2.4 * s},${y - 2.4 * s} L${x + 8 * s},${y} L${x + 2.4 * s},${y + 2.4 * s} L${x},${y + 8 * s} L${x - 2.4 * s},${y + 2.4 * s} L${x - 8 * s},${y} L${x - 2.4 * s},${y - 2.4 * s} Z" fill="${fill}"/>`;
+      switch (specialForm.id) {
+        case 'estrela':
+          return `<g>${sparkle(110, 42, 1.5, '#FFD93D')}${sparkle(58, 66, .9, '#FFF7AE')}${sparkle(162, 66, .9, '#FFF7AE')}<path d="M110,52 L114,62 L125,62 L116,69 L119,80 L110,73 L101,80 L104,69 L95,62 L106,62 Z" fill="#FFD93D" stroke="#E8A93D" stroke-width="1.6"/></g>`;
+        case 'nuvem':
+          return `<g fill="#FFFFFF" opacity="0.95"><ellipse cx="52" cy="70" rx="16" ry="10"/><ellipse cx="168" cy="70" rx="16" ry="10"/><ellipse cx="52" cy="160" rx="13" ry="8"/><ellipse cx="168" cy="160" rx="13" ry="8"/></g>`;
+        case 'flor':
+          return `<g>${[0, 60, 120, 180, 240, 300].map((a) => { const r = a * Math.PI / 180; const x = 110 + Math.cos(r) * 52; const y = 118 + Math.sin(r) * 52; return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="7" fill="#FF9EC4" opacity="0.9"/>`; }).join('')}<circle cx="110" cy="52" r="8" fill="#FFD93D"/></g>`;
+        case 'arco-iris':
+          return `<g fill="none" stroke-width="6" stroke-linecap="round" opacity="0.95"><path d="M48,78 A62,62 0 0 1 172,78" stroke="#FF6B6B"/><path d="M56,78 A54,54 0 0 1 164,78" stroke="#FFD93D"/><path d="M64,78 A46,46 0 0 1 156,78" stroke="#4ADE80"/><path d="M72,78 A38,38 0 0 1 148,78" stroke="#38BDF8"/></g>`;
+        case 'sereia':
+          return `<g>${sparkle(60, 60, .8, '#7DD3FC')}${sparkle(160, 60, .8, '#7DD3FC')}<path d="M110,34 C100,44 100,56 110,62 C120,56 120,44 110,34 Z" fill="#F9A8D4" stroke="#EC4899" stroke-width="1.6"/><path d="M96,50 Q110,58 124,50" stroke="#EC4899" stroke-width="2" fill="none"/></g>`;
+        case 'abelhinha':
+          return `<g><ellipse cx="52" cy="110" rx="14" ry="20" fill="#FFFFFF" opacity="0.85" transform="rotate(-24 52 110)"/><ellipse cx="168" cy="110" rx="14" ry="20" fill="#FFFFFF" opacity="0.85" transform="rotate(24 168 110)"/><path d="M78,150 Q110,142 142,150 M78,164 Q110,156 142,164" stroke="#92400E" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+        case 'unicornio':
+          return `<g><path d="M110,18 L118,52 L102,52 Z" fill="#FFF7AE" stroke="#E8A93D" stroke-width="2" stroke-linejoin="round"/><path d="M110,26 L114,44 L106,44 Z" fill="#F9A8D4"/><path d="M62,58 Q110,34 158,58" stroke="#F9A8D4" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M62,58 Q110,34 158,58" stroke="#7DD3FC" stroke-width="3" fill="none" stroke-linecap="round"/>${sparkle(160, 46, .8, '#FFF7AE')}</g>`;
+        case 'dragaozinho':
+          return `<g fill="#4ADE80" stroke="#16A34A" stroke-width="2"><path d="M58,96 C30,70 34,44 56,52 C64,56 64,76 58,96 Z"/><path d="M162,96 C190,70 186,44 164,52 C156,56 156,76 162,96 Z"/></g><g fill="#FDE68A"><path d="M88,52 L94,34 L100,52 Z"/><path d="M120,52 L126,34 L132,52 Z"/></g>`;
+        case 'fenix':
+          return `<g><path d="M58,100 C30,78 36,48 58,58 C66,62 64,84 58,100 Z" fill="#FB923C"/><path d="M162,100 C190,78 184,48 162,58 C154,62 156,84 162,100 Z" fill="#F97316"/><path d="M110,26 C118,38 118,48 110,56 C102,48 102,38 110,26 Z" fill="#FDBA74"/>${sparkle(52, 58, .8, '#FDBA74')}${sparkle(168, 58, .8, '#FDBA74')}</g>`;
+        case 'lua':
+          return `<g><path d="M132,30 A20,20 0 1 0 132,66 A15,15 0 1 1 132,30 Z" fill="#FDE68A"/>${sparkle(56, 52, .9, '#FFFFFF')}${sparkle(168, 88, .7, '#FFFFFF')}${sparkle(48, 100, .7, '#E0E7FF')}</g>`;
+        case 'arco-iris-dourado':
+          return `<g fill="none" stroke-width="6" stroke-linecap="round" opacity="0.95"><path d="M48,78 A62,62 0 0 1 172,78" stroke="#FFD93D"/><path d="M56,78 A54,54 0 0 1 164,78" stroke="#F59E0B"/><path d="M64,78 A46,46 0 0 1 156,78" stroke="#FFF7AE"/><path d="M72,78 A38,38 0 0 1 148,78" stroke="#FF6B6B"/></g>${sparkle(110, 30, 1.1, '#FFD93D')}${sparkle(52, 66, .8, '#FFF7AE')}${sparkle(168, 66, .8, '#FFF7AE')}`;
+        default:
+          return '';
+      }
+    })();
 
     return `
       <svg viewBox="0 0 220 220" width="100%" height="100%" role="img" aria-label="Bichinho peludo" data-stage="${stage}" data-expression="${expression}" data-baby-item="${isBaby ? babyItem : ''}" data-stage-scale="${totalScale.toFixed(3)}">
@@ -6303,7 +6826,7 @@
           </radialGradient>
         </defs>
 
-        <g transform="translate(110 205) ${isElder ? 'rotate(-2) ' : ''}scale(${totalScale.toFixed(3)}) translate(-110 -205)">
+        <g transform="translate(110 205) scale(${totalScale.toFixed(3)}) translate(-110 -205)">
         ${nightSleepBackSVG}
         ${backAccessorySVG}
         ${shadowFur}
@@ -6314,7 +6837,6 @@
         ${strandsDark}
         ${topFur}
         ${strandsLight}
-        ${elderGrayStrands}
         ${patternSVG}
         <ellipse cx="110" cy="112" rx="49" ry="43" fill="url(#${uid}_faceGrad)"/>
         <ellipse cx="110" cy="159" rx="39" ry="27" fill="url(#${uid}_bellyGrad)" opacity="0.88"/>
@@ -6338,6 +6860,7 @@
         ${headAccessorySVG}
         ${nightSleepSVG ? `<g data-night-sleep-item="${nightSleepItem}">${nightSleepSVG}</g>` : ''}
         ${nightGrumpyMarksSVG}
+        ${specialFormSVG}
         ${state.dormindo ? '<text x="158" y="44" font-size="21" fill="#FFFFFF" font-weight="bold" opacity="0.95">Zzz...</text>' : ''}
         </g>
       </svg>
@@ -6364,7 +6887,7 @@
     'ultima_atualizacao', 'motivo_morte', 'moedas', 'itens_comprados',
     'acessorio_equipado', 'missoes_diarias', 'missoes_data', 'nome_dono',
     'cenarios_desbloqueados', 'cenario_atual', 'aparencia',
-    'acessorios_equipados'
+    'acessorios_equipados', 'conquistas'
   ];
 
   function petSnapshotStorageKey(code) {
@@ -6411,9 +6934,12 @@
     state.dna = state.dna && typeof state.dna === 'object' && !Array.isArray(state.dna)
       ? state.dna
       : null;
-    state.estagio = ['bebe', 'crianca', 'adolescente', 'adulto', 'idoso'].includes(state.estagio)
-      ? state.estagio
-      : 'bebe';
+    // Pet idoso de versão antiga vira adulto permanente (v23).
+    state.estagio = state.estagio === 'idoso'
+      ? 'adulto'
+      : ['bebe', 'crianca', 'adolescente', 'adulto'].includes(state.estagio)
+        ? state.estagio
+        : 'bebe';
     state.vivo = state.vivo !== false;
     state.doente = state.doente === true;
     state.dormindo = state.dormindo === true;
@@ -6541,8 +7067,9 @@
       ? Math.max(0, Number(metadata.manualNightWakeAt)) : 0;
     lifeAnchorMs = Number.isFinite(Number(metadata.lifeAnchorMs))
       ? Number(metadata.lifeAnchorMs) : null;
-    lifeScheduleVersion = Number(metadata.lifeScheduleVersion) === 2 ? 2 : 0;
-    if (lifeScheduleVersion === 2 && !Number.isFinite(lifeAnchorMs)) {
+    lifeScheduleVersion = Number(metadata.lifeScheduleVersion) === 3 ? 3
+      : Number(metadata.lifeScheduleVersion) === 2 ? 2 : 0;
+    if (lifeScheduleVersion >= 2 && !Number.isFinite(lifeAnchorMs)) {
       lifeScheduleVersion = 0;
       lifeAnchorMs = null;
     }
@@ -6617,6 +7144,7 @@
       ciclos: Math.max(1, Math.floor(Number(p.ciclos) || 1)),
       ultima_atualizacao: p.ultima_atualizacao,
       ...economyPayload(p),
+      ...conquestPayload(p),
       ...ownerNamePayload(p),
       ...scenePayload(p),
       ...appearancePayload(p)
@@ -6766,12 +7294,14 @@
     ownerNameColumnAvailable = hasOwnerNameColumn(record);
     sceneColumnsAvailable = hasSceneColumns(record);
     appearanceColumnsAvailable = hasAppearanceColumns(record);
+    conquestColumnsAvailable = hasConquestColumns(record);
   }
 
   function savePetLocalMirrors(p) {
     saveLocalOwnerName(p.codigo_acesso, ownerName(p));
     saveLocalScenes(p, !sceneColumnsAvailable);
     saveLocalAppearance(p, !appearanceColumnsAvailable);
+    saveLocalConquests(p, !conquestColumnsAvailable);
   }
 
   function preparePetFromDatabase(record) {
@@ -6779,6 +7309,7 @@
     let prepared = applyOwnerNameFromRecord(record);
     prepared = applyScenesFromRecord(prepared);
     prepared = applyAppearanceFromRecord(prepared);
+    prepared = applyConquestsFromRecord(prepared);
     prepared = normalizePetEconomy(prepared);
     prepared = normalizePetScenes(prepared);
     prepared = normalizePetAppearance(prepared);
@@ -6803,10 +7334,11 @@
   }
 
   function finalizeLoadedPet() {
-    // Migração v17 antes de qualquer cálculo de idade: a âncora
+    // Migração v23 antes de qualquer cálculo de idade: a âncora
     // efetiva é guardada no snapshot local (sem SQL) para as
     // próximas aberturas não recalcularem a fase do zero.
     ensureLifeMigration(pet, new Date());
+    ensureConquests(pet);
     persistLocalPetSnapshot({ dirty: false, touchTimestamp: false });
     const stateTimestamp = pet.ultima_atualizacao;
     pet = calculateTimeDecay(pet);
@@ -6860,7 +7392,7 @@
     // A âncora de crescimento pertence ao pet carregado: limpa a do
     // pet anterior para não vazar para outro código. O snapshot (se
     // houver) a restaura em restorePetFromSnapshot; sem snapshot, a
-    // migração v17 a recalcula em finalizeLoadedPet.
+    // migração v23 a recalcula em finalizeLoadedPet.
     lifeAnchorMs = null;
     lifeScheduleVersion = 0;
     let data = null;
@@ -6939,7 +7471,7 @@
     let fromMs = validTimestampMs(p.ultima_atualizacao);
     if (!Number.isFinite(fromMs) || fromMs >= toMs) {
       const life = getLifeStageInfo(p, now);
-      p.estagio = life.stage === 'fim_vida' ? 'idoso' : life.stage;
+      p.estagio = life.stage;
       return p;
     }
 
@@ -6951,15 +7483,9 @@
     let poopAdded = false;
 
     const clampStat = (value) => Math.max(0, Math.min(100, value));
-    // Instante em que a idade alcanca o fim de vida (35 dias na
-    // agenda v17; para pet migrado, usa a âncora efetiva, não o
-    // criado_em original, senão o pet morreria no prazo antigo).
+    // v23: não há mais fim de vida por idade. A âncora só serve
+    // para calcular a fase atual (bebê/criança/adolescente/adulto).
     ensureLifeMigration(p, now);
-    const lifeStartMs = lifeAnchorFor(p);
-    const endOfLifeMs = Number.isFinite(lifeStartMs)
-      ? lifeStartMs + (LIFE_SCHEDULE_DAYS.fimVida * 24 * 60 * 60 * 1000) /
-          TEST_SPEED_MULTIPLIER
-      : Infinity;
     let diedDuringDecay = false;
 
     function applySegment(durationMs, segmentStartMs) {
@@ -6995,25 +7521,18 @@
     }
 
     // Morte so pode acontecer em segmento SEM protecao (dia, cochilo
-    // diurno ou acordado a noite). Se acontecer, a simulacao para
-    // ali: a recuperacao da noite seguinte nao revive o bichinho.
-    // Fim de vida alcancado dormindo a noite e adiado ate acordar.
+    // diurno ou acordado a noite), e SÓ por falta de cuidado (saúde
+    // 0). Se acontecer, a simulacao para ali: a recuperacao da noite
+    // seguinte nao revive o bichinho.
     function checkSegmentDeath(segmentStartMs, segmentEndMs) {
       if (isProtectedNightSleep(p, new Date(segmentStartMs))) return false;
-      const reachedEndOfLife = endOfLifeMs <= segmentEndMs;
-      if (!reachedEndOfLife && p.saude > 0) return false;
+      if (p.saude > 0) return false;
       diedDuringDecay = true;
       p.vivo = false;
       p.dormindo = false;
-      pendingDeathInfo = reachedEndOfLife
-        ? {
-            oldAge: true,
-            reason: `${p.nome} completou seus 35 dias até a fase idosa e agora vai descansar.`
-          }
-        : {
-            oldAge: false,
-            reason: `${p.nome} ficou muito tempo sem comer e sem higiene e não aguentou...`
-          };
+      pendingDeathInfo = {
+        reason: `${p.nome} ficou muito tempo sem comer e sem higiene e não aguentou...`
+      };
       p.ultima_atualizacao = new Date(segmentEndMs).toISOString();
       return true;
     }
@@ -7119,7 +7638,7 @@
       p.ultima_atualizacao = new Date(toMs).toISOString();
     }
     const life = getLifeStageInfo(p, now);
-    p.estagio = life.stage === 'fim_vida' ? 'idoso' : life.stage;
+    p.estagio = life.stage;
     lastSleepTransitionEvent = event;
     return p;
   }
@@ -7133,7 +7652,7 @@
     if (pendingDeathInfo) {
       const death = pendingDeathInfo;
       pendingDeathInfo = null;
-      triggerDeath(death.reason, death.oldAge);
+      triggerDeath(death.reason);
       return;
     }
     if (pet.vivo === false) return;
@@ -7143,19 +7662,13 @@
     // volta a valer normalmente.
     if (isProtectedNightSleep(pet, now)) return;
 
-    const life = getLifeStageInfo(pet, now);
-    if (life.stage === 'fim_vida') {
-      triggerDeath(`${pet.nome} completou seus 35 dias até a fase idosa e agora vai descansar.`, true);
-      return;
-    }
-
     // Fome e higiene zeradas derrubam a saude aos poucos; a morte e
     // quando a saude chega a zero. Assim, acordar as 07:00 com fome/
     // higiene zeradas apos uma noite de recuperacao nao mata na
     // hora: da tempo de cuidar, e sem cuidado a saude volta a cair
     // durante o dia ate a regra normal valer.
     if (pet.saude <= 0) {
-      triggerDeath(`${pet.nome} ficou muito tempo sem comer e sem higiene e não aguentou...`, false);
+      triggerDeath(`${pet.nome} ficou muito tempo sem comer e sem higiene e não aguentou...`);
     }
   }
 
@@ -7258,6 +7771,7 @@
       missoes_diarias: createDailyMissionsState(),
       missoes_data: getLocalDateKey(),
       nome_dono: ownerNameValue || null,
+      conquistas: createConquestState(),
       cenarios_desbloqueados: ['campinho'],
       cenario_atual: 'campinho',
       aparencia: { ...generatedAppearance },
@@ -7272,7 +7786,8 @@
       APPEARANCE_COLUMNS,
       SCENE_COLUMNS,
       ['nome_dono'],
-      ECONOMY_COLUMNS
+      ECONOMY_COLUMNS,
+      CONQUEST_COLUMNS
     ];
     let insertAttempt = { ...newPet };
     let data = null;
@@ -7327,6 +7842,7 @@
     }
     pet = applyScenesFromRecord(data);
     pet = applyAppearanceFromRecord(pet);
+    pet = applyConquestsFromRecord(pet);
     if (!appearanceColumnsAvailable) {
       pet.aparencia = sanitizeAppearance(generatedAppearance, pet.dna);
       pet.acessorios_equipados = {};
@@ -7335,9 +7851,9 @@
     pet = normalizePetEconomy(pet);
     pet = normalizePetAppearance(pet);
     pet.nome_dono = ownerNameValue || null;
-    // Pet novo: nasce na agenda v17, âncora = nascimento.
+    // Pet novo: nasce na agenda v23, âncora = nascimento.
     lifeAnchorMs = validTimestampMs(pet.criado_em) || Date.now();
-    lifeScheduleVersion = 2;
+    lifeScheduleVersion = 3;
     lastWakeTimestamp = Date.now();
     resetBirthdayForNewCycle(pet.ciclos || 1);
     resetSleepMetadata();
@@ -8180,6 +8696,7 @@
     pet.fome = Math.max(0, pet.fome - 8);
     say(speechText, 4000);
     registerMissionProgress('minigame');
+    recordMiniGamePlayed(lastGameType);
     updateUI();
     syncPetToDB();
   }
@@ -9133,14 +9650,12 @@
       if (careInteraction) cancelCareInteraction();
       if (eduQuestionActive) closeEduQuestion(true);
       hideBirthdayCelebration();
-      document.getElementById('death-title').innerText = (pet.motivo_morte?.includes('35 dias') || pet.motivo_morte?.includes('7 dias'))
-        ? `${pet.nome} completou seus 35 dias com muito carinho! 🌟`
-        : `${pet.nome} precisava de cuidados... 😢`;
+      document.getElementById('death-title').innerText = `${pet.nome} precisava de cuidados... 😢`;
       document.getElementById('death-reason').innerText = pet.motivo_morte || `${pet.nome} partiu.`;
       document.getElementById('death-preview').innerHTML = renderPetSVG(pet.dna, petRenderState(pet, {
         dormindo: true,
         doente: true,
-        estagio: 'idoso',
+        estagio: pet.estagio || 'adulto',
         hairLength: getEffectiveHairLength(pet, pet.dna),
           mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 2, hairLevel: 0 }
       }));
@@ -9149,8 +9664,9 @@
     }
 
     const life = getLifeStageInfo(pet);
-    pet.estagio = life.stage === 'fim_vida' ? 'idoso' : life.stage;
+    pet.estagio = life.stage;
     const stageChanged = !!lastKnownStage && lastKnownStage !== pet.estagio;
+    noteDailyCare();
     lastKnownStage = pet.estagio;
     noteBirthdayStage(pet.estagio);
     const mood = getMoodState(pet);
@@ -9173,7 +9689,7 @@
     }
 
     const container = document.getElementById('pet-container');
-    container.classList.remove('stage-bebe', 'stage-crianca', 'stage-adolescente', 'stage-adulto', 'stage-idoso', 'tired-slow');
+    container.classList.remove('stage-bebe', 'stage-crianca', 'stage-adolescente', 'stage-adulto', 'tired-slow');
     container.classList.add(`stage-${pet.estagio}`);
     if (!pet.dormindo && mood.tiredLevel > 0) {
       container.classList.add('tired-slow');
@@ -9210,8 +9726,7 @@
         bebe: 'bebê',
         crianca: 'criança',
         adolescente: 'adolescente',
-        adulto: 'adulto',
-        idoso: 'idoso'
+        adulto: 'adulto'
       };
       const stageLabel = stageLabels[pet.estagio] || pet.estagio;
       say(personalizePhrase(`{nome}, eu cresci! Agora sou ${stageLabel}! 🎉`), 4500);
@@ -9374,7 +9889,7 @@
 
     const now = new Date();
     const life = getLifeStageInfo(pet);
-    pet.estagio = life.stage === 'fim_vida' ? 'idoso' : life.stage;
+    pet.estagio = life.stage;
 
     // Fronteiras 07:00/19:00 primeiro: quem acordou decai acordado;
     // quem dormiu às 19:00 já recarrega neste tick.
