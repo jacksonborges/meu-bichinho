@@ -5,7 +5,7 @@
    Também cuida dos alertas push: toda mensagem push mostra uma
    notificação visível (som é o padrão do sistema; o modo silencioso
    e o não perturbe do celular continuam valendo). */
-const CACHE_VERSION = 'v16';
+const CACHE_VERSION = 'v17';
 const CACHE_NAME = `bichinho-peludo-${CACHE_VERSION}`;
 const PUSH_BINDING_CACHE = 'bichinho-push-binding-v1';
 const PUSH_BINDING_KEY = './push-binding.json';
