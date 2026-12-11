@@ -2031,13 +2031,81 @@
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   const TEST_SPEED_MULTIPLIER = 1;
+  // v17: cada fase dura 7 dias — bebê 0–7, criança 7–14,
+  // adolescente 14–21, adulto 21–28, idoso 28–35, fim de vida 35 dias.
   const LIFE_SCHEDULE_DAYS = {
+    crianca: 7.0,
+    adolescente: 14.0,
+    adulto: 21.0,
+    idoso: 28.0,
+    fimVida: 35.0
+  };
+  // Agenda antiga (v16 e anteriores: ciclo total de 7 dias).
+  // Só é usada uma única vez, na migração de um pet já existente,
+  // para descobrir há quanto tempo ele já está na fase atual.
+  const LIFE_SCHEDULE_DAYS_V1 = {
     crianca: 1.0,
     adolescente: 2.5,
     adulto: 4.5,
     idoso: 6.0,
     fimVida: 7.0
   };
+  const LIFE_STAGE_ORDER = ['bebe', 'crianca', 'adolescente', 'adulto', 'idoso'];
+  const LIFE_STAGE_START_DAYS = {
+    bebe: 0, crianca: 7, adolescente: 14, adulto: 21, idoso: 28
+  };
+  const LIFE_TOTAL_DAYS = 35;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  // Âncora da agenda v17 (nascimento efetivo, em ms): para um pet
+  // novo é o próprio criado_em; para um pet migrado é recuada de
+  // forma que a fase atual comece no instante inferido pela agenda
+  // antiga — o pet não pula nem volta de fase ao instalar a v17.
+  let lifeAnchorMs = null;
+  let lifeScheduleVersion = 0;
+
+  function lifeStageStartDaysV1(stage) {
+    if (stage === 'bebe') return 0;
+    return LIFE_SCHEDULE_DAYS_V1[stage] ?? 0;
+  }
+
+  // Calcula e guarda a âncora v17 de um pet já existente, uma única
+  // vez. Se a fase atual não bater com a idade antiga (ex.: fase
+  // registrada mais adiantada que o criado_em permite), a fase atual
+  // recomeça do zero a partir de agora — 7 dias inteiros nela — em
+  // vez de pular ou morrer. Pet já idoso e perto do antigo fim de
+  // vida não morre na hora: ganha o restante dos 7 dias da fase
+  // idosa (começou aos 6 dias da agenda antiga) e só depois chega
+  // aos 35 dias efetivos.
+  function ensureLifeMigration(p, now = new Date()) {
+    if (!p) return;
+    if (lifeScheduleVersion === 2 && Number.isFinite(lifeAnchorMs)) return;
+    const nowMs = now.getTime();
+    const createdMs = validTimestampMs(p.criado_em);
+    const stage = LIFE_STAGE_ORDER.includes(p.estagio) ? p.estagio : 'bebe';
+    if (lifeScheduleVersion === 2) {
+      lifeAnchorMs = Number.isFinite(createdMs) ? createdMs : nowMs;
+      return;
+    }
+    if (!Number.isFinite(createdMs)) {
+      lifeAnchorMs = nowMs - LIFE_STAGE_START_DAYS[stage] * DAY_MS;
+      lifeScheduleVersion = 2;
+      return;
+    }
+    const oldStageStartMs = createdMs + lifeStageStartDaysV1(stage) * DAY_MS;
+    // Início da fase atual inferido; se for no futuro ou já tiver
+    // mais de 7 dias nela (dados inconsistentes), recomeça a fase.
+    const stageStartMs = (oldStageStartMs > nowMs || nowMs - oldStageStartMs >= 7 * DAY_MS)
+      ? nowMs
+      : oldStageStartMs;
+    lifeAnchorMs = stageStartMs - LIFE_STAGE_START_DAYS[stage] * DAY_MS;
+    lifeScheduleVersion = 2;
+  }
+
+  function lifeAnchorFor(p) {
+    if (Number.isFinite(lifeAnchorMs)) return lifeAnchorMs;
+    const createdMs = validTimestampMs(p?.criado_em || p?.ultima_atualizacao);
+    return Number.isFinite(createdMs) ? createdMs : Date.now();
+  }
 
   const SLEEP_CONFIG = {
     nightSleepStartHour: 19,
@@ -2397,7 +2465,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v16';
+  const APP_VERSION = 'v17';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -4631,27 +4699,32 @@
   }
 
   function getLifeStageInfo(p, now = new Date()) {
-    const startRef = new Date(p.criado_em || p.ultima_atualizacao);
+    // Pet carregado (mesmo código do pet global): garante a migração
+    // v17 antes de calcular — sem ela, um pet antigo regrediria de
+    // fase só por trocar a agenda. Pet novo/fabricado sem âncora usa
+    // o próprio criado_em como nascimento efetivo.
+    if (p && (!pet || p.codigo_acesso === pet.codigo_acesso)) ensureLifeMigration(p, now);
+    const startRef = new Date(lifeAnchorFor(p));
     const elapsedMs = Math.max(0, now.getTime() - startRef.getTime()) * TEST_SPEED_MULTIPLIER;
     const ageDays = elapsedMs / (1000 * 60 * 60 * 24);
-    const dayNumber = Math.min(7, Math.floor(ageDays) + 1);
+    const dayNumber = Math.min(LIFE_TOTAL_DAYS, Math.floor(ageDays) + 1);
+    const labelFor = (stage, emoji) => {
+      const dayInStage = Math.max(1, Math.floor(ageDays - LIFE_STAGE_START_DAYS[stage]) + 1);
+      return {
+        stage,
+        label: `${stage === 'bebe' ? 'Bebê' : stage === 'crianca' ? 'Criança' : stage === 'adolescente' ? 'Adolescente' : stage === 'adulto' ? 'Adulto' : 'Idoso'} ${emoji} · Dia ${dayNumber} de ${LIFE_TOTAL_DAYS}`,
+        ageDays, dayNumber, dayInStage
+      };
+    };
 
     if (ageDays >= LIFE_SCHEDULE_DAYS.fimVida) {
-      return { stage: 'fim_vida', label: 'Idoso · Dia 7', ageDays, dayNumber };
+      return { stage: 'fim_vida', label: `Idoso 👓 · Dia ${LIFE_TOTAL_DAYS} de ${LIFE_TOTAL_DAYS}`, ageDays, dayNumber: LIFE_TOTAL_DAYS, dayInStage: 7 };
     }
-    if (ageDays >= LIFE_SCHEDULE_DAYS.idoso) {
-      return { stage: 'idoso', label: `Idoso 👓 · Dia ${dayNumber}`, ageDays, dayNumber };
-    }
-    if (ageDays >= LIFE_SCHEDULE_DAYS.adulto) {
-      return { stage: 'adulto', label: `Adulto ⭐ · Dia ${dayNumber}`, ageDays, dayNumber };
-    }
-    if (ageDays >= LIFE_SCHEDULE_DAYS.adolescente) {
-      return { stage: 'adolescente', label: `Adolescente 😎 · Dia ${dayNumber}`, ageDays, dayNumber };
-    }
-    if (ageDays >= LIFE_SCHEDULE_DAYS.crianca) {
-      return { stage: 'crianca', label: `Criança 🎈 · Dia ${dayNumber}`, ageDays, dayNumber };
-    }
-    return { stage: 'bebe', label: `Bebê 🌱 · Dia ${dayNumber}`, ageDays, dayNumber };
+    if (ageDays >= LIFE_SCHEDULE_DAYS.idoso) return labelFor('idoso', '👓');
+    if (ageDays >= LIFE_SCHEDULE_DAYS.adulto) return labelFor('adulto', '⭐');
+    if (ageDays >= LIFE_SCHEDULE_DAYS.adolescente) return labelFor('adolescente', '😎');
+    if (ageDays >= LIFE_SCHEDULE_DAYS.crianca) return labelFor('crianca', '🎈');
+    return labelFor('bebe', '🌱');
   }
 
   function triggerDeath(reasonText, isOldAge = false) {
@@ -4665,7 +4738,7 @@
     pet.motivo_morte = reasonText;
 
     document.getElementById('death-title').innerText = isOldAge
-      ? `${pet.nome} completou seus 7 dias com muito carinho! 🌟`
+      ? `${pet.nome} completou seus 35 dias com muito carinho! 🌟`
       : `${pet.nome} precisava de cuidados... 😢`;
     document.getElementById('death-reason').innerText = reasonText;
     document.getElementById('death-preview').innerHTML = renderPetSVG(pet.dna, petRenderState(pet, {
@@ -4698,6 +4771,9 @@
     pet.ciclos = (pet.ciclos || 1) + 1;
     pet.criado_em = new Date().toISOString();
     pet.ultima_atualizacao = new Date().toISOString();
+    // Renascimento: novo ciclo de 35 dias, bebê do dia 1.
+    lifeAnchorMs = Date.now();
+    lifeScheduleVersion = 2;
     lastWakeTimestamp = Date.now();
     resetBirthdayForNewCycle(pet.ciclos);
     resetSleepMetadata();
@@ -6277,6 +6353,8 @@
       sleepStartedAt,
       nightGrumpyUntil,
       manualNightWakeAt,
+      lifeAnchorMs,
+      lifeScheduleVersion,
       birthdayCelebrations: birthdayStateSnapshot()
     };
   }
@@ -6316,6 +6394,13 @@
       ? Math.max(0, Number(metadata.nightGrumpyUntil)) : 0;
     manualNightWakeAt = Number.isFinite(Number(metadata.manualNightWakeAt))
       ? Math.max(0, Number(metadata.manualNightWakeAt)) : 0;
+    lifeAnchorMs = Number.isFinite(Number(metadata.lifeAnchorMs))
+      ? Number(metadata.lifeAnchorMs) : null;
+    lifeScheduleVersion = Number(metadata.lifeScheduleVersion) === 2 ? 2 : 0;
+    if (lifeScheduleVersion === 2 && !Number.isFinite(lifeAnchorMs)) {
+      lifeScheduleVersion = 0;
+      lifeAnchorMs = null;
+    }
     if (sleepMode && !sleepStartedAt && autoSleepStartedAt) {
       sleepStartedAt = autoSleepStartedAt;
     }
@@ -6573,6 +6658,11 @@
   }
 
   function finalizeLoadedPet() {
+    // Migração v17 antes de qualquer cálculo de idade: a âncora
+    // efetiva é guardada no snapshot local (sem SQL) para as
+    // próximas aberturas não recalcularem a fase do zero.
+    ensureLifeMigration(pet, new Date());
+    persistLocalPetSnapshot({ dirty: false, touchTimestamp: false });
     const stateTimestamp = pet.ultima_atualizacao;
     pet = calculateTimeDecay(pet);
     const decayEvent = lastSleepTransitionEvent;
@@ -6622,6 +6712,12 @@
     resetSleepMetadata();
     birthdayState = null;
     birthdayShowingStage = '';
+    // A âncora de crescimento pertence ao pet carregado: limpa a do
+    // pet anterior para não vazar para outro código. O snapshot (se
+    // houver) a restaura em restorePetFromSnapshot; sem snapshot, a
+    // migração v17 a recalcula em finalizeLoadedPet.
+    lifeAnchorMs = null;
+    lifeScheduleVersion = 0;
     let data = null;
     let error = null;
     try {
@@ -6710,8 +6806,11 @@
     let poopAdded = false;
 
     const clampStat = (value) => Math.max(0, Math.min(100, value));
-    // Instante em que a idade alcanca o fim de vida (7 dias).
-    const lifeStartMs = validTimestampMs(p.criado_em || p.ultima_atualizacao);
+    // Instante em que a idade alcanca o fim de vida (35 dias na
+    // agenda v17; para pet migrado, usa a âncora efetiva, não o
+    // criado_em original, senão o pet morreria no prazo antigo).
+    ensureLifeMigration(p, now);
+    const lifeStartMs = lifeAnchorFor(p);
     const endOfLifeMs = Number.isFinite(lifeStartMs)
       ? lifeStartMs + (LIFE_SCHEDULE_DAYS.fimVida * 24 * 60 * 60 * 1000) /
           TEST_SPEED_MULTIPLIER
@@ -6764,7 +6863,7 @@
       pendingDeathInfo = reachedEndOfLife
         ? {
             oldAge: true,
-            reason: `${p.nome} completou a semana inteira até a fase idosa e agora vai descansar.`
+            reason: `${p.nome} completou seus 35 dias até a fase idosa e agora vai descansar.`
           }
         : {
             oldAge: false,
@@ -6901,7 +7000,7 @@
 
     const life = getLifeStageInfo(pet, now);
     if (life.stage === 'fim_vida') {
-      triggerDeath(`${pet.nome} completou a semana inteira até a fase idosa e agora vai descansar.`, true);
+      triggerDeath(`${pet.nome} completou seus 35 dias até a fase idosa e agora vai descansar.`, true);
       return;
     }
 
@@ -7091,6 +7190,9 @@
     pet = normalizePetEconomy(pet);
     pet = normalizePetAppearance(pet);
     pet.nome_dono = ownerNameValue || null;
+    // Pet novo: nasce na agenda v17, âncora = nascimento.
+    lifeAnchorMs = validTimestampMs(pet.criado_em) || Date.now();
+    lifeScheduleVersion = 2;
     lastWakeTimestamp = Date.now();
     resetBirthdayForNewCycle(pet.ciclos || 1);
     resetSleepMetadata();
@@ -8898,8 +9000,8 @@
       if (careInteraction) cancelCareInteraction();
       if (eduQuestionActive) closeEduQuestion(true);
       hideBirthdayCelebration();
-      document.getElementById('death-title').innerText = pet.motivo_morte?.includes('7 dias')
-        ? `${pet.nome} completou seus 7 dias com muito carinho! 🌟`
+      document.getElementById('death-title').innerText = (pet.motivo_morte?.includes('35 dias') || pet.motivo_morte?.includes('7 dias'))
+        ? `${pet.nome} completou seus 35 dias com muito carinho! 🌟`
         : `${pet.nome} precisava de cuidados... 😢`;
       document.getElementById('death-reason').innerText = pet.motivo_morte || `${pet.nome} partiu.`;
       document.getElementById('death-preview').innerHTML = renderPetSVG(pet.dna, petRenderState(pet, {
