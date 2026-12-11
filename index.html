@@ -1035,6 +1035,27 @@
       opacity: 0; transition: opacity .22s ease, transform .22s cubic-bezier(.34,1.56,.64,1);
     }
     .reward-toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    /* ---------- Aviso de versão nova (v18) ---------- */
+    .app-update-banner {
+      position: absolute; left: 50%; top: 10px; z-index: 55;
+      transform: translateX(-50%); width: min(94%, 400px);
+      padding: 12px 14px; border-radius: 20px;
+      background: linear-gradient(165deg, rgba(255,255,255,.98), rgba(219,234,254,.96));
+      border: 2px solid #2563EB; color: #1E3A8A; text-align: center;
+      box-shadow: 0 16px 32px rgba(30,64,175,.32), inset 0 1px 0 #fff;
+    }
+    .app-update-banner[hidden] { display: none !important; }
+    .app-update-title { margin: 0; font-weight: 800; font-size: 1rem; line-height: 1.3; }
+    .app-update-text { margin: 4px 0 10px; font-weight: 600; font-size: .9rem; line-height: 1.35; }
+    .app-update-actions { display: flex; gap: 10px; justify-content: center; }
+    .app-update-btn {
+      border: 0; border-radius: 999px; padding: 11px 16px; cursor: pointer;
+      font: inherit; font-size: .95rem; font-weight: 800; touch-action: manipulation;
+    }
+    .app-update-btn-now { background: linear-gradient(160deg,#4ADE80,#16A34A); color: #fff; box-shadow: 0 5px 0 #15803D; }
+    .app-update-btn-later { background: #fff; color: #1E40AF; box-shadow: inset 0 0 0 2px #93C5FD; }
+    .app-update-btn:active { transform: translateY(3px); }
+    .app-update-btn:focus-visible { outline: 3px solid #2563EB; outline-offset: 3px; }
     .feature-overlay { z-index: 60; padding: 18px 14px calc(18px + env(safe-area-inset-bottom)); }
     .feature-card {
       width: min(100%, 386px); max-height: min(88dvh, 760px); overflow-y: auto;
@@ -1820,6 +1841,15 @@
 
   <div id="reward-toast" class="reward-toast" role="status" aria-live="polite"></div>
 
+  <div id="app-update-banner" class="app-update-banner" hidden role="alertdialog" aria-live="polite" aria-labelledby="app-update-title" aria-describedby="app-update-text">
+    <p class="app-update-title" id="app-update-title">✨ Tem uma versão novinha do jogo!</p>
+    <p class="app-update-text" id="app-update-text">Feche e abra de novo para atualizar.</p>
+    <div class="app-update-actions">
+      <button type="button" class="app-update-btn app-update-btn-now" id="btn-app-update-now" onclick="applyAppUpdate()">Atualizar agora ✨</button>
+      <button type="button" class="app-update-btn app-update-btn-later" id="btn-app-update-later" onclick="dismissAppUpdateBanner()">Depois</button>
+    </div>
+  </div>
+
   <!-- TELA 5: MISSÕES DIÁRIAS -->
   <div id="screen-missions" class="overlay feature-overlay hidden">
     <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="missions-title">
@@ -2465,7 +2495,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v17';
+  const APP_VERSION = 'v18';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -9299,14 +9329,25 @@
   let pushBusy = false;
   let pushLastError = '';
   let pushBindingSyncPromise = null;
-  // Atualização do PWA (v14): registro único do service worker e
-  // reload único quando uma versão nova assume o controle.
+  // Atualização do PWA (v14/v18): registro único do service worker.
+  // v14 recarregava em silêncio quando a versão nova assumia o
+  // controle, e o aviso sumiu. v18 restaura o aviso visível: quando
+  // há versão nova, mostra um banner persistente com "Atualizar
+  // agora" e "Depois"; o reload só acontece quando a pessoa pede
+  // (ou quando fecha e abre o app, que já carrega a versão nova
+  // pela navegação network-first do SW).
   let serviceWorkerRegistrationPromise = null;
   let hadServiceWorkerController =
     'serviceWorker' in navigator && !!navigator.serviceWorker.controller;
   let appUpdateReloadPending = false;
   let appUpdateReloadTimer = null;
-  let appUpdateToastShown = false;
+  let appUpdateAvailable = false;
+  let appUpdateBannerVisible = false;
+  let appUpdateDismissedThisSession = false;
+  let appUpdateApplyRequested = false;
+  let appUpdateApplying = false;
+  let appUpdateRegistration = null;
+  let appUpdateWaitingWorker = null;
   let lastServiceWorkerUpdateCheckAt = 0;
 
   function pushAlertsSupported() {
@@ -9422,21 +9463,70 @@
   }
 
   function appUpdateBusy() {
-    // Não recarregar no meio de um cuidado, minigame ou modal: a
-    // atualização espera a pessoa terminar (tryReloadForAppUpdate
-    // tenta de novo a cada poucos segundos e ao voltar ao app).
-    if (careInteraction || miniGameActive) return true;
+    // Não recarregar no meio de um cuidado, minigame, pergunta
+    // educativa, aniversário ou modal: a atualização espera a
+    // pessoa terminar (tryReloadForAppUpdate tenta de novo a cada
+    // poucos segundos e ao voltar ao app). O aviso continua visível.
+    if (careInteraction || miniGameActive || eduCurrent || birthdayShowingStage) return true;
+    const eduCard = document.getElementById('edu-card');
+    if (eduCard && !eduCard.hidden) return true;
     return [...document.querySelectorAll('.overlay')]
       .some((el) => !el.classList.contains('hidden'));
+  }
+
+  function showAppUpdateBanner() {
+    // "Depois" só vale nesta abertura: na próxima abertura o aviso
+    // aparece de novo se a versão nova ainda estiver pendente.
+    if (appUpdateDismissedThisSession || appUpdateBannerVisible) return;
+    const banner = document.getElementById('app-update-banner');
+    if (!banner) return;
+    appUpdateAvailable = true;
+    appUpdateBannerVisible = true;
+    banner.hidden = false;
+    if (!appUpdateBusy()) {
+      const nowButton = document.getElementById('btn-app-update-now');
+      if (nowButton) nowButton.focus({ preventScroll: true });
+    }
+  }
+
+  function hideAppUpdateBanner() {
+    const banner = document.getElementById('app-update-banner');
+    if (banner) banner.hidden = true;
+    appUpdateBannerVisible = false;
+  }
+
+  function dismissAppUpdateBanner() {
+    // Só nesta sessão/abertura: nada é gravado para sempre, então
+    // na próxima abertura o aviso volta se a versão nova ainda
+    // estiver pendente.
+    appUpdateDismissedThisSession = true;
+    hideAppUpdateBanner();
+  }
+
+  function applyAppUpdate() {
+    if (appUpdateApplying) return;
+    appUpdateApplying = true;
+    appUpdateApplyRequested = true;
+    hideAppUpdateBanner();
+    // Se houver um worker novo esperando, pede para ele assumir
+    // agora; se ele já assumiu, o reload abaixo basta. Recarregar
+    // carrega o index fresco da rede (navegação network-first),
+    // então o resultado é o mesmo nos dois casos.
+    const waiting = appUpdateWaitingWorker ||
+      appUpdateRegistration?.waiting || null;
+    if (waiting) {
+      try { waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (error) {}
+    }
+    appUpdateReloadPending = true;
+    tryReloadForAppUpdate();
   }
 
   function tryReloadForAppUpdate() {
     if (!appUpdateReloadPending) return;
     if (appUpdateBusy()) {
-      if (!appUpdateToastShown) {
-        appUpdateToastShown = true;
-        showRewardToast('Tem uma versão novinha do jogo! Ela entra assim que você terminar ✨');
-      }
+      // Aviso persistente no lugar do toast de 2,8s: a pessoa vê
+      // que a versão nova está esperando e aplica quando terminar.
+      showAppUpdateBanner();
       if (!appUpdateReloadTimer) {
         appUpdateReloadTimer = setTimeout(() => {
           appUpdateReloadTimer = null;
@@ -9462,6 +9552,36 @@
     window.location.reload();
   }
 
+  function noteServiceWorkerUpdateAvailable(registration) {
+    // Um worker novo foi instalado (waiting) enquanto esta página
+    // ainda é a versão antiga: mostrar o aviso visível em vez de
+    // recarregar em silêncio. Primeira instalação não conta: sem
+    // controller anterior, a página já é a versão atual.
+    if (!registration) return;
+    if (registration.waiting) appUpdateWaitingWorker = registration.waiting;
+    if (!hadServiceWorkerController) return;
+    showAppUpdateBanner();
+  }
+
+  function watchServiceWorkerRegistration(registration) {
+    if (!registration || appUpdateRegistration === registration) return;
+    appUpdateRegistration = registration;
+    if (registration.waiting) {
+      appUpdateWaitingWorker = registration.waiting;
+      noteServiceWorkerUpdateAvailable(registration);
+    }
+    registration.addEventListener('updatefound', () => {
+      const worker = registration.installing;
+      if (!worker) return;
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+          appUpdateWaitingWorker = registration.waiting || worker;
+          noteServiceWorkerUpdateAvailable(registration);
+        }
+      });
+    });
+  }
+
   function registerServiceWorkerOnce() {
     if (serviceWorkerRegistrationPromise) {
       return serviceWorkerRegistrationPromise;
@@ -9473,6 +9593,7 @@
         .then((registration) => {
           pushServiceWorkerRegistration = registration;
           lastServiceWorkerUpdateCheckAt = Date.now();
+          watchServiceWorkerRegistration(registration);
           registration.update().catch(() => {});
           return registration;
         })
@@ -9797,15 +9918,20 @@
       queuePushBindingSync();
       if (!hadServiceWorkerController) {
         // Primeira instalação assumindo o controle: a página já é a
-        // versão atual, não precisa recarregar.
+        // versão atual, não precisa recarregar nem avisar.
         hadServiceWorkerController = true;
         return;
       }
-      // Uma versão nova assumiu: recarrega uma única vez (adiado se
-      // estiver no meio de cuidado/minigame/modal) para a página e
-      // o service worker ficarem na mesma versão, sem alternar.
-      appUpdateReloadPending = true;
-      tryReloadForAppUpdate();
+      // Uma versão nova assumiu o controle: mostrar o aviso visível
+      // em vez de recarregar em silêncio. Só recarrega sozinho se a
+      // pessoa já tiver tocado em "Atualizar agora" (e não estiver
+      // no meio de cuidado/minigame/pergunta/modal/aniversário).
+      appUpdateWaitingWorker = null;
+      showAppUpdateBanner();
+      if (appUpdateApplyRequested) {
+        appUpdateReloadPending = true;
+        tryReloadForAppUpdate();
+      }
     });
   }
 
