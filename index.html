@@ -562,6 +562,148 @@
     .chat-mic:disabled, .chat-send:disabled { opacity: .45; cursor: default; box-shadow: none; }
     @keyframes chatMicPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 
+    /* ---------- Amizade entre bichinhos (v25) ---------- */
+    .friends-fab {
+      position: absolute; left: 10px; bottom: 14px; z-index: 26;
+      border: 2px solid rgba(255,255,255,.95); border-radius: 999px;
+      padding: 10px 16px; cursor: pointer; touch-action: manipulation;
+      background: linear-gradient(160deg,#FCD34D,#F59E0B); color: #fff;
+      font: inherit; font-size: .95rem; font-weight: 800;
+      text-shadow: 0 1px 2px rgba(146,64,14,.45);
+      box-shadow: 0 5px 0 #B45309, 0 12px 20px rgba(180,83,9,.35), inset 0 1.5px 0 rgba(255,255,255,.65);
+      animation: chatFabFloat 2.6s ease-in-out infinite;
+    }
+    .friends-fab:active { transform: translateY(3px); box-shadow: 0 2px 0 #B45309; }
+    .friends-fab:focus-visible, .friends-btn:focus-visible,
+    .friends-input:focus-visible, .friends-copy:focus-visible {
+      outline: 3px solid #2563EB; outline-offset: 2px;
+    }
+    .friends-fab[hidden] { display: none !important; }
+    #app.care-active .friends-fab { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .friends-fab { animation: none; }
+    }
+    .friends-badge {
+      position: absolute; top: -8px; right: -6px; min-width: 24px; height: 24px;
+      padding: 0 6px; border-radius: 999px; display: grid; place-items: center;
+      background: linear-gradient(160deg,#FB7185,#E11D48); color: #fff;
+      font-size: .78rem; font-weight: 900; line-height: 1;
+      border: 2px solid #fff; box-shadow: 0 4px 10px rgba(190,24,60,.4);
+    }
+    .friends-badge[hidden] { display: none !important; }
+    .friends-mycode {
+      margin: 12px 0 4px; padding: 13px 14px; border-radius: 20px; text-align: center;
+      background: linear-gradient(160deg,#FFFBEB,#FEF3C7);
+      border: 2px dashed rgba(217,119,6,.55);
+    }
+    .friends-mycode-label { font-size: .8rem; font-weight: 800; color: #92400E; }
+    .friends-mycode-value {
+      font-size: 1.45rem; font-weight: 900; letter-spacing: .06em; color: #78350F;
+      margin: 2px 0 8px; overflow-wrap: anywhere;
+    }
+    .friends-copy {
+      border: 0; border-radius: 999px; padding: 9px 18px; cursor: pointer;
+      background: linear-gradient(160deg,#FCD34D,#F59E0B); color: #fff;
+      font: inherit; font-size: .88rem; font-weight: 800;
+      text-shadow: 0 1px 2px rgba(146,64,14,.45);
+      box-shadow: 0 4px 0 #B45309; touch-action: manipulation;
+    }
+    .friends-copy:active { transform: translateY(3px); box-shadow: 0 1px 0 #B45309; }
+    .friends-add-row { display: flex; gap: 8px; align-items: stretch; margin-top: 8px; }
+    .friends-input {
+      flex: 1; min-width: 0; border: 2px solid rgba(252,211,77,.9); border-radius: 999px;
+      padding: 11px 15px; font: inherit; font-size: .98rem; font-weight: 700;
+      color: #2D3748; background: #fff; text-transform: uppercase;
+    }
+    .friends-feedback { min-height: 1.3em; margin: 7px 2px 0; font-size: .84rem; font-weight: 700; color: #B45309; text-align: center; }
+    .friends-feedback.ok { color: #15803D; }
+    .friends-hearts-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 12px; padding: 12px 14px; border-radius: 19px;
+      background: linear-gradient(160deg,#FFF1F2,#FFE4E6);
+      border: 1.5px solid rgba(251,113,133,.55); color: #9F1239; font-weight: 800;
+    }
+    .friends-list { display: grid; gap: 9px; }
+    .friends-row {
+      display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center;
+      padding: 9px 11px; border-radius: 19px;
+      background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(255,251,235,.92));
+      border: 1.5px solid rgba(255,255,255,.95);
+      box-shadow: 0 6px 14px rgba(160,110,20,.12), inset 0 1.5px 0 #fff;
+    }
+    .friends-thumb {
+      width: 56px; height: 56px; border-radius: 16px; overflow: hidden;
+      background: linear-gradient(180deg,#BDEBFF 0%,#E6F7FF 58%,#A5E39B 58%,#76C775 100%);
+      display: grid; place-items: end center;
+    }
+    .friends-thumb svg { width: 54px; height: 54px; display: block; }
+    .friends-name { font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+    .friends-meta { font-size: .76rem; color: #64748B; font-weight: 700; margin-top: 2px; }
+    .friends-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .friends-btn {
+      border: 0; border-radius: 999px; padding: 8px 13px; cursor: pointer;
+      font: inherit; font-size: .8rem; font-weight: 800; touch-action: manipulation;
+      background: linear-gradient(160deg,#FCD34D,#F59E0B); color: #fff;
+      text-shadow: 0 1px 2px rgba(146,64,14,.4); box-shadow: 0 3px 0 #B45309;
+    }
+    .friends-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #B45309; }
+    .friends-btn:disabled { opacity: .5; cursor: default; box-shadow: none; }
+    .friends-btn.green { background: linear-gradient(160deg,#4ADE80,#16A34A); box-shadow: 0 3px 0 #15803D; text-shadow: none; }
+    .friends-btn.pink { background: linear-gradient(160deg,#F9A8D4,#EC4899); box-shadow: 0 3px 0 #BE185D; text-shadow: none; }
+    .friends-btn.soft { background: #fff; color: #64748B; box-shadow: inset 0 0 0 2px #E2E8F0; text-shadow: none; }
+    .friends-btn.danger { background: linear-gradient(160deg,#FCA5A5,#DC2626); box-shadow: 0 3px 0 #991B1B; text-shadow: none; }
+    .friends-empty {
+      padding: 16px 12px; text-align: center; color: #64748B; font-weight: 700;
+      border-radius: 19px; background: rgba(255,255,255,.65);
+      border: 1.5px dashed rgba(148,163,184,.5); line-height: 1.45;
+    }
+    .friends-notice {
+      margin-top: 12px; padding: 14px; border-radius: 19px; text-align: center;
+      background: linear-gradient(160deg,#FFFBEB,#FEF3C7); color: #92400E;
+      font-weight: 700; line-height: 1.5; border: 1.5px solid rgba(217,119,6,.4);
+    }
+    .visit-stage {
+      position: relative; margin: 12px 0 4px; border-radius: 26px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,.95);
+      box-shadow: inset 0 2px 0 #fff, 0 14px 28px rgba(70,90,140,.22);
+      min-height: 262px; display: grid; place-items: end center;
+      background: linear-gradient(180deg,#8ED8FF 0%,#D8F3FF 55%,#A5E39B 55%,#6FCF72 100%);
+    }
+    .visit-stage.scene-praia { background: linear-gradient(180deg,#FDBA74 0%,#FDE68A 42%,#FECDD3 58%,#FDE8C8 58%,#F5D9A8 100%); }
+    .visit-stage.scene-parque-corrida { background: linear-gradient(180deg,#8ED8FF 0%,#D8F3FF 55%,#E8A798 55%,#C96F5A 100%); }
+    .visit-stage.scene-floresta-magica { background: linear-gradient(180deg,#134E4A 0%,#1F6F5B 55%,#14532D 55%,#166534 100%); }
+    .visit-stage.scene-neve-fofa { background: linear-gradient(180deg,#BFDBFE 0%,#EFF6FF 55%,#FFFFFF 55%,#E0F2FE 100%); }
+    .visit-scene-icon {
+      position: absolute; top: 10px; left: 12px; font-size: 1.9rem;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,.2));
+    }
+    .visit-pet-wrap { width: 216px; height: 216px; position: relative; z-index: 2; }
+    .visit-pet-wrap svg { width: 100%; height: 100%; display: block; }
+    .visit-pet-wrap.waving { animation: visitWave 1.15s ease-in-out; transform-origin: 50% 92%; }
+    @keyframes visitWave {
+      0%, 100% { rotate: 0deg; }
+      20% { rotate: -5deg; } 40% { rotate: 5deg; }
+      60% { rotate: -5deg; } 80% { rotate: 4deg; }
+    }
+    .visit-name { text-align: center; font-size: 1.3rem; font-weight: 900; margin: 10px 0 2px; overflow-wrap: anywhere; }
+    .visit-meta { text-align: center; color: #64748B; font-weight: 700; font-size: .88rem; line-height: 1.45; }
+    .visit-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
+    .visit-actions .primary-btn { width: 100%; margin: 0; padding-inline: 8px; }
+    .visit-back { width: 100%; margin-top: 9px; background: #718096; box-shadow: 0 6px 0 #4A5568; }
+    .floating-heart {
+      position: absolute; z-index: 30; pointer-events: none; font-size: 1.8rem;
+      animation: floatingHeart 1.9s ease-out forwards;
+      filter: drop-shadow(0 4px 6px rgba(190,24,60,.3));
+    }
+    @keyframes floatingHeart {
+      0% { opacity: 0; transform: translateY(0) scale(.6) rotate(-8deg); }
+      18% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-190px) scale(1.3) rotate(12deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .visit-pet-wrap.waving, .floating-heart { animation: none; }
+    }
+
     /* ---------- Cuidados interativos (arrastar) ---------- */
     #app.care-active .top-bar,
     #app.care-active .actions-bar { pointer-events: none; filter: saturate(.72); }
@@ -1897,6 +2039,7 @@
     <div class="poop-area" id="poop-area"></div>
     <button type="button" class="clean-poop-btn" id="btn-clean-poop" onclick="actionCleanPoop()" aria-label="Limpar os cocozinhos com pá e lixeira" hidden>🧹 Limpar</button>
     <button type="button" class="chat-fab" id="btn-chat-fab" onclick="openChatPanel()" aria-label="Conversar com o bichinho por texto ou voz" hidden>💬 Conversar</button>
+    <button type="button" class="friends-fab" id="btn-friends-fab" onclick="openFriendsModal()" aria-label="Amigos do bichinho" hidden>💛 Amigos<span class="friends-badge" id="friends-badge" hidden>0</span></button>
     <div class="care-layer" id="care-layer" hidden aria-label="Cuidado interativo">
       <div class="care-bathtub" id="care-bathtub" hidden aria-hidden="true"></div>
       <div class="care-shower" id="care-shower" hidden aria-hidden="true">🚿</div>
@@ -2132,6 +2275,35 @@
         <input type="text" class="chat-input" id="chat-input" maxlength="200" placeholder="Escreve aqui..." aria-label="Escrever para o bichinho" autocomplete="off" enterkeyhint="send">
         <button type="button" class="chat-send" id="chat-send-btn" onclick="sendChatFromInput()" aria-label="Enviar mensagem">➤</button>
       </div>
+    </section>
+  </div>
+
+  <!-- TELA 5D: AMIGOS (v25) -->
+  <div id="screen-friends" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="friends-title">
+      <div class="feature-header">
+        <div>
+          <h2 id="friends-title">💛 Amigos</h2>
+          <p class="feature-subtitle">Faça amizade com outros bichinhos pelo código de amizade, visite e mande corações!</p>
+        </div>
+        <button type="button" class="feature-close" onclick="closeFriendsModal()" aria-label="Fechar amigos">✕</button>
+      </div>
+      <div id="friends-body"></div>
+      <p class="feature-note">O código de amizade é só para fazer amigos — ele não abre o seu bichinho. Nunca compartilhe o código de acesso do bichinho.</p>
+    </section>
+  </div>
+
+  <!-- TELA 5E: VISITA AO BICHINHO AMIGO (v25) -->
+  <div id="screen-visit" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="visit-name">
+      <div class="feature-header">
+        <div>
+          <h2>🏠 Visita</h2>
+          <p class="feature-subtitle">Você está visitando o cantinho do seu amigo. Só dá para olhar, acenar e mandar coração.</p>
+        </div>
+        <button type="button" class="feature-close" onclick="closeVisitFriend()" aria-label="Voltar da visita">✕</button>
+      </div>
+      <div id="visit-body"></div>
     </section>
   </div>
 
@@ -2829,7 +3001,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v24';
+  const APP_VERSION = 'v25';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -9779,6 +9951,7 @@
     normalizePetAppearance(pet);
     renderEconomyUI();
     updateChatFabVisibility();
+    updateFriendsFabVisibility();
 
     if (pet.vivo === false) {
       if (careInteraction) cancelCareInteraction();
@@ -11410,6 +11583,10 @@
     }
     fab.hidden = !pet || !!careInteraction || miniGameActive || chatState.open
       || (typeof eduQuestionActive !== 'undefined' && eduQuestionActive);
+    // v25: o botão Amigos segue as mesmas travas do Conversar.
+    if (typeof updateFriendsFabVisibility === 'function') {
+      updateFriendsFabVisibility();
+    }
   }
 
   function appendChatBubble(who, text) {
@@ -11687,6 +11864,677 @@
     if (event.key === 'Enter') {
       event.preventDefault();
       sendChatFromInput();
+    }
+  });
+
+
+  /* ============================================================
+     v25: amizade entre bichinhos de usuários diferentes.
+     Código de amizade (AMIGO-XXXXXX) SEPARADO do código de
+     acesso: compartilhar o código de amizade não abre o
+     bichinho de ninguém. Tudo passa pelas RPCs security
+     definer do supabase-amizade.sql, que só devolvem dados
+     públicos (nome, fase, desenho, cenário, título) — nunca
+     codigo_acesso, nome_dono ou dado pessoal. Sem o SQL, o
+     botão Amigos mostra "ainda não ligado no servidor" e o
+     jogo continua normal. Pedido de amizade NÃO manda push
+     nesta versão: só o selo no botão dentro do app.
+     ============================================================ */
+  const FRIEND_CODE_RE = /^AMIGO-[A-HJ-KM-NP-Z2-9]{6}$/;
+  const friendsState = {
+    open: false,
+    visitOpen: false,
+    fetching: false,
+    backendOk: null,
+    petCode: null,
+    meuCodigo: null,
+    data: null,
+    badge: 0,
+    confirm: null,
+    visitFriend: null,
+    addFeedback: '',
+    addFeedbackOk: false
+  };
+
+  function normalizeFriendCodeInput(value) {
+    let clean = String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (clean.startsWith('AMIGO')) clean = clean.slice(5);
+    if (/^[A-HJ-KM-NP-Z2-9]{6}$/.test(clean)) return `AMIGO-${clean}`;
+    return null;
+  }
+
+  function isValidFriendCode(code) {
+    return FRIEND_CODE_RE.test(String(code || ''));
+  }
+
+  // Nome e dados do bichinho amigo vêm de outro usuário: sempre
+  // escapar antes de entrar em innerHTML.
+  function escapeFriendHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function friendStageLabel(estagio) {
+    const labels = {
+      bebe: 'Bebê 🌱',
+      crianca: 'Criança 🎈',
+      adolescente: 'Adolescente 😎',
+      adulto: 'Adulto ⭐'
+    };
+    return labels[estagio] || 'Adulto ⭐';
+  }
+
+  function friendFormName(formaId) {
+    const form = SPECIAL_FORMS.find((item) => item.id === formaId);
+    return form ? `${form.icon} ${form.nome}` : '';
+  }
+
+  function friendTitleName(tituloId) {
+    const title = CONQUEST_TITLES.find((item) => item.id === tituloId);
+    return title ? `${title.icon} ${title.nome}` : '';
+  }
+
+  function friendSceneName(cenarioId) {
+    const scene = SCENES.find((item) => item.id === cenarioId) || SCENES[0];
+    return `${scene.icon} ${scene.nome}`;
+  }
+
+  // O dna do amigo também vem de outro usuário: só valores
+  // conhecidos e cores hexadecimais entram no desenho.
+  function sanitizeFriendDna(dna) {
+    const raw = dna && typeof dna === 'object' ? dna : {};
+    const fallbackPalette = (PET_COLORS[0] && PET_COLORS[0].palette) || {};
+    const safeColor = (value, fallback) =>
+      /^#[0-9A-Fa-f]{3,8}$/.test(String(value || '')) ? String(value) : fallback;
+    const rawPalette = raw.palette && typeof raw.palette === 'object' ? raw.palette : {};
+    const pick = (value, options, fallback) =>
+      options.includes(value) ? value : fallback;
+    return {
+      palette: {
+        body: safeColor(rawPalette.body, fallbackPalette.body || '#FFD6E8'),
+        fur: safeColor(rawPalette.fur, fallbackPalette.fur || '#FF9EC4'),
+        light: safeColor(rawPalette.light, fallbackPalette.light || '#FFE3F0'),
+        shadow: safeColor(rawPalette.shadow, fallbackPalette.shadow || '#E58BB1'),
+        belly: safeColor(rawPalette.belly, fallbackPalette.belly || '#FFF0F7')
+      },
+      shape: pick(raw.shape, ['round', 'pear', 'plush'], 'round'),
+      eyes: raw.eyes === 1 ? 1 : 2,
+      mouth: pick(raw.mouth, ['happy', 'smile', 'cute'], 'happy'),
+      accessory: pick(raw.accessory, ['ears', 'horns', 'tuft'], 'ears'),
+      babyItem: pick(raw.babyItem, BABY_ITEM_IDS, 'pacifier'),
+      kidItem: pick(raw.kidItem, ['cap', 'bow', 'none'], 'cap'),
+      teenItem: pick(raw.teenItem, ['headset', 'mohawk', 'none'], 'headset'),
+      hairLength: Math.max(0, Math.min(40, Number(raw.hairLength) || 12))
+    };
+  }
+
+  function friendPetSvg(amigo) {
+    const stage = ['bebe', 'crianca', 'adolescente', 'adulto'].includes(amigo?.estagio)
+      ? amigo.estagio : 'adulto';
+    return renderPetSVG(sanitizeFriendDna(amigo?.dna), {
+      dormindo: false,
+      doente: false,
+      estagio: stage,
+      felicidade: 92,
+      aparencia: amigo?.aparencia || null,
+      formaEspecial: amigo?.forma_especial || null,
+      acessoriosEquipados: amigo?.acessorios_equipados || {},
+      acessorioEquipado: amigo?.acessorio_equipado || null,
+      mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 }
+    });
+  }
+
+  function friendsBackendMissing(error) {
+    if (!error) return false;
+    const text = `${error.code || ''} ${error.message || ''} ${error.details || ''}`;
+    return error.code === 'PGRST202'
+      || /could not find the function|function .* does not exist|schema cache/i.test(text);
+  }
+
+  async function friendsRpc(name, params) {
+    try {
+      const { data, error } = await db.rpc(name, params);
+      if (error) return { data: null, error, backendMissing: friendsBackendMissing(error) };
+      return { data, error: null, backendMissing: false };
+    } catch (error) {
+      return { data: null, error, backendMissing: false };
+    }
+  }
+
+  function friendsBadgeCount(data) {
+    if (!data || data.ok !== true) return 0;
+    const recebidos = Array.isArray(data.pedidos_recebidos) ? data.pedidos_recebidos.length : 0;
+    return recebidos
+      + Math.max(0, Math.floor(Number(data.coracoes_pendentes) || 0))
+      + Math.max(0, Math.floor(Number(data.acenos_pendentes) || 0));
+  }
+
+  function updateFriendsFabVisibility() {
+    const fab = document.getElementById('btn-friends-fab');
+    if (!fab) return;
+    const code = pet?.codigo_acesso || null;
+    if (friendsState.petCode !== code) {
+      // Trocou de bichinho (ou abriu o app): limpa e busca de novo.
+      friendsState.petCode = code;
+      friendsState.data = null;
+      friendsState.meuCodigo = null;
+      friendsState.badge = 0;
+      friendsState.confirm = null;
+      friendsState.visitFriend = null;
+      if (friendsState.open) closeFriendsModal();
+      if (friendsState.visitOpen) closeVisitFriend();
+      if (code) refreshFriends({ silent: true });
+    }
+    const badge = document.getElementById('friends-badge');
+    if (badge) {
+      badge.hidden = friendsState.badge <= 0;
+      badge.textContent = friendsState.badge > 99 ? '99+' : String(friendsState.badge);
+    }
+    fab.hidden = !pet || !!careInteraction || miniGameActive
+      || friendsState.open || friendsState.visitOpen
+      || (typeof eduQuestionActive !== 'undefined' && eduQuestionActive);
+  }
+
+  async function refreshFriends(options = {}) {
+    if (!pet?.codigo_acesso || friendsState.fetching) return null;
+    friendsState.fetching = true;
+    const code = pet.codigo_acesso;
+    try {
+      const { data, error, backendMissing } = await friendsRpc(
+        'bichinho_listar_amigos', { p_codigo_acesso: code });
+      if (pet?.codigo_acesso !== code) return null;
+      if (backendMissing) {
+        friendsState.backendOk = false;
+        friendsState.data = null;
+        friendsState.badge = 0;
+      } else if (error || !data || data.ok !== true) {
+        // Rede falhou: mantém o que já tinha, sem travar o jogo.
+        if (!options.silent && friendsState.open) {
+          friendsState.addFeedback = 'Não consegui falar com o servidor agora. Tenta de novo daqui a pouquinho 💛';
+          friendsState.addFeedbackOk = false;
+        }
+      } else {
+        friendsState.backendOk = true;
+        friendsState.data = data;
+        friendsState.meuCodigo = data.meu_codigo || friendsState.meuCodigo;
+        friendsState.badge = friendsBadgeCount(data);
+      }
+      updateFriendsFabVisibility();
+      if (friendsState.open) renderFriendsModal();
+      return friendsState.data;
+    } finally {
+      friendsState.fetching = false;
+    }
+  }
+
+  function friendRowHtml(amigo, actionsHtml, metaExtra = '') {
+    const nome = escapeFriendHtml(amigo?.nome || 'Peludinho');
+    const codigo = isValidFriendCode(amigo?.codigo_amizade) ? amigo.codigo_amizade : '';
+    const meta = [friendStageLabel(amigo?.estagio), friendFormName(amigo?.forma_especial),
+      friendTitleName(amigo?.titulo), metaExtra].filter(Boolean).join(' · ');
+    return `
+      <div class="friends-row">
+        <div class="friends-thumb" aria-hidden="true">${friendPetSvg(amigo)}</div>
+        <div>
+          <div class="friends-name">${nome}</div>
+          <div class="friends-meta">${escapeFriendHtml(meta)}</div>
+          <div class="friends-actions">${actionsHtml}</div>
+        </div>
+      </div>`;
+  }
+
+  function renderFriendsModal() {
+    const body = document.getElementById('friends-body');
+    if (!body) return;
+
+    if (friendsState.backendOk === false) {
+      body.innerHTML = `
+        <div class="friends-notice">
+          💛 Amizade ainda não ligada no servidor.<br>
+          Peça para um adulto rodar o arquivo
+          <strong>supabase-amizade.sql</strong> no Supabase e depois
+          toque em tentar de novo.
+          <div style="margin-top:10px;">
+            <button type="button" class="friends-btn" onclick="retryFriendsBackend()">Tentar de novo</button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    const data = friendsState.data;
+    if (!data) {
+      body.innerHTML = '<div class="friends-empty">Chamando seus amigos... 💛</div>';
+      return;
+    }
+
+    const recebidos = Array.isArray(data.pedidos_recebidos) ? data.pedidos_recebidos : [];
+    const enviados = Array.isArray(data.pedidos_enviados) ? data.pedidos_enviados : [];
+    const amigos = Array.isArray(data.amigos) ? data.amigos : [];
+    const coracoes = Math.max(0, Math.floor(Number(data.coracoes_pendentes) || 0));
+    const acenos = Math.max(0, Math.floor(Number(data.acenos_pendentes) || 0));
+
+    let html = `
+      <div class="friends-mycode">
+        <div class="friends-mycode-label">Meu código de amizade — compartilhe com quem você conhece!</div>
+        <div class="friends-mycode-value" id="friends-my-code">${escapeFriendHtml(friendsState.meuCodigo || '...')}</div>
+        <button type="button" class="friends-copy" onclick="copyMyFriendCode()">📋 Copiar código</button>
+      </div>
+      <h3 class="album-section-title">➕ Adicionar amigo</h3>
+      <div class="friends-add-row">
+        <input type="text" class="friends-input" id="friends-add-input" maxlength="16"
+          placeholder="AMIGO-ABC123" aria-label="Código de amizade do amigo"
+          autocomplete="off" autocapitalize="characters" enterkeyhint="send">
+        <button type="button" class="friends-btn green" id="friends-add-btn"
+          onclick="submitFriendRequest()">Enviar pedido</button>
+      </div>
+      <p class="friends-feedback ${friendsState.addFeedbackOk ? 'ok' : ''}" id="friends-add-feedback" role="status" aria-live="polite">${escapeFriendHtml(friendsState.addFeedback)}</p>`;
+
+    if (coracoes + acenos > 0) {
+      const partes = [];
+      if (coracoes > 0) partes.push(`${coracoes} ${coracoes === 1 ? 'coração' : 'corações'} 💛`);
+      if (acenos > 0) partes.push(`${acenos} ${acenos === 1 ? 'aceno' : 'acenos'} 👋`);
+      html += `
+        <div class="friends-hearts-banner">
+          <span>Você recebeu ${partes.join(' e ')}!</span>
+          <button type="button" class="friends-btn pink" onclick="collectFriendHearts()">Coletar 💖</button>
+        </div>`;
+    }
+
+    if (recebidos.length) {
+      html += '<h3 class="album-section-title">💌 Pedidos para você</h3><div class="friends-list">';
+      html += recebidos.map((amigo) => friendRowHtml(amigo, `
+        <button type="button" class="friends-btn green" onclick="respondFriendRequest('${amigo.codigo_amizade}', true)">Aceitar 😊</button>
+        <button type="button" class="friends-btn soft" onclick="respondFriendRequest('${amigo.codigo_amizade}', false)">Não 🙈</button>`)).join('');
+      html += '</div>';
+    }
+
+    html += '<h3 class="album-section-title">💛 Meus amigos</h3>';
+    if (amigos.length) {
+      html += '<div class="friends-list">' + amigos.map((amigo) => {
+        const codigo = amigo.codigo_amizade;
+        if (friendsState.confirm && friendsState.confirm.codigo === codigo) {
+          const bloquear = friendsState.confirm.acao === 'bloquear';
+          return friendRowHtml(amigo, `
+            <span class="friends-meta" style="align-self:center;">${bloquear
+              ? 'Bloquear? Ele não vai mais poder te mandar pedidos nem corações.'
+              : 'Desfazer a amizade?'}</span>
+            <button type="button" class="friends-btn danger" onclick="confirmFriendAction()">Sim</button>
+            <button type="button" class="friends-btn soft" onclick="cancelFriendConfirm()">Voltar</button>`);
+        }
+        return friendRowHtml(amigo, `
+          <button type="button" class="friends-btn" onclick="visitFriend('${codigo}')">🏠 Visitar</button>
+          <button type="button" class="friends-btn pink" onclick="sendFriendHeart('${codigo}', 'coracao', this)">💛 Coração</button>
+          <button type="button" class="friends-btn soft" onclick="askFriendConfirm('${codigo}', 'desfazer')">Desfazer</button>
+          <button type="button" class="friends-btn soft" onclick="askFriendConfirm('${codigo}', 'bloquear')">Bloquear</button>`);
+      }).join('') + '</div>';
+    } else {
+      html += `<div class="friends-empty">Ainda não tem amigos por aqui. 💛<br>
+        Compartilhe seu código de amizade com alguém que você conhece
+        ou digite o código de um amigo aqui em cima!</div>`;
+    }
+
+    if (enviados.length) {
+      html += '<h3 class="album-section-title">⏳ Pedidos enviados</h3><div class="friends-list">';
+      html += enviados.map((amigo) => friendRowHtml(amigo, `
+        <button type="button" class="friends-btn soft" onclick="cancelFriendRequest('${amigo.codigo_amizade}')">Cancelar pedido</button>`,
+        'aguardando resposta...')).join('');
+      html += '</div>';
+    }
+
+    body.innerHTML = html;
+    const input = document.getElementById('friends-add-input');
+    if (input) {
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          submitFriendRequest();
+        }
+      });
+    }
+  }
+
+  async function retryFriendsBackend() {
+    friendsState.backendOk = null;
+    renderFriendsModal();
+    await refreshFriends();
+  }
+
+  function openFriendsModal() {
+    closeBottomPanel();
+    if (!pet) return;
+    friendsState.open = true;
+    friendsState.confirm = null;
+    document.getElementById('screen-friends')?.classList.remove('hidden');
+    renderFriendsModal();
+    updateFriendsFabVisibility();
+    refreshFriends();
+  }
+
+  function closeFriendsModal() {
+    friendsState.open = false;
+    friendsState.confirm = null;
+    document.getElementById('screen-friends')?.classList.add('hidden');
+    updateFriendsFabVisibility();
+  }
+
+  async function copyMyFriendCode() {
+    const code = friendsState.meuCodigo;
+    if (!code) return;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(code);
+      copied = true;
+    } catch (error) {
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = code;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        copied = document.execCommand('copy');
+        temp.remove();
+      } catch (fallbackError) {
+        copied = false;
+      }
+    }
+    showRewardToast(copied
+      ? `📋 Código copiado: ${code}`
+      : `Seu código é ${code}`);
+  }
+
+  const FRIEND_ERROR_MESSAGES = {
+    nao_encontrado: 'Não achei esse código. Confere as letrinhas e tenta de novo 💛',
+    si_mesmo: 'Esse é o seu próprio código! Pede o código de um amigo 💛',
+    ja_amigos: 'Vocês já são amigos! 💛',
+    ja_enviado: 'Você já mandou um pedido para esse bichinho. Agora é só esperar 💛',
+    limite_pedidos: 'Você já tem muitos pedidos esperando resposta. Espera um pouquinho 💛',
+    limite_amigos: 'Sua lista de amigos está cheia por agora 💛',
+    limite_dia: 'Você já mandou o máximo de hoje para esse amigo. Amanhã tem mais! 💛',
+    generico: 'Não deu para fazer isso agora. Tenta de novo daqui a pouquinho 💛',
+    bichinho_nao_encontrado: 'Não consegui falar com o servidor agora. Tenta de novo daqui a pouquinho 💛'
+  };
+
+  function friendErrorMessage(erro) {
+    return FRIEND_ERROR_MESSAGES[erro] || FRIEND_ERROR_MESSAGES.generico;
+  }
+
+  async function submitFriendRequest() {
+    if (!pet?.codigo_acesso) return;
+    const input = document.getElementById('friends-add-input');
+    const destino = normalizeFriendCodeInput(input?.value);
+    if (!destino) {
+      friendsState.addFeedback = 'Esse código não parece certo. Ele é assim: AMIGO-ABC123 💛';
+      friendsState.addFeedbackOk = false;
+      renderFriendsModal();
+      return;
+    }
+    const btn = document.getElementById('friends-add-btn');
+    if (btn) btn.disabled = true;
+    const { data, error, backendMissing } = await friendsRpc(
+      'bichinho_solicitar_amizade',
+      { p_codigo_acesso: pet.codigo_acesso, p_codigo_amizade_destino: destino });
+    if (backendMissing) {
+      friendsState.backendOk = false;
+      renderFriendsModal();
+      updateFriendsFabVisibility();
+      return;
+    }
+    if (error || !data) {
+      friendsState.addFeedback = 'Não consegui falar com o servidor agora. Tenta de novo daqui a pouquinho 💛';
+      friendsState.addFeedbackOk = false;
+    } else if (data.ok && data.status === 'aceita') {
+      friendsState.addFeedback = `Vocês já queriam ser amigos: agora são amigos de verdade! 💛`;
+      friendsState.addFeedbackOk = true;
+      if (input) input.value = '';
+    } else if (data.ok) {
+      const nome = data.amigo?.nome || 'seu amigo';
+      friendsState.addFeedback = `Pedido enviado para ${nome}! Agora é só esperar a resposta 💌`;
+      friendsState.addFeedbackOk = true;
+      if (input) input.value = '';
+    } else {
+      friendsState.addFeedback = friendErrorMessage(data.erro);
+      friendsState.addFeedbackOk = false;
+    }
+    await refreshFriends({ silent: true });
+    renderFriendsModal();
+  }
+
+  async function respondFriendRequest(codigo, aceitar) {
+    if (!pet?.codigo_acesso || !isValidFriendCode(codigo)) return;
+    const { data, error, backendMissing } = await friendsRpc(
+      'bichinho_responder_amizade',
+      { p_codigo_acesso: pet.codigo_acesso, p_codigo_amizade_solicitante: codigo, p_aceitar: aceitar === true });
+    if (backendMissing) {
+      friendsState.backendOk = false;
+      renderFriendsModal();
+      return;
+    }
+    if (!error && data?.ok && data.status === 'aceita') {
+      showRewardToast(`💛 Novo amigo: ${data.amigo?.nome || 'um bichinho'}!`);
+      say(personalizePhrase('{nome}, fizemos um novo amigo! 💛'), 4000);
+    } else if (!error && data?.ok) {
+      showRewardToast('Pedido recusado, tudo bem 💛');
+    } else {
+      showRewardToast(friendErrorMessage(data?.erro));
+    }
+    await refreshFriends({ silent: true });
+    renderFriendsModal();
+  }
+
+  async function cancelFriendRequest(codigo) {
+    if (!pet?.codigo_acesso || !isValidFriendCode(codigo)) return;
+    await friendsRpc('bichinho_desfazer_amizade',
+      { p_codigo_acesso: pet.codigo_acesso, p_codigo_amizade_amigo: codigo, p_bloquear: false });
+    await refreshFriends({ silent: true });
+    renderFriendsModal();
+  }
+
+  function askFriendConfirm(codigo, acao) {
+    friendsState.confirm = { codigo, acao };
+    renderFriendsModal();
+  }
+
+  function cancelFriendConfirm() {
+    friendsState.confirm = null;
+    renderFriendsModal();
+  }
+
+  async function confirmFriendAction() {
+    const confirm = friendsState.confirm;
+    friendsState.confirm = null;
+    if (!pet?.codigo_acesso || !confirm || !isValidFriendCode(confirm.codigo)) {
+      renderFriendsModal();
+      return;
+    }
+    const { data, error } = await friendsRpc('bichinho_desfazer_amizade',
+      { p_codigo_acesso: pet.codigo_acesso, p_codigo_amizade_amigo: confirm.codigo,
+        p_bloquear: confirm.acao === 'bloquear' });
+    if (!error && data?.ok) {
+      showRewardToast(confirm.acao === 'bloquear'
+        ? 'Bloqueado. Ele não vai mais te mandar pedidos nem corações 💛'
+        : 'Amizade desfeita 💛');
+    } else {
+      showRewardToast(friendErrorMessage(data?.erro));
+    }
+    await refreshFriends({ silent: true });
+    renderFriendsModal();
+  }
+
+  function renderVisitFriend(amigo) {
+    const body = document.getElementById('visit-body');
+    if (!body || !amigo) return;
+    const scene = SCENES.find((item) => item.id === amigo.cenario_atual) || SCENES[0];
+    const nome = escapeFriendHtml(amigo.nome || 'Peludinho');
+    const meta = [friendStageLabel(amigo.estagio), friendFormName(amigo.forma_especial),
+      friendTitleName(amigo.titulo), `no ${friendSceneName(amigo.cenario_atual)}`]
+      .filter(Boolean).join(' · ');
+    const codigo = isValidFriendCode(amigo.codigo_amizade) ? amigo.codigo_amizade : '';
+    body.innerHTML = `
+      <div class="visit-stage scene-${escapeFriendHtml(scene.id)}" id="visit-stage">
+        <div class="visit-scene-icon" aria-hidden="true">${scene.icon}</div>
+        <div class="visit-pet-wrap" id="visit-pet-wrap">${friendPetSvg(amigo)}</div>
+      </div>
+      <div class="visit-name" id="visit-name">${nome}</div>
+      <div class="visit-meta">${escapeFriendHtml(meta)}</div>
+      <div class="visit-actions">
+        <button type="button" class="primary-btn" onclick="sendFriendHeart('${codigo}', 'coracao', this)">💛 Mandar coração</button>
+        <button type="button" class="primary-btn" style="background:linear-gradient(165deg,#F9A8D4,#EC4899); box-shadow:0 7px 0 #BE185D, 0 14px 26px rgba(190,24,93,.3), inset 0 2px 0 rgba(255,255,255,.55);" onclick="waveAtFriend('${codigo}', this)">👋 Acenar</button>
+      </div>
+      <button type="button" class="primary-btn visit-back" onclick="closeVisitFriend()">Voltar para casa 🏠</button>
+      <p class="friends-feedback" id="visit-feedback" role="status" aria-live="polite"></p>`;
+  }
+
+  async function visitFriend(codigo) {
+    if (!pet?.codigo_acesso || !isValidFriendCode(codigo)) return;
+    const { data, error, backendMissing } = await friendsRpc(
+      'bichinho_visitar_amigo',
+      { p_codigo_acesso: pet.codigo_acesso, p_codigo_amizade_amigo: codigo });
+    if (backendMissing) {
+      friendsState.backendOk = false;
+      renderFriendsModal();
+      return;
+    }
+    if (error || !data?.ok || !data.amigo) {
+      showRewardToast(friendErrorMessage(data?.erro));
+      return;
+    }
+    friendsState.visitFriend = data.amigo;
+    friendsState.visitOpen = true;
+    closeFriendsModal();
+    document.getElementById('screen-visit')?.classList.remove('hidden');
+    renderVisitFriend(data.amigo);
+    updateFriendsFabVisibility();
+  }
+
+  function closeVisitFriend() {
+    friendsState.visitOpen = false;
+    friendsState.visitFriend = null;
+    document.getElementById('screen-visit')?.classList.add('hidden');
+    updateFriendsFabVisibility();
+  }
+
+  function spawnFloatingHearts(count, host) {
+    const app = host || document.getElementById('app');
+    if (!app) return;
+    const total = Math.max(1, Math.min(14, Math.floor(count) || 1));
+    for (let i = 0; i < total; i++) {
+      const heart = document.createElement('div');
+      heart.className = 'floating-heart';
+      heart.textContent = ['💛', '💖', '💗', '✨'][i % 4];
+      heart.style.left = `${18 + Math.random() * 64}%`;
+      heart.style.bottom = `${16 + Math.random() * 18}%`;
+      heart.style.animationDelay = `${(i * 0.12).toFixed(2)}s`;
+      app.appendChild(heart);
+      setTimeout(() => heart.remove(), 2400 + i * 120);
+    }
+  }
+
+  async function sendFriendHeart(codigo, tipo, btn) {
+    if (!pet?.codigo_acesso || !isValidFriendCode(codigo)) return;
+    if (btn) btn.disabled = true;
+    const { data, error, backendMissing } = await friendsRpc(
+      'bichinho_mandar_coracao',
+      { p_codigo_acesso: pet.codigo_acesso, p_codigo_amizade_amigo: codigo, p_tipo: tipo });
+    if (btn) btn.disabled = false;
+    // Só usa a linha de retorno da visita se ela estiver aberta;
+    // senão o aviso vai para o toast visível na tela principal.
+    const feedback = friendsState.visitOpen
+      ? document.getElementById('visit-feedback') : null;
+    if (backendMissing) {
+      friendsState.backendOk = false;
+      if (feedback) feedback.textContent = 'Amizade ainda não ligada no servidor 💛';
+      return;
+    }
+    if (!error && data?.ok) {
+      const restantes = Math.max(0, Math.floor(Number(data.restantes_hoje) || 0));
+      const nome = friendsState.visitFriend?.nome || 'seu amigo';
+      const texto = tipo === 'aceno'
+        ? `👋 Você acenou para ${nome}!`
+        : `💛 Coração enviado para ${nome}!${restantes > 0 ? ` Ainda dá para mandar ${restantes} hoje.` : ''}`;
+      if (feedback) {
+        feedback.textContent = texto;
+        feedback.classList.add('ok');
+      } else {
+        showRewardToast(texto);
+      }
+      if (tipo === 'coracao') {
+        spawnFloatingHearts(5, document.getElementById('visit-stage') || undefined);
+      }
+    } else {
+      const texto = friendErrorMessage(data?.erro);
+      if (feedback) {
+        feedback.textContent = texto;
+        feedback.classList.remove('ok');
+      } else {
+        showRewardToast(texto);
+      }
+    }
+  }
+
+  async function waveAtFriend(codigo, btn) {
+    const wrap = document.getElementById('visit-pet-wrap');
+    if (wrap) {
+      wrap.classList.remove('waving');
+      void wrap.offsetWidth;
+      wrap.classList.add('waving');
+      setTimeout(() => wrap.classList.remove('waving'), 1250);
+    }
+    await sendFriendHeart(codigo, 'aceno', btn);
+  }
+
+  async function collectFriendHearts() {
+    if (!pet?.codigo_acesso) return;
+    const { data, error, backendMissing } = await friendsRpc(
+      'bichinho_coletar_coracoes', { p_codigo_acesso: pet.codigo_acesso });
+    if (backendMissing) {
+      friendsState.backendOk = false;
+      renderFriendsModal();
+      return;
+    }
+    if (error || !data?.ok) {
+      showRewardToast('Não consegui coletar agora. Tenta de novo daqui a pouquinho 💛');
+      return;
+    }
+    const coracoes = Math.max(0, Math.floor(Number(data.coracoes) || 0));
+    const acenos = Math.max(0, Math.floor(Number(data.acenos) || 0));
+    if (coracoes + acenos <= 0) {
+      showRewardToast('Nenhum coração esperando agora 💛');
+      await refreshFriends({ silent: true });
+      renderFriendsModal();
+      return;
+    }
+    // +3 por coração, +1 por aceno, teto de +15 por coleta.
+    const ganho = Math.min(15, coracoes * 3 + acenos);
+    if (pet.vivo !== false && ganho > 0) {
+      pet.felicidade = Math.min(100, (Number(pet.felicidade) || 0) + ganho);
+      syncPetToDB();
+      updateUI();
+    }
+    const nomes = [...new Set((Array.isArray(data.remetentes) ? data.remetentes : [])
+      .map((item) => item?.nome).filter(Boolean))];
+    spawnFloatingHearts(6 + coracoes);
+    showRewardToast(`💖 Você coletou ${coracoes + acenos} carinho(s)${nomes.length ? ` de ${nomes.join(', ')}` : ''}! Felicidade +${ganho}`);
+    say(personalizePhrase('{nome}, recebi corações dos meus amigos! Fiquei tão feliz! 💛'), 4500);
+    await refreshFriends({ silent: true });
+    renderFriendsModal();
+  }
+
+  // Selo de pedidos/corações: busca ao abrir o app (via
+  // updateFriendsFabVisibility no updateUI), ao abrir Amigos e a
+  // cada 60s com o app aberto e visível, sem empilhar chamadas.
+  setInterval(() => {
+    if (!pet?.codigo_acesso || document.visibilityState !== 'visible') return;
+    if (careInteraction || miniGameActive) return;
+    refreshFriends({ silent: true });
+  }, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && pet?.codigo_acesso) {
+      refreshFriends({ silent: true });
     }
   });
 
