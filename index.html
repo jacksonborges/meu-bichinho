@@ -3141,7 +3141,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v29';
+  const APP_VERSION = 'v30';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -4991,10 +4991,12 @@
       const form = SPECIAL_FORMS.find((item) => item.id === mission.formId);
       if (form) newlyUnlocked.push(form);
     });
+    let titlesUnlocked = 0;
     CONQUEST_TITLES.forEach((title) => {
       if (state.titulos.includes(title.id)) return;
       if (titleProgress(title, state) < title.target) return;
       state.titulos.push(title.id);
+      titlesUnlocked += 1;
       if (!state.titulo_ativo) state.titulo_ativo = title.id;
     });
     if (newlyUnlocked.length) {
@@ -5008,6 +5010,9 @@
       syncPetToDB();
     } else {
       saveLocalConquests(pet, !conquestColumnsAvailable);
+      // Título desbloqueado sem forma nova também precisa sincronizar,
+      // senão ele pode se perder ao fechar o app antes de outra ação.
+      if (titlesUnlocked) syncPetToDB();
     }
     return newlyUnlocked;
   }
@@ -5107,7 +5112,7 @@
       const active = state.forma_ativa === form.id;
       const mission = CONQUEST_MISSIONS.find((item) => item.formId === form.id);
       return `
-        <button type="button" class="album-form ${unlocked ? '' : 'locked'} ${active ? 'active-form' : ''}" onclick="setSpecialForm(${unlocked ? `'${form.id}'` : 'null'})" ${unlocked ? '' : 'disabled'}>
+        <button type="button" class="album-form ${unlocked ? '' : 'locked'} ${active ? 'active-form' : ''}" onclick="setSpecialForm(${unlocked && !active ? `'${form.id}'` : 'null'})" ${unlocked ? '' : 'disabled'}>
           <div class="album-form-icon" aria-hidden="true">${unlocked ? form.icon : '🔒'}</div>
           <div class="album-form-name">${form.nome}</div>
           <div class="album-form-rarity rarity-${form.raridade}">${RARITY_LABELS[form.raridade]}</div>
