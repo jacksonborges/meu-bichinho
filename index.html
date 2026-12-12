@@ -1614,6 +1614,17 @@
     .custom-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
     .custom-actions .primary-btn { width: 100%; margin: 0; padding-inline: 8px; }
     .custom-random { width: 100%; margin-top: 12px; }
+    .custom-random.surprise-on { background: linear-gradient(160deg,#CE93D8,#9C27B0); box-shadow: 0 6px 0 #6A1B9A, inset 0 1.5px 0 rgba(255,255,255,.65); }
+    .custom-surprise {
+      position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px; text-align: center;
+      padding: 14px; background: rgba(255,240,248,.9); color: #9D174D;
+      font-weight: 800; font-size: .95rem; line-height: 1.3;
+    }
+    .custom-surprise.hidden { display: none; }
+    .custom-surprise .surprise-gift { font-size: 2.6rem; line-height: 1; }
+    .custom-surprise .surprise-note { font-weight: 600; font-size: .8rem; color: #8E4A63; }
+    .custom-filters { margin-top: 2px; }
     .custom-feedback { min-height: 1.35em; margin: 10px 2px 0; color: #BE185D; font-size: .84rem; font-weight: 700; text-align: center; }
 
     .scene-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
@@ -2514,28 +2525,21 @@
       </div>
       <div class="custom-preview-wrap" aria-label="Prévia do bichinho personalizado">
         <div id="custom-preview"></div>
+        <div id="custom-surprise-box" class="custom-surprise hidden" role="status">
+          <span class="surprise-gift" aria-hidden="true">🎁</span>
+          <span>Surpresa guardada!</span>
+          <span class="surprise-note">Você só vai ver o novo visual quando salvar e voltar para a tela principal.</span>
+        </div>
       </div>
-      <button type="button" class="primary-btn custom-random" onclick="randomizeCustomizationDraft()">🎲 Surpreenda-me</button>
+      <button type="button" class="primary-btn custom-random" id="custom-surprise-btn" onclick="randomizeCustomizationDraft()">🎲 Surpreenda-me</button>
 
       <div class="custom-section">
         <h3>Nome do bichinho</h3>
         <input type="text" id="input-custom-pet-name" class="cute-input custom-name-input" maxlength="15" autocomplete="off" placeholder="Ex: Fofucho" oninput="updateCustomizationName(this.value)">
       </div>
       <div class="custom-section">
-        <h3>Cor da pelagem</h3>
-        <div class="custom-options colors" id="custom-color-options"></div>
-      </div>
-      <div class="custom-section">
-        <h3>Forma</h3>
-        <div class="custom-options" id="custom-shape-options"></div>
-      </div>
-      <div class="custom-section">
-        <h3>Tamanho</h3>
-        <div class="custom-options" id="custom-size-options"></div>
-      </div>
-      <div class="custom-section">
-        <h3>Padrão da pelagem</h3>
-        <div class="custom-options" id="custom-pattern-options"></div>
+        <div class="shop-filters custom-filters" id="custom-filters" role="tablist" aria-label="Categorias do visual"></div>
+        <div class="custom-options colors" id="custom-options"></div>
       </div>
       <p class="custom-feedback" id="custom-feedback" role="status" aria-live="polite"></p>
       <div class="custom-actions">
@@ -3141,7 +3145,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v30';
+  const APP_VERSION = 'v31';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -3168,6 +3172,7 @@
   let lastHiddenAt = 0;
   let shopCategory = 'todos';
   let customizationDraft = null;
+  let customizationCategory = 'cor';
   let lastKnownStage = null;
   let rewardToastTimer = null;
   // Aniversário de fase: estado local por código/ciclo, guardado nos
@@ -4274,7 +4279,7 @@
         : (p && p === pet ? (currentNightSleepItem(p)?.id || '') : ''),
       felicidade: extra.felicidade !== undefined
         ? extra.felicidade : (p?.felicidade ?? 90),
-      aparencia: p?.aparencia || null,
+      aparencia: extra.aparencia !== undefined ? extra.aparencia : (p?.aparencia || null),
       formaEspecial: p ? (ensureConquests(p).forma_ativa || null) : null,
       acessoriosEquipados: p?.acessorios_equipados || {},
       acessorioEquipado: p?.acessorio_equipado || null
@@ -5256,8 +5261,10 @@
     normalizePetAppearance(pet);
     customizationDraft = {
       nome: pet.nome || '',
-      aparencia: { ...pet.aparencia }
+      aparencia: { ...pet.aparencia },
+      surpresa: null
     };
+    customizationCategory = 'cor';
     document.getElementById('screen-missions')?.classList.add('hidden');
     document.getElementById('screen-shop')?.classList.add('hidden');
     document.getElementById('screen-scenes')?.classList.add('hidden');
@@ -5285,9 +5292,24 @@
       </button>`;
   }
 
+  const CUSTOM_CATEGORIES = [
+    { id: 'cor', nome: 'Cor da pelagem', icon: '🎨' },
+    { id: 'forma', nome: 'Forma', icon: '🔵' },
+    { id: 'tamanho', nome: 'Tamanho', icon: '📏' },
+    { id: 'padrao', nome: 'Padrão da pelagem', icon: '✨' }
+  ];
+
+  function setCustomizationCategory(categoryId) {
+    customizationCategory = CUSTOM_CATEGORIES.some((category) => category.id === categoryId)
+      ? categoryId
+      : 'cor';
+    renderCustomizationModal();
+  }
+
   function renderCustomizationModal() {
     if (!pet || !customizationDraft) return;
     const draft = customizationDraft.aparencia;
+    const surprise = customizationDraft.surpresa || null;
     const preview = document.getElementById('custom-preview');
     if (preview) {
       preview.innerHTML = renderPetSVG(pet.dna, petRenderState(pet, {
@@ -5301,32 +5323,53 @@
       }));
     }
 
-    const colors = document.getElementById('custom-color-options');
-    if (colors) {
-      colors.innerHTML = PET_COLORS.map((color) => customizationOptionButton(
-        'cor', color, draft.cor === color.id,
-        `<span class="color-swatch" style="background:${color.palette.body}" aria-hidden="true"></span>`
-      )).join('');
+    // Surpresa guardada: a prévia fica coberta e o sorteado não aparece.
+    const surpriseBox = document.getElementById('custom-surprise-box');
+    if (surpriseBox) surpriseBox.classList.toggle('hidden', !surprise);
+    const surpriseBtn = document.getElementById('custom-surprise-btn');
+    if (surpriseBtn) {
+      surpriseBtn.classList.toggle('surprise-on', !!surprise);
+      surpriseBtn.textContent = surprise
+        ? '🎁 Surpresa guardada (toque para desfazer)'
+        : '🎲 Surpreenda-me';
     }
-    const shapes = document.getElementById('custom-shape-options');
-    if (shapes) {
-      shapes.innerHTML = PET_SHAPES.map((shape) => customizationOptionButton(
+
+    const filters = document.getElementById('custom-filters');
+    if (filters) {
+      filters.innerHTML = CUSTOM_CATEGORIES.map((category) => `
+        <button type="button" role="tab" aria-selected="${customizationCategory === category.id}"
+          class="shop-filter ${customizationCategory === category.id ? 'selected' : ''}"
+          onclick="setCustomizationCategory('${category.id}')">
+          ${category.icon} ${category.nome}
+        </button>`).join('');
+      requestAnimationFrame(() => {
+        filters.querySelector('.shop-filter.selected')
+          ?.scrollIntoView({ block: 'nearest', inline: 'center' });
+      });
+    }
+
+    const options = document.getElementById('custom-options');
+    if (!options) return;
+    options.className = 'custom-options' + (customizationCategory === 'cor' ? ' colors' : '');
+    if (customizationCategory === 'forma') {
+      options.innerHTML = PET_SHAPES.map((shape) => customizationOptionButton(
         'forma', shape, draft.forma === shape.id,
         `<span class="option-icon" aria-hidden="true">${shape.icon}</span>`
       )).join('');
-    }
-    const sizes = document.getElementById('custom-size-options');
-    if (sizes) {
-      sizes.innerHTML = PET_SIZES.map((size) => customizationOptionButton(
+    } else if (customizationCategory === 'tamanho') {
+      options.innerHTML = PET_SIZES.map((size) => customizationOptionButton(
         'tamanho', size, draft.tamanho === size.id,
         `<span class="option-icon" aria-hidden="true">${size.icon}</span>`
       )).join('');
-    }
-    const patterns = document.getElementById('custom-pattern-options');
-    if (patterns) {
-      patterns.innerHTML = PET_PATTERNS.map((pattern) => customizationOptionButton(
+    } else if (customizationCategory === 'padrao') {
+      options.innerHTML = PET_PATTERNS.map((pattern) => customizationOptionButton(
         'padrao', pattern, draft.padrao === pattern.id,
         `<span class="option-icon" aria-hidden="true">${pattern.icon}</span>`
+      )).join('');
+    } else {
+      options.innerHTML = PET_COLORS.map((color) => customizationOptionButton(
+        'cor', color, draft.cor === color.id,
+        `<span class="color-swatch" style="background:${color.palette.body}" aria-hidden="true"></span>`
       )).join('');
     }
   }
@@ -5340,18 +5383,32 @@
 
   function setCustomizationOption(group, value) {
     if (!customizationDraft) return;
+    // Escolher manualmente desfaz a surpresa guardada.
+    const hadSurprise = !!customizationDraft.surpresa;
+    customizationDraft.surpresa = null;
     const candidate = { ...customizationDraft.aparencia, [group]: value };
     customizationDraft.aparencia = sanitizeAppearance(candidate, pet?.dna);
     soundFX.pop();
     renderCustomizationModal();
+    if (hadSurprise) {
+      const feedback = document.getElementById('custom-feedback');
+      if (feedback) feedback.textContent = 'Surpresa desfeita — você voltou a escolher.';
+    }
   }
 
   function randomizeCustomizationDraft() {
     if (!customizationDraft) return;
-    customizationDraft.aparencia = randomAppearance();
-    soundFX.win();
     const feedback = document.getElementById('custom-feedback');
-    if (feedback) feedback.textContent = '🎲 Novo visual sorteado! Toque em Salvar visual se gostar.';
+    if (customizationDraft.surpresa) {
+      customizationDraft.surpresa = null;
+      soundFX.pop();
+      if (feedback) feedback.textContent = 'Surpresa desfeita.';
+    } else {
+      // Sorteia, mas não mostra: só aparece ao salvar, na tela principal.
+      customizationDraft.surpresa = randomAppearance();
+      soundFX.win();
+      if (feedback) feedback.textContent = '🎁 Surpresa guardada! Toque em Salvar visual para ver na tela principal.';
+    }
     renderCustomizationModal();
   }
 
@@ -5364,15 +5421,19 @@
       document.getElementById('input-custom-pet-name')?.focus();
       return;
     }
+    const wasSurprise = !!customizationDraft.surpresa;
     pet.nome = cleanName;
-    pet.aparencia = sanitizeAppearance(customizationDraft.aparencia, pet.dna);
+    pet.aparencia = sanitizeAppearance(
+      customizationDraft.surpresa || customizationDraft.aparencia, pet.dna);
     normalizePetAppearance(pet);
     saveLocalAppearance(pet, !appearanceColumnsAvailable);
     closeCustomizationModal();
     soundFX.win();
-    spawnParticles('🎨', 6);
+    spawnParticles(wasSurprise ? '🎁' : '🎨', 6);
     updateUI();
-    showRewardToast(`🎨 Visual de ${pet.nome} salvo!`);
+    showRewardToast(wasSurprise
+      ? `🎁 Surpresa revelada! Visual de ${pet.nome} salvo!`
+      : `🎨 Visual de ${pet.nome} salvo!`);
     say(personalizePhrase(`{nome}, adorei meu novo visual! Agora sou ${pet.nome}, todo estiloso! 🎨✨`), 4500);
     syncPetToDB();
   }
