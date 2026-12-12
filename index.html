@@ -460,9 +460,9 @@
     }
 
 
-    /* ---------- Conversa com o bichinho (v24) ---------- */
+    /* ---------- Conversa com o bichinho (v24; v32 só digitada) ---------- */
     .chat-chip:focus-visible, .chat-send:focus-visible,
-    .chat-mic:focus-visible, .chat-voice-btn:focus-visible, .chat-input:focus-visible {
+    .chat-input:focus-visible {
       outline: 3px solid #2563EB; outline-offset: 2px;
     }
     .chat-card {
@@ -477,11 +477,6 @@
     .chat-header { display: flex; align-items: center; gap: 8px; }
     .chat-title { flex: 1; min-width: 0; margin: 0; font-size: 1.12rem; font-weight: 800;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .chat-voice-btn {
-      flex: 0 0 auto; border: 0; border-radius: 999px; padding: 8px 12px;
-      background: #FCE7F3; color: #9D174D; font: inherit; font-size: .82rem;
-      font-weight: 800; cursor: pointer; touch-action: manipulation;
-    }
     .chat-subtitle { margin: 4px 2px 10px; font-size: .84rem; color: #64748B; font-weight: 600; }
     .chat-messages {
       flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column;
@@ -510,7 +505,12 @@
       align-self: center; background: rgba(255,255,255,.75); color: #64748B;
       font-size: .86rem; text-align: center; border: 1.5px dashed rgba(100,116,139,.4);
     }
-    .chat-bubble-typing { color: #94A3B8; letter-spacing: 2px; }
+    .chat-bubble-typing { color: #94A3B8; font-size: .92rem; }
+    .chat-typing-dots span { display: inline-block; animation: chatTypingDot 1s ease-in-out infinite; }
+    .chat-typing-dots span:nth-child(2) { animation-delay: .15s; }
+    .chat-typing-dots span:nth-child(3) { animation-delay: .3s; }
+    @keyframes chatTypingDot { 0%, 100% { transform: translateY(0); opacity: .45; } 50% { transform: translateY(-3px); opacity: 1; } }
+    .nav-conversar.chat-sleeping { opacity: .55; filter: saturate(.55); }
     .chat-yesno { display: flex; gap: 10px; padding: 10px 2px 0; }
     .chat-yesno[hidden] { display: none !important; }
     .chat-yesno .edu-btn { max-width: none; }
@@ -526,8 +526,6 @@
       touch-action: manipulation;
     }
     .chat-chip:active { transform: scale(.95); }
-    .chat-mic-note { margin: 6px 2px 0; font-size: .82rem; font-weight: 700; color: #B45309; }
-    .chat-mic-note[hidden] { display: none !important; }
     .chat-input-row { display: flex; gap: 8px; align-items: center; padding-top: 10px; }
     .chat-input {
       flex: 1; min-width: 0; border: 2px solid rgba(249,168,212,.8); border-radius: 999px;
@@ -535,16 +533,12 @@
       background: #fff;
     }
     .chat-input:disabled { background: #F1F5F9; color: #94A3B8; }
-    .chat-mic, .chat-send {
+    .chat-send {
       flex: 0 0 auto; width: 50px; height: 50px; border: 0; border-radius: 50%;
       font-size: 1.25rem; cursor: pointer; touch-action: manipulation; color: #fff;
     }
     .chat-send { background: linear-gradient(160deg,#4ADE80,#16A34A); box-shadow: 0 4px 0 #15803D; }
-    .chat-mic { background: linear-gradient(160deg,#F9A8D4,#EC4899); box-shadow: 0 4px 0 #BE185D; }
-    .chat-mic.listening { background: linear-gradient(160deg,#FCA5A5,#DC2626); box-shadow: 0 4px 0 #991B1B;
-      animation: chatMicPulse 1s ease-in-out infinite; }
-    .chat-mic:disabled, .chat-send:disabled { opacity: .45; cursor: default; box-shadow: none; }
-    @keyframes chatMicPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+    .chat-send:disabled { opacity: .45; cursor: default; box-shadow: none; }
 
     /* ---------- Amizade entre bichinhos (v25) ---------- */
     .friends-btn:focus-visible,
@@ -2250,7 +2244,7 @@
       <span class="icon">🎈</span>
       <span class="label">Ações</span>
     </button>
-    <button type="button" class="action-btn nav-conversar" id="btn-chat-fab" onclick="openChatPanel()" aria-label="Conversar com o bichinho por texto ou voz" disabled>
+    <button type="button" class="action-btn nav-conversar" id="btn-chat-fab" onclick="openChatPanel()" aria-label="Conversar com o bichinho por mensagens" disabled>
       <span class="icon">💬</span>
       <span class="label">Conversar</span>
     </button>
@@ -2376,24 +2370,21 @@
     </section>
   </div>
 
-  <!-- TELA 5C: CONVERSA COM O BICHINHO (v24) -->
+  <!-- TELA 5C: CONVERSA COM O BICHINHO (v24; v32 só digitada) -->
   <div id="screen-chat" class="overlay feature-overlay hidden">
     <section class="chat-card" role="dialog" aria-modal="true" aria-labelledby="chat-title">
       <div class="chat-header">
         <h2 class="chat-title" id="chat-title">💬 Conversar</h2>
-        <button type="button" class="chat-voice-btn" id="chat-voice-btn" onclick="toggleChatVoice()" aria-pressed="true" aria-label="Ligar ou desligar a voz do bichinho na conversa">🔊 Voz</button>
         <button type="button" class="feature-close" onclick="closeChatPanel()" aria-label="Fechar a conversa">✕</button>
       </div>
-      <p class="chat-subtitle">Escreve ou fala comigo! Eu respondo de verdade, conforme eu estiver me sentindo. 💖</p>
+      <p class="chat-subtitle">Escreve comigo! Eu respondo conforme eu estiver me sentindo. 💖</p>
       <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-label="Conversa com o bichinho"></div>
       <div class="chat-yesno" id="chat-yesno" hidden>
         <button type="button" class="edu-btn edu-btn-yes" onclick="chatAnswerYesNo(true)">Sim 😊</button>
         <button type="button" class="edu-btn edu-btn-no" onclick="chatAnswerYesNo(false)">Não 🙈</button>
       </div>
       <div class="chat-chips" id="chat-chips" aria-label="Sugestões do que falar"></div>
-      <p class="chat-mic-note" id="chat-mic-note" hidden></p>
       <div class="chat-input-row">
-        <button type="button" class="chat-mic" id="chat-mic-btn" onclick="toggleChatMic()" aria-label="Falar com o bichinho pelo microfone">🎤</button>
         <input type="text" class="chat-input" id="chat-input" maxlength="200" placeholder="Escreve aqui..." aria-label="Escrever para o bichinho" autocomplete="off" enterkeyhint="send">
         <button type="button" class="chat-send" id="chat-send-btn" onclick="sendChatFromInput()" aria-label="Enviar mensagem">➤</button>
       </div>
@@ -3099,7 +3090,6 @@
 
   function toggleSoundMute() {
     soundFX.setMuted(!soundFX.isMuted());
-    if (soundFX.isMuted()) stopChatVoice();
     updateSoundButtonUI();
   }
 
@@ -3145,7 +3135,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v31';
+  const APP_VERSION = 'v32';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -11226,12 +11216,11 @@
   }
 
   /* ============================================================
-     v24: conversa com o bichinho (texto e voz), sem SQL novo.
+     Conversa com o bichinho (v24; v32 só digitada, sem SQL).
      Cérebro de regras em pt-BR, 100% no aparelho: nenhuma
-     mensagem digitada sai daqui. A voz do bichinho usa
-     speechSynthesis; a voz da criança usa SpeechRecognition
-     quando o navegador oferece (no Chrome, o reconhecimento é
-     feito pelo serviço do próprio navegador). Histórico só na
+     mensagem digitada sai daqui. Sem voz falada e sem
+     microfone (pedido de Jackson: a voz enjoava e falava até
+     dormindo). Dormindo, a conversa nem abre. Histórico só na
      sessão atual, limpo ao trocar de bichinho. As mensagens
      automáticas e perguntas educativas continuam como estavam.
      ============================================================ */
@@ -11240,11 +11229,13 @@
     petCode: null,
     messages: [],
     pending: null,
-    voiceOn: true,
-    recognition: null,
-    listening: false,
+    awaiting: null,
+    lastTopic: null,
     typingTimer: null,
+    typing: false,
     variantCounters: {},
+    lastVariantIndex: {},
+    lastReplyText: '',
     jokeIndex: 0,
     storyIndex: 0
   };
@@ -11257,14 +11248,20 @@
     'Por que o livro de matemática se matou de rir? Porque tinha muitos problemas! 📚😂',
     'Qual é o contrário de volátil? Vem cá, sobrinho! 😄',
     'Por que a vaca foi para o espaço? Para ver a Via Láctea! 🐄✨',
-    'O que a banana falou para o pijama? Banana de pijama... ops, isso é música! 🍌🎵'
+    'O que a banana falou para o pijama? Banana de pijama... ops, isso é música! 🍌🎵',
+    'Por que o lápis foi ao médico? Porque ele estava sem ponta! ✏️😄',
+    'O que o pato falou para a pata? Vem quá! 🦆😂',
+    'Por que a formiga é uma ótima amiga? Porque ela sempre ajuda a carregar as coisas! 🐜💖',
+    'Qual é o animal que não vale nada? O javali! 🐗😄'
   ];
 
   const CHAT_STORIES = [
     'Era uma vez uma estrelinha que tinha medo do escuro. Um dia, ela fez amizade com a Lua, que ensinou: "brilha um pouquinho de cada vez". E ela brilhou a noite inteira! ⭐🌙',
     'Era uma vez um coelhinho que plantou uma sementinha de cenoura. Ele regou todo dia com carinho, cantando baixinho. Quando a cenoura nasceu, ele dividiu com todos os amigos! 🐰🥕',
     'Era uma vez uma nuvenzinha que adorava fazer cócegas no Sol. Um dia ela choveu de tanto rir e fez um arco-íris gigante para todo mundo ver! ☁️🌈',
-    'Era uma vez um passarinho que não sabia voar. Ele treinou um pouquinho todo dia, sem desistir, até voar mais alto que as árvores! 🐦💪'
+    'Era uma vez um passarinho que não sabia voar. Ele treinou um pouquinho todo dia, sem desistir, até voar mais alto que as árvores! 🐦💪',
+    'Era uma vez uma tartaruguinha que queria chegar ao lago. Ela andou devagarinho, sem parar, e chegou antes de todo mundo que só ficou enrolando! 🐢💧',
+    'Era uma vez um vagalume que acendia a luzinha para ajudar os amigos a acharem o caminho de casa. Brilhar para os outros é o brilho mais bonito! ✨'
   ];
 
   function chatNormalize(text) {
@@ -11291,21 +11288,73 @@
     return text ? text.charAt(0).toLocaleUpperCase('pt-BR') + text.slice(1) : text;
   }
 
+  // Sorteia uma variação sem repetir a última daquela intenção
+  // (nem a mesma resposta duas vezes seguidas): a conversa fica
+  // aleatória e não soa mecânica.
   function chatPick(key, variants) {
-    const counter = chatState.variantCounters[key] || 0;
-    chatState.variantCounters[key] = counter + 1;
-    return chatPersonalize(variants[counter % variants.length]);
+    const list = Array.isArray(variants) ? variants : [variants];
+    if (list.length === 1) return chatPersonalize(list[0]);
+    let index = Math.floor(Math.random() * list.length);
+    const last = chatState.lastVariantIndex[key];
+    let guard = 0;
+    while ((index === last
+        || chatPersonalize(list[index]) === chatState.lastReplyText)
+        && guard < 12) {
+      index = Math.floor(Math.random() * list.length);
+      guard++;
+    }
+    chatState.lastVariantIndex[key] = index;
+    chatState.variantCounters[key] = (chatState.variantCounters[key] || 0) + 1;
+    return chatPersonalize(list[index]);
+  }
+
+  function chatPeriod(now = new Date()) {
+    const hour = now.getHours();
+    if (hour >= 5 && hour < 12) return 'manha';
+    if (hour >= 12 && hour < 18) return 'tarde';
+    return 'noite';
+  }
+
+  function chatGreetingWord(period) {
+    return { manha: 'Bom dia', tarde: 'Boa tarde', noite: 'Boa noite' }[period] || 'Oi';
+  }
+
+  // Lembra a última saudação/pergunta de abertura neste aparelho
+  // para não repetir na próxima vez que entrar na conversa.
+  function chatOpeningMemoryKey(code) {
+    return `tamagotchi_chat_abertura_${String(code || '').trim().toUpperCase()}`;
+  }
+
+  function readChatOpeningMemory(code) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(chatOpeningMemoryKey(code)) || 'null');
+      if (parsed && typeof parsed === 'object') return parsed;
+    } catch (error) {}
+    return {};
+  }
+
+  function saveChatOpeningMemory(code, memory) {
+    try {
+      localStorage.setItem(chatOpeningMemoryKey(code), JSON.stringify(memory));
+    } catch (error) {}
+  }
+
+  function chatPickDifferent(items, lastId) {
+    const options = items.filter((item) => item.id !== lastId);
+    const pool = options.length ? options : items;
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 
   function chatReply(text, pending = null, effect = null) {
     return { text, pending, effect };
   }
 
-  function chatPending(yesText, noText, action = null) {
+  function chatPending(yesText, noText, action = null, topic = null) {
     return {
       yes: chatPersonalize(yesText),
       no: chatPersonalize(noText),
-      action
+      action,
+      topic
     };
   }
 
@@ -11314,10 +11363,8 @@
   function chatBrainReply(rawText, now = new Date()) {
     const t = chatNormalize(rawText);
     const hour = now.getHours();
-    const period = hour >= 5 && hour < 12 ? 'manha'
-      : hour >= 12 && hour < 18 ? 'tarde'
-      : hour >= 18 ? 'noite' : 'madrugada';
-    const greeting = { manha: 'Bom dia', tarde: 'Boa tarde', noite: 'Boa noite', madrugada: 'Oi' }[period];
+    const period = chatPeriod(now);
+    const greeting = chatGreetingWord(period);
     const has = (re) => re.test(t);
 
     if (!pet) {
@@ -11327,37 +11374,75 @@
       return chatReply(chatPersonalize('{nome}, eu estou descansando agora... 😢 Cuida de um novo bichinho com o mesmo carinho, tá? 💖'));
     }
 
-    // Resposta digitada para a pergunta Sim/Não pendente.
+    // Resposta digitada para a pergunta Sim/Não pendente. A
+    // memória de contexto faz "sim", "quero", "depois" etc.
+    // fazerem sentido em relação ao último assunto.
     if (chatState.pending) {
-      if (/^(sim|s|quero|pode|claro|aham|uhum|ta|tá|ok|vamos|bora)\b/.test(t)) {
+      if (/^(sim|s|quero|pode|pode ser|claro|aham|uhum|ta|ok|vamos|bora|quero sim|adoro|gosto)\b/.test(t)) {
         const pending = chatState.pending;
+        chatState.pending = null;
+        chatState.lastTopic = pending.topic || chatState.lastTopic;
         return { text: pending.yes, pending: null, action: pending.action, answeredPending: true };
       }
-      if (/^(nao|n|nunca|agora nao|depois|nem)\b/.test(t)) {
+      if (/^(nao|n|nunca|agora nao|nao quero|depois|nem|talvez depois)\b/.test(t)) {
         const pending = chatState.pending;
+        chatState.pending = null;
+        chatState.lastTopic = pending.topic || chatState.lastTopic;
         return { text: pending.no, pending: null, action: null, answeredPending: true };
       }
       // Outra coisa: esquece a pergunta e conversa normalmente.
     }
 
-    // Dormindo: responde sonolento, sussurrando.
-    if (pet.dormindo) {
-      if (has(/\b(acorda|acordar|levanta|desperta)\b/)) {
-        return chatReply(
-          chatPick('dormindo-acorda', [
-            'Hmm... {nome}, ainda estou dormindo... 😴 Quer que eu acorde mesmo?',
-            'Zzz... só mais um pouquinho... 🌙 Quer que eu acorde agora?'
-          ]),
-          chatPending('Tá bom, acordei! ☀️ O que vamos fazer, {nome}?',
-            'Obrigado, {nome}... vou dormir mais um pouquinho. Zzz 😴💤', 'sleep')
-        );
+    // Resposta aberta para uma pergunta do bichinho ("qual sua
+    // comida favorita?"): reage ao que a criança contou, usando
+    // as palavras dela, em vez de uma resposta solta.
+    if (chatState.awaiting && t.length >= 2
+        && !/\b(bom dia|boa tarde|boa noite|tchau|quer comer|quer brincar|conta uma piada)\b/.test(t)) {
+      const awaiting = chatState.awaiting;
+      chatState.awaiting = null;
+      chatState.lastTopic = awaiting.topic;
+      const said = String(rawText || '').trim().replace(/[.!?]+$/, '').slice(0, 40);
+      const reactions = {
+        'comida-favorita': [
+          `${said}! Que delícia, {nome}! 😋 Só de imaginar já deu água na boquinha.`,
+          `Hmm, ${said}... ótima escolha! 🍽️ Um dia a gente faz um lanchinho juntos.`
+        ],
+        'cor-favorita': [
+          `${said} é uma cor linda, {nome}! 🎨 Combina com seu sorriso.`,
+          `Adorei! ${said} deixa tudo mais alegre, né? ✨`
+        ],
+        'animal-favorito': [
+          `${said}! Que animal mais fofo, {nome}! 🐾 Eu adoraria fazer amizade com um.`,
+          `Que legal! ${said} deve ser um ótimo amigo. 💖`
+        ],
+        'desenho-favorito': [
+          `${said}! Esse desenho é muito divertido, {nome}! 📺 Me conta um dia o que acontece nele?`,
+          `Que legal! Adoro quando você me conta dos desenhos que você gosta. 😄`
+        ],
+        'brincadeira-favorita': [
+          `${said}! Essa brincadeira é das boas, {nome}! 🎈 A gente devia brincar disso qualquer dia.`,
+          `Oba! ${said} parece muito divertido. Você me ensina? 😄`
+        ],
+        'fim-de-semana': [
+          `Que plano gostoso, {nome}! ☀️ Fim de semana bom é assim, com calma e brincadeira.`,
+          `Adorei saber! 💖 Depois me conta como foi, tá?`
+        ],
+        'dia-escola': [
+          `Que bom saber, {nome}! 📚 Adoro ouvir como foi seu dia.`,
+          `Entendi! Obrigado por me contar, {nome}. 💖 E agora, quer brincar um pouquinho?`
+        ]
+      };
+      const variants = reactions[awaiting.topic];
+      if (variants) {
+        return chatReply(chatPick(`reacao-${awaiting.topic}`, variants),
+          chatPending('Eba! Vamos brincar então! 🎈', 'Tudo bem, a gente continua conversando. 💬', 'play', 'brincar'));
       }
-      return chatReply(chatPick('dormindo', [
-        'Shhh... estou dormindo, {nome}... 😴💤 Me chama quando eu acordar, tá?',
-        'Zzz... sonhando com nuvens de algodão... ☁️😴 Fala baixinho, {nome}...',
-        'Hmm... boa noite, {nome}... amanhã a gente conversa bastante. 🌙💤'
-      ]));
     }
+
+    // Dormindo a conversa nem abre (v32): sem sussurro e sem
+    // resposta dormindo. Se algo chamar o cérebro assim mesmo,
+    // não responde nada.
+    if (pet.dormindo) return null;
 
     const hungry = pet.fome < 35;
     const full = pet.fome > 75;
@@ -11404,7 +11489,9 @@
     if (has(/\b(tchau|ate logo|ate mais|vou dormir|vou sair|fui)\b/)) {
       return chatReply(chatPick('tchau', [
         'Tchau, {nome}! 👋 Volta logo para cuidar de mim, tá? 💖',
-        'Até logo, {nome}! Vou ficar te esperando com saudade. 🐾💖'
+        'Até logo, {nome}! Vou ficar te esperando com saudade. 🐾💖',
+        'Tchauzinho, {nome}! 🌈 Foi muito bom conversar com você.',
+        'Até mais, {nome}! 👋 Cuida bem de você, igual você cuida de mim.'
       ]));
     }
 
@@ -11413,22 +11500,27 @@
       const saidPeriod = has(/\bbom dia\b/) ? 'manha'
         : has(/\bboa tarde\b/) ? 'tarde'
         : has(/\bboa noite\b/) ? 'noite' : period;
-      const wrongTime = saidPeriod !== period && saidPeriod !== 'madrugada';
+      const wrongTime = saidPeriod !== period;
       const opening = wrongTime
-        ? `${greeting}, {nome}! 😄 Aqui já é ${period === 'manha' ? 'manhã' : period === 'tarde' ? 'tarde' : 'noite'}!`
+        ? chatPick(`cumprimento-errado-${period}`, [
+            `${greeting}, {nome}! 😄 Aqui já é ${period === 'manha' ? 'manhã' : period === 'tarde' ? 'tarde' : 'noite'}!`,
+            `Hehe, {nome}! 🙈 Agora é ${greeting.toLowerCase()}! Mas valeu o carinho.`
+          ])
         : chatPick(`cumprimento-${period}`, [
             `${greeting}, {nome}! 😄 Que bom te ver!`,
-            `${greeting}, {nome}! 💖 Estava com saudade!`,
-            `${greeting}! 🐾 {nome}, você veio conversar comigo!`
+            `${greeting}, {nome}! 💖 Estava com saudade de você!`,
+            `${greeting}! 🐾 {nome}, você veio conversar comigo, que alegria!`,
+            `${greeting}, {nome}! ✨ Acordei pensando em você, sabia?`,
+            `Oie, {nome}! ${greeting}! 🌈 Meu dia fica melhor quando você aparece.`
           ]);
       const follow = {
         manha: ['Dormiu bem essa noite?', 'Que bom, {nome}! ☀️ Já escovou os dentes e tomou café?', 'Oh, {nome}... 🥺 Descansa um pouquinho quando der. Quer brincar de leve comigo?'],
         tarde: ['Já almoçou direitinho?', 'Muito bem, {nome}! 🍽️ Barriguinha cheia dá energia para brincar!', 'Então vai almoçar, {nome}, para ficar forte! 💪 Depois a gente brinca.'],
-        noite: ['Já escovou os dentes para dormir?', 'Isso aí, {nome}! 🪥✨ Dentinhos limpinhos, sono tranquilo!', 'Vai escovar, {nome}, para os dentinhos dormirem limpinhos também! 🪥'],
-        madrugada: ['Ainda está acordado a essa hora?', 'Hmm, {nome}, criança precisa dormir para crescer forte! 🌙 Que tal ir para a caminha?', 'Que bom! 😴 Então boa noite, {nome}, dorme bem!']
+        noite: ['Já escovou os dentes para dormir?', 'Isso aí, {nome}! 🪥✨ Dentinhos limpinhos, sono tranquilo!', 'Vai escovar, {nome}, para os dentinhos dormirem limpinhos também! 🪥']
       }[period];
+      chatState.lastTopic = 'cumprimento';
       return chatReply(`${opening} ${follow[0]}`,
-        chatPending(follow[1], follow[2]));
+        chatPending(follow[1], follow[2], null, 'cumprimento'));
     }
 
     // Como você tá?
@@ -11459,12 +11551,14 @@
       }
       return chatReply(chatPick('como-ta-bem', [
         'Estou ótimo, {nome}! 😄 Barriguinha cheia, limpinho e cheio de energia. Quer brincar comigo?',
-        'Estou muito bem, obrigado por cuidar de mim! 💖 Quer brincar um pouquinho?'
-      ]), chatPending('Eba! Vamos brincar! 🎈', 'Tudo bem! A gente conversa então. 💬', 'play'));
+        'Estou muito bem, obrigado por cuidar de mim! 💖 Quer brincar um pouquinho?',
+        'Estou feliz da vida, {nome}! ✨ Com você por perto, tudo fica melhor. Vamos brincar?',
+        'Tudo ótimo por aqui! 🐾 E você, {nome}, está bem? Quer brincar comigo?'
+      ]), chatPending('Eba! Vamos brincar! 🎈', 'Tudo bem! A gente conversa então. 💬', 'play', 'brincar'));
     }
 
     // Comer / fome.
-    if (has(/\b(quer comer|comer|fome|comida|almoco|lanche|jantar|cafe da manha|merenda|fruta|hamburguer|pizza)\b/)) {
+    if (!has(/favorita/) && has(/\b(quer comer|comer|fome|comida|almoco|lanche|jantar|cafe da manha|merenda|fruta|hamburguer|pizza)\b/)) {
       if (hungry) {
         return chatReply(chatPick('comer-fome', [
           'Quero sim, {nome}! Minha barriguinha está roncando! 🍔 Quer me dar uma comidinha agora?',
@@ -11518,15 +11612,17 @@
     }
 
     // Brincar.
-    if (has(/\b(brincar|jogo|jogar|brincadeira|minigame|diversao)\b/)) {
+    if (!has(/favorita/) && has(/\b(brincar|jogo|jogar|brincadeira|minigame|diversao)\b/)) {
       if (tired || pet.energia < 15) {
         return chatReply('Quero muito, mas estou cansadinho, {nome}... 😴 Quer me deixar dormir um pouquinho primeiro?',
           chatPending('Obrigado! Depois do cochilo a gente brinca muito! 🌙', 'Tá bom... fico descansando aqui com você. 🥱', 'sleep'));
       }
       return chatReply(chatPick('brincar', [
         'Quero sim, {nome}! Adoro brincar com você! 🎈 Vamos jogar?',
-        'Oba! Brincar é minha coisa favorita! 😄 Vamos?'
-      ]), chatPending('Eba! Escolhe o jogo para a gente! 🎮', 'Tudo bem, brincamos depois! 💖', 'play'));
+        'Oba! Brincar é minha coisa favorita! 😄 Vamos?',
+        'Quero, quero! 🙌 Estava só esperando você chamar, {nome}. Vamos jogar?',
+        'Brincar com você é o melhor momento do meu dia, {nome}! 💖 Vamos?'
+      ]), chatPending('Eba! Escolhe o jogo para a gente! 🎮', 'Tudo bem, brincamos depois! 💖', 'play', 'brincar'));
     }
 
     // Escovar os dentes.
@@ -11625,7 +11721,9 @@
     if (has(/\b(obrigado|obrigada|valeu)\b/)) {
       return chatReply(chatPick('obrigado', [
         'De nada, {nome}! 💖 Adoro conversar com você!',
-        'Por nada! 😄 Estou sempre aqui para você, {nome}!'
+        'Por nada! 😄 Estou sempre aqui para você, {nome}!',
+        'Imagina, {nome}! 🐾 Quem agradece sou eu, por tanto carinho.',
+        'De nada! ✨ Seu sorriso é meu presente favorito, {nome}.'
       ]));
     }
     if (has(/\b(desculpa|perdao|foi mal)\b/)) {
@@ -11662,19 +11760,97 @@
       return chatReply(`Hoje é ${days[now.getDay()]}, {nome}! 📅 Um ótimo dia para cuidar de mim e brincar!`);
     }
 
-    // Favoritos e conversa leve.
-    if (has(/\b(cor favorita|sua cor)\b/)) {
-      return chatReply('Minha cor favorita é a do arco-íris inteiro! 🌈 Não consigo escolher uma só!');
+    // Favoritos e conversa leve: pergunta de volta e guarda o
+    // assunto para reagir ao que a criança responder.
+    if (has(/\b(cor favorita|sua cor|que cor voce gosta)\b/)) {
+      chatState.awaiting = { topic: 'cor-favorita' };
+      return chatReply(chatPick('cor-favorita', [
+        'Minha cor favorita é a do arco-íris inteiro! 🌈 Não consigo escolher uma só. E a sua, {nome}, qual é?',
+        'Eu amo todas as cores do arco-íris! 🎨 Me conta, {nome}: qual é a sua cor favorita?'
+      ]));
     }
-    if (has(/\b(comida favorita|o que voce gosta de comer)\b/)) {
-      return chatReply('Adoro frutinhas e um hamburguerzinho de vez em quando! 🍎🍔 E você, {nome}, qual sua comida favorita?');
+    if (has(/\b(comida favorita|o que voce gosta de comer|sua comida)\b/)) {
+      chatState.awaiting = { topic: 'comida-favorita' };
+      return chatReply(chatPick('comida-favorita', [
+        'Adoro frutinhas e um hamburguerzinho de vez em quando! 🍎🍔 E você, {nome}, qual sua comida favorita?',
+        'Hmm, eu sou apaixonado por frutinhas docinhas! 🍓 Me conta: o que você mais gosta de comer, {nome}?'
+      ]));
     }
-    if (has(/\b(amigo|amiga|amizade)\b/)) {
-      return chatReply('Você é meu melhor amigo, {nome}! 💖 Amigo de verdade cuida, brinca e conversa — igualzinho você faz comigo!');
+    if (has(/\b(animal favorito|que animal|seu animal)\b/)) {
+      chatState.awaiting = { topic: 'animal-favorito' };
+      return chatReply(chatPick('animal-favorito', [
+        'Meu animal favorito é... eu mesmo, um bichinho peludo! 🐾😄 E o seu, {nome}, qual é?',
+        'Adoro coelhinhos e passarinhos! 🐰🐦 Me conta, {nome}: qual animal você mais gosta?'
+      ]));
     }
-    if (has(/\b(escola|estudar|licao|dever)\b/)) {
-      return chatReply('Estudar é como cuidar de mim: um pouquinho todo dia e a gente fica forte! 📚💪 Você já fez sua lição hoje, {nome}?',
-        chatPending('Muito bem! 🎉 Agora pode brincar sem preocupação!', 'Então faz um pouquinho agora, {nome}, eu espero aqui torcendo por você! 📖'));
+    if (has(/\b(brincadeira favorita|do que voce gosta de brincar|brincar de que)\b/)) {
+      chatState.awaiting = { topic: 'brincadeira-favorita' };
+      return chatReply(chatPick('brincadeira-favorita', [
+        'Minha brincadeira favorita é jogar com você aqui no jogo! 🎮 E fora da tela, {nome}, do que você mais gosta de brincar?',
+        'Eu amo minigame e conversa boa! 🎈 Me conta: qual é sua brincadeira favorita, {nome}?'
+      ]));
+    }
+    if (has(/\b(desenho favorito|desenho animado|que desenho|assistir desenho)\b/)) {
+      chatState.awaiting = { topic: 'desenho-favorito' };
+      return chatReply(chatPick('desenho-favorito', [
+        'Adoro desenho colorido e engraçado! 📺🌈 Qual é o seu desenho favorito, {nome}?',
+        'Desenho animado é muito divertido! 😄 Me conta, {nome}: qual você mais gosta de assistir?'
+      ]));
+    }
+    if (has(/\b(fim de semana|sabado|domingo|ferias|passear|passeio)\b/)) {
+      chatState.awaiting = { topic: 'fim-de-semana' };
+      const weekend = now.getDay() === 0 || now.getDay() === 6;
+      return chatReply(chatPick('fim-de-semana', weekend ? [
+        'Hoje é fim de semana, {nome}! ☀️ Dia de descansar e brincar. O que você vai fazer de legal?',
+        'Fim de semana é tudo de bom! 🎈 Me conta, {nome}: qual é o plano de hoje?'
+      ] : [
+        'Fim de semana está chegando, {nome}! 🌈 O que você quer fazer de divertido?',
+        'Adoro fim de semana: mais tempo para brincar com você! 💖 Me conta seus planos, {nome}?'
+      ]));
+    }
+    if (has(/\b(amigo|amiga|amizade|melhor amigo)\b/)) {
+      return chatReply(chatPick('amizade', [
+        'Você é meu melhor amigo, {nome}! 💖 Amigo de verdade cuida, brinca e conversa — igualzinho você faz comigo!',
+        'Amizade é cuidar um do outro, {nome}. 🐾 E você cuida de mim todos os dias!',
+        'Sabia que dá para fazer amizade com outros bichinhos aqui no jogo, {nome}? 💛 No botão Amigos, com o código de amizade!'
+      ]));
+    }
+    if (has(/\b(escola|estudar|licao|dever|professora|professor)\b/)) {
+      return chatReply(chatPick('escola', [
+        'Estudar é como cuidar de mim: um pouquinho todo dia e a gente fica forte! 📚💪 Você já fez sua lição hoje, {nome}?',
+        'Escola é lugar de aprender coisas novas! ✏️ Me conta, {nome}: você já fez a atividade de hoje?'
+      ]), chatPending('Muito bem! 🎉 Agora pode brincar sem preocupação!', 'Então faz um pouquinho agora, {nome}, eu espero aqui torcendo por você! 📖', null, 'escola'));
+    }
+    if (has(/\b(o que voce fez hoje|como foi seu dia|seu dia)\b/)) {
+      chatState.awaiting = { topic: 'dia-escola' };
+      return chatReply(chatPick('meu-dia', [
+        'Meu dia foi tranquilo, {nome}: descansei, brinquei e fiquei esperando você! 🐾 E o seu dia, como foi?',
+        'Hoje eu fiquei aqui no meu cantinho, pensando em você. 💖 Me conta, {nome}: como foi seu dia?'
+      ]));
+    }
+    if (has(/\b(eu gosto de|adoro|amo)\b/)) {
+      return chatReply(chatPick('crianca-gosta', [
+        'Que legal saber disso, {nome}! 💖 Adoro quando você me conta do que gosta.',
+        'Sério? Que divertido! 😄 Me conta mais sobre isso qualquer dia, tá?'
+      ]));
+    }
+    if (has(/\b(sonho|sonhou|sonhando)\b/)) {
+      return chatReply(chatPick('sonho', [
+        'Eu sonho com nuvens de algodão e arco-íris, {nome}! ☁️🌈 E você, sonhou com o quê?',
+        'Meus sonhos são cheios de brincadeira e frutinhas! 🍓✨ Sonhar é muito gostoso, né, {nome}?'
+      ]));
+    }
+    if (has(/\b(frio|calor|quente|gelado)\b/)) {
+      return chatReply(chatPick('clima', [
+        'Com minha pelagem fofinha, fico quentinho em qualquer tempo, {nome}! 🐾 E você, está confortável aí?',
+        'Se estiver frio, um cobertorzinho ajuda; se estiver calor, água fresquinha! 💧 Cuida de você também, {nome}.'
+      ]));
+    }
+    if (has(/\b(livro|ler|leitura)\b/)) {
+      return chatReply(chatPick('livro', [
+        'Ler historinha é viajar sem sair do lugar! 📚✨ Você leu alguma coisa legal esses dias, {nome}?',
+        'Adoro livro com desenho bonito! 🎨 Ler um pouquinho todo dia deixa a cabecinha forte.'
+      ]));
     }
     if (has(/\b(quem e voce|o que voce e|voce e real|voce e robo)\b/)) {
       return chatReply(`Sou o ${pet.nome}, seu bichinho peludo virtual! 🐾 Moro aqui no jogo e adoro seus cuidados, {nome}! 💖`);
@@ -11705,143 +11881,142 @@
     return chatReply(chatPick('nao-entendi', [
       'Hmm, essa eu ainda não aprendi, {nome}! 🙈 Mas sei conversar sobre comida, banho, brincadeira, piada e historinha. Toca num botõezinho aqui embaixo!',
       'Não entendi direitinho, {nome}... 🐾 Pergunta se quero comer, tomar banho ou brincar, ou pede uma piada!',
-      'Essa palavra é nova para mim! 😄 Que tal perguntar como eu estou ou pedir uma historinha?'
+      'Essa palavra é nova para mim! 😄 Que tal perguntar como eu estou ou pedir uma historinha?',
+      'Opa, me perdi um pouquinho, {nome}! 🙈 Me conta de outro jeito? Adoro conversar com você.',
+      'Hmm... não sei responder isso ainda. 🐾 Mas posso contar uma piada ou uma historinha, quer?'
     ]));
   }
 
   function chatContextualChips(now = new Date()) {
-    const hour = now.getHours();
-    const greeting = hour >= 5 && hour < 12 ? 'Bom dia'
-      : hour >= 12 && hour < 18 ? 'Boa tarde' : 'Boa noite';
+    const greeting = chatGreetingWord(chatPeriod(now));
     const chips = [greeting, 'Como você tá?'];
-    if (!pet || pet.vivo === false) return chips;
-    if (pet.dormindo) return [greeting, 'Acorda!', 'Conta uma piada'];
+    if (!pet || pet.vivo === false || pet.dormindo) return chips;
     if (pet.fome < 50) chips.push('Quer comer?');
     if (pet.higiene < 55) chips.push('Quer tomar banho?');
     if (pet.doente || pet.saude < 60) chips.push('Quer remédio?');
     if ((pet.cocozinhos || 0) > 0) chips.push('Quer que eu limpe?');
-    chips.push('Quer brincar?', 'Conta uma piada', 'Conta uma historinha');
+    // Extras rotativos: a conversa não mostra sempre os mesmos
+    // botõezinhos, para não ficar mecânica.
+    const extras = ['Quer brincar?', 'Conta uma piada', 'Conta uma historinha',
+      'Qual sua comida favorita?', 'Qual sua cor favorita?',
+      'Do que você gosta de brincar?', 'Canta uma musiquinha'];
+    const start = Math.floor(Math.random() * extras.length);
+    for (let i = 0; i < extras.length && chips.length < 6; i++) {
+      chips.push(extras[(start + i) % extras.length]);
+    }
     return [...new Set(chips)].slice(0, 6);
   }
 
-  function chatVoiceStorageKey(code) {
-    return `tamagotchi_chat_voz_${String(code || '').trim().toUpperCase()}`;
-  }
+  // Abertura da conversa: saudação pelo horário (manhã bom dia,
+  // tarde boa tarde, noite boa noite), chamando pelo nome, com
+  // pergunta de continuação variada por horário/contexto/estado
+  // e sem repetir a última saudação nem a última pergunta.
+  function chatOpeningReply(now = new Date()) {
+    const period = chatPeriod(now);
+    const greeting = chatGreetingWord(period);
+    const weekend = now.getDay() === 0 || now.getDay() === 6;
+    const memory = readChatOpeningMemory(pet?.codigo_acesso);
+    const greetings = {
+      manha: [
+        { id: 'manha-1', text: `${greeting}, {nome}! ☀️ Que bom começar o dia com você!` },
+        { id: 'manha-2', text: `${greeting}, {nome}! 🌈 Acordei cheio de energia e com saudade!` },
+        { id: 'manha-3', text: `Oie, {nome}! ${greeting}! 🐾 Meu dia fica melhor quando você aparece.` },
+        { id: 'manha-4', text: `${greeting}, {nome}! ✨ Sonhei com arco-íris essa noite, sabia?` }
+      ],
+      tarde: [
+        { id: 'tarde-1', text: `${greeting}, {nome}! 🌤️ Que alegria te ver por aqui!` },
+        { id: 'tarde-2', text: `${greeting}, {nome}! 💖 Estava aqui pensando em você.` },
+        { id: 'tarde-3', text: `Oie, {nome}! ${greeting}! 🎈 Veio conversar comigo? Que bom!` },
+        { id: 'tarde-4', text: `${greeting}, {nome}! ☀️ A tarde fica mais divertida com você.` }
+      ],
+      noite: [
+        { id: 'noite-1', text: `${greeting}, {nome}! 🌙 Que bom te ver antes de eu dormir.` },
+        { id: 'noite-2', text: `${greeting}, {nome}! ✨ O céu já está ficando estrelado por aqui.` },
+        { id: 'noite-3', text: `Oie, {nome}! ${greeting}! 💖 Ainda dá tempo de conversar um pouquinho.` },
+        { id: 'noite-4', text: `${greeting}, {nome}! 🌙 Meu coraçãozinho fica quentinho quando você aparece.` }
+      ]
+    }[period];
+    const chosenGreeting = chatPickDifferent(greetings, memory.greetingId);
 
-  function readChatVoicePreference(code) {
-    try {
-      const raw = localStorage.getItem(chatVoiceStorageKey(code));
-      if (raw === '0') return false;
-      if (raw === '1') return true;
-    } catch (error) {}
-    return true;
-  }
-
-  function saveChatVoicePreference(code, on) {
-    try {
-      localStorage.setItem(chatVoiceStorageKey(code), on ? '1' : '0');
-    } catch (error) {}
-  }
-
-  function stopChatVoice() {
-    try {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    } catch (error) {}
-  }
-
-  // v29: voz escolhida por Jackson no testador de vozes — voz
-  // "Maria" do aparelho, estilo Engraçada (tom bem agudo, um
-  // pouco mais rápida). Se a Maria não existir neste aparelho,
-  // cai para a voz pt-BR de antes e, sem pt-BR, para a voz
-  // padrão do navegador: o bichinho nunca fica mudo por falta
-  // da Maria. Uma Maria que não seja em português não é usada,
-  // para não pronunciar o português com sotaque de outra língua.
-  const CHAT_VOICE_PITCH = 2.0;
-  const CHAT_VOICE_RATE = 1.15;
-  let chatVoicesCache = [];
-  let chatVoicesListenerReady = false;
-
-  function normalizeChatVoiceName(name) {
-    return String(name || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
-  }
-
-  function pickChatVoice(voices) {
-    const list = Array.isArray(voices) ? voices : [];
-    const isMaria = (v) => normalizeChatVoiceName(v && v.name).includes('maria');
-    const isPtBr = (v) => /^pt[-_]BR/i.test(String((v && v.lang) || ''));
-    const isPt = (v) => /^pt/i.test(String((v && v.lang) || ''));
-    return list.find((v) => isMaria(v) && isPtBr(v))
-      || list.find((v) => isMaria(v) && isPt(v))
-      || list.find(isPtBr)
-      || list.find(isPt)
-      || null;
-  }
-
-  function refreshChatVoices() {
-    try {
-      if ('speechSynthesis' in window) {
-        chatVoicesCache = window.speechSynthesis.getVoices() || [];
-      }
-    } catch (error) {}
-    return chatVoicesCache;
-  }
-
-  // A lista de vozes pode chegar depois (voiceschanged); o cache
-  // é atualizado para a Maria ser encontrada nas próximas falas.
-  function ensureChatVoicesListener() {
-    if (chatVoicesListenerReady) return;
-    chatVoicesListenerReady = true;
-    try {
-      if ('speechSynthesis' in window
-        && typeof window.speechSynthesis.addEventListener === 'function') {
-        window.speechSynthesis.addEventListener('voiceschanged', refreshChatVoices);
-      }
-    } catch (error) {}
-    refreshChatVoices();
-  }
-
-  function chatSpeak(text) {
-    if (!chatState.open || !chatState.voiceOn) return;
-    if (typeof soundFX !== 'undefined' && soundFX.isMuted()) return;
-    if (!('speechSynthesis' in window)) return;
-    const clean = String(text || '')
-      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-    if (!clean) return;
-    try {
-      ensureChatVoicesListener();
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(clean);
-      utterance.lang = 'pt-BR';
-      utterance.pitch = CHAT_VOICE_PITCH;
-      utterance.rate = CHAT_VOICE_RATE;
-      const voices = refreshChatVoices();
-      const voice = pickChatVoice(voices.length ? voices : chatVoicesCache);
-      if (voice) {
-        utterance.voice = voice;
-        if (voice.lang) utterance.lang = voice.lang;
-      }
-      window.speechSynthesis.speak(utterance);
-    } catch (error) {}
-  }
-
-  function updateChatVoiceButton() {
-    const btn = document.getElementById('chat-voice-btn');
-    if (!btn) return;
-    btn.textContent = chatState.voiceOn ? '🔊 Voz' : '🔇 Voz';
-    btn.setAttribute('aria-pressed', String(chatState.voiceOn));
-  }
-
-  function toggleChatVoice() {
-    chatState.voiceOn = !chatState.voiceOn;
-    if (pet?.codigo_acesso) saveChatVoicePreference(pet.codigo_acesso, chatState.voiceOn);
-    if (!chatState.voiceOn) stopChatVoice();
-    updateChatVoiceButton();
-    if (chatState.voiceOn) chatSpeak('Minha vozinha voltou!');
+    const followUps = [];
+    if (pet.doente || pet.saude < 60) {
+      followUps.push({ id: 'precisa-remedio', q: 'Estou dodói, {nome}... 🤒 Quer me dar um remedinho?',
+        yes: 'Obrigado por cuidar de mim, {nome}! 💖', no: 'Tá bom... fico esperando seu carinho. 🥺',
+        action: 'heal', topic: 'remedio' });
+    }
+    if (pet.fome < 35) {
+      followUps.push({ id: 'precisa-comer', q: 'Minha barriguinha está roncando, {nome}! 🍔 Quer me dar uma comidinha?',
+        yes: 'Oba! Arrasta a comidinha até minha boquinha! 🍎', no: 'Tá bom... espero mais um pouquinho, mas não demora, tá? 🥺',
+        action: 'feed', topic: 'comer' });
+    }
+    if (pet.higiene < 40) {
+      followUps.push({ id: 'precisa-banho', q: 'Estou sujinho, {nome}... 🛁 Quer me dar um banho bem gostoso?',
+        yes: 'Eba, banho com espuma! 🫧', no: 'Tá bom... mas continuo sujinho. 🙈',
+        action: 'bath', topic: 'banho' });
+    }
+    if (pet.felicidade < 40) {
+      followUps.push({ id: 'precisa-brincar', q: 'Estou um pouquinho tristinho, {nome}... 🥺 Quer brincar comigo para eu ficar feliz?',
+        yes: 'Oba! Brincar com você é o melhor remédio! 🎈', no: 'Tudo bem, fica aqui conversando comigo então. 💖',
+        action: 'play', topic: 'brincar' });
+    }
+    if (period === 'manha') {
+      followUps.push(
+        { id: 'dormiu-bem', q: 'Dormiu bem essa noite, {nome}?',
+          yes: 'Que bom! ☀️ Dormir bem deixa a gente forte para brincar e aprender.', no: 'Oh, {nome}... 🥺 Descansa um pouquinho quando der, tá? Quer brincar de leve comigo?',
+          action: null, topic: 'manha' },
+        { id: 'cafe-dentes', q: 'Já escovou os dentes e tomou café, {nome}?',
+          yes: 'Muito bem! 🪥✨ Dentinhos limpinhos e barriguinha cheia!', no: 'Então cuida disso primeiro, {nome}, para ficar forte e saudável! 💪',
+          action: null, topic: 'manha' },
+        { id: 'planos-dia', q: 'O que você vai fazer de legal hoje, {nome}?', awaiting: 'dia-escola', topic: 'dia' }
+      );
+    } else if (period === 'tarde') {
+      followUps.push(
+        { id: 'almocou', q: 'Já almoçou direitinho, {nome}?',
+          yes: 'Muito bem! 🍽️ Barriguinha cheia dá energia para brincar!', no: 'Então vai almoçar, {nome}, para ficar forte! 💪 Depois a gente brinca.',
+          action: null, topic: 'tarde' },
+        { id: 'como-dia', q: 'Como está sendo seu dia, {nome}? Me conta!', awaiting: 'dia-escola', topic: 'dia' },
+        { id: 'quer-brincar-tarde', q: 'Quer brincar um pouquinho comigo, {nome}?',
+          yes: 'Eba! Vamos brincar! 🎈', no: 'Tudo bem! A gente conversa então. 💬',
+          action: 'play', topic: 'brincar' }
+      );
+    } else {
+      followUps.push(
+        { id: 'dentes-noite', q: 'Já escovou os dentes para dormir, {nome}?',
+          yes: 'Isso aí! 🪥✨ Dentinhos limpinhos, sono tranquilo!', no: 'Vai escovar, {nome}, para os dentinhos dormirem limpinhos também! 🪥',
+          action: null, topic: 'noite' },
+        { id: 'dia-foi-bom', q: 'Seu dia foi bom, {nome}?',
+          yes: 'Que alegria! 💖 Dia bom é dia para guardar no coração.', no: 'Oh, {nome}... 🥺 Amanhã vai ser melhor, eu torço por você. Quer um abraço?',
+          action: null, topic: 'dia' },
+        { id: 'historinha-noite', q: 'Quer que eu conte uma historinha curtinha antes de dormir, {nome}?',
+          yes: 'Era uma vez uma estrelinha que fez amizade com a Lua e brilhou a noite inteira... ⭐🌙 Boa noite, {nome}!',
+          no: 'Tudo bem! A gente só conversa um pouquinho então. 💬',
+          action: null, topic: 'historinha' }
+      );
+    }
+    if (weekend) {
+      followUps.push({ id: 'fim-de-semana', q: 'Hoje é fim de semana! ☀️ O que você vai fazer de divertido, {nome}?',
+        awaiting: 'fim-de-semana', topic: 'fim-de-semana' });
+    }
+    followUps.push(
+      { id: 'quer-piada', q: 'Quer ouvir uma piada para rir um pouquinho, {nome}?',
+        yes: 'Então pede “conta uma piada” que eu conto uma bem engraçada! 😄', no: 'Tá bom! Quando quiser rir, é só pedir. 😄',
+        action: null, topic: 'piada' },
+      { id: 'saudade', q: 'Estava com saudade de você, {nome}. Você também estava com saudade de mim?',
+        yes: 'Eu sabia! 💖 A gente é uma dupla perfeita.', no: 'Tudo bem, eu estava com saudade pelos dois! 😄💖',
+        action: null, topic: 'carinho' }
+    );
+    const chosenFollow = chatPickDifferent(followUps, memory.questionId);
+    saveChatOpeningMemory(pet?.codigo_acesso, {
+      greetingId: chosenGreeting.id,
+      questionId: chosenFollow.id
+    });
+    chatState.lastTopic = chosenFollow.topic || 'abertura';
+    return {
+      text: chatPersonalize(`${chosenGreeting.text} ${chosenFollow.q}`),
+      pending: chosenFollow.awaiting ? null
+        : chatPending(chosenFollow.yes, chosenFollow.no, chosenFollow.action || null, chosenFollow.topic || null),
+      awaiting: chosenFollow.awaiting ? { topic: chosenFollow.awaiting } : null
+    };
   }
 
   function chatAnyOtherOverlayOpen() {
@@ -11857,19 +12032,48 @@
       // Trocou de bichinho: histórico da conversa anterior some.
       chatState.messages = [];
       chatState.pending = null;
+      chatState.awaiting = null;
       chatState.petCode = code;
       if (chatState.open) closeChatPanel();
     }
+    // v32: dormindo não entra na conversa. Se ele dormir com a
+    // conversa aberta, ela fecha com aviso gentil.
+    if (chatState.open && pet && pet.dormindo) {
+      closeChatPanel('sleep');
+      return;
+    }
     // v26: o botão mora na barra de baixo; em vez de sumir (o que
     // encolheria a barra), ele fica desativado nas mesmas situações
-    // em que antes ficava escondido.
+    // em que antes ficava escondido. Dormindo, ele continua
+    // tocável só para mostrar o aviso “Shh… ele está dormindo”.
+    const sleeping = !!(pet && pet.vivo !== false && pet.dormindo);
     fab.disabled = !pet || !!careInteraction || miniGameActive || chatState.open
       || (typeof eduQuestionActive !== 'undefined' && eduQuestionActive);
+    fab.classList.toggle('chat-sleeping', sleeping);
+    fab.setAttribute('aria-disabled', String(sleeping));
+    fab.title = sleeping ? 'Ele está dormindo agora' : '';
     // v25: o botão Amigos segue as mesmas travas do Conversar.
     if (typeof updateFriendsFabVisibility === 'function') {
       updateFriendsFabVisibility();
     }
   }
+
+  // Vigia o sono: se o bichinho dormir (19h, cochilo ou botão
+  // Dormir) com a conversa aberta, fecha na hora com aviso; e
+  // mantém o visual “dormindo” do botão Conversar em dia.
+  setInterval(() => {
+    if (!pet) return;
+    if (chatState.open && pet.dormindo) {
+      closeChatPanel('sleep');
+      return;
+    }
+    const fab = document.getElementById('btn-chat-fab');
+    if (!fab) return;
+    const sleeping = pet.vivo !== false && !!pet.dormindo;
+    if (fab.classList.contains('chat-sleeping') !== sleeping) {
+      updateChatFabVisibility();
+    }
+  }, 1000);
 
   function appendChatBubble(who, text) {
     chatState.messages.push({ who, text });
@@ -11901,6 +12105,7 @@
       chip.type = 'button';
       chip.className = 'chat-chip';
       chip.textContent = label;
+      chip.disabled = chatState.typing;
       chip.addEventListener('click', () => sendChatMessage(label));
       row.appendChild(chip);
     });
@@ -11908,7 +12113,10 @@
 
   function renderChatYesNo() {
     const row = document.getElementById('chat-yesno');
-    if (row) row.hidden = !chatState.pending;
+    if (row) {
+      row.hidden = !chatState.pending;
+      row.querySelectorAll('button').forEach((btn) => { btn.disabled = chatState.typing; });
+    }
   }
 
   function chatRunCareAction(action) {
@@ -11933,149 +12141,80 @@
   }
 
   function deliverChatReply(reply) {
+    if (!chatState.open || !pet || pet.dormindo) return;
     chatState.pending = reply.pending || null;
+    chatState.awaiting = reply.awaiting || chatState.awaiting;
+    chatState.lastReplyText = reply.text;
     appendChatBubble('pet', reply.text);
     renderChatYesNo();
     renderChatChips();
     say(reply.text, 4500);
-    chatSpeak(reply.text);
     if (reply.effect === 'hearts' && typeof spawnParticles === 'function') {
       spawnParticles('💖', 5);
     }
     if (reply.action) chatRunCareAction(reply.action);
   }
 
-  function sendChatMessage(rawText) {
-    const text = String(rawText || '').trim().slice(0, 200);
-    if (!text || !chatState.open) return;
-    if (!pet || pet.vivo === false) return;
-    appendChatBubble('user', text);
-    const reply = chatBrainReply(text);
-    if (reply.answeredPending) chatState.pending = null;
-    renderChatYesNo();
+  // “Digitando…” com espera curta e variada (600–1200ms) para a
+  // conversa parecer de verdade, sem travar a tela.
+  function scheduleChatReply(reply) {
     const box = document.getElementById('chat-messages');
     let typing = null;
+    chatState.typing = true;
+    const sendBtn = document.getElementById('chat-send-btn');
+    if (sendBtn) sendBtn.disabled = true;
+    renderChatChips();
+    renderChatYesNo();
     if (box) {
       typing = document.createElement('div');
       typing.className = 'chat-bubble chat-bubble-pet chat-bubble-typing';
-      typing.textContent = '💭 . . .';
+      typing.innerHTML = `${pet ? pet.nome : 'Bichinho'} está digitando <span class="chat-typing-dots"><span>.</span><span>.</span><span>.</span></span>`;
       box.appendChild(typing);
       box.scrollTop = box.scrollHeight;
     }
     if (chatState.typingTimer) clearTimeout(chatState.typingTimer);
+    const delay = Math.min(1200,
+      600 + Math.floor(Math.random() * 400)
+        + Math.min(String(reply.text || '').length * 2, 200));
     chatState.typingTimer = setTimeout(() => {
       chatState.typingTimer = null;
+      chatState.typing = false;
       if (typing) typing.remove();
-      if (!chatState.open) return;
+      const btn = document.getElementById('chat-send-btn');
+      if (btn && pet && pet.vivo !== false) btn.disabled = false;
+      if (!chatState.open || !pet || pet.dormindo) return;
       deliverChatReply(reply);
-    }, 480 + Math.min(reply.text.length * 6, 620));
+    }, delay);
+  }
+
+  function sendChatMessage(rawText) {
+    const text = String(rawText || '').trim().slice(0, 200);
+    if (!text || !chatState.open || chatState.typing) return false;
+    if (!pet || pet.vivo === false) return false;
+    if (pet.dormindo) {
+      closeChatPanel('sleep');
+      return false;
+    }
+    appendChatBubble('user', text);
+    const reply = chatBrainReply(text);
+    if (!reply) return true;
+    if (reply.answeredPending) chatState.pending = null;
+    renderChatYesNo();
+    scheduleChatReply(reply);
+    return true;
   }
 
   function sendChatFromInput() {
     const input = document.getElementById('chat-input');
-    if (!input) return;
+    if (!input || chatState.typing) return;
     const text = input.value;
-    input.value = '';
-    sendChatMessage(text);
+    if (sendChatMessage(text)) input.value = '';
     input.focus({ preventScroll: true });
   }
 
   function chatAnswerYesNo(isYes) {
-    if (!chatState.pending || !chatState.open) return;
+    if (!chatState.pending || !chatState.open || chatState.typing) return;
     sendChatMessage(isYes ? 'Sim 😊' : 'Não 🙈');
-  }
-
-  function chatMicSupported() {
-    return typeof window !== 'undefined'
-      && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
-  }
-
-  function setChatMicNote(text) {
-    const note = document.getElementById('chat-mic-note');
-    if (!note) return;
-    note.textContent = text || '';
-    note.hidden = !text;
-  }
-
-  function updateChatMicButton() {
-    const btn = document.getElementById('chat-mic-btn');
-    if (!btn) return;
-    const supported = chatMicSupported();
-    btn.disabled = !supported || !pet || pet.vivo === false;
-    btn.classList.toggle('listening', chatState.listening);
-    btn.textContent = chatState.listening ? '🔴' : '🎤';
-    btn.setAttribute('aria-label', chatState.listening
-      ? 'Ouvindo... toque para parar'
-      : 'Falar com o bichinho pelo microfone');
-    if (!supported) {
-      setChatMicNote('Neste aparelho, o microfone não funciona aqui no jogo. Pode escrever para mim! ⌨️💖');
-    }
-  }
-
-  function stopChatMic() {
-    if (chatState.recognition) {
-      try { chatState.recognition.stop(); } catch (error) {}
-    }
-    chatState.listening = false;
-    updateChatMicButton();
-  }
-
-  function toggleChatMic() {
-    if (!chatState.open || !pet || pet.vivo === false) return;
-    if (chatState.listening) {
-      stopChatMic();
-      return;
-    }
-    if (!chatMicSupported()) {
-      setChatMicNote('Neste aparelho, o microfone não funciona aqui no jogo. Pode escrever para mim! ⌨️💖');
-      updateChatMicButton();
-      return;
-    }
-    stopChatVoice();
-    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition;
-    try {
-      recognition = new Recognition();
-    } catch (error) {
-      setChatMicNote('Não consegui ligar o microfone. Pode escrever para mim! ⌨️💖');
-      return;
-    }
-    chatState.recognition = recognition;
-    recognition.lang = 'pt-BR';
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-    recognition.onresult = (event) => {
-      const transcript = event.results?.[0]?.[0]?.transcript || '';
-      chatState.listening = false;
-      updateChatMicButton();
-      if (transcript.trim()) sendChatMessage(transcript);
-    };
-    recognition.onerror = (event) => {
-      chatState.listening = false;
-      updateChatMicButton();
-      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-        setChatMicNote('O microfone está bloqueado neste aparelho. Pode escrever para mim! ⌨️💖');
-      } else if (event.error === 'no-speech') {
-        setChatMicNote('Não ouvi nada... tenta de novo, falando pertinho do celular! 🎤');
-      } else if (event.error !== 'aborted') {
-        setChatMicNote('O microfone tropeçou aqui. Pode escrever para mim! ⌨️💖');
-      }
-    };
-    recognition.onend = () => {
-      chatState.listening = false;
-      chatState.recognition = null;
-      updateChatMicButton();
-    };
-    try {
-      recognition.start();
-      chatState.listening = true;
-      setChatMicNote('Estou ouvindo... pode falar! 🎤');
-      updateChatMicButton();
-    } catch (error) {
-      chatState.listening = false;
-      setChatMicNote('Não consegui ligar o microfone. Pode escrever para mim! ⌨️💖');
-      updateChatMicButton();
-    }
   }
 
   function openChatPanel() {
@@ -12083,18 +12222,24 @@
       showRewardToast('Primeiro faz seu bichinho nascer para conversar com ele! 🥚💖');
       return;
     }
+    // v32: dormindo não entra na conversa — só o aviso gentil.
+    if (pet.dormindo && pet.vivo !== false) {
+      showRewardToast('Shh… ele está dormindo 😴');
+      say('Shh… estou dormindo 😴💤', 3000);
+      return;
+    }
     if (careInteraction || miniGameActive) return;
+    // Pergunta educativa aberta bloqueia a conversa, como hoje.
+    if (typeof eduQuestionActive !== 'undefined' && eduQuestionActive) return;
     if (chatAnyOtherOverlayOpen()) return;
     closeBottomPanel();
-    if (eduQuestionActive) closeEduQuestion(true);
     const code = pet.codigo_acesso || null;
     if (chatState.petCode !== code) {
       chatState.messages = [];
       chatState.pending = null;
+      chatState.awaiting = null;
       chatState.petCode = code;
     }
-    chatState.voiceOn = readChatVoicePreference(code);
-    ensureChatVoicesListener();
     chatState.open = true;
     const title = document.getElementById('chat-title');
     if (title) title.textContent = `💬 ${pet.nome}`;
@@ -12104,43 +12249,38 @@
     const dead = pet.vivo === false;
     if (input) input.disabled = dead;
     if (sendBtn) sendBtn.disabled = dead;
-    updateChatVoiceButton();
-    updateChatMicButton();
     renderChatMessages();
     renderChatChips();
     renderChatYesNo();
     updateChatFabVisibility();
-    if (!chatState.messages.length) {
-      if (dead) {
+    if (dead) {
+      if (!chatState.messages.length) {
         appendChatBubble('system',
           chatPersonalize('{nome}, eu estou descansando agora... 😢 Obrigado por todo o carinho. Cuida de um novo bichinho com o mesmo amor, tá? 💖'));
-      } else {
-        const reply = chatBrainReply(
-          new Date().getHours() >= 5 && new Date().getHours() < 12 ? 'bom dia'
-            : new Date().getHours() >= 12 && new Date().getHours() < 18 ? 'boa tarde' : 'boa noite'
-        );
-        chatState.pending = reply.pending || null;
-        appendChatBubble('pet', reply.text);
-        renderChatYesNo();
-        chatSpeak(reply.text);
       }
+      return;
     }
+    // Toda entrada tem saudação pelo horário, variada e sem
+    // repetir a última, com “digitando…” antes de aparecer.
+    scheduleChatReply(chatOpeningReply());
   }
 
-  function closeChatPanel() {
+  function closeChatPanel(reason = '') {
     if (!chatState.open) {
       document.getElementById('screen-chat')?.classList.add('hidden');
       return;
     }
     chatState.open = false;
+    chatState.typing = false;
     if (chatState.typingTimer) {
       clearTimeout(chatState.typingTimer);
       chatState.typingTimer = null;
     }
-    stopChatVoice();
-    stopChatMic();
     document.getElementById('screen-chat')?.classList.add('hidden');
     updateChatFabVisibility();
+    if (reason === 'sleep') {
+      showRewardToast('Shh… ele dormiu 😴 Conversamos quando ele acordar!');
+    }
   }
 
   document.getElementById('chat-input')?.addEventListener('keydown', (event) => {
