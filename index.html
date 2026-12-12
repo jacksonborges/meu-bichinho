@@ -3141,7 +3141,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v28';
+  const APP_VERSION = 'v29';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -11683,6 +11683,60 @@
     } catch (error) {}
   }
 
+  // v29: voz escolhida por Jackson no testador de vozes — voz
+  // "Maria" do aparelho, estilo Engraçada (tom bem agudo, um
+  // pouco mais rápida). Se a Maria não existir neste aparelho,
+  // cai para a voz pt-BR de antes e, sem pt-BR, para a voz
+  // padrão do navegador: o bichinho nunca fica mudo por falta
+  // da Maria. Uma Maria que não seja em português não é usada,
+  // para não pronunciar o português com sotaque de outra língua.
+  const CHAT_VOICE_PITCH = 2.0;
+  const CHAT_VOICE_RATE = 1.15;
+  let chatVoicesCache = [];
+  let chatVoicesListenerReady = false;
+
+  function normalizeChatVoiceName(name) {
+    return String(name || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+  }
+
+  function pickChatVoice(voices) {
+    const list = Array.isArray(voices) ? voices : [];
+    const isMaria = (v) => normalizeChatVoiceName(v && v.name).includes('maria');
+    const isPtBr = (v) => /^pt[-_]BR/i.test(String((v && v.lang) || ''));
+    const isPt = (v) => /^pt/i.test(String((v && v.lang) || ''));
+    return list.find((v) => isMaria(v) && isPtBr(v))
+      || list.find((v) => isMaria(v) && isPt(v))
+      || list.find(isPtBr)
+      || list.find(isPt)
+      || null;
+  }
+
+  function refreshChatVoices() {
+    try {
+      if ('speechSynthesis' in window) {
+        chatVoicesCache = window.speechSynthesis.getVoices() || [];
+      }
+    } catch (error) {}
+    return chatVoicesCache;
+  }
+
+  // A lista de vozes pode chegar depois (voiceschanged); o cache
+  // é atualizado para a Maria ser encontrada nas próximas falas.
+  function ensureChatVoicesListener() {
+    if (chatVoicesListenerReady) return;
+    chatVoicesListenerReady = true;
+    try {
+      if ('speechSynthesis' in window
+        && typeof window.speechSynthesis.addEventListener === 'function') {
+        window.speechSynthesis.addEventListener('voiceschanged', refreshChatVoices);
+      }
+    } catch (error) {}
+    refreshChatVoices();
+  }
+
   function chatSpeak(text) {
     if (!chatState.open || !chatState.voiceOn) return;
     if (typeof soundFX !== 'undefined' && soundFX.isMuted()) return;
@@ -11693,15 +11747,18 @@
       .trim();
     if (!clean) return;
     try {
+      ensureChatVoicesListener();
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(clean);
       utterance.lang = 'pt-BR';
-      utterance.pitch = 1.45;
-      utterance.rate = 1.02;
-      const voices = window.speechSynthesis.getVoices() || [];
-      const voice = voices.find((v) => /^pt[-_]BR/i.test(v.lang))
-        || voices.find((v) => /^pt/i.test(v.lang));
-      if (voice) utterance.voice = voice;
+      utterance.pitch = CHAT_VOICE_PITCH;
+      utterance.rate = CHAT_VOICE_RATE;
+      const voices = refreshChatVoices();
+      const voice = pickChatVoice(voices.length ? voices : chatVoicesCache);
+      if (voice) {
+        utterance.voice = voice;
+        if (voice.lang) utterance.lang = voice.lang;
+      }
       window.speechSynthesis.speak(utterance);
     } catch (error) {}
   }
@@ -11971,6 +12028,7 @@
       chatState.petCode = code;
     }
     chatState.voiceOn = readChatVoicePreference(code);
+    ensureChatVoicesListener();
     chatState.open = true;
     const title = document.getElementById('chat-title');
     if (title) title.textContent = `💬 ${pet.nome}`;
