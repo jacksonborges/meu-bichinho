@@ -461,25 +461,9 @@
 
 
     /* ---------- Conversa com o bichinho (v24) ---------- */
-    .chat-fab {
-      position: absolute; right: 10px; bottom: 14px; z-index: 26;
-      border: 2px solid rgba(255,255,255,.95); border-radius: 999px;
-      padding: 10px 16px; cursor: pointer; touch-action: manipulation;
-      background: linear-gradient(160deg,#F9A8D4,#EC4899); color: #fff;
-      font: inherit; font-size: .95rem; font-weight: 800;
-      box-shadow: 0 5px 0 #BE185D, 0 12px 20px rgba(190,24,93,.35), inset 0 1.5px 0 rgba(255,255,255,.65);
-      animation: chatFabFloat 2.6s ease-in-out infinite;
-    }
-    .chat-fab:active { transform: translateY(3px); box-shadow: 0 2px 0 #BE185D; }
-    .chat-fab:focus-visible, .chat-chip:focus-visible, .chat-send:focus-visible,
+    .chat-chip:focus-visible, .chat-send:focus-visible,
     .chat-mic:focus-visible, .chat-voice-btn:focus-visible, .chat-input:focus-visible {
       outline: 3px solid #2563EB; outline-offset: 2px;
-    }
-    .chat-fab[hidden] { display: none !important; }
-    #app.care-active .chat-fab { display: none !important; }
-    @keyframes chatFabFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
-    @media (prefers-reduced-motion: reduce) {
-      .chat-fab { animation: none; }
     }
     .chat-card {
       display: flex; flex-direction: column;
@@ -563,28 +547,12 @@
     @keyframes chatMicPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 
     /* ---------- Amizade entre bichinhos (v25) ---------- */
-    .friends-fab {
-      position: absolute; left: 10px; bottom: 14px; z-index: 26;
-      border: 2px solid rgba(255,255,255,.95); border-radius: 999px;
-      padding: 10px 16px; cursor: pointer; touch-action: manipulation;
-      background: linear-gradient(160deg,#FCD34D,#F59E0B); color: #fff;
-      font: inherit; font-size: .95rem; font-weight: 800;
-      text-shadow: 0 1px 2px rgba(146,64,14,.45);
-      box-shadow: 0 5px 0 #B45309, 0 12px 20px rgba(180,83,9,.35), inset 0 1.5px 0 rgba(255,255,255,.65);
-      animation: chatFabFloat 2.6s ease-in-out infinite;
-    }
-    .friends-fab:active { transform: translateY(3px); box-shadow: 0 2px 0 #B45309; }
-    .friends-fab:focus-visible, .friends-btn:focus-visible,
+    .friends-btn:focus-visible,
     .friends-input:focus-visible, .friends-copy:focus-visible {
       outline: 3px solid #2563EB; outline-offset: 2px;
     }
-    .friends-fab[hidden] { display: none !important; }
-    #app.care-active .friends-fab { display: none !important; }
-    @media (prefers-reduced-motion: reduce) {
-      .friends-fab { animation: none; }
-    }
     .friends-badge {
-      position: absolute; top: -8px; right: -6px; min-width: 24px; height: 24px;
+      position: absolute; top: -8px; right: -4px; z-index: 2; min-width: 24px; height: 24px;
       padding: 0 6px; border-radius: 999px; display: grid; place-items: center;
       background: linear-gradient(160deg,#FB7185,#E11D48); color: #fff;
       font-size: .78rem; font-weight: 900; line-height: 1;
@@ -903,8 +871,44 @@
     .bottom-panel { margin-bottom: 8px; }
     .bottom-panel.panel-loja,
     .bottom-panel.panel-ajustes { grid-template-columns: repeat(3, 1fr); }
-    .bottom-nav { grid-template-columns: 1fr 1.3fr 1fr; }
-    .bottom-nav .action-btn span.label { font-size: .72rem; }
+    /* v26: barra de baixo com 5 botões — Loja, Amigos, Ações,
+       Conversar, Ajustes. Amigos e Conversar saíram dos cantos
+       flutuantes e entraram na barra mantendo as cores e os ícones
+       de antes (amarelo 💛 e rosa 💬). Loja/Ações/Ajustes mantêm
+       as cores que já tinham: por isso as cores são fixadas por
+       botão (o nth-child mudaria Ações e Ajustes ao inserir os
+       dois novos no meio). Só layout; nenhuma função muda. */
+    .bottom-nav { grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 7px; }
+    .bottom-nav .action-btn { position: relative; min-width: 0; padding: 8px 1px 6px; }
+    .bottom-nav .action-btn span.label { font-size: .70rem; white-space: nowrap; }
+    .bottom-nav #btn-nav-loja { --btn-a:#FFF4E5; --btn-b:#FFD9AE; --btn-edge:#EFA35C; }
+    .bottom-nav #btn-nav-acoes { --btn-a:#EAF7FF; --btn-b:#C4E9FF; --btn-edge:#7FC4EC; }
+    .bottom-nav #btn-nav-ajustes { --btn-a:#E9FBFF; --btn-b:#BDEFF5; --btn-edge:#6FCBD6; }
+    .bottom-nav .nav-amigos {
+      --btn-edge:#B45309;
+      background: linear-gradient(160deg,#FCD34D,#F59E0B);
+      box-shadow: 0 5px 0 #B45309, 0 9px 16px rgba(180,83,9,.28), inset 0 1.5px 0 rgba(255,255,255,.65);
+    }
+    .bottom-nav .nav-conversar {
+      --btn-edge:#BE185D;
+      background: linear-gradient(160deg,#F9A8D4,#EC4899);
+      box-shadow: 0 5px 0 #BE185D, 0 9px 16px rgba(190,24,93,.28), inset 0 1.5px 0 rgba(255,255,255,.65);
+    }
+    .bottom-nav .nav-amigos span.label,
+    .bottom-nav .nav-conversar span.label { color: #fff; font-weight: 800; }
+    .bottom-nav .nav-amigos span.label { text-shadow: 0 1px 2px rgba(146,64,14,.45); }
+    .bottom-nav .nav-conversar span.label { text-shadow: 0 1px 2px rgba(157,23,77,.35); }
+    .bottom-nav .action-btn:disabled { opacity: .5; cursor: default; filter: saturate(.6); }
+    .bottom-nav .action-btn:disabled:active { transform: none; }
+    .bottom-nav .action-btn:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+    @media (max-width: 380px) {
+      .bottom-nav .action-btn span.label { font-size: .62rem; }
+      .bottom-nav .action-btn span.icon { font-size: 1.2rem; }
+    }
+    @media (max-width: 340px) {
+      .bottom-nav { gap: 3px; padding: 6px; }
+      .bottom-nav .action-btn span.label { font-size: .57rem; }
+    }
     .economy-bar.top-menu-v19 {
       /* v21: moedas e Missões à esquerda (antes: alinhados à direita). */
       display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px;
@@ -2038,8 +2042,6 @@
     <div id="pet-container" onclick="petTickle()"></div>
     <div class="poop-area" id="poop-area"></div>
     <button type="button" class="clean-poop-btn" id="btn-clean-poop" onclick="actionCleanPoop()" aria-label="Limpar os cocozinhos com pá e lixeira" hidden>🧹 Limpar</button>
-    <button type="button" class="chat-fab" id="btn-chat-fab" onclick="openChatPanel()" aria-label="Conversar com o bichinho por texto ou voz" hidden>💬 Conversar</button>
-    <button type="button" class="friends-fab" id="btn-friends-fab" onclick="openFriendsModal()" aria-label="Amigos do bichinho" hidden>💛 Amigos<span class="friends-badge" id="friends-badge" hidden>0</span></button>
     <div class="care-layer" id="care-layer" hidden aria-label="Cuidado interativo">
       <div class="care-bathtub" id="care-bathtub" hidden aria-hidden="true"></div>
       <div class="care-shower" id="care-shower" hidden aria-hidden="true">🚿</div>
@@ -2128,9 +2130,18 @@
       <span class="icon">🛒</span>
       <span class="label">Loja</span>
     </button>
+    <button type="button" class="action-btn nav-amigos" id="btn-friends-fab" onclick="openFriendsModal()" aria-label="Amigos do bichinho" disabled>
+      <span class="icon">💛</span>
+      <span class="label">Amigos</span>
+      <span class="friends-badge" id="friends-badge" hidden>0</span>
+    </button>
     <button type="button" class="action-btn" id="btn-nav-acoes" onclick="toggleBottomPanel('acoes')" aria-expanded="false" aria-controls="panel-acoes" aria-label="Abrir ações do bichinho">
       <span class="icon">🎈</span>
       <span class="label">Ações</span>
+    </button>
+    <button type="button" class="action-btn nav-conversar" id="btn-chat-fab" onclick="openChatPanel()" aria-label="Conversar com o bichinho por texto ou voz" disabled>
+      <span class="icon">💬</span>
+      <span class="label">Conversar</span>
     </button>
     <button type="button" class="action-btn" id="btn-nav-ajustes" onclick="toggleBottomPanel('ajustes')" aria-expanded="false" aria-controls="panel-ajustes" aria-label="Abrir ajustes: som, alertas e instalar app">
       <span class="icon">⚙️</span>
@@ -3001,7 +3012,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v25';
+  const APP_VERSION = 'v26';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -11581,7 +11592,10 @@
       chatState.petCode = code;
       if (chatState.open) closeChatPanel();
     }
-    fab.hidden = !pet || !!careInteraction || miniGameActive || chatState.open
+    // v26: o botão mora na barra de baixo; em vez de sumir (o que
+    // encolheria a barra), ele fica desativado nas mesmas situações
+    // em que antes ficava escondido.
+    fab.disabled = !pet || !!careInteraction || miniGameActive || chatState.open
       || (typeof eduQuestionActive !== 'undefined' && eduQuestionActive);
     // v25: o botão Amigos segue as mesmas travas do Conversar.
     if (typeof updateFriendsFabVisibility === 'function') {
@@ -12034,7 +12048,8 @@
       badge.hidden = friendsState.badge <= 0;
       badge.textContent = friendsState.badge > 99 ? '99+' : String(friendsState.badge);
     }
-    fab.hidden = !pet || !!careInteraction || miniGameActive
+    // v26: idem ao Conversar — desativado na barra, sem sumir.
+    fab.disabled = !pet || !!careInteraction || miniGameActive
       || friendsState.open || friendsState.visitOpen
       || (typeof eduQuestionActive !== 'undefined' && eduQuestionActive);
   }
