@@ -672,6 +672,106 @@
       .visit-pet-wrap.waving, .floating-heart { animation: none; }
     }
 
+    /* ---------- Mensagens e desafios entre amigos (v27) ---------- */
+    .friend-phrase-grid {
+      display: flex; flex-wrap: wrap; gap: 7px; padding: 10px 2px 2px;
+      max-height: 34dvh; overflow-y: auto; scrollbar-width: none;
+    }
+    .friend-phrase-grid::-webkit-scrollbar { display: none; }
+    .friend-phrase-btn {
+      flex: 0 0 auto; border: 2px solid rgba(252,211,77,.95); border-radius: 999px;
+      padding: 8px 14px; background: #FFFBEB; color: #92400E;
+      font: inherit; font-size: .9rem; font-weight: 800; cursor: pointer;
+      touch-action: manipulation;
+    }
+    .friend-phrase-btn:active { transform: scale(.95); }
+    .friend-phrase-btn:disabled { opacity: .5; cursor: default; }
+    .friend-phrase-btn.emoji { font-size: 1.3rem; padding: 5px 13px; line-height: 1.25; }
+    .friend-phrase-btn:focus-visible, .velha-cell:focus-visible,
+    .jokenpo-btn:focus-visible, .challenge-big-btn:focus-visible {
+      outline: 3px solid #2563EB; outline-offset: 2px;
+    }
+    .challenge-list { display: grid; gap: 9px; }
+    .challenge-row {
+      display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center;
+      padding: 9px 11px; border-radius: 19px;
+      background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(255,251,235,.92));
+      border: 1.5px solid rgba(255,255,255,.95);
+      box-shadow: 0 6px 14px rgba(160,110,20,.12), inset 0 1.5px 0 #fff;
+    }
+    .challenge-icon {
+      width: 48px; height: 48px; border-radius: 16px; display: grid;
+      place-items: center; font-size: 1.55rem;
+      background: linear-gradient(160deg,#FEF3C7,#FDE68A);
+    }
+    .challenge-status {
+      text-align: center; font-weight: 900; color: #92400E;
+      font-size: 1.02rem; margin: 10px 0 2px; line-height: 1.4;
+    }
+    .challenge-choose { display: grid; gap: 10px; margin-top: 14px; }
+    .challenge-big-btn {
+      border: 0; border-radius: 22px; padding: 16px 14px; cursor: pointer;
+      font: inherit; font-size: 1.05rem; font-weight: 900; color: #fff;
+      touch-action: manipulation; text-shadow: 0 1px 2px rgba(0,0,0,.18);
+    }
+    .challenge-big-btn:active { transform: translateY(3px); }
+    .challenge-big-btn.velha {
+      background: linear-gradient(160deg,#FCD34D,#F59E0B);
+      box-shadow: 0 6px 0 #B45309;
+    }
+    .challenge-big-btn.jokenpo {
+      background: linear-gradient(160deg,#F9A8D4,#EC4899);
+      box-shadow: 0 6px 0 #BE185D;
+    }
+    .velha-board {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px;
+      max-width: 300px; margin: 14px auto 6px;
+    }
+    .velha-cell {
+      aspect-ratio: 1; border-radius: 20px; font-size: 2rem; line-height: 1;
+      background: #fff; border: 2.5px solid #FDE68A; cursor: pointer;
+      touch-action: manipulation; display: grid; place-items: center;
+      box-shadow: 0 4px 0 #FDE68A, inset 0 1.5px 0 #fff; font-family: inherit;
+    }
+    .velha-cell:not(:disabled):active { transform: scale(.94); }
+    .velha-cell:disabled { opacity: 1; cursor: default; }
+    .velha-cell.win {
+      background: #FEF3C7; border-color: #F59E0B;
+      box-shadow: 0 4px 0 #F59E0B, 0 0 0 3px rgba(245,158,11,.35);
+    }
+    .velha-legend {
+      text-align: center; color: #64748B; font-weight: 800;
+      font-size: .86rem; margin-top: 6px;
+    }
+    .jokenpo-placar {
+      display: flex; justify-content: center; gap: 18px; margin: 10px 0 2px;
+      font-weight: 900; font-size: 1.05rem; color: #2D3748;
+    }
+    .jokenpo-rounds { display: grid; gap: 6px; margin: 10px 0; }
+    .jokenpo-round {
+      text-align: center; font-weight: 800; color: #475569;
+      background: rgba(255,255,255,.75); border-radius: 14px; padding: 7px 10px;
+      border: 1.5px solid rgba(255,255,255,.95);
+    }
+    .jokenpo-choices {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 12px 0 4px;
+    }
+    .jokenpo-btn {
+      border: 2.5px solid rgba(249,168,212,.85); border-radius: 20px;
+      padding: 13px 6px 10px; background: #fff; cursor: pointer;
+      font: inherit; font-size: 1.9rem; line-height: 1.15;
+      touch-action: manipulation; box-shadow: 0 4px 0 rgba(249,168,212,.8);
+    }
+    .jokenpo-btn small {
+      display: block; font-size: .8rem; font-weight: 900; color: #9D174D;
+    }
+    .jokenpo-btn:not(:disabled):active { transform: scale(.94); }
+    .jokenpo-btn:disabled { opacity: .55; cursor: default; }
+    @media (prefers-reduced-motion: reduce) {
+      .friend-phrase-btn:active, .velha-cell:not(:disabled):active,
+      .jokenpo-btn:not(:disabled):active { transform: none; }
+    }
+
     /* ---------- Cuidados interativos (arrastar) ---------- */
     #app.care-active .top-bar,
     #app.care-active .actions-bar { pointer-events: none; filter: saturate(.72); }
@@ -2318,6 +2418,35 @@
     </section>
   </div>
 
+
+  <!-- TELA 5F: MENSAGENS COM AMIGO (v27, só frases prontas) -->
+  <div id="screen-friend-chat" class="overlay feature-overlay hidden">
+    <section class="chat-card" role="dialog" aria-modal="true" aria-labelledby="friend-chat-title">
+      <div class="chat-header">
+        <h2 class="chat-title" id="friend-chat-title">💬 Amigo</h2>
+        <button type="button" class="feature-close" onclick="closeFriendChat()" aria-label="Fechar conversa com amigo">✕</button>
+      </div>
+      <p class="chat-subtitle">Toque numa frase pronta para mandar. Só frases da lista, para todo mundo ficar seguro 💛</p>
+      <div class="chat-messages" id="friend-chat-messages" role="log" aria-live="polite" aria-label="Conversa com o amigo"></div>
+      <div class="friend-phrase-grid" id="friend-phrase-grid" aria-label="Frases prontas para enviar"></div>
+      <p class="friends-feedback" id="friend-chat-feedback" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <!-- TELA 5G: DESAFIOS ENTRE AMIGOS (v27) -->
+  <div id="screen-challenges" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="challenges-title">
+      <div class="feature-header">
+        <div>
+          <h2 id="challenges-title">🎮 Desafios</h2>
+          <p class="feature-subtitle">Jogue com seus amigos, um de cada vez, sem pressa!</p>
+        </div>
+        <button type="button" class="feature-close" onclick="closeChallengesModal()" aria-label="Fechar desafios">✕</button>
+      </div>
+      <div id="challenges-body"></div>
+    </section>
+  </div>
+
   <!-- COMEMORAÇÃO DE CONQUISTA (v23) -->
   <div id="conquest-celebration" class="overlay feature-overlay hidden">
     <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="conquest-title">
@@ -3012,7 +3141,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v26';
+  const APP_VERSION = 'v27';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -4671,7 +4800,8 @@
       formas: [], forma_ativa: null,
       titulos: [], titulo_ativo: null,
       dias_cuidado: [], dias_missoes: [], dias_saude: [], dias_adulto: [],
-      minigames_tipos: [], minigames_total: 0, perguntas: 0
+      minigames_tipos: [], minigames_total: 0, perguntas: 0,
+      desafios_premiados: [], desafios_recompensa_dias: {}
     };
   }
 
@@ -4699,6 +4829,21 @@
       ? [...new Set(value.minigames_tipos.filter((id) => typeof id === 'string'))] : [];
     state.minigames_total = Math.max(0, Math.floor(Number(value.minigames_total) || 0));
     state.perguntas = Math.max(0, Math.floor(Number(value.perguntas) || 0));
+    state.desafios_premiados = Array.isArray(value.desafios_premiados)
+      ? [...new Set(value.desafios_premiados
+          .filter((id) => typeof id === 'string' && id.length <= 64))].slice(-100)
+      : [];
+    state.desafios_recompensa_dias = {};
+    if (value.desafios_recompensa_dias
+        && typeof value.desafios_recompensa_dias === 'object'
+        && !Array.isArray(value.desafios_recompensa_dias)) {
+      for (const [dia, quantidade] of Object.entries(value.desafios_recompensa_dias)) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dia)) {
+          state.desafios_recompensa_dias[dia] =
+            Math.max(0, Math.min(3, Math.floor(Number(quantidade) || 0)));
+        }
+      }
+    }
     return state;
   }
 
@@ -12039,6 +12184,7 @@
       friendsState.badge = 0;
       friendsState.confirm = null;
       friendsState.visitFriend = null;
+      resetSocialState();
       if (friendsState.open) closeFriendsModal();
       if (friendsState.visitOpen) closeVisitFriend();
       if (code) refreshFriends({ silent: true });
@@ -12051,6 +12197,7 @@
     // v26: idem ao Conversar — desativado na barra, sem sumir.
     fab.disabled = !pet || !!careInteraction || miniGameActive
       || friendsState.open || friendsState.visitOpen
+      || socialState.chatOpen || socialState.challengeOpen
       || (typeof eduQuestionActive !== 'undefined' && eduQuestionActive);
   }
 
@@ -12076,7 +12223,9 @@
         friendsState.backendOk = true;
         friendsState.data = data;
         friendsState.meuCodigo = data.meu_codigo || friendsState.meuCodigo;
-        friendsState.badge = friendsBadgeCount(data);
+        friendsState.badge = friendsBadgeCount(data) + socialBadgeCount();
+        // v27: mensagens/desafios entram no mesmo selo (sem travar).
+        refreshSocialCounters();
       }
       updateFriendsFabVisibility();
       if (friendsState.open) renderFriendsModal();
@@ -12182,6 +12331,8 @@
         }
         return friendRowHtml(amigo, `
           <button type="button" class="friends-btn" onclick="visitFriend('${codigo}')">🏠 Visitar</button>
+          <button type="button" class="friends-btn pink" onclick="openFriendChat('${codigo}')">💬 Mensagem</button>
+          <button type="button" class="friends-btn green" onclick="openChallengeChooser('${codigo}')">🎮 Desafiar</button>
           <button type="button" class="friends-btn pink" onclick="sendFriendHeart('${codigo}', 'coracao', this)">💛 Coração</button>
           <button type="button" class="friends-btn soft" onclick="askFriendConfirm('${codigo}', 'desfazer')">Desfazer</button>
           <button type="button" class="friends-btn soft" onclick="askFriendConfirm('${codigo}', 'bloquear')">Bloquear</button>`);
@@ -12199,6 +12350,8 @@
         'aguardando resposta...')).join('');
       html += '</div>';
     }
+
+    html += challengesSectionHtml();
 
     body.innerHTML = html;
     const input = document.getElementById('friends-add-input');
@@ -12227,6 +12380,7 @@
     renderFriendsModal();
     updateFriendsFabVisibility();
     refreshFriends();
+    refreshSocialCounters();
   }
 
   function closeFriendsModal() {
@@ -12399,6 +12553,8 @@
       <div class="visit-actions">
         <button type="button" class="primary-btn" onclick="sendFriendHeart('${codigo}', 'coracao', this)">💛 Mandar coração</button>
         <button type="button" class="primary-btn" style="background:linear-gradient(165deg,#F9A8D4,#EC4899); box-shadow:0 7px 0 #BE185D, 0 14px 26px rgba(190,24,93,.3), inset 0 2px 0 rgba(255,255,255,.55);" onclick="waveAtFriend('${codigo}', this)">👋 Acenar</button>
+        <button type="button" class="primary-btn" style="background:linear-gradient(165deg,#F9A8D4,#EC4899); box-shadow:0 7px 0 #BE185D, 0 14px 26px rgba(190,24,93,.3), inset 0 2px 0 rgba(255,255,255,.55);" onclick="openFriendChat('${codigo}')">💬 Mensagem</button>
+        <button type="button" class="primary-btn" style="background:linear-gradient(165deg,#4ADE80,#16A34A); box-shadow:0 7px 0 #15803D, 0 14px 26px rgba(21,128,61,.3), inset 0 2px 0 rgba(255,255,255,.55);" onclick="openChallengeChooser('${codigo}')">🎮 Desafiar</button>
       </div>
       <button type="button" class="primary-btn visit-back" onclick="closeVisitFriend()">Voltar para casa 🏠</button>
       <p class="friends-feedback" id="visit-feedback" role="status" aria-live="polite"></p>`;
@@ -12553,6 +12709,807 @@
     }
   });
 
+
+  /* ============================================================
+     v27: mensagens seguras e desafios entre amigos.
+     Mensagem é SÓ frase pronta do catálogo abaixo: o banco guarda
+     apenas o frase_id e o servidor valida contra a mesma lista
+     (supabase-mensagens-desafios.sql). Nenhum texto livre entre
+     crianças. Desafios assíncronos (Velha e JoKenPô) com regras
+     validadas no servidor; a escolha do JoKenPô fica secreta até
+     os dois escolherem. Sem o SQL novo, mensagens/desafios mostram
+     "ainda não ligado no servidor" e a amizade da v25 continua
+     funcionando. Push de mensagem/desafio NÃO entra nesta versão:
+     só o selo no botão Amigos dentro do app.
+     ============================================================ */
+  const FRIEND_PHRASES = [
+    { id: 'oi', texto: 'Oi! 👋' },
+    { id: 'vamos-brincar', texto: 'Vamos brincar? 🎈' },
+    { id: 'bichinho-lindo', texto: 'Seu bichinho é lindo! 💖' },
+    { id: 'parabens', texto: 'Parabéns! 🎉' },
+    { id: 'obrigado', texto: 'Obrigado! 💛' },
+    { id: 'bom-dia', texto: 'Bom dia! ☀️' },
+    { id: 'boa-tarde', texto: 'Boa tarde! 🌤️' },
+    { id: 'boa-noite', texto: 'Boa noite! 🌙' },
+    { id: 'saudades', texto: 'Saudades! 🥰' },
+    { id: 'melhor-amigo', texto: 'Você é meu melhor amigo! 💛' },
+    { id: 'boa-sorte', texto: 'Boa sorte! 🍀' },
+    { id: 'que-legal', texto: 'Que legal! 😄' },
+    { id: 'ate-logo', texto: 'Até logo! 👋' },
+    { id: 'coracao', texto: '💛', emoji: true },
+    { id: 'estrela', texto: '⭐', emoji: true },
+    { id: 'arco-iris', texto: '🌈', emoji: true },
+    { id: 'balao', texto: '🎈', emoji: true },
+    { id: 'maca', texto: '🍎', emoji: true },
+    { id: 'patinha', texto: '🐾', emoji: true },
+    { id: 'festa', texto: '🎉', emoji: true }
+  ];
+
+  function friendPhraseText(fraseId) {
+    const frase = FRIEND_PHRASES.find((item) => item.id === fraseId);
+    return frase ? frase.texto : '💛';
+  }
+
+  const socialState = {
+    backendOk: null,
+    fetching: false,
+    counters: { mensagens: 0, desafios: 0 },
+    desafios: [],
+    desafiosSignature: '',
+    chatOpen: false,
+    chatFriend: null,
+    chatMessages: [],
+    chatFetching: false,
+    chatTimer: null,
+    chatFeedback: '',
+    sendingPhrase: false,
+    challengeOpen: false,
+    currentChallengeId: null,
+    chooseFriend: null,
+    challengeTimer: null,
+    playing: false
+  };
+
+  function resetSocialState() {
+    if (socialState.chatTimer) clearInterval(socialState.chatTimer);
+    if (socialState.challengeTimer) clearInterval(socialState.challengeTimer);
+    socialState.backendOk = null;
+    socialState.counters = { mensagens: 0, desafios: 0 };
+    socialState.desafios = [];
+    socialState.desafiosSignature = '';
+    socialState.chatFriend = null;
+    socialState.chatMessages = [];
+    socialState.chatTimer = null;
+    socialState.currentChallengeId = null;
+    socialState.chooseFriend = null;
+    socialState.challengeTimer = null;
+    if (socialState.chatOpen) closeFriendChat();
+    if (socialState.challengeOpen) closeChallengesModal();
+  }
+
+  function socialBadgeCount() {
+    return Math.max(0, Math.floor(Number(socialState.counters.mensagens) || 0))
+      + Math.max(0, Math.floor(Number(socialState.counters.desafios) || 0));
+  }
+
+  function recomputeFriendsBadge() {
+    friendsState.badge = friendsBadgeCount(friendsState.data) + socialBadgeCount();
+    updateFriendsFabVisibility();
+  }
+
+  const SOCIAL_ERROR_MESSAGES = {
+    limite_dia: 'Você já mandou muitas mensagens hoje para esse amigo. Amanhã tem mais! 💛',
+    limite_desafios: 'Vocês já têm 3 desafios em andamento. Termina um antes de começar outro 🎮',
+    frase_invalida: 'Essa frase não está na lista. Escolhe uma das frases prontas 💛',
+    jogo_invalido: 'Esse jogo ainda não existe por aqui 🎮',
+    nao_e_sua_vez: 'Calma, ainda é a vez do seu amigo 💛',
+    casa_ocupada: 'Essa casinha já está ocupada. Escolhe outra!',
+    jogada_invalida: 'Essa jogada não vale. Tenta de novo!',
+    ja_escolheu: 'Você já escolheu nesta rodada. Agora espera seu amigo 🤫',
+    generico: 'Não deu para fazer isso agora. Tenta de novo daqui a pouquinho 💛',
+    bichinho_nao_encontrado: 'Não consegui falar com o servidor agora. Tenta de novo daqui a pouquinho 💛'
+  };
+
+  function socialErrorMessage(erro) {
+    return SOCIAL_ERROR_MESSAGES[erro] || SOCIAL_ERROR_MESSAGES.generico;
+  }
+
+  function findFriendByCode(codigo) {
+    const amigos = Array.isArray(friendsState.data?.amigos)
+      ? friendsState.data.amigos : [];
+    return amigos.find((amigo) => amigo.codigo_amizade === codigo)
+      || (friendsState.visitFriend?.codigo_amizade === codigo
+        ? friendsState.visitFriend : null)
+      || { codigo_amizade: codigo, nome: 'Amigo' };
+  }
+
+  // ---------- regras puras (espelho do servidor, para a tela) ----------
+  function velhaWinner(tabuleiro) {
+    const linhas = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+    if (!Array.isArray(tabuleiro) || tabuleiro.length !== 9) return null;
+    for (const linha of linhas) {
+      const [a, b, c] = linha;
+      if (tabuleiro[a] && tabuleiro[a] === tabuleiro[b]
+          && tabuleiro[a] === tabuleiro[c]) {
+        return { simbolo: tabuleiro[a], linha };
+      }
+    }
+    return null;
+  }
+
+  function jokenpoRoundWinner(escolhaDe, escolhaPara) {
+    if (!escolhaDe || !escolhaPara) return null;
+    if (escolhaDe === escolhaPara) return 'empate';
+    const deVence = (escolhaDe === 'pedra' && escolhaPara === 'tesoura')
+      || (escolhaDe === 'papel' && escolhaPara === 'pedra')
+      || (escolhaDe === 'tesoura' && escolhaPara === 'papel');
+    return deVence ? 'de' : 'para';
+  }
+
+  // Moedas de um desafio terminado: vencedor +10, empate +5.
+  function challengeRewardCoins(desafio, meuCodigo) {
+    if (!desafio || desafio.status !== 'terminado' || !meuCodigo) return 0;
+    if (desafio.vencedor === meuCodigo) return 10;
+    if (!desafio.vencedor) return 5;
+    return 0;
+  }
+
+  // Aplica a recompensa uma única vez por desafio, com teto de 3
+  // desafios premiados por dia (controle no objeto conquistas).
+  function applyChallengeRewards(desafios) {
+    const meuCodigo = friendsState.meuCodigo;
+    if (!pet || pet.vivo === false || !meuCodigo
+        || !Array.isArray(desafios)) return 0;
+    const state = ensureConquests(pet);
+    const hoje = getLocalDateKey();
+    let totalMoedas = 0;
+    let mudou = false;
+    for (const desafio of desafios) {
+      if (!desafio?.id || desafio.status !== 'terminado') continue;
+      if (state.desafios_premiados.includes(desafio.id)) continue;
+      state.desafios_premiados.push(desafio.id);
+      state.desafios_premiados = state.desafios_premiados.slice(-100);
+      mudou = true;
+      const moedas = challengeRewardCoins(desafio, meuCodigo);
+      const premiadosHoje = state.desafios_recompensa_dias[hoje] || 0;
+      if (moedas > 0 && premiadosHoje < 3) {
+        state.desafios_recompensa_dias[hoje] = premiadosHoje + 1;
+        totalMoedas += moedas;
+      }
+    }
+    if (!mudou) return 0;
+    if (totalMoedas > 0) {
+      pet.moedas = Math.max(0, Math.floor(Number(pet.moedas) || 0)) + totalMoedas;
+      showRewardToast(`🏆 Desafio terminado! Você ganhou ${totalMoedas} moedas 🪙`);
+      say(personalizePhrase('{nome}, ganhei moedas jogando com meu amigo! 🎮'), 4500);
+      spawnFloatingHearts(6);
+    }
+    saveLocalConquests(pet, !conquestColumnsAvailable);
+    syncPetToDB();
+    updateUI();
+    return totalMoedas;
+  }
+
+  // ---------- contadores + lista de desafios (selo do Amigos) ----------
+  async function refreshSocialCounters() {
+    if (!pet?.codigo_acesso || socialState.fetching) return null;
+    socialState.fetching = true;
+    const code = pet.codigo_acesso;
+    try {
+      const [contadores, lista] = await Promise.all([
+        friendsRpc('bichinho_contadores_amigos', { p_codigo_acesso: code }),
+        friendsRpc('bichinho_listar_desafios', { p_codigo_acesso: code })
+      ]);
+      if (pet?.codigo_acesso !== code) return null;
+      if (contadores.backendMissing || lista.backendMissing) {
+        // SQL da v27 ainda não rodado: amizade v25 segue normal.
+        socialState.backendOk = false;
+        socialState.counters = { mensagens: 0, desafios: 0 };
+        socialState.desafios = [];
+        socialState.desafiosSignature = '';
+      } else if (!contadores.error && contadores.data?.ok
+          && !lista.error && lista.data?.ok) {
+        socialState.backendOk = true;
+        socialState.counters = {
+          mensagens: Math.max(0, Math.floor(
+            Number(contadores.data.mensagens_nao_lidas) || 0)),
+          desafios: Math.max(0, Math.floor(
+            Number(contadores.data.desafios_esperando) || 0))
+        };
+        socialState.desafios = Array.isArray(lista.data.desafios)
+          ? lista.data.desafios : [];
+        applyChallengeRewards(socialState.desafios);
+      } else {
+        // Rede falhou: mantém o que já tinha, sem travar o jogo.
+        return null;
+      }
+      recomputeFriendsBadge();
+      const signature = JSON.stringify(socialState.desafios.map((d) => [
+        d.id, d.status, d.atualizado_em, d.minha_vez, d.esperando_aceite
+      ])) + '|' + socialState.backendOk;
+      if (signature !== socialState.desafiosSignature) {
+        socialState.desafiosSignature = signature;
+        if (friendsState.open) renderFriendsModal();
+        if (socialState.challengeOpen) renderChallengesModal();
+      }
+      return socialState.counters;
+    } finally {
+      socialState.fetching = false;
+    }
+  }
+
+  // ---------- mensagens com frases prontas ----------
+  function openFriendChat(codigo) {
+    if (!pet || !isValidFriendCode(codigo)) return;
+    closeBottomPanel();
+    const amigo = findFriendByCode(codigo);
+    socialState.chatFriend = { codigo, nome: amigo?.nome || 'Amigo' };
+    socialState.chatMessages = [];
+    socialState.chatFeedback = '';
+    socialState.chatOpen = true;
+    if (friendsState.open) closeFriendsModal();
+    if (friendsState.visitOpen) closeVisitFriend();
+    document.getElementById('screen-friend-chat')?.classList.remove('hidden');
+    renderFriendChat();
+    updateFriendsFabVisibility();
+    loadFriendConversation();
+    if (socialState.chatTimer) clearInterval(socialState.chatTimer);
+    socialState.chatTimer = setInterval(() => {
+      if (socialState.chatOpen && document.visibilityState === 'visible') {
+        loadFriendConversation({ silent: true });
+      }
+    }, 30000);
+  }
+
+  function closeFriendChat() {
+    socialState.chatOpen = false;
+    socialState.chatFriend = null;
+    if (socialState.chatTimer) clearInterval(socialState.chatTimer);
+    socialState.chatTimer = null;
+    document.getElementById('screen-friend-chat')?.classList.add('hidden');
+    updateFriendsFabVisibility();
+    refreshSocialCounters();
+  }
+
+  function renderFriendChat() {
+    const titulo = document.getElementById('friend-chat-title');
+    const box = document.getElementById('friend-chat-messages');
+    const grid = document.getElementById('friend-phrase-grid');
+    const feedback = document.getElementById('friend-chat-feedback');
+    if (!box || !grid) return;
+    const nome = socialState.chatFriend?.nome || 'Amigo';
+    if (titulo) titulo.textContent = `💬 ${nome}`;
+
+    if (socialState.backendOk === false) {
+      box.innerHTML = `<div class="chat-bubble chat-bubble-system">
+        💬 Mensagens ainda não ligadas no servidor.<br>
+        Peça para um adulto rodar o arquivo
+        <strong>supabase-mensagens-desafios.sql</strong> no Supabase.</div>`;
+    } else if (!socialState.chatMessages.length) {
+      box.innerHTML = `<div class="chat-bubble chat-bubble-system">
+        Nenhuma mensagem ainda. Toque numa frase pronta aqui embaixo
+        para mandar o primeiro oi! 💛</div>`;
+    } else {
+      box.innerHTML = socialState.chatMessages.map((mensagem) => `
+        <div class="chat-bubble ${mensagem.de_mim
+          ? 'chat-bubble-user' : 'chat-bubble-pet'}">${escapeFriendHtml(
+            friendPhraseText(mensagem.frase_id))}</div>`).join('');
+    }
+    box.scrollTop = box.scrollHeight;
+
+    const desativado = socialState.backendOk === false || socialState.sendingPhrase;
+    grid.innerHTML = FRIEND_PHRASES.map((frase) => `
+      <button type="button" class="friend-phrase-btn ${frase.emoji ? 'emoji' : ''}"
+        onclick="sendFriendPhrase('${frase.id}', this)"
+        ${desativado ? 'disabled' : ''}
+        aria-label="Enviar: ${escapeFriendHtml(frase.texto)}">${escapeFriendHtml(frase.texto)}</button>`).join('');
+    if (feedback) feedback.textContent = socialState.chatFeedback || '';
+  }
+
+  async function loadFriendConversation(options = {}) {
+    const amigo = socialState.chatFriend;
+    if (!pet?.codigo_acesso || !amigo || socialState.chatFetching) return;
+    socialState.chatFetching = true;
+    try {
+      const { data, error, backendMissing } = await friendsRpc(
+        'bichinho_listar_conversa',
+        { p_codigo_acesso: pet.codigo_acesso,
+          p_codigo_amizade_amigo: amigo.codigo, p_limite: 50 });
+      if (socialState.chatFriend?.codigo !== amigo.codigo) return;
+      if (backendMissing) {
+        socialState.backendOk = false;
+        socialState.counters = { mensagens: 0, desafios: 0 };
+        recomputeFriendsBadge();
+      } else if (!error && data?.ok) {
+        socialState.backendOk = true;
+        socialState.chatMessages = Array.isArray(data.mensagens)
+          ? data.mensagens : [];
+        if (data.amigo?.nome) socialState.chatFriend.nome = data.amigo.nome;
+        // Ler a conversa zera o selo de mensagens desse amigo.
+        refreshSocialCounters();
+      } else if (!options.silent) {
+        socialState.chatFeedback = socialErrorMessage(data?.erro);
+      }
+      if (socialState.chatOpen) renderFriendChat();
+    } finally {
+      socialState.chatFetching = false;
+    }
+  }
+
+  async function sendFriendPhrase(fraseId, btn) {
+    const amigo = socialState.chatFriend;
+    if (!pet?.codigo_acesso || !amigo || socialState.sendingPhrase) return;
+    if (!FRIEND_PHRASES.some((frase) => frase.id === fraseId)) return;
+    socialState.sendingPhrase = true;
+    if (btn) btn.disabled = true;
+    try {
+      const { data, error, backendMissing } = await friendsRpc(
+        'bichinho_enviar_mensagem',
+        { p_codigo_acesso: pet.codigo_acesso,
+          p_codigo_amizade_amigo: amigo.codigo, p_frase_id: fraseId });
+      if (backendMissing) {
+        socialState.backendOk = false;
+        socialState.chatFeedback = '';
+      } else if (!error && data?.ok && data.mensagem) {
+        socialState.backendOk = true;
+        socialState.chatMessages.push(data.mensagem);
+        socialState.chatFeedback = '';
+      } else {
+        socialState.chatFeedback = socialErrorMessage(data?.erro);
+      }
+    } finally {
+      socialState.sendingPhrase = false;
+      if (socialState.chatOpen) renderFriendChat();
+    }
+  }
+
+  // ---------- desafios assíncronos ----------
+  function challengeGameName(jogo) {
+    return jogo === 'jokenpo' ? 'JoKenPô' : 'Jogo da Velha';
+  }
+
+  function challengeGameIcon(jogo) {
+    return jogo === 'jokenpo' ? '✊' : '🐾';
+  }
+
+  function challengeStatusText(desafio) {
+    const nome = desafio?.amigo?.nome || 'seu amigo';
+    const jogo = challengeGameName(desafio?.jogo);
+    if (!desafio) return '';
+    if (desafio.status === 'pendente') {
+      return desafio.esperando_aceite
+        ? `🎮 ${nome} te desafiou para ${jogo}! Aceita?`
+        : `⏳ Esperando ${nome} aceitar o desafio de ${jogo}...`;
+    }
+    if (desafio.status === 'recusado') {
+      return desafio.eu_sou === 'de'
+        ? `🙈 ${nome} não quis jogar agora. Tudo bem!`
+        : 'Você recusou esse desafio. Tudo bem! 💛';
+    }
+    if (desafio.status === 'cancelado') return 'Desafio cancelado.';
+    if (desafio.status === 'terminado') {
+      if (desafio.empate || !desafio.vencedor) {
+        return '🤝 Empate! Vocês jogaram muito bem!';
+      }
+      return desafio.vencedor === friendsState.meuCodigo
+        ? '🏆 Você venceu! Parabéns!'
+        : `💛 ${nome} venceu desta vez. Que tal uma revanche?`;
+    }
+    if (desafio.jogo === 'velha') {
+      return desafio.minha_vez
+        ? 'Sua vez! Toque numa casinha livre 🐾'
+        : `Vez de ${nome}... espera ele jogar 💛`;
+    }
+    if (desafio.estado?.eu_escolhi) {
+      return `Você já escolheu! Esperando ${nome} escolher... 🤫`;
+    }
+    return 'Escolha pedra, papel ou tesoura! ✊✋✌️';
+  }
+
+  function challengeRowHtml(desafio) {
+    const nome = escapeFriendHtml(desafio?.amigo?.nome || 'Amigo');
+    const id = escapeFriendHtml(desafio?.id || '');
+    let actions = '';
+    if (desafio.status === 'pendente' && desafio.esperando_aceite) {
+      actions = `
+        <button type="button" class="friends-btn green" onclick="respondChallenge('${id}', true)">Aceitar 😊</button>
+        <button type="button" class="friends-btn soft" onclick="respondChallenge('${id}', false)">Não 🙈</button>
+        <button type="button" class="friends-btn" onclick="openChallengesModal('${id}')">Ver</button>`;
+    } else if (desafio.status === 'pendente') {
+      actions = `
+        <button type="button" class="friends-btn" onclick="openChallengesModal('${id}')">Ver</button>
+        <button type="button" class="friends-btn soft" onclick="cancelChallenge('${id}')">Cancelar</button>`;
+    } else if (desafio.status === 'aceito') {
+      actions = `
+        <button type="button" class="friends-btn green" onclick="openChallengesModal('${id}')">${desafio.minha_vez ? '🎮 Jogar' : 'Ver'}</button>`;
+    } else {
+      actions = `
+        <button type="button" class="friends-btn soft" onclick="openChallengesModal('${id}')">Ver resultado</button>`;
+    }
+    return `
+      <div class="challenge-row">
+        <div class="challenge-icon" aria-hidden="true">${challengeGameIcon(desafio.jogo)}</div>
+        <div>
+          <div class="friends-name">${challengeGameName(desafio.jogo)} com ${nome}</div>
+          <div class="friends-meta">${escapeFriendHtml(challengeStatusText(desafio))}</div>
+          <div class="friends-actions">${actions}</div>
+        </div>
+      </div>`;
+  }
+
+  function challengesSectionHtml() {
+    let html = '<h3 class="album-section-title">🎮 Desafios</h3>';
+    if (socialState.backendOk === false) {
+      html += `<div class="friends-notice">
+        🎮 Mensagens e desafios ainda não ligados no servidor.<br>
+        Peça para um adulto rodar o arquivo
+        <strong>supabase-mensagens-desafios.sql</strong> no Supabase.
+        A amizade continua funcionando normalmente 💛</div>`;
+      return html;
+    }
+    const ativos = socialState.desafios.filter((d) =>
+      d.status === 'pendente' || d.status === 'aceito');
+    const recentes = socialState.desafios.filter((d) =>
+      d.status !== 'pendente' && d.status !== 'aceito').slice(0, 3);
+    const mostrar = [...ativos, ...recentes];
+    if (!mostrar.length) {
+      html += `<div class="friends-empty">Nenhum desafio por aqui ainda. 🎮<br>
+        Toque em <strong>Desafiar</strong> num amigo para jogar Velha ou JoKenPô!</div>`;
+      return html;
+    }
+    html += '<div class="challenge-list">'
+      + mostrar.map(challengeRowHtml).join('') + '</div>';
+    return html;
+  }
+
+  function openChallengeChooser(codigo) {
+    if (!pet || !isValidFriendCode(codigo)) return;
+    closeBottomPanel();
+    const amigo = findFriendByCode(codigo);
+    socialState.chooseFriend = { codigo, nome: amigo?.nome || 'Amigo' };
+    socialState.currentChallengeId = null;
+    socialState.challengeOpen = true;
+    if (friendsState.open) closeFriendsModal();
+    if (friendsState.visitOpen) closeVisitFriend();
+    document.getElementById('screen-challenges')?.classList.remove('hidden');
+    renderChallengesModal();
+    updateFriendsFabVisibility();
+    startChallengePolling();
+  }
+
+  function openChallengesModal(desafioId) {
+    if (!pet) return;
+    closeBottomPanel();
+    socialState.chooseFriend = null;
+    socialState.currentChallengeId = desafioId || null;
+    socialState.challengeOpen = true;
+    if (friendsState.open) closeFriendsModal();
+    if (friendsState.visitOpen) closeVisitFriend();
+    document.getElementById('screen-challenges')?.classList.remove('hidden');
+    renderChallengesModal();
+    updateFriendsFabVisibility();
+    refreshSocialCounters();
+    startChallengePolling();
+  }
+
+  function startChallengePolling() {
+    if (socialState.challengeTimer) clearInterval(socialState.challengeTimer);
+    socialState.challengeTimer = setInterval(() => {
+      if (socialState.challengeOpen
+          && document.visibilityState === 'visible') {
+        refreshSocialCounters();
+      }
+    }, 30000);
+  }
+
+  function closeChallengesModal() {
+    socialState.challengeOpen = false;
+    socialState.currentChallengeId = null;
+    socialState.chooseFriend = null;
+    if (socialState.challengeTimer) clearInterval(socialState.challengeTimer);
+    socialState.challengeTimer = null;
+    document.getElementById('screen-challenges')?.classList.add('hidden');
+    updateFriendsFabVisibility();
+    refreshSocialCounters();
+  }
+
+  function backToChallengesList() {
+    socialState.currentChallengeId = null;
+    socialState.chooseFriend = null;
+    renderChallengesModal();
+    refreshSocialCounters();
+  }
+
+  function currentChallenge() {
+    return socialState.desafios.find(
+      (d) => d.id === socialState.currentChallengeId) || null;
+  }
+
+  function renderChallengesModal() {
+    const body = document.getElementById('challenges-body');
+    if (!body) return;
+
+    if (socialState.backendOk === false) {
+      body.innerHTML = `<div class="friends-notice">
+        🎮 Mensagens e desafios ainda não ligados no servidor.<br>
+        Peça para um adulto rodar o arquivo
+        <strong>supabase-mensagens-desafios.sql</strong> no Supabase e
+        depois toque em tentar de novo.
+        <div style="margin-top:10px;">
+          <button type="button" class="friends-btn" onclick="retrySocialBackend()">Tentar de novo</button>
+        </div>
+      </div>`;
+      return;
+    }
+
+    if (socialState.chooseFriend) {
+      const nome = escapeFriendHtml(socialState.chooseFriend.nome);
+      body.innerHTML = `
+        <p class="challenge-status">Desafiar ${nome} para qual jogo?</p>
+        <div class="challenge-choose">
+          <button type="button" class="challenge-big-btn velha"
+            onclick="createChallenge('velha', this)">🐾 Jogo da Velha</button>
+          <button type="button" class="challenge-big-btn jokenpo"
+            onclick="createChallenge('jokenpo', this)">✊✋✌️ JoKenPô</button>
+        </div>
+        <p class="friends-feedback">Vocês jogam um de cada vez, sem pressa.
+          Vencedor ganha 10 moedas e empate ganha 5, nos 3 primeiros
+          desafios terminados do dia 🪙</p>`;
+      return;
+    }
+
+    const desafio = currentChallenge();
+    if (socialState.currentChallengeId && !desafio) {
+      body.innerHTML = '<div class="friends-empty">Chamando o desafio... 🎮</div>';
+      return;
+    }
+    if (!desafio) {
+      const mostrar = socialState.desafios.slice(0, 12);
+      body.innerHTML = mostrar.length
+        ? '<div class="challenge-list">'
+          + mostrar.map(challengeRowHtml).join('') + '</div>'
+        : `<div class="friends-empty">Nenhum desafio por aqui ainda. 🎮<br>
+            Abra <strong>Amigos</strong> e toque em <strong>Desafiar</strong>
+            num amigo para começar!</div>`;
+      return;
+    }
+
+    body.innerHTML = desafio.jogo === 'velha'
+      ? renderVelhaChallenge(desafio)
+      : renderJokenpoChallenge(desafio);
+  }
+
+  async function retrySocialBackend() {
+    socialState.backendOk = null;
+    renderChallengesModal();
+    if (friendsState.open) renderFriendsModal();
+    await refreshSocialCounters();
+    if (socialState.challengeOpen) renderChallengesModal();
+    if (friendsState.open) renderFriendsModal();
+  }
+
+  function challengeHeaderHtml(desafio) {
+    const nome = escapeFriendHtml(desafio?.amigo?.nome || 'Amigo');
+    return `
+      <p class="challenge-status">${challengeGameIcon(desafio.jogo)}
+        ${challengeGameName(desafio.jogo)} com ${nome}</p>
+      <p class="challenge-status" style="font-size:.95rem;">
+        ${escapeFriendHtml(challengeStatusText(desafio))}</p>`;
+  }
+
+  function challengeFooterHtml(desafio) {
+    const id = escapeFriendHtml(desafio.id);
+    let actions = '';
+    if (desafio.status === 'pendente' && desafio.esperando_aceite) {
+      actions = `
+        <button type="button" class="friends-btn green" onclick="respondChallenge('${id}', true)">Aceitar 😊</button>
+        <button type="button" class="friends-btn soft" onclick="respondChallenge('${id}', false)">Não 🙈</button>`;
+    } else if (desafio.status === 'pendente') {
+      actions = `
+        <button type="button" class="friends-btn soft" onclick="cancelChallenge('${id}')">Cancelar desafio</button>`;
+    }
+    return `
+      ${actions ? `<div class="friends-actions" style="justify-content:center;">${actions}</div>` : ''}
+      <button type="button" class="primary-btn visit-back" onclick="backToChallengesList()">Voltar 🎮</button>
+      <p class="friends-feedback" id="challenge-feedback" role="status" aria-live="polite"></p>`;
+  }
+
+  function renderVelhaChallenge(desafio) {
+    const tabuleiro = Array.isArray(desafio.estado?.tabuleiro)
+      ? desafio.estado.tabuleiro : Array(9).fill(null);
+    const linha = Array.isArray(desafio.estado?.linha_vencedora)
+      ? desafio.estado.linha_vencedora : [];
+    const meuSimbolo = desafio.eu_sou === 'de' ? '🐾' : '💛';
+    const simboloAmigo = desafio.eu_sou === 'de' ? '💛' : '🐾';
+    const nome = escapeFriendHtml(desafio?.amigo?.nome || 'Amigo');
+    const podeJogar = desafio.status === 'aceito' && desafio.minha_vez
+      && !socialState.playing;
+    const casas = tabuleiro.map((casa, indice) => {
+      const simbolo = casa === 'X' ? '🐾' : casa === 'O' ? '💛' : '';
+      const livre = !casa;
+      return `<button type="button" class="velha-cell ${linha.includes(indice) ? 'win' : ''}"
+        onclick="playChallenge('${escapeFriendHtml(desafio.id)}', '${indice}')"
+        ${podeJogar && livre ? '' : 'disabled'}
+        aria-label="Casinha ${indice + 1}${simbolo ? ` com ${simbolo}` : ' livre'}">${simbolo}</button>`;
+    }).join('');
+    return `
+      ${challengeHeaderHtml(desafio)}
+      <div class="velha-board" role="grid" aria-label="Tabuleiro do Jogo da Velha">${casas}</div>
+      <p class="velha-legend">Você é ${meuSimbolo} · ${nome} é ${simboloAmigo}</p>
+      ${challengeFooterHtml(desafio)}`;
+  }
+
+  const JOKENPO_EMOJI = { pedra: '✊', papel: '✋', tesoura: '✌️' };
+
+  function renderJokenpoChallenge(desafio) {
+    const nome = escapeFriendHtml(desafio?.amigo?.nome || 'Amigo');
+    const placar = desafio.estado?.placar || { de: 0, para: 0 };
+    const meuPlacar = desafio.eu_sou === 'de' ? placar.de : placar.para;
+    const placarAmigo = desafio.eu_sou === 'de' ? placar.para : placar.de;
+    const rodadas = Array.isArray(desafio.estado?.rodadas)
+      ? desafio.estado.rodadas : [];
+    const rodadasHtml = rodadas.length ? `
+      <div class="jokenpo-rounds">${rodadas.map((rodada, indice) => {
+        const minha = desafio.eu_sou === 'de' ? rodada.de : rodada.para;
+        const dele = desafio.eu_sou === 'de' ? rodada.para : rodada.de;
+        const texto = rodada.vencedor === 'empate'
+          ? 'empate 🤝'
+          : (rodada.vencedor === desafio.eu_sou
+            ? 'você venceu ⭐' : `${nome} venceu 💛`);
+        return `<div class="jokenpo-round">Rodada ${indice + 1}:
+          você ${JOKENPO_EMOJI[minha] || ''} × ${JOKENPO_EMOJI[dele] || ''} ${nome}
+          — ${texto}</div>`;
+      }).join('')}</div>` : '';
+    const podeEscolher = desafio.status === 'aceito'
+      && !desafio.estado?.eu_escolhi && !socialState.playing;
+    const escolhas = ['pedra', 'papel', 'tesoura'].map((escolha) => `
+      <button type="button" class="jokenpo-btn"
+        onclick="playChallenge('${escapeFriendHtml(desafio.id)}', '${escolha}')"
+        ${podeEscolher ? '' : 'disabled'}
+        aria-label="Escolher ${escolha}">${JOKENPO_EMOJI[escolha]}<small>${escolha}</small></button>`).join('');
+    const minhaEscolha = desafio.estado?.minha_escolha;
+    return `
+      ${challengeHeaderHtml(desafio)}
+      <div class="jokenpo-placar">
+        <span>Você ${meuPlacar} ⭐</span><span>×</span><span>${placarAmigo} ⭐ ${nome}</span>
+      </div>
+      ${rodadasHtml}
+      ${desafio.status === 'aceito' ? `
+        <div class="jokenpo-choices">${escolhas}</div>
+        ${minhaEscolha ? `<p class="velha-legend">Você escolheu
+          ${JOKENPO_EMOJI[minhaEscolha] || ''} ${escapeFriendHtml(minhaEscolha)}.
+          Segredo até ${nome} escolher! 🤫</p>` : ''}` : ''}
+      ${challengeFooterHtml(desafio)}`;
+  }
+
+  function upsertChallenge(desafio) {
+    if (!desafio?.id) return;
+    const indice = socialState.desafios.findIndex((d) => d.id === desafio.id);
+    if (indice >= 0) socialState.desafios[indice] = desafio;
+    else socialState.desafios.unshift(desafio);
+    socialState.desafiosSignature = '';
+  }
+
+  async function createChallenge(jogo, btn) {
+    const amigo = socialState.chooseFriend;
+    if (!pet?.codigo_acesso || !amigo || socialState.playing) return;
+    socialState.playing = true;
+    if (btn) btn.disabled = true;
+    try {
+      const { data, error, backendMissing } = await friendsRpc(
+        'bichinho_criar_desafio',
+        { p_codigo_acesso: pet.codigo_acesso,
+          p_codigo_amizade_amigo: amigo.codigo, p_jogo: jogo });
+      if (backendMissing) {
+        socialState.backendOk = false;
+        socialState.chooseFriend = null;
+        renderChallengesModal();
+        return;
+      }
+      if (!error && data?.ok && data.desafio) {
+        socialState.backendOk = true;
+        upsertChallenge(data.desafio);
+        socialState.chooseFriend = null;
+        socialState.currentChallengeId = data.desafio.id;
+        showRewardToast(`🎮 Desafio de ${challengeGameName(jogo)} enviado para ${amigo.nome}!`);
+        renderChallengesModal();
+      } else {
+        showRewardToast(socialErrorMessage(data?.erro));
+      }
+    } finally {
+      socialState.playing = false;
+      refreshSocialCounters();
+    }
+  }
+
+  async function respondChallenge(id, aceitar) {
+    if (!pet?.codigo_acesso || !id || socialState.playing) return;
+    socialState.playing = true;
+    try {
+      const { data, error, backendMissing } = await friendsRpc(
+        'bichinho_responder_desafio',
+        { p_codigo_acesso: pet.codigo_acesso,
+          p_desafio_id: id, p_aceitar: aceitar === true });
+      if (backendMissing) {
+        socialState.backendOk = false;
+      } else if (!error && data?.ok && data.desafio) {
+        socialState.backendOk = true;
+        upsertChallenge(data.desafio);
+        showRewardToast(aceitar
+          ? '🎮 Desafio aceito! Boa sorte!'
+          : 'Desafio recusado, tudo bem 💛');
+        if (aceitar) socialState.currentChallengeId = data.desafio.id;
+      } else {
+        showRewardToast(socialErrorMessage(data?.erro));
+      }
+    } finally {
+      socialState.playing = false;
+      if (socialState.challengeOpen) renderChallengesModal();
+      if (friendsState.open) renderFriendsModal();
+      refreshSocialCounters();
+    }
+  }
+
+  async function cancelChallenge(id) {
+    if (!pet?.codigo_acesso || !id || socialState.playing) return;
+    socialState.playing = true;
+    try {
+      const { data, error, backendMissing } = await friendsRpc(
+        'bichinho_cancelar_desafio',
+        { p_codigo_acesso: pet.codigo_acesso, p_desafio_id: id });
+      if (backendMissing) {
+        socialState.backendOk = false;
+      } else if (!error && data?.ok && data.desafio) {
+        upsertChallenge(data.desafio);
+        showRewardToast('Desafio cancelado 💛');
+      } else {
+        showRewardToast(socialErrorMessage(data?.erro));
+      }
+    } finally {
+      socialState.playing = false;
+      if (socialState.challengeOpen) renderChallengesModal();
+      if (friendsState.open) renderFriendsModal();
+      refreshSocialCounters();
+    }
+  }
+
+  async function playChallenge(id, jogada) {
+    if (!pet?.codigo_acesso || !id || socialState.playing) return;
+    socialState.playing = true;
+    if (socialState.challengeOpen) renderChallengesModal();
+    try {
+      const { data, error, backendMissing } = await friendsRpc(
+        'bichinho_jogar_desafio',
+        { p_codigo_acesso: pet.codigo_acesso,
+          p_desafio_id: id, p_jogada: String(jogada) });
+      if (backendMissing) {
+        socialState.backendOk = false;
+      } else if (!error && data?.ok && data.desafio) {
+        socialState.backendOk = true;
+        upsertChallenge(data.desafio);
+        if (data.desafio.status === 'terminado') {
+          const moedas = applyChallengeRewards([data.desafio]);
+          if (!moedas) {
+            showRewardToast(challengeStatusText(data.desafio));
+          }
+          spawnFloatingHearts(6);
+        }
+      } else {
+        const feedback = document.getElementById('challenge-feedback');
+        const texto = socialErrorMessage(data?.erro);
+        if (feedback) feedback.textContent = texto;
+        else showRewardToast(texto);
+      }
+    } finally {
+      socialState.playing = false;
+      if (socialState.challengeOpen) renderChallengesModal();
+      refreshSocialCounters();
+    }
+  }
 
   updateInstallButtonVisibility();
   renderPushAlertState();
