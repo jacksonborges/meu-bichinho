@@ -460,6 +460,108 @@
     }
 
 
+    /* ---------- Conversa com o bichinho (v24) ---------- */
+    .chat-fab {
+      position: absolute; right: 10px; bottom: 14px; z-index: 26;
+      border: 2px solid rgba(255,255,255,.95); border-radius: 999px;
+      padding: 10px 16px; cursor: pointer; touch-action: manipulation;
+      background: linear-gradient(160deg,#F9A8D4,#EC4899); color: #fff;
+      font: inherit; font-size: .95rem; font-weight: 800;
+      box-shadow: 0 5px 0 #BE185D, 0 12px 20px rgba(190,24,93,.35), inset 0 1.5px 0 rgba(255,255,255,.65);
+      animation: chatFabFloat 2.6s ease-in-out infinite;
+    }
+    .chat-fab:active { transform: translateY(3px); box-shadow: 0 2px 0 #BE185D; }
+    .chat-fab:focus-visible, .chat-chip:focus-visible, .chat-send:focus-visible,
+    .chat-mic:focus-visible, .chat-voice-btn:focus-visible, .chat-input:focus-visible {
+      outline: 3px solid #2563EB; outline-offset: 2px;
+    }
+    .chat-fab[hidden] { display: none !important; }
+    #app.care-active .chat-fab { display: none !important; }
+    @keyframes chatFabFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+    @media (prefers-reduced-motion: reduce) {
+      .chat-fab { animation: none; }
+    }
+    .chat-card {
+      display: flex; flex-direction: column;
+      width: min(96vw, 430px); height: min(82dvh, 660px);
+      margin: auto; padding: 14px 14px calc(12px + env(safe-area-inset-bottom));
+      border-radius: 28px; border: 2px solid rgba(255,255,255,.95);
+      background: linear-gradient(165deg, rgba(255,255,255,.97), rgba(255,244,248,.95));
+      box-shadow: 0 18px 40px rgba(35,80,110,.32), inset 0 1px 0 #fff;
+      color: #2D3748;
+    }
+    .chat-header { display: flex; align-items: center; gap: 8px; }
+    .chat-title { flex: 1; min-width: 0; margin: 0; font-size: 1.12rem; font-weight: 800;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-voice-btn {
+      flex: 0 0 auto; border: 0; border-radius: 999px; padding: 8px 12px;
+      background: #FCE7F3; color: #9D174D; font: inherit; font-size: .82rem;
+      font-weight: 800; cursor: pointer; touch-action: manipulation;
+    }
+    .chat-subtitle { margin: 4px 2px 10px; font-size: .84rem; color: #64748B; font-weight: 600; }
+    .chat-messages {
+      flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column;
+      gap: 8px; padding: 10px 4px; scroll-behavior: smooth;
+      background: linear-gradient(180deg, rgba(224,242,254,.45), rgba(252,231,243,.45));
+      border-radius: 20px; border: 1.5px solid rgba(255,255,255,.9);
+    }
+    .chat-bubble {
+      max-width: 82%; padding: 10px 14px; border-radius: 20px;
+      font-size: 1rem; font-weight: 600; line-height: 1.35;
+      overflow-wrap: anywhere; white-space: pre-wrap;
+      animation: chatBubbleIn .25s ease;
+    }
+    @keyframes chatBubbleIn { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
+    .chat-bubble-pet {
+      align-self: flex-start; background: #fff; color: #2D3748;
+      border: 2px solid rgba(249,168,212,.65); border-bottom-left-radius: 6px;
+      box-shadow: 0 4px 10px rgba(190,24,93,.12);
+    }
+    .chat-bubble-user {
+      align-self: flex-end; color: #fff; border-bottom-right-radius: 6px;
+      background: linear-gradient(160deg,#38BDF8,#0284C7);
+      box-shadow: 0 4px 10px rgba(2,132,199,.28);
+    }
+    .chat-bubble-system {
+      align-self: center; background: rgba(255,255,255,.75); color: #64748B;
+      font-size: .86rem; text-align: center; border: 1.5px dashed rgba(100,116,139,.4);
+    }
+    .chat-bubble-typing { color: #94A3B8; letter-spacing: 2px; }
+    .chat-yesno { display: flex; gap: 10px; padding: 10px 2px 0; }
+    .chat-yesno[hidden] { display: none !important; }
+    .chat-yesno .edu-btn { max-width: none; }
+    .chat-chips {
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 2px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .chat-chips::-webkit-scrollbar { display: none; }
+    .chat-chip {
+      flex: 0 0 auto; border: 2px solid rgba(249,168,212,.8); border-radius: 999px;
+      padding: 8px 14px; background: #fff; color: #9D174D;
+      font: inherit; font-size: .88rem; font-weight: 800; cursor: pointer;
+      touch-action: manipulation;
+    }
+    .chat-chip:active { transform: scale(.95); }
+    .chat-mic-note { margin: 6px 2px 0; font-size: .82rem; font-weight: 700; color: #B45309; }
+    .chat-mic-note[hidden] { display: none !important; }
+    .chat-input-row { display: flex; gap: 8px; align-items: center; padding-top: 10px; }
+    .chat-input {
+      flex: 1; min-width: 0; border: 2px solid rgba(249,168,212,.8); border-radius: 999px;
+      padding: 12px 16px; font: inherit; font-size: 1rem; font-weight: 600; color: #2D3748;
+      background: #fff;
+    }
+    .chat-input:disabled { background: #F1F5F9; color: #94A3B8; }
+    .chat-mic, .chat-send {
+      flex: 0 0 auto; width: 50px; height: 50px; border: 0; border-radius: 50%;
+      font-size: 1.25rem; cursor: pointer; touch-action: manipulation; color: #fff;
+    }
+    .chat-send { background: linear-gradient(160deg,#4ADE80,#16A34A); box-shadow: 0 4px 0 #15803D; }
+    .chat-mic { background: linear-gradient(160deg,#F9A8D4,#EC4899); box-shadow: 0 4px 0 #BE185D; }
+    .chat-mic.listening { background: linear-gradient(160deg,#FCA5A5,#DC2626); box-shadow: 0 4px 0 #991B1B;
+      animation: chatMicPulse 1s ease-in-out infinite; }
+    .chat-mic:disabled, .chat-send:disabled { opacity: .45; cursor: default; box-shadow: none; }
+    @keyframes chatMicPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
     /* ---------- Cuidados interativos (arrastar) ---------- */
     #app.care-active .top-bar,
     #app.care-active .actions-bar { pointer-events: none; filter: saturate(.72); }
@@ -1794,6 +1896,7 @@
     <div id="pet-container" onclick="petTickle()"></div>
     <div class="poop-area" id="poop-area"></div>
     <button type="button" class="clean-poop-btn" id="btn-clean-poop" onclick="actionCleanPoop()" aria-label="Limpar os cocozinhos com pá e lixeira" hidden>🧹 Limpar</button>
+    <button type="button" class="chat-fab" id="btn-chat-fab" onclick="openChatPanel()" aria-label="Conversar com o bichinho por texto ou voz" hidden>💬 Conversar</button>
     <div class="care-layer" id="care-layer" hidden aria-label="Cuidado interativo">
       <div class="care-bathtub" id="care-bathtub" hidden aria-hidden="true"></div>
       <div class="care-shower" id="care-shower" hidden aria-hidden="true">🚿</div>
@@ -2005,6 +2108,30 @@
       <h3 class="album-section-title">🏅 Meus títulos</h3>
       <div id="album-titles"></div>
       <p class="feature-note">Toque numa forma desbloqueada para vestir ou tirar. O título ativo aparece junto ao nome do bichinho.</p>
+    </section>
+  </div>
+
+  <!-- TELA 5C: CONVERSA COM O BICHINHO (v24) -->
+  <div id="screen-chat" class="overlay feature-overlay hidden">
+    <section class="chat-card" role="dialog" aria-modal="true" aria-labelledby="chat-title">
+      <div class="chat-header">
+        <h2 class="chat-title" id="chat-title">💬 Conversar</h2>
+        <button type="button" class="chat-voice-btn" id="chat-voice-btn" onclick="toggleChatVoice()" aria-pressed="true" aria-label="Ligar ou desligar a voz do bichinho na conversa">🔊 Voz</button>
+        <button type="button" class="feature-close" onclick="closeChatPanel()" aria-label="Fechar a conversa">✕</button>
+      </div>
+      <p class="chat-subtitle">Escreve ou fala comigo! Eu respondo de verdade, conforme eu estiver me sentindo. 💖</p>
+      <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-label="Conversa com o bichinho"></div>
+      <div class="chat-yesno" id="chat-yesno" hidden>
+        <button type="button" class="edu-btn edu-btn-yes" onclick="chatAnswerYesNo(true)">Sim 😊</button>
+        <button type="button" class="edu-btn edu-btn-no" onclick="chatAnswerYesNo(false)">Não 🙈</button>
+      </div>
+      <div class="chat-chips" id="chat-chips" aria-label="Sugestões do que falar"></div>
+      <p class="chat-mic-note" id="chat-mic-note" hidden></p>
+      <div class="chat-input-row">
+        <button type="button" class="chat-mic" id="chat-mic-btn" onclick="toggleChatMic()" aria-label="Falar com o bichinho pelo microfone">🎤</button>
+        <input type="text" class="chat-input" id="chat-input" maxlength="200" placeholder="Escreve aqui..." aria-label="Escrever para o bichinho" autocomplete="off" enterkeyhint="send">
+        <button type="button" class="chat-send" id="chat-send-btn" onclick="sendChatFromInput()" aria-label="Enviar mensagem">➤</button>
+      </div>
     </section>
   </div>
 
@@ -2656,6 +2783,7 @@
 
   function toggleSoundMute() {
     soundFX.setMuted(!soundFX.isMuted());
+    if (soundFX.isMuted()) stopChatVoice();
     updateSoundButtonUI();
   }
 
@@ -2701,7 +2829,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v23';
+  const APP_VERSION = 'v24';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -3417,6 +3545,7 @@
     eduQuestionActive = true;
     const els = eduEls();
     if (els.card) els.card.hidden = false;
+    updateChatFabVisibility();
     if (els.actions) els.actions.hidden = false;
     if (els.skip) els.skip.hidden = false;
     if (els.done) els.done.hidden = true;
@@ -3440,6 +3569,7 @@
     if (eduAutoCloseTimer) { clearTimeout(eduAutoCloseTimer); eduAutoCloseTimer = null; }
     const els = eduEls();
     if (els.card) els.card.hidden = true;
+    updateChatFabVisibility();
     if (wasActive && !silent) {
       say(personalizePhrase('Tudo bem, {nome}! A gente conversa depois 💖'), 3500);
     }
@@ -8228,6 +8358,7 @@
       if ('inert' in el) el.inert = false;
     });
     updateCleanPoopButton();
+    updateChatFabVisibility();
   }
 
   function cancelCareInteraction() {
@@ -8690,6 +8821,7 @@
   function finishMiniGame(bonusHappiness, speechText) {
     if (!miniGameActive) return;
     miniGameActive = false;
+    updateChatFabVisibility();
     cleanupMiniGameArtifacts();
     pet.felicidade = Math.min(100, pet.felicidade + bonusHappiness);
     pet.energia = Math.max(0, pet.energia - 12);
@@ -8716,6 +8848,7 @@
     lastGameType = chosenGame;
     miniGameActive = true;
     closeBottomPanel();
+    updateChatFabVisibility();
 
     if (chosenGame === 'baloes') {
       playBalloonsGame();
@@ -9645,6 +9778,7 @@
     normalizePetScenes(pet);
     normalizePetAppearance(pet);
     renderEconomyUI();
+    updateChatFabVisibility();
 
     if (pet.vivo === false) {
       if (careInteraction) cancelCareInteraction();
@@ -10695,6 +10829,867 @@
         });
     });
   }
+
+  /* ============================================================
+     v24: conversa com o bichinho (texto e voz), sem SQL novo.
+     Cérebro de regras em pt-BR, 100% no aparelho: nenhuma
+     mensagem digitada sai daqui. A voz do bichinho usa
+     speechSynthesis; a voz da criança usa SpeechRecognition
+     quando o navegador oferece (no Chrome, o reconhecimento é
+     feito pelo serviço do próprio navegador). Histórico só na
+     sessão atual, limpo ao trocar de bichinho. As mensagens
+     automáticas e perguntas educativas continuam como estavam.
+     ============================================================ */
+  const chatState = {
+    open: false,
+    petCode: null,
+    messages: [],
+    pending: null,
+    voiceOn: true,
+    recognition: null,
+    listening: false,
+    typingTimer: null,
+    variantCounters: {},
+    jokeIndex: 0,
+    storyIndex: 0
+  };
+
+  const CHAT_JOKES = [
+    'Por que o bichinho levou uma escada para a cama? Para sonhar mais alto! 😄',
+    'O que o tomate foi fazer no banco? Tirar extrato! 🍅😂',
+    'Por que a abelha não usa computador? Porque ela tem medo do mouse! 🐝',
+    'O que o zero disse para o oito? Que cinto maneiro! 😄',
+    'Por que o livro de matemática se matou de rir? Porque tinha muitos problemas! 📚😂',
+    'Qual é o contrário de volátil? Vem cá, sobrinho! 😄',
+    'Por que a vaca foi para o espaço? Para ver a Via Láctea! 🐄✨',
+    'O que a banana falou para o pijama? Banana de pijama... ops, isso é música! 🍌🎵'
+  ];
+
+  const CHAT_STORIES = [
+    'Era uma vez uma estrelinha que tinha medo do escuro. Um dia, ela fez amizade com a Lua, que ensinou: "brilha um pouquinho de cada vez". E ela brilhou a noite inteira! ⭐🌙',
+    'Era uma vez um coelhinho que plantou uma sementinha de cenoura. Ele regou todo dia com carinho, cantando baixinho. Quando a cenoura nasceu, ele dividiu com todos os amigos! 🐰🥕',
+    'Era uma vez uma nuvenzinha que adorava fazer cócegas no Sol. Um dia ela choveu de tanto rir e fez um arco-íris gigante para todo mundo ver! ☁️🌈',
+    'Era uma vez um passarinho que não sabia voar. Ele treinou um pouquinho todo dia, sem desistir, até voar mais alto que as árvores! 🐦💪'
+  ];
+
+  function chatNormalize(text) {
+    return String(text || '')
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function chatPersonalize(template) {
+    const name = ownerName();
+    let text = String(template || '');
+    if (name) return text.replaceAll('{nome}', name);
+    text = text
+      .replaceAll('{nome}, ', '')
+      .replaceAll(', {nome}', '')
+      .replaceAll('{nome} ', '')
+      .replaceAll('{nome}', '')
+      .replace(/\s+/g, ' ')
+      .replace(/\s+([!?.,])/g, '$1')
+      .trim();
+    return text ? text.charAt(0).toLocaleUpperCase('pt-BR') + text.slice(1) : text;
+  }
+
+  function chatPick(key, variants) {
+    const counter = chatState.variantCounters[key] || 0;
+    chatState.variantCounters[key] = counter + 1;
+    return chatPersonalize(variants[counter % variants.length]);
+  }
+
+  function chatReply(text, pending = null, effect = null) {
+    return { text, pending, effect };
+  }
+
+  function chatPending(yesText, noText, action = null) {
+    return {
+      yes: chatPersonalize(yesText),
+      no: chatPersonalize(noText),
+      action
+    };
+  }
+
+  // Cérebro de regras: recebe o texto da criança e devolve a
+  // resposta do bichinho conforme o estado real dele.
+  function chatBrainReply(rawText, now = new Date()) {
+    const t = chatNormalize(rawText);
+    const hour = now.getHours();
+    const period = hour >= 5 && hour < 12 ? 'manha'
+      : hour >= 12 && hour < 18 ? 'tarde'
+      : hour >= 18 ? 'noite' : 'madrugada';
+    const greeting = { manha: 'Bom dia', tarde: 'Boa tarde', noite: 'Boa noite', madrugada: 'Oi' }[period];
+    const has = (re) => re.test(t);
+
+    if (!pet) {
+      return chatReply('Ainda não tenho um bichinho para conversar. Faz o ovinho nascer primeiro! 🥚💖');
+    }
+    if (pet.vivo === false) {
+      return chatReply(chatPersonalize('{nome}, eu estou descansando agora... 😢 Cuida de um novo bichinho com o mesmo carinho, tá? 💖'));
+    }
+
+    // Resposta digitada para a pergunta Sim/Não pendente.
+    if (chatState.pending) {
+      if (/^(sim|s|quero|pode|claro|aham|uhum|ta|tá|ok|vamos|bora)\b/.test(t)) {
+        const pending = chatState.pending;
+        return { text: pending.yes, pending: null, action: pending.action, answeredPending: true };
+      }
+      if (/^(nao|n|nunca|agora nao|depois|nem)\b/.test(t)) {
+        const pending = chatState.pending;
+        return { text: pending.no, pending: null, action: null, answeredPending: true };
+      }
+      // Outra coisa: esquece a pergunta e conversa normalmente.
+    }
+
+    // Dormindo: responde sonolento, sussurrando.
+    if (pet.dormindo) {
+      if (has(/\b(acorda|acordar|levanta|desperta)\b/)) {
+        return chatReply(
+          chatPick('dormindo-acorda', [
+            'Hmm... {nome}, ainda estou dormindo... 😴 Quer que eu acorde mesmo?',
+            'Zzz... só mais um pouquinho... 🌙 Quer que eu acorde agora?'
+          ]),
+          chatPending('Tá bom, acordei! ☀️ O que vamos fazer, {nome}?',
+            'Obrigado, {nome}... vou dormir mais um pouquinho. Zzz 😴💤', 'sleep')
+        );
+      }
+      return chatReply(chatPick('dormindo', [
+        'Shhh... estou dormindo, {nome}... 😴💤 Me chama quando eu acordar, tá?',
+        'Zzz... sonhando com nuvens de algodão... ☁️😴 Fala baixinho, {nome}...',
+        'Hmm... boa noite, {nome}... amanhã a gente conversa bastante. 🌙💤'
+      ]));
+    }
+
+    const hungry = pet.fome < 35;
+    const full = pet.fome > 75;
+    const dirty = pet.higiene < 40;
+    const clean = pet.higiene > 80;
+    const tired = pet.energia < 30;
+    const rested = pet.energia > 75;
+    const sick = pet.doente || pet.saude < 60;
+    const sad = pet.felicidade < 40;
+    const happy = pet.felicidade > 75;
+
+    // Segurança: dados pessoais e segredos desviam com gentileza.
+    if (has(/\b(endereco|telefone|celular|senha|onde voce mora|onde mora|escola que voce|nome da sua escola)\b/)) {
+      return chatReply(chatPick('seguranca', [
+        'Isso a gente não conta na internet, {nome}! 🔒 Vamos conversar de brincadeira e de cuidados comigo?',
+        'Hmm, isso é segredo de segurança! 🙈 Me conta uma coisa divertida do seu dia?'
+      ]));
+    }
+    if (has(/\b(segredo)\b/)) {
+      return chatReply('Adoro segredinhos de brincadeira! 🤫 Mas se alguém pedir um segredo que te deixa triste ou com medo, conta para um adulto de confiança, tá, {nome}? 💖');
+    }
+    if (has(/\b(merda|porra|caralho|idiota|burro|burra|odio|odeio voce)\b/)) {
+      return chatReply(chatPick('palavra-feia', [
+        'Ai, essa palavra machuca meu coraçãozinho... 🥺 Vamos falar com carinho, {nome}?',
+        'Hmm, palavras feias não combinam com a gente. 🙈 Que tal me contar uma coisa legal?'
+      ]));
+    }
+
+    // Sentimentos da criança: acolhe sempre.
+    if (has(/\b(estou triste|to triste|tô triste|quero chorar|chorando|estou mal|to mal)\b/)) {
+      return chatReply(chatPick('crianca-triste', [
+        'Oh, {nome}... vem cá, me dá um abraço bem apertado. 🤗 Eu estou aqui com você. Se a tristeza continuar, conta para um adulto de confiança, tá?',
+        'Sinto muito, {nome}. 🥺 Quer me contar o que aconteceu? E lembra: falar com um adulto de confiança sempre ajuda. 💖'
+      ]), null, 'hearts');
+    }
+    if (has(/\b(medo|assustado|assustada|pesadelo)\b/)) {
+      return chatReply('Não precisa ter medo, {nome}, eu estou aqui pertinho de você. 🐾💖 Respira fundo comigo: cheira a florzinha... sopra a velinha... 🌸🕯️');
+    }
+    if (has(/\b(bravo|brava|raiva|irritado|irritada)\b/)) {
+      return chatReply('Respira fundo, {nome}... 🌬️ Quando a gente está bravo, ajuda contar até dez e falar com calma. Quer brincar para relaxar?', null, 'hearts');
+    }
+
+    // Despedida.
+    if (has(/\b(tchau|ate logo|ate mais|vou dormir|vou sair|fui)\b/)) {
+      return chatReply(chatPick('tchau', [
+        'Tchau, {nome}! 👋 Volta logo para cuidar de mim, tá? 💖',
+        'Até logo, {nome}! Vou ficar te esperando com saudade. 🐾💖'
+      ]));
+    }
+
+    // Cumprimentos.
+    if (has(/\b(bom dia|boa tarde|boa noite|oi|ola|eae|alo|hey|oie)\b/)) {
+      const saidPeriod = has(/\bbom dia\b/) ? 'manha'
+        : has(/\bboa tarde\b/) ? 'tarde'
+        : has(/\bboa noite\b/) ? 'noite' : period;
+      const wrongTime = saidPeriod !== period && saidPeriod !== 'madrugada';
+      const opening = wrongTime
+        ? `${greeting}, {nome}! 😄 Aqui já é ${period === 'manha' ? 'manhã' : period === 'tarde' ? 'tarde' : 'noite'}!`
+        : chatPick(`cumprimento-${period}`, [
+            `${greeting}, {nome}! 😄 Que bom te ver!`,
+            `${greeting}, {nome}! 💖 Estava com saudade!`,
+            `${greeting}! 🐾 {nome}, você veio conversar comigo!`
+          ]);
+      const follow = {
+        manha: ['Dormiu bem essa noite?', 'Que bom, {nome}! ☀️ Já escovou os dentes e tomou café?', 'Oh, {nome}... 🥺 Descansa um pouquinho quando der. Quer brincar de leve comigo?'],
+        tarde: ['Já almoçou direitinho?', 'Muito bem, {nome}! 🍽️ Barriguinha cheia dá energia para brincar!', 'Então vai almoçar, {nome}, para ficar forte! 💪 Depois a gente brinca.'],
+        noite: ['Já escovou os dentes para dormir?', 'Isso aí, {nome}! 🪥✨ Dentinhos limpinhos, sono tranquilo!', 'Vai escovar, {nome}, para os dentinhos dormirem limpinhos também! 🪥'],
+        madrugada: ['Ainda está acordado a essa hora?', 'Hmm, {nome}, criança precisa dormir para crescer forte! 🌙 Que tal ir para a caminha?', 'Que bom! 😴 Então boa noite, {nome}, dorme bem!']
+      }[period];
+      return chatReply(`${opening} ${follow[0]}`,
+        chatPending(follow[1], follow[2]));
+    }
+
+    // Como você tá?
+    if (has(/\b(como voce ta|como voce esta|como vai|tudo bem|como esta|como ta)\b/)) {
+      if (sick) {
+        return chatReply(chatPick('como-ta-doente', [
+          'Estou dodói, {nome}... 🤒 Um remedinho ia me ajudar muito. Quer me dar o remédio?',
+          'Não estou muito bem, {nome}. 😷 Cuida de mim? Quer me dar um remedinho?'
+        ]), chatPending('Obrigado por cuidar de mim, {nome}! 💖', 'Tá bom... fico esperando seu carinho. 🥺', 'heal'));
+      }
+      if (hungry) {
+        return chatReply(chatPick('como-ta-fome', [
+          'Estou com a barriguinha roncando, {nome}! 🍔 Quer me dar uma comidinha?',
+          'Estou bem, mas com fominha... 😋 Quer me alimentar?'
+        ]), chatPending('Oba! Escolhe uma comidinha gostosa para mim! 🍎', 'Tá bom, espero mais um pouquinho... mas não demora, tá? 🥺', 'feed'));
+      }
+      if (dirty) {
+        return chatReply('Estou me sentindo sujinho, {nome}... 🛁 Quer me dar um banho bem gostoso?',
+          chatPending('Eba, banho com espuma! 🫧', 'Tá bom... mas estou cheirando a chulézinho! 🙈', 'bath'));
+      }
+      if (tired) {
+        return chatReply('Estou cansadinho, {nome}... 😴 Quer me colocar para dormir um pouquinho?',
+          chatPending('Boa noite... digo, bom cochilo! 🌙💤', 'Tá bom, fico acordado mais um pouquinho com você. 🥱', 'sleep'));
+      }
+      if (sad) {
+        return chatReply('Estou um pouquinho triste, {nome}... 🥺 Quer brincar comigo para eu ficar feliz?',
+          chatPending('Oba, brincar com você é o melhor remédio! 🎈', 'Tá bom... um carinho também ajuda. 💖', 'play'));
+      }
+      return chatReply(chatPick('como-ta-bem', [
+        'Estou ótimo, {nome}! 😄 Barriguinha cheia, limpinho e cheio de energia. Quer brincar comigo?',
+        'Estou muito bem, obrigado por cuidar de mim! 💖 Quer brincar um pouquinho?'
+      ]), chatPending('Eba! Vamos brincar! 🎈', 'Tudo bem! A gente conversa então. 💬', 'play'));
+    }
+
+    // Comer / fome.
+    if (has(/\b(quer comer|comer|fome|comida|almoco|lanche|jantar|cafe da manha|merenda|fruta|hamburguer|pizza)\b/)) {
+      if (hungry) {
+        return chatReply(chatPick('comer-fome', [
+          'Quero sim, {nome}! Minha barriguinha está roncando! 🍔 Quer me dar uma comidinha agora?',
+          'Quero muito! 😋 Estou com uma fominha... Você me alimenta?'
+        ]), chatPending('Oba! Arrasta a comidinha até minha boquinha! 🍎', 'Tá bom... espero com a barriguinha roncando. 🥺', 'feed'));
+      }
+      if (full) {
+        return chatReply(chatPick('comer-cheio', [
+          'Agora não, {nome}, estou com a barriguinha cheia! 😋 Quer brincar comigo?',
+          'Obrigado, mas já comi bastante! 🍽️ Que tal a gente brincar?'
+        ]), chatPending('Eba, vamos brincar! 🎈', 'Tudo bem, a gente conversa! 💬', 'play'));
+      }
+      return chatReply('Um lanchinho cairia bem, {nome}! 🍎 Quer me dar uma comidinha?',
+        chatPending('Oba, adoro lanchinho! 😋', 'Tá bom, como depois então!', 'feed'));
+    }
+
+    // Banho / sujeira.
+    if (has(/\b(banho|sujo|suja|sujeira|cheiro|fedendo|chuveiro)\b/)) {
+      if (dirty) {
+        return chatReply(chatPick('banho-sujo', [
+          'Quero sim, {nome}! Estou sujinho e quero ficar cheiroso! 🛁🫧 Você me dá banho?',
+          'Quero! 🧼 Estou precisando de um banho bem gostoso. Vamos?'
+        ]), chatPending('Eba! Esfrega a bucha até fazer espuma! 🫧', 'Tá bom... mas continuo sujinho. 🙈', 'bath'));
+      }
+      if (clean) {
+        return chatReply('Já estou limpinho e cheiroso, {nome}! ✨ Quer brincar comigo?',
+          chatPending('Vamos brincar! 🎈', 'Tudo bem, conversamos então! 💬', 'play'));
+      }
+      return chatReply('Um banho sempre cai bem, {nome}! 🛁 Quer me dar banho?',
+        chatPending('Oba, banho com espuma! 🫧', 'Tá bom, banho depois!', 'bath'));
+    }
+
+    // Sono.
+    if (has(/\b(acorda|acordar|levanta)\b/)) {
+      return chatReply(chatPick('ja-acordado', [
+        'Já estou acordado, {nome}! ☀️ Olha meus olhinhos abertos!',
+        'Estou acordadinho da silva, {nome}! 😄 Quer brincar?'
+      ]));
+    }
+    if (has(/\b(dormir|sono|cansado|cansada|cochilo|descansar)\b/)) {
+      if (tired || period === 'noite' || period === 'madrugada') {
+        return chatReply(chatPick('sono-cansado', [
+          'Estou com soninho, {nome}... 😴 Quer me colocar para dormir?',
+          'Quero descansar um pouquinho... 🌙 Você me põe para dormir?'
+        ]), chatPending('Boa noite, {nome}... 💤', 'Tá bom, fico acordado com você mais um pouco. 🥱', 'sleep'));
+      }
+      return chatReply(chatPick('sono-descansado', [
+        'Agora não, {nome}, estou cheio de energia! ⚡ Quer brincar comigo?',
+        'Não estou com sono, dormi bem! 😄 Vamos brincar?'
+      ]), chatPending('Eba, vamos brincar! 🎈', 'Tudo bem, a gente conversa! 💬', 'play'));
+    }
+
+    // Brincar.
+    if (has(/\b(brincar|jogo|jogar|brincadeira|minigame|diversao)\b/)) {
+      if (tired || pet.energia < 15) {
+        return chatReply('Quero muito, mas estou cansadinho, {nome}... 😴 Quer me deixar dormir um pouquinho primeiro?',
+          chatPending('Obrigado! Depois do cochilo a gente brinca muito! 🌙', 'Tá bom... fico descansando aqui com você. 🥱', 'sleep'));
+      }
+      return chatReply(chatPick('brincar', [
+        'Quero sim, {nome}! Adoro brincar com você! 🎈 Vamos jogar?',
+        'Oba! Brincar é minha coisa favorita! 😄 Vamos?'
+      ]), chatPending('Eba! Escolhe o jogo para a gente! 🎮', 'Tudo bem, brincamos depois! 💖', 'play'));
+    }
+
+    // Escovar os dentes.
+    if (has(/\b(escovar|dente|dentes|dentinho)\b/)) {
+      return chatReply('Escovar os dentes deixa meu sorriso brilhando! 🪥✨ Quer escovar meus dentinhos?',
+        chatPending('Oba! Arrasta a escova na minha boquinha! 🪥', 'Tá bom, escovo depois! 😁', 'brush'));
+    }
+
+    // Cabelo.
+    if (has(/\b(cabelo|cortar|tesoura|pelo|pelinho)\b/)) {
+      if ((pet.crescimento_pelo || 0) >= 10) {
+        return chatReply('Meu cabelinho está grandinho, {nome}! ✂️ Quer cortar para eu ficar bonitinho?',
+          chatPending('Oba! Corta com carinho, tá? ✂️💖', 'Tá bom, fico cabeludinho mais um pouco! 😄', 'haircut'));
+      }
+      return chatReply('Meu cabelinho ainda está curtinho, {nome}! 💇 Quando crescer, você corta para mim.');
+    }
+
+    // Remédio / doença.
+    if (has(/\b(remedio|doente|dodoi|dor|doendo|febre|machucado|injecao|seringa|xarope)\b/)) {
+      if (sick) {
+        return chatReply(chatPick('remedio-doente', [
+          'Estou dodói, {nome}... 🤒 Um remedinho vai me deixar melhor. Você me dá?',
+          'Não estou bem... 😷 Quer me dar um remédio para eu sarar?'
+        ]), chatPending('Obrigado por cuidar de mim, {nome}! 💖', 'Tá bom... fico esperando seu cuidado. 🥺', 'heal'));
+      }
+      return chatReply('Estou saudável e forte, {nome}! 💪 Não preciso de remédio agora. Quer brincar?',
+        chatPending('Vamos brincar! 🎈', 'Tudo bem! 💬', 'play'));
+    }
+
+    // Cocô / limpeza.
+    if (has(/\b(coco|limpar|limpeza|lixo|pazinha)\b/)) {
+      if ((pet.cocozinhos || 0) > 0) {
+        return chatReply('Tem cocozinho aqui, {nome}! 💩🙈 Quer limpar com a pazinha?',
+          chatPending('Obrigado! Arrasta a pá até o cocozinho! 🪏', 'Tá bom... mas está cheirando! 🙈', 'clean'));
+      }
+      return chatReply('Está tudo limpinho por aqui, {nome}! ✨ Nenhum cocozinho à vista!');
+    }
+
+    // Nome do bichinho / da criança.
+    if (has(/\b(seu nome|como voce chama|como se chama|qual seu nome)\b/)) {
+      return chatReply(chatPick('meu-nome', [
+        `Meu nome é ${pet.nome}! 🐾 Bonito, né, {nome}?`,
+        `Eu me chamo ${pet.nome}! 💖 E adoro quando você me chama!`
+      ]));
+    }
+    if (has(/\b(meu nome|como eu chamo|como me chamo|sabe meu nome)\b/)) {
+      const name = ownerName();
+      return chatReply(name
+        ? `Claro que sei! Você é ${name}, minha pessoa favorita! 💖`
+        : 'Ainda não sei seu nome! 🙈 Você pode cadastrar no botão do meu código, lá em cima. Aí eu te chamo pelo nome sempre!');
+    }
+
+    // Idade / fase.
+    if (has(/\b(quantos anos|sua idade|idade|fase|quantos dias|aniversario|adulto|bebe|crianca|adolescente)\b/)) {
+      const life = getLifeStageInfo(pet, now);
+      const stageName = { bebe: 'bebê', crianca: 'criança', adolescente: 'adolescente', adulto: 'adulto' }[life.stage] || life.stage;
+      const extra = life.stage === 'adulto'
+        ? 'Agora sou adulto para sempre, e meu objetivo é colecionar formas especiais no Álbum! 📖✨'
+        : 'Estou crescendo com seus cuidados! 🌱';
+      return chatReply(`Estou no dia ${life.dayNumber} da minha vida e sou ${stageName}! 🎂 ${extra}`);
+    }
+
+    // Forma especial / álbum / coleção.
+    if (has(/\b(forma especial|album|colecao|raro|epico|mitico|unicornio|dragao|fenix|arco iris)\b/)) {
+      const state = ensureConquests(pet);
+      const active = SPECIAL_FORMS.find((form) => form.id === state.forma_ativa);
+      const count = state.formas.length;
+      const text = active
+        ? `Estou vestindo a forma ${active.nome}! ${active.icon} Já desbloqueei ${count} de ${SPECIAL_FORMS.length} formas. Quer ver meu Álbum?`
+        : count > 0
+          ? `Já tenho ${count} forma${count === 1 ? '' : 's'} especial${count === 1 ? '' : 'is'} no Álbum! 📖✨ Quer ver e vestir uma em mim?`
+          : 'Ainda não desbloqueei nenhuma forma especial... 🥺 Cumprindo as Missões de Conquista, eu ganho formas raras, épicas e até míticas! Quer ver o Álbum?';
+      return chatReply(text, chatPending('Abre o Álbum para a gente ver! 📖', 'Tudo bem, vemos depois! 💖', 'album'));
+    }
+
+    // Missões / moedas / lojinha.
+    if (has(/\b(missao|missoes|moeda|moedas|lojinha|comprar|dinheiro)\b/)) {
+      const done = completedMissionsCount(pet);
+      const total = DAILY_MISSIONS.length;
+      const text = done >= total
+        ? `Você já completou todas as ${total} missões de hoje, {nome}! 🏆 Temos ${pet.moedas} moedas. Quer passear na lojinha?`
+        : `Hoje completamos ${done} de ${total} missões e temos ${pet.moedas} moedas, {nome}! 🪙 Quer ver as missões?`;
+      return chatReply(text, chatPending('Vamos ver! 🎯', 'Tudo bem, depois a gente vê! 💖', 'missions'));
+    }
+
+    // Carinho.
+    if (has(/\b(te amo|amo voce|carinho|abraco|beijo|fofo|fofinho|lindo|linda|bonito|bonita|adoro voce)\b/)) {
+      return chatReply(chatPick('carinho', [
+        'Eu também te amo, {nome}! 💖 Você é a melhor pessoa do mundo!',
+        'Awn, {nome}! 🥰 Meu coraçãozinho faz tum-tum de alegria!',
+        'Recebi seu carinho e fiquei todo quentinho por dentro! 🤗💖'
+      ]), null, 'hearts');
+    }
+
+    // Obrigado / desculpa / por favor.
+    if (has(/\b(obrigado|obrigada|valeu)\b/)) {
+      return chatReply(chatPick('obrigado', [
+        'De nada, {nome}! 💖 Adoro conversar com você!',
+        'Por nada! 😄 Estou sempre aqui para você, {nome}!'
+      ]));
+    }
+    if (has(/\b(desculpa|perdao|foi mal)\b/)) {
+      return chatReply('Está tudo bem, {nome}! 💖 Eu te desculpo. Vamos brincar e ficar felizes de novo?');
+    }
+
+    // Piada / historinha / música.
+    if (has(/\b(piada|engracado|me faz rir|conta outra)\b/)) {
+      const joke = CHAT_JOKES[chatState.jokeIndex % CHAT_JOKES.length];
+      chatState.jokeIndex++;
+      return chatReply(`${joke} Quer outra piada?`,
+        chatPending('Então lá vai outra! Pede de novo que eu conto! 😄', 'Tá bom! Quando quiser rir, é só pedir! 😄'));
+    }
+    if (has(/\b(historinha|historia|conto|era uma vez)\b/)) {
+      const story = CHAT_STORIES[chatState.storyIndex % CHAT_STORIES.length];
+      chatState.storyIndex++;
+      return chatReply(story);
+    }
+    if (has(/\b(canta|cantar|musica|musiquinha|cançao|cancao)\b/)) {
+      return chatReply('🎵 Sou um bichinho peludinho, cheio de amor e carinho, com você, {nome}, meu amiguinho, meu coração bate rapidinho! 🎶💖');
+    }
+
+    // Horas / dia.
+    if (has(/\b(que horas|horas sao|hora certa)\b/)) {
+      const hh = String(hour).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const extra = hour >= 19 || hour < 7
+        ? 'É hora de eu dormir, das 19h às 7h eu descanso para recuperar as energias! 🌙'
+        : 'Ainda é hora de brincar e cuidar de mim! ☀️';
+      return chatReply(`Agora são ${hh}:${mm}, {nome}! 🕐 ${extra}`);
+    }
+    if (has(/\b(que dia|dia da semana|hoje e)\b/)) {
+      const days = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+      return chatReply(`Hoje é ${days[now.getDay()]}, {nome}! 📅 Um ótimo dia para cuidar de mim e brincar!`);
+    }
+
+    // Favoritos e conversa leve.
+    if (has(/\b(cor favorita|sua cor)\b/)) {
+      return chatReply('Minha cor favorita é a do arco-íris inteiro! 🌈 Não consigo escolher uma só!');
+    }
+    if (has(/\b(comida favorita|o que voce gosta de comer)\b/)) {
+      return chatReply('Adoro frutinhas e um hamburguerzinho de vez em quando! 🍎🍔 E você, {nome}, qual sua comida favorita?');
+    }
+    if (has(/\b(amigo|amiga|amizade)\b/)) {
+      return chatReply('Você é meu melhor amigo, {nome}! 💖 Amigo de verdade cuida, brinca e conversa — igualzinho você faz comigo!');
+    }
+    if (has(/\b(escola|estudar|licao|dever)\b/)) {
+      return chatReply('Estudar é como cuidar de mim: um pouquinho todo dia e a gente fica forte! 📚💪 Você já fez sua lição hoje, {nome}?',
+        chatPending('Muito bem! 🎉 Agora pode brincar sem preocupação!', 'Então faz um pouquinho agora, {nome}, eu espero aqui torcendo por você! 📖'));
+    }
+    if (has(/\b(quem e voce|o que voce e|voce e real|voce e robo)\b/)) {
+      return chatReply(`Sou o ${pet.nome}, seu bichinho peludo virtual! 🐾 Moro aqui no jogo e adoro seus cuidados, {nome}! 💖`);
+    }
+    if (has(/\b(feliz|alegre|contente)\b/)) {
+      return chatReply(happy
+        ? 'Estou muito feliz, {nome}! 😄 Seu carinho me deixa assim!'
+        : 'Fico feliz quando você conversa comigo, {nome}! 💖 Quer brincar para eu ficar ainda mais feliz?',
+        happy ? null : chatPending('Eba, vamos brincar! 🎈', 'Tudo bem! 💬', 'play'));
+    }
+    if (has(/\b(triste|sozinho|sozinha|saudade)\b/)) {
+      return chatReply(sad
+        ? 'Estou um pouquinho triste, {nome}... 🥺 Um carinho e uma brincadeira iam me animar. Quer brincar comigo?'
+        : 'Não estou triste não, {nome}! Com você aqui, fico feliz! 💖',
+        sad ? chatPending('Oba! Brincar com você cura a tristeza! 🎈', 'Tá bom... fica aqui conversando comigo então. 💖', 'play') : null,
+        'hearts');
+    }
+
+    // Sim/Não sem pergunta pendente.
+    if (/^(sim|nao|s|n)$/.test(t)) {
+      return chatReply(chatPick('sim-nao-solto', [
+        'Sim o quê, {nome}? 😄 Me conta: quer brincar, comer ou ouvir uma piada?',
+        'Hmm, não entendi, {nome}! 🙈 Toca num dos botõezinhos aqui embaixo para a gente conversar!'
+      ]));
+    }
+
+    // Não entendeu: fofo e oferece caminhos.
+    return chatReply(chatPick('nao-entendi', [
+      'Hmm, essa eu ainda não aprendi, {nome}! 🙈 Mas sei conversar sobre comida, banho, brincadeira, piada e historinha. Toca num botõezinho aqui embaixo!',
+      'Não entendi direitinho, {nome}... 🐾 Pergunta se quero comer, tomar banho ou brincar, ou pede uma piada!',
+      'Essa palavra é nova para mim! 😄 Que tal perguntar como eu estou ou pedir uma historinha?'
+    ]));
+  }
+
+  function chatContextualChips(now = new Date()) {
+    const hour = now.getHours();
+    const greeting = hour >= 5 && hour < 12 ? 'Bom dia'
+      : hour >= 12 && hour < 18 ? 'Boa tarde' : 'Boa noite';
+    const chips = [greeting, 'Como você tá?'];
+    if (!pet || pet.vivo === false) return chips;
+    if (pet.dormindo) return [greeting, 'Acorda!', 'Conta uma piada'];
+    if (pet.fome < 50) chips.push('Quer comer?');
+    if (pet.higiene < 55) chips.push('Quer tomar banho?');
+    if (pet.doente || pet.saude < 60) chips.push('Quer remédio?');
+    if ((pet.cocozinhos || 0) > 0) chips.push('Quer que eu limpe?');
+    chips.push('Quer brincar?', 'Conta uma piada', 'Conta uma historinha');
+    return [...new Set(chips)].slice(0, 6);
+  }
+
+  function chatVoiceStorageKey(code) {
+    return `tamagotchi_chat_voz_${String(code || '').trim().toUpperCase()}`;
+  }
+
+  function readChatVoicePreference(code) {
+    try {
+      const raw = localStorage.getItem(chatVoiceStorageKey(code));
+      if (raw === '0') return false;
+      if (raw === '1') return true;
+    } catch (error) {}
+    return true;
+  }
+
+  function saveChatVoicePreference(code, on) {
+    try {
+      localStorage.setItem(chatVoiceStorageKey(code), on ? '1' : '0');
+    } catch (error) {}
+  }
+
+  function stopChatVoice() {
+    try {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    } catch (error) {}
+  }
+
+  function chatSpeak(text) {
+    if (!chatState.open || !chatState.voiceOn) return;
+    if (typeof soundFX !== 'undefined' && soundFX.isMuted()) return;
+    if (!('speechSynthesis' in window)) return;
+    const clean = String(text || '')
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!clean) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(clean);
+      utterance.lang = 'pt-BR';
+      utterance.pitch = 1.45;
+      utterance.rate = 1.02;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const voice = voices.find((v) => /^pt[-_]BR/i.test(v.lang))
+        || voices.find((v) => /^pt/i.test(v.lang));
+      if (voice) utterance.voice = voice;
+      window.speechSynthesis.speak(utterance);
+    } catch (error) {}
+  }
+
+  function updateChatVoiceButton() {
+    const btn = document.getElementById('chat-voice-btn');
+    if (!btn) return;
+    btn.textContent = chatState.voiceOn ? '🔊 Voz' : '🔇 Voz';
+    btn.setAttribute('aria-pressed', String(chatState.voiceOn));
+  }
+
+  function toggleChatVoice() {
+    chatState.voiceOn = !chatState.voiceOn;
+    if (pet?.codigo_acesso) saveChatVoicePreference(pet.codigo_acesso, chatState.voiceOn);
+    if (!chatState.voiceOn) stopChatVoice();
+    updateChatVoiceButton();
+    if (chatState.voiceOn) chatSpeak('Minha vozinha voltou!');
+  }
+
+  function chatAnyOtherOverlayOpen() {
+    return [...document.querySelectorAll('.overlay')]
+      .some((el) => el.id !== 'screen-chat' && !el.classList.contains('hidden'));
+  }
+
+  function updateChatFabVisibility() {
+    const fab = document.getElementById('btn-chat-fab');
+    if (!fab) return;
+    const code = pet?.codigo_acesso || null;
+    if (chatState.petCode && code && chatState.petCode !== code) {
+      // Trocou de bichinho: histórico da conversa anterior some.
+      chatState.messages = [];
+      chatState.pending = null;
+      chatState.petCode = code;
+      if (chatState.open) closeChatPanel();
+    }
+    fab.hidden = !pet || !!careInteraction || miniGameActive || chatState.open
+      || (typeof eduQuestionActive !== 'undefined' && eduQuestionActive);
+  }
+
+  function appendChatBubble(who, text) {
+    chatState.messages.push({ who, text });
+    if (chatState.messages.length > 60) {
+      chatState.messages = chatState.messages.slice(-60);
+    }
+    renderChatMessages();
+  }
+
+  function renderChatMessages() {
+    const box = document.getElementById('chat-messages');
+    if (!box) return;
+    box.innerHTML = '';
+    chatState.messages.forEach((message) => {
+      const bubble = document.createElement('div');
+      bubble.className = `chat-bubble chat-bubble-${message.who}`;
+      bubble.textContent = message.text;
+      box.appendChild(bubble);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function renderChatChips() {
+    const row = document.getElementById('chat-chips');
+    if (!row) return;
+    row.innerHTML = '';
+    chatContextualChips().forEach((label) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chat-chip';
+      chip.textContent = label;
+      chip.addEventListener('click', () => sendChatMessage(label));
+      row.appendChild(chip);
+    });
+  }
+
+  function renderChatYesNo() {
+    const row = document.getElementById('chat-yesno');
+    if (row) row.hidden = !chatState.pending;
+  }
+
+  function chatRunCareAction(action) {
+    if (!action) return;
+    const actions = {
+      feed: () => actionFeed(),
+      bath: () => actionBath(),
+      brush: () => actionBrushTeeth(),
+      haircut: () => actionHaircut(),
+      heal: () => actionHeal(),
+      clean: () => actionCleanPoop(),
+      sleep: () => actionSleep(),
+      play: () => startMiniGame(),
+      album: () => openAlbumModal(),
+      missions: () => openMissionsModal(),
+      shop: () => openShopModal()
+    };
+    const run = actions[action];
+    if (!run) return;
+    closeChatPanel();
+    setTimeout(() => { try { run(); } catch (error) {} }, 280);
+  }
+
+  function deliverChatReply(reply) {
+    chatState.pending = reply.pending || null;
+    appendChatBubble('pet', reply.text);
+    renderChatYesNo();
+    renderChatChips();
+    say(reply.text, 4500);
+    chatSpeak(reply.text);
+    if (reply.effect === 'hearts' && typeof spawnParticles === 'function') {
+      spawnParticles('💖', 5);
+    }
+    if (reply.action) chatRunCareAction(reply.action);
+  }
+
+  function sendChatMessage(rawText) {
+    const text = String(rawText || '').trim().slice(0, 200);
+    if (!text || !chatState.open) return;
+    if (!pet || pet.vivo === false) return;
+    appendChatBubble('user', text);
+    const reply = chatBrainReply(text);
+    if (reply.answeredPending) chatState.pending = null;
+    renderChatYesNo();
+    const box = document.getElementById('chat-messages');
+    let typing = null;
+    if (box) {
+      typing = document.createElement('div');
+      typing.className = 'chat-bubble chat-bubble-pet chat-bubble-typing';
+      typing.textContent = '💭 . . .';
+      box.appendChild(typing);
+      box.scrollTop = box.scrollHeight;
+    }
+    if (chatState.typingTimer) clearTimeout(chatState.typingTimer);
+    chatState.typingTimer = setTimeout(() => {
+      chatState.typingTimer = null;
+      if (typing) typing.remove();
+      if (!chatState.open) return;
+      deliverChatReply(reply);
+    }, 480 + Math.min(reply.text.length * 6, 620));
+  }
+
+  function sendChatFromInput() {
+    const input = document.getElementById('chat-input');
+    if (!input) return;
+    const text = input.value;
+    input.value = '';
+    sendChatMessage(text);
+    input.focus({ preventScroll: true });
+  }
+
+  function chatAnswerYesNo(isYes) {
+    if (!chatState.pending || !chatState.open) return;
+    sendChatMessage(isYes ? 'Sim 😊' : 'Não 🙈');
+  }
+
+  function chatMicSupported() {
+    return typeof window !== 'undefined'
+      && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  }
+
+  function setChatMicNote(text) {
+    const note = document.getElementById('chat-mic-note');
+    if (!note) return;
+    note.textContent = text || '';
+    note.hidden = !text;
+  }
+
+  function updateChatMicButton() {
+    const btn = document.getElementById('chat-mic-btn');
+    if (!btn) return;
+    const supported = chatMicSupported();
+    btn.disabled = !supported || !pet || pet.vivo === false;
+    btn.classList.toggle('listening', chatState.listening);
+    btn.textContent = chatState.listening ? '🔴' : '🎤';
+    btn.setAttribute('aria-label', chatState.listening
+      ? 'Ouvindo... toque para parar'
+      : 'Falar com o bichinho pelo microfone');
+    if (!supported) {
+      setChatMicNote('Neste aparelho, o microfone não funciona aqui no jogo. Pode escrever para mim! ⌨️💖');
+    }
+  }
+
+  function stopChatMic() {
+    if (chatState.recognition) {
+      try { chatState.recognition.stop(); } catch (error) {}
+    }
+    chatState.listening = false;
+    updateChatMicButton();
+  }
+
+  function toggleChatMic() {
+    if (!chatState.open || !pet || pet.vivo === false) return;
+    if (chatState.listening) {
+      stopChatMic();
+      return;
+    }
+    if (!chatMicSupported()) {
+      setChatMicNote('Neste aparelho, o microfone não funciona aqui no jogo. Pode escrever para mim! ⌨️💖');
+      updateChatMicButton();
+      return;
+    }
+    stopChatVoice();
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+    try {
+      recognition = new Recognition();
+    } catch (error) {
+      setChatMicNote('Não consegui ligar o microfone. Pode escrever para mim! ⌨️💖');
+      return;
+    }
+    chatState.recognition = recognition;
+    recognition.lang = 'pt-BR';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || '';
+      chatState.listening = false;
+      updateChatMicButton();
+      if (transcript.trim()) sendChatMessage(transcript);
+    };
+    recognition.onerror = (event) => {
+      chatState.listening = false;
+      updateChatMicButton();
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        setChatMicNote('O microfone está bloqueado neste aparelho. Pode escrever para mim! ⌨️💖');
+      } else if (event.error === 'no-speech') {
+        setChatMicNote('Não ouvi nada... tenta de novo, falando pertinho do celular! 🎤');
+      } else if (event.error !== 'aborted') {
+        setChatMicNote('O microfone tropeçou aqui. Pode escrever para mim! ⌨️💖');
+      }
+    };
+    recognition.onend = () => {
+      chatState.listening = false;
+      chatState.recognition = null;
+      updateChatMicButton();
+    };
+    try {
+      recognition.start();
+      chatState.listening = true;
+      setChatMicNote('Estou ouvindo... pode falar! 🎤');
+      updateChatMicButton();
+    } catch (error) {
+      chatState.listening = false;
+      setChatMicNote('Não consegui ligar o microfone. Pode escrever para mim! ⌨️💖');
+      updateChatMicButton();
+    }
+  }
+
+  function openChatPanel() {
+    if (!pet) {
+      showRewardToast('Primeiro faz seu bichinho nascer para conversar com ele! 🥚💖');
+      return;
+    }
+    if (careInteraction || miniGameActive) return;
+    if (chatAnyOtherOverlayOpen()) return;
+    closeBottomPanel();
+    if (eduQuestionActive) closeEduQuestion(true);
+    const code = pet.codigo_acesso || null;
+    if (chatState.petCode !== code) {
+      chatState.messages = [];
+      chatState.pending = null;
+      chatState.petCode = code;
+    }
+    chatState.voiceOn = readChatVoicePreference(code);
+    chatState.open = true;
+    const title = document.getElementById('chat-title');
+    if (title) title.textContent = `💬 ${pet.nome}`;
+    document.getElementById('screen-chat')?.classList.remove('hidden');
+    const input = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('chat-send-btn');
+    const dead = pet.vivo === false;
+    if (input) input.disabled = dead;
+    if (sendBtn) sendBtn.disabled = dead;
+    updateChatVoiceButton();
+    updateChatMicButton();
+    renderChatMessages();
+    renderChatChips();
+    renderChatYesNo();
+    updateChatFabVisibility();
+    if (!chatState.messages.length) {
+      if (dead) {
+        appendChatBubble('system',
+          chatPersonalize('{nome}, eu estou descansando agora... 😢 Obrigado por todo o carinho. Cuida de um novo bichinho com o mesmo amor, tá? 💖'));
+      } else {
+        const reply = chatBrainReply(
+          new Date().getHours() >= 5 && new Date().getHours() < 12 ? 'bom dia'
+            : new Date().getHours() >= 12 && new Date().getHours() < 18 ? 'boa tarde' : 'boa noite'
+        );
+        chatState.pending = reply.pending || null;
+        appendChatBubble('pet', reply.text);
+        renderChatYesNo();
+        chatSpeak(reply.text);
+      }
+    }
+  }
+
+  function closeChatPanel() {
+    if (!chatState.open) {
+      document.getElementById('screen-chat')?.classList.add('hidden');
+      return;
+    }
+    chatState.open = false;
+    if (chatState.typingTimer) {
+      clearTimeout(chatState.typingTimer);
+      chatState.typingTimer = null;
+    }
+    stopChatVoice();
+    stopChatMic();
+    document.getElementById('screen-chat')?.classList.add('hidden');
+    updateChatFabVisibility();
+  }
+
+  document.getElementById('chat-input')?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      sendChatFromInput();
+    }
+  });
+
 
   updateInstallButtonVisibility();
   renderPushAlertState();
