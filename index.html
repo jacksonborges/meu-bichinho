@@ -3141,7 +3141,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v27';
+  const APP_VERSION = 'v28';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -12722,6 +12722,14 @@
      funcionando. Push de mensagem/desafio NÃO entra nesta versão:
      só o selo no botão Amigos dentro do app.
      ============================================================ */
+  // v28: delay menor com a tela aberta — desafio atualiza a cada
+  // ~5s e conversa entre amigos a cada ~10s (antes eram 30s). O
+  // selo do botão Amigos continua econômico (60s) fora dessas
+  // telas. Continua sendo polling, não tempo real instantâneo, e
+  // sem push: com o app fechado/oculto nada é buscado.
+  const SOCIAL_CHALLENGE_POLL_MS = 5000;
+  const SOCIAL_CHAT_POLL_MS = 10000;
+
   const FRIEND_PHRASES = [
     { id: 'oi', texto: 'Oi! 👋' },
     { id: 'vamos-brincar', texto: 'Vamos brincar? 🎈' },
@@ -12736,6 +12744,14 @@
     { id: 'boa-sorte', texto: 'Boa sorte! 🍀' },
     { id: 'que-legal', texto: 'Que legal! 😄' },
     { id: 'ate-logo', texto: 'Até logo! 👋' },
+    { id: 'sim', texto: 'Sim! 😊', nova: true },
+    { id: 'agora-nao-ocupado', texto: 'Agora não dá, estou ocupado 🙈', nova: true },
+    { id: 'agora-nao-ocupada', texto: 'Agora não dá, estou ocupada 🙈', nova: true },
+    { id: 'jogar-mais-tarde', texto: 'Vamos jogar mais tarde 🎮', nova: true },
+    { id: 'eu-te-chamo', texto: 'Na hora eu te chamo! 📣', nova: true },
+    { id: 'como-voce-esta', texto: 'Como você está? 😊', nova: true },
+    { id: 'estou-bem-e-voce', texto: 'Estou bem, e você? 💛', nova: true },
+    { id: 'descer-para-brincar', texto: 'Você pode descer para brincar? 🎈', nova: true },
     { id: 'coracao', texto: '💛', emoji: true },
     { id: 'estrela', texto: '⭐', emoji: true },
     { id: 'arco-iris', texto: '🌈', emoji: true },
@@ -12767,6 +12783,7 @@
     currentChallengeId: null,
     chooseFriend: null,
     challengeTimer: null,
+    challengeFeedback: '',
     playing: false
   };
 
@@ -12920,8 +12937,21 @@
           desafios: Math.max(0, Math.floor(
             Number(contadores.data.desafios_esperando) || 0))
         };
-        socialState.desafios = Array.isArray(lista.data.desafios)
+        const desafiosServidor = Array.isArray(lista.data.desafios)
           ? lista.data.desafios : [];
+        // v28: enquanto minha jogada otimista está a caminho do
+        // servidor, o polling não apaga a marca do tabuleiro; a
+        // resposta oficial da jogada substitui em seguida.
+        if (socialState.playing && socialState.currentChallengeId) {
+          const otimistaLocal = socialState.desafios.find(
+            (d) => d.id === socialState.currentChallengeId);
+          const indiceServidor = desafiosServidor.findIndex(
+            (d) => d.id === socialState.currentChallengeId);
+          if (otimistaLocal && indiceServidor >= 0) {
+            desafiosServidor[indiceServidor] = otimistaLocal;
+          }
+        }
+        socialState.desafios = desafiosServidor;
         applyChallengeRewards(socialState.desafios);
       } else {
         // Rede falhou: mantém o que já tinha, sem travar o jogo.
@@ -12962,7 +12992,7 @@
       if (socialState.chatOpen && document.visibilityState === 'visible') {
         loadFriendConversation({ silent: true });
       }
-    }, 30000);
+    }, SOCIAL_CHAT_POLL_MS);
   }
 
   function closeFriendChat() {
@@ -13043,23 +13073,44 @@
   async function sendFriendPhrase(fraseId, btn) {
     const amigo = socialState.chatFriend;
     if (!pet?.codigo_acesso || !amigo || socialState.sendingPhrase) return;
-    if (!FRIEND_PHRASES.some((frase) => frase.id === fraseId)) return;
+    const frase = FRIEND_PHRASES.find((item) => item.id === fraseId);
+    if (!frase) return;
     socialState.sendingPhrase = true;
     if (btn) btn.disabled = true;
+    // v28: a frase aparece na hora (otimista), sem esperar o
+    // servidor; se ele recusar, a bolha some com aviso gentil.
+    const otimista = { frase_id: fraseId, de_mim: true, pendente: true };
+    socialState.chatMessages.push(otimista);
+    if (socialState.chatOpen) renderFriendChat();
+    const removerOtimista = () => {
+      const indice = socialState.chatMessages.indexOf(otimista);
+      if (indice >= 0) socialState.chatMessages.splice(indice, 1);
+    };
     try {
       const { data, error, backendMissing } = await friendsRpc(
         'bichinho_enviar_mensagem',
         { p_codigo_acesso: pet.codigo_acesso,
           p_codigo_amizade_amigo: amigo.codigo, p_frase_id: fraseId });
       if (backendMissing) {
+        removerOtimista();
         socialState.backendOk = false;
         socialState.chatFeedback = '';
       } else if (!error && data?.ok && data.mensagem) {
         socialState.backendOk = true;
-        socialState.chatMessages.push(data.mensagem);
+        const indice = socialState.chatMessages.indexOf(otimista);
+        if (indice >= 0) socialState.chatMessages[indice] = data.mensagem;
+        else if (!socialState.chatMessages.some(
+            (m) => m.id && m.id === data.mensagem.id)) {
+          socialState.chatMessages.push(data.mensagem);
+        }
         socialState.chatFeedback = '';
       } else {
-        socialState.chatFeedback = socialErrorMessage(data?.erro);
+        removerOtimista();
+        // Frase nova recusada = SQL das frases novas ainda não
+        // rodado. As frases antigas continuam funcionando.
+        socialState.chatFeedback = (data?.erro === 'frase_invalida' && frase.nova)
+          ? 'Essa frase nova ainda não está ligada no servidor. Peça para um adulto rodar o arquivo supabase-frases-novas.sql no Supabase 💛'
+          : socialErrorMessage(data?.erro);
       }
     } finally {
       socialState.sendingPhrase = false;
@@ -13171,6 +13222,7 @@
     closeBottomPanel();
     const amigo = findFriendByCode(codigo);
     socialState.chooseFriend = { codigo, nome: amigo?.nome || 'Amigo' };
+    socialState.challengeFeedback = '';
     socialState.currentChallengeId = null;
     socialState.challengeOpen = true;
     if (friendsState.open) closeFriendsModal();
@@ -13185,6 +13237,7 @@
     if (!pet) return;
     closeBottomPanel();
     socialState.chooseFriend = null;
+    socialState.challengeFeedback = '';
     socialState.currentChallengeId = desafioId || null;
     socialState.challengeOpen = true;
     if (friendsState.open) closeFriendsModal();
@@ -13203,8 +13256,19 @@
           && document.visibilityState === 'visible') {
         refreshSocialCounters();
       }
-    }, 30000);
+    }, SOCIAL_CHALLENGE_POLL_MS);
   }
+
+  // v28: ao voltar ao app com desafio ou conversa abertos, busca na
+  // hora em vez de esperar o próximo polling. As travas de
+  // chatFetching/fetching evitam empilhar chamadas.
+  function refreshSocialScreensNow() {
+    if (document.visibilityState !== 'visible' || !pet?.codigo_acesso) return;
+    if (socialState.challengeOpen) refreshSocialCounters();
+    if (socialState.chatOpen) loadFriendConversation({ silent: true });
+  }
+  document.addEventListener('visibilitychange', refreshSocialScreensNow);
+  window.addEventListener('focus', refreshSocialScreensNow);
 
   function closeChallengesModal() {
     socialState.challengeOpen = false;
@@ -13218,6 +13282,7 @@
   }
 
   function backToChallengesList() {
+    socialState.challengeFeedback = '';
     socialState.currentChallengeId = null;
     socialState.chooseFriend = null;
     renderChallengesModal();
@@ -13315,7 +13380,7 @@
     return `
       ${actions ? `<div class="friends-actions" style="justify-content:center;">${actions}</div>` : ''}
       <button type="button" class="primary-btn visit-back" onclick="backToChallengesList()">Voltar 🎮</button>
-      <p class="friends-feedback" id="challenge-feedback" role="status" aria-live="polite"></p>`;
+      <p class="friends-feedback" id="challenge-feedback" role="status" aria-live="polite">${escapeFriendHtml(socialState.challengeFeedback || '')}</p>`;
   }
 
   function renderVelhaChallenge(desafio) {
@@ -13480,6 +13545,43 @@
   async function playChallenge(id, jogada) {
     if (!pet?.codigo_acesso || !id || socialState.playing) return;
     socialState.playing = true;
+    // v28: jogada otimista — a marca aparece no tabuleiro na hora,
+    // sem esperar o servidor. Se ele recusar, volta como estava
+    // com aviso gentil. O estado oficial continua sendo o do
+    // servidor (vitória, moedas e turno só valem com a resposta).
+    const antes = socialState.desafios.find((d) => d.id === id) || null;
+    const copiaAntes = antes ? JSON.parse(JSON.stringify(antes)) : null;
+    let aplicouOtimista = false;
+    if (antes && antes.status === 'aceito') {
+      if (antes.jogo === 'velha' && antes.minha_vez) {
+        const indice = Number(jogada);
+        const tabuleiro = Array.isArray(antes.estado?.tabuleiro)
+          ? [...antes.estado.tabuleiro] : Array(9).fill(null);
+        if (Number.isInteger(indice) && indice >= 0 && indice <= 8
+            && !tabuleiro[indice]) {
+          tabuleiro[indice] = antes.eu_sou === 'de' ? 'X' : 'O';
+          const resultado = velhaWinner(tabuleiro);
+          antes.estado = {
+            ...(antes.estado || {}),
+            tabuleiro,
+            linha_vencedora: resultado ? resultado.linha : []
+          };
+          antes.minha_vez = false;
+          aplicouOtimista = true;
+        }
+      } else if (antes.jogo === 'jokenpo' && !antes.estado?.eu_escolhi
+          && ['pedra', 'papel', 'tesoura'].includes(String(jogada))) {
+        antes.estado = {
+          ...(antes.estado || {}),
+          eu_escolhi: true,
+          minha_escolha: String(jogada)
+        };
+        aplicouOtimista = true;
+      }
+    }
+    const reverterOtimista = () => {
+      if (aplicouOtimista && copiaAntes) upsertChallenge(copiaAntes);
+    };
     if (socialState.challengeOpen) renderChallengesModal();
     try {
       const { data, error, backendMissing } = await friendsRpc(
@@ -13487,9 +13589,11 @@
         { p_codigo_acesso: pet.codigo_acesso,
           p_desafio_id: id, p_jogada: String(jogada) });
       if (backendMissing) {
+        reverterOtimista();
         socialState.backendOk = false;
       } else if (!error && data?.ok && data.desafio) {
         socialState.backendOk = true;
+        socialState.challengeFeedback = '';
         upsertChallenge(data.desafio);
         if (data.desafio.status === 'terminado') {
           const moedas = applyChallengeRewards([data.desafio]);
@@ -13499,10 +13603,8 @@
           spawnFloatingHearts(6);
         }
       } else {
-        const feedback = document.getElementById('challenge-feedback');
-        const texto = socialErrorMessage(data?.erro);
-        if (feedback) feedback.textContent = texto;
-        else showRewardToast(texto);
+        reverterOtimista();
+        socialState.challengeFeedback = socialErrorMessage(data?.erro);
       }
     } finally {
       socialState.playing = false;
