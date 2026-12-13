@@ -885,12 +885,14 @@
       content: ''; position: absolute; left: 12%; right: 12%; bottom: -18px; height: 18px;
       border-left: 12px solid #E0F2FE; border-right: 12px solid #E0F2FE;
     }
-    /* v34: chuveirinho mais baixo, logo abaixo da caixa de
-       mensagem e pertinho da cabecinha na banheira.
-       v37: desenho antigo que o Jackson prefere — chuveiro de
-       contorno preto grosso, água azul em diagonal e gotinhas
-       azuis caindo (SVG no código, sem imagem externa). */
-    .care-shower { top: 35%; right: 8%; z-index: 7; width: 104px; filter: drop-shadow(0 6px 6px rgba(0,0,0,.2)); }
+    /* v38: desenho fiel à imagem de referência do Jackson —
+       cano curvado à direita, cabeça trapezoidal branca com a
+       peneira preta de listras azuis diagonais e três gotinhas
+       azuis caindo (SVG no código, sem imagem externa).
+       v39: chuveiro menor (cerca de 1/5 da largura da tela),
+       no canto superior direito da área do bichinho, acima e
+       ao lado da cabecinha, como na imagem de referência. */
+    .care-shower { top: 33%; right: 3%; z-index: 7; width: clamp(60px, 20%, 78px); filter: drop-shadow(0 6px 6px rgba(0,0,0,.2)); }
     .care-shower svg { display: block; width: 100%; height: auto; overflow: visible; }
     .care-shower .shower-drop { animation: careDrops .65s linear infinite; }
     .care-shower .shower-drop.d2 { animation-delay: .22s; }
@@ -2682,21 +2684,28 @@
     <button type="button" class="clean-poop-btn" id="btn-clean-poop" onclick="actionCleanPoop()" aria-label="Limpar os cocozinhos com pá e lixeira" hidden>🧹 Limpar</button>
     <div class="care-layer" id="care-layer" hidden aria-label="Cuidado interativo">
       <div class="care-bathtub" id="care-bathtub" hidden aria-hidden="true"></div>
-      <div class="care-shower" id="care-shower" hidden aria-hidden="true"><svg viewBox="0 0 130 142" xmlns="http://www.w3.org/2000/svg" focusable="false">
-        <!-- cano -->
-        <path d="M106 4 v38" fill="none" stroke="#111827" stroke-width="17" stroke-linecap="round"/>
-        <path d="M106 4 v38" fill="none" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round"/>
-        <!-- cabeça do chuveiro: contorno preto grosso, corpo branco -->
-        <polygon points="20,32 80,12 98,46 38,68" fill="#FFFFFF" stroke="#111827" stroke-width="6" stroke-linejoin="round"/>
-        <!-- parte de baixo azul com listras em diagonal -->
-        <polygon points="38,68 98,46 90,60 46,80" fill="#1293D8" stroke="#111827" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M52 66 l-6 12 M66 61 l-6 12 M80 56 l-6 12" stroke="#0B5E8C" stroke-width="4" stroke-linecap="round"/>
-        <!-- jatos de água azuis em diagonal -->
-        <path d="M44 84 l-9 15 M62 79 l-9 15 M80 73 l-9 15" stroke="#19A7E8" stroke-width="5" stroke-linecap="round"/>
-        <!-- gotinhas azuis caindo -->
-        <path class="shower-drop d1" d="M30 108 c5 7 8 11 8 15 a8 8 0 1 1 -16 0 c0 -4 3 -8 8 -15z" fill="#19A7E8" stroke="#0B6EA8" stroke-width="2.5"/>
-        <path class="shower-drop d2" d="M60 112 c5 7 8 11 8 15 a8 8 0 1 1 -16 0 c0 -4 3 -8 8 -15z" fill="#19A7E8" stroke="#0B6EA8" stroke-width="2.5"/>
-        <path class="shower-drop d3" d="M90 106 c5 7 8 11 8 15 a8 8 0 1 1 -16 0 c0 -4 3 -8 8 -15z" fill="#19A7E8" stroke="#0B6EA8" stroke-width="2.5"/>
+      <div class="care-shower" id="care-shower" hidden aria-hidden="true"><svg viewBox="0 0 140 158" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <defs>
+          <clipPath id="shower-face-clip"><polygon points="34,44 80,76 56,108 24,108"/></clipPath>
+        </defs>
+        <!-- cano vertical à direita, com curva no topo -->
+        <path d="M82 36 L100 30 Q118 26 118 44 L118 96 L104 96 L104 46 Q104 40 98 41 L86 44 Z" fill="#FFFFFF" stroke="#000000" stroke-width="5.5" stroke-linejoin="round"/>
+        <!-- cabeça do chuveiro: parte de cima branca -->
+        <polygon points="34,44 86,32 80,76" fill="#FFFFFF" stroke="#000000" stroke-width="5.5" stroke-linejoin="round"/>
+        <!-- peneira preta com listras azuis diagonais -->
+        <polygon points="34,44 80,76 56,108 24,108" fill="#000000" stroke="#000000" stroke-width="5.5" stroke-linejoin="round"/>
+        <g clip-path="url(#shower-face-clip)" stroke="#00AEEF" stroke-width="3.4" stroke-linecap="round">
+          <path d="M24 76 L50 50"/>
+          <path d="M25 87 L57 55"/>
+          <path d="M27 98 L64 61"/>
+          <path d="M32 108 L70 70"/>
+          <path d="M43 110 L77 76"/>
+          <path d="M55 110 L82 83"/>
+        </g>
+        <!-- três gotinhas azuis caindo -->
+        <path class="shower-drop d1" d="M20 124 c4 6 6.5 9 6.5 12 a6.5 6.5 0 1 1 -13 0 c0 -3 2.5 -6 6.5 -12z" fill="#00AEEF" stroke="#000000" stroke-width="2.2"/>
+        <path class="shower-drop d2" d="M50 128 c4 6 6.5 9 6.5 12 a6.5 6.5 0 1 1 -13 0 c0 -3 2.5 -6 6.5 -12z" fill="#00AEEF" stroke="#000000" stroke-width="2.2"/>
+        <path class="shower-drop d3" d="M80 124 c4 6 6.5 9 6.5 12 a6.5 6.5 0 1 1 -13 0 c0 -3 2.5 -6 6.5 -12z" fill="#00AEEF" stroke="#000000" stroke-width="2.2"/>
       </svg></div>
       <div class="care-target" id="care-target" aria-hidden="true"></div>
       <div class="care-trash" id="care-trash" hidden aria-hidden="true">🗑️</div>
@@ -3739,7 +3748,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v37';
+  const APP_VERSION = 'v39';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
