@@ -460,11 +460,7 @@
     }
 
 
-    /* ---------- Conversa com o bichinho (v24; v32 só digitada) ---------- */
-    .chat-chip:focus-visible, .chat-send:focus-visible,
-    .chat-input:focus-visible {
-      outline: 3px solid #2563EB; outline-offset: 2px;
-    }
+    /* ---------- Mensagens com amigo (frases prontas) ---------- */
     .chat-card {
       display: flex; flex-direction: column;
       width: min(96vw, 430px); height: min(82dvh, 660px);
@@ -505,41 +501,6 @@
       align-self: center; background: rgba(255,255,255,.75); color: #64748B;
       font-size: .86rem; text-align: center; border: 1.5px dashed rgba(100,116,139,.4);
     }
-    .chat-bubble-typing { color: #94A3B8; font-size: .92rem; }
-    .chat-typing-dots span { display: inline-block; animation: chatTypingDot 1s ease-in-out infinite; }
-    .chat-typing-dots span:nth-child(2) { animation-delay: .15s; }
-    .chat-typing-dots span:nth-child(3) { animation-delay: .3s; }
-    @keyframes chatTypingDot { 0%, 100% { transform: translateY(0); opacity: .45; } 50% { transform: translateY(-3px); opacity: 1; } }
-    .nav-conversar.chat-sleeping { opacity: .55; filter: saturate(.55); }
-    .chat-yesno { display: flex; gap: 10px; padding: 10px 2px 0; }
-    .chat-yesno[hidden] { display: none !important; }
-    .chat-yesno .edu-btn { max-width: none; }
-    .chat-chips {
-      display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 2px;
-      scrollbar-width: none; -webkit-overflow-scrolling: touch;
-    }
-    .chat-chips::-webkit-scrollbar { display: none; }
-    .chat-chip {
-      flex: 0 0 auto; border: 2px solid rgba(249,168,212,.8); border-radius: 999px;
-      padding: 8px 14px; background: #fff; color: #9D174D;
-      font: inherit; font-size: .88rem; font-weight: 800; cursor: pointer;
-      touch-action: manipulation;
-    }
-    .chat-chip:active { transform: scale(.95); }
-    .chat-input-row { display: flex; gap: 8px; align-items: center; padding-top: 10px; }
-    .chat-input {
-      flex: 1; min-width: 0; border: 2px solid rgba(249,168,212,.8); border-radius: 999px;
-      padding: 12px 16px; font: inherit; font-size: 1rem; font-weight: 600; color: #2D3748;
-      background: #fff;
-    }
-    .chat-input:disabled { background: #F1F5F9; color: #94A3B8; }
-    .chat-send {
-      flex: 0 0 auto; width: 50px; height: 50px; border: 0; border-radius: 50%;
-      font-size: 1.25rem; cursor: pointer; touch-action: manipulation; color: #fff;
-    }
-    .chat-send { background: linear-gradient(160deg,#4ADE80,#16A34A); box-shadow: 0 4px 0 #15803D; }
-    .chat-send:disabled { opacity: .45; cursor: default; box-shadow: none; }
-
     /* ---------- Amizade entre bichinhos (v25) ---------- */
     .friends-btn:focus-visible,
     .friends-input:focus-visible, .friends-copy:focus-visible {
@@ -965,14 +926,12 @@
     .bottom-panel { margin-bottom: 8px; }
     .bottom-panel.panel-loja,
     .bottom-panel.panel-ajustes { grid-template-columns: repeat(3, 1fr); }
-    /* v26: barra de baixo com 5 botões — Loja, Amigos, Ações,
-       Conversar, Ajustes. Amigos e Conversar saíram dos cantos
-       flutuantes e entraram na barra mantendo as cores e os ícones
-       de antes (amarelo 💛 e rosa 💬). Loja/Ações/Ajustes mantêm
-       as cores que já tinham: por isso as cores são fixadas por
-       botão (o nth-child mudaria Ações e Ajustes ao inserir os
-       dois novos no meio). Só layout; nenhuma função muda. */
-    .bottom-nav { grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 7px; }
+    /* Barra de baixo com 4 botões — Loja, Amigos, Ações, Ajustes
+       (v33: a conversa com o bichinho saiu por enquanto; volta numa
+       evolução futura com IA). Amigos mantém o amarelo 💛;
+       Loja/Ações/Ajustes mantêm as cores que já tinham, fixadas
+       por botão. Só layout; nenhuma função muda. */
+    .bottom-nav { grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 7px; }
     .bottom-nav .action-btn { position: relative; min-width: 0; padding: 8px 1px 6px; }
     .bottom-nav .action-btn span.label { font-size: .70rem; white-space: nowrap; }
     .bottom-nav #btn-nav-loja { --btn-a:#FFF4E5; --btn-b:#FFD9AE; --btn-edge:#EFA35C; }
@@ -983,15 +942,8 @@
       background: linear-gradient(160deg,#FCD34D,#F59E0B);
       box-shadow: 0 5px 0 #B45309, 0 9px 16px rgba(180,83,9,.28), inset 0 1.5px 0 rgba(255,255,255,.65);
     }
-    .bottom-nav .nav-conversar {
-      --btn-edge:#BE185D;
-      background: linear-gradient(160deg,#F9A8D4,#EC4899);
-      box-shadow: 0 5px 0 #BE185D, 0 9px 16px rgba(190,24,93,.28), inset 0 1.5px 0 rgba(255,255,255,.65);
-    }
-    .bottom-nav .nav-amigos span.label,
-    .bottom-nav .nav-conversar span.label { color: #fff; font-weight: 800; }
+    .bottom-nav .nav-amigos span.label { color: #fff; font-weight: 800; }
     .bottom-nav .nav-amigos span.label { text-shadow: 0 1px 2px rgba(146,64,14,.45); }
-    .bottom-nav .nav-conversar span.label { text-shadow: 0 1px 2px rgba(157,23,77,.35); }
     .bottom-nav .action-btn:disabled { opacity: .5; cursor: default; filter: saturate(.6); }
     .bottom-nav .action-btn:disabled:active { transform: none; }
     .bottom-nav .action-btn:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
@@ -1004,12 +956,97 @@
       .bottom-nav .action-btn span.label { font-size: .57rem; }
     }
     .economy-bar.top-menu-v19 {
-      /* v21: moedas e Missões à esquerda (antes: alinhados à direita). */
-      display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px;
+      /* v21: moedas e Missões à esquerda. v33: o despertador entra
+         na mesma linha (moedas, Missões, Álbum, ⏰), mesma altura
+         de 34px, com colunas proporcionais para caber em 320px
+         sem quebrar a linha nem mudar o visual geral. */
+      display: grid; grid-template-columns: .72fr 1.42fr 1.30fr .88fr;
+      align-items: center; gap: 5px;
       margin: 2px 0 9px;
     }
     .economy-bar.top-menu-v19 .coin-pill,
-    .economy-bar.top-menu-v19 .feature-btn { height: 34px; min-height: 34px; flex: 0 0 auto; }
+    .economy-bar.top-menu-v19 .feature-btn {
+      height: 34px; min-height: 34px; min-width: 0;
+      padding-inline: 4px; gap: 3px; font-size: .74rem;
+    }
+    .economy-bar.top-menu-v19 .coin-pill { font-size: .88rem; padding-inline: 6px; gap: 3px; }
+    .economy-bar.top-menu-v19 .feature-badge {
+      min-width: 22px; padding: 1px 3px; font-size: .60rem;
+    }
+    .economy-bar.top-menu-v19 .feature-btn > span:first-child,
+    .economy-bar.top-menu-v19 .coin-pill > span:first-child { font-size: .88em; }
+    .economy-bar.top-menu-v19 .top-label {
+      min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .feature-btn.alarm {
+      background: linear-gradient(160deg, #FFFFFF, #FFE9C7); color: #92400E;
+      box-shadow: 0 5px 0 #F2C078, 0 9px 16px rgba(180,110,40,.16), inset 0 1.5px 0 #fff;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 380px) {
+      .economy-bar.top-menu-v19 { gap: 4px; }
+      .economy-bar.top-menu-v19 .feature-btn { font-size: .64rem; }
+      .economy-bar.top-menu-v19 .coin-pill { font-size: .78rem; }
+      .economy-bar.top-menu-v19 .feature-badge { min-width: 20px; font-size: .56rem; }
+    }
+    @media (max-width: 340px) {
+      .top-bar { padding-inline: 10px; }
+      .economy-bar.top-menu-v19 { gap: 3px; }
+      .economy-bar.top-menu-v19 .feature-btn { font-size: .60rem; padding-inline: 3px; gap: 2px; }
+      .economy-bar.top-menu-v19 .coin-pill { font-size: .74rem; padding-inline: 4px; gap: 2px; }
+      .economy-bar.top-menu-v19 .feature-badge { min-width: 19px; padding-inline: 2px; font-size: .54rem; }
+    }
+
+    /* ---------- Despertador tocando (v33) ---------- */
+    .alarm-ring {
+      position: absolute; top: 122px; left: 50%; z-index: 30;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      background: none; border: 0; cursor: pointer; padding: 6px;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .alarm-ring[hidden] { display: none !important; }
+    .alarm-ring .alarm-ring-icon {
+      font-size: 3.4rem; line-height: 1;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,.28));
+      animation: alarmShake .35s ease-in-out infinite;
+      transform-origin: 50% 85%;
+    }
+    @keyframes alarmShake {
+      0%, 100% { transform: rotate(-10deg); }
+      50% { transform: rotate(10deg); }
+    }
+    .alarm-ring .alarm-ring-label {
+      background: linear-gradient(160deg, #FFFFFF, #FFE9C7); color: #92400E;
+      border: 2px solid rgba(255,255,255,.95); border-radius: 999px;
+      padding: 5px 14px; font: inherit; font-size: .86rem; font-weight: 800;
+      white-space: nowrap; box-shadow: 0 5px 0 #F2C078, 0 9px 16px rgba(0,0,0,.18);
+    }
+    .alarm-ring:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; border-radius: 20px; }
+    @media (prefers-reduced-motion: reduce) {
+      .alarm-ring .alarm-ring-icon { animation: none; }
+    }
+    .alarm-clock {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin: 10px 0 4px; font-size: 3rem; font-weight: 900; color: #2D3748;
+      font-variant-numeric: tabular-nums;
+    }
+    .alarm-clock-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .alarm-step {
+      width: 52px; height: 36px; border: 0; border-radius: 14px; cursor: pointer;
+      background: linear-gradient(160deg, #FFFFFF, #FFE9C7); color: #92400E;
+      font: inherit; font-size: 1.05rem; font-weight: 900; touch-action: manipulation;
+      box-shadow: 0 4px 0 #F2C078, inset 0 1.5px 0 #fff;
+    }
+    .alarm-step:active { transform: translateY(3px); box-shadow: 0 1px 0 #F2C078; }
+    .alarm-step:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+    .alarm-actions { display: grid; gap: 10px; margin-top: 16px; }
+    .alarm-actions .primary-btn { width: 100%; margin: 0; }
+    .alarm-cancel {
+      width: 100%; border: 0; border-radius: 999px; padding: 12px; cursor: pointer;
+      background: #EDF2F7; color: #4A5568; font: inherit; font-weight: 800;
+      touch-action: manipulation;
+    }
 
     /* ---------- Alinhamento do topo (v20) ---------- */
     /* Só alinhamento: mesma altura/centro vertical na linha 1, moedas
@@ -2093,12 +2130,15 @@
         <span aria-hidden="true">🪙</span><strong id="ui-moedas">50</strong>
       </div>
       <button type="button" class="feature-btn" onclick="openMissionsModal()" aria-label="Abrir missões diárias">
-        <span aria-hidden="true">🎯</span> Missões
+        <span aria-hidden="true">🎯</span><span class="top-label">Missões</span>
         <span class="feature-badge" id="ui-missions-badge">0/5</span>
       </button>
       <button type="button" class="feature-btn album" onclick="openAlbumModal()" aria-label="Abrir álbum de formas especiais e conquistas">
-        <span aria-hidden="true">📖</span> Álbum
+        <span aria-hidden="true">📖</span><span class="top-label">Álbum</span>
         <span class="feature-badge" id="ui-album-badge">0/11</span>
+      </button>
+      <button type="button" class="feature-btn alarm" id="btn-alarm" onclick="openAlarmModal()" aria-label="Despertador: escolher a hora de acordar">
+        <span aria-hidden="true">⏰</span><span class="top-label" id="ui-alarm-time">08:00</span>
       </button>
     </div>
     <div class="stats-grid">
@@ -2144,6 +2184,10 @@
       <button type="button" class="edu-skip" id="edu-skip">Agora não</button>
       <button type="button" class="edu-done" id="edu-done" hidden>Entendi 💖</button>
     </div>
+    <button type="button" class="alarm-ring" id="alarm-ring" onclick="wakeFromAlarm()" aria-label="Despertador tocando: toque para acordar o bichinho" hidden>
+      <span class="alarm-ring-icon" aria-hidden="true">⏰</span>
+      <span class="alarm-ring-label">Hora de acordar! Toque no despertador</span>
+    </button>
     <div id="pet-container" onclick="petTickle()"></div>
     <div class="poop-area" id="poop-area"></div>
     <button type="button" class="clean-poop-btn" id="btn-clean-poop" onclick="actionCleanPoop()" aria-label="Limpar os cocozinhos com pá e lixeira" hidden>🧹 Limpar</button>
@@ -2243,10 +2287,6 @@
     <button type="button" class="action-btn" id="btn-nav-acoes" onclick="toggleBottomPanel('acoes')" aria-expanded="false" aria-controls="panel-acoes" aria-label="Abrir ações do bichinho">
       <span class="icon">🎈</span>
       <span class="label">Ações</span>
-    </button>
-    <button type="button" class="action-btn nav-conversar" id="btn-chat-fab" onclick="openChatPanel()" aria-label="Conversar com o bichinho por mensagens" disabled>
-      <span class="icon">💬</span>
-      <span class="label">Conversar</span>
     </button>
     <button type="button" class="action-btn" id="btn-nav-ajustes" onclick="toggleBottomPanel('ajustes')" aria-expanded="false" aria-controls="panel-ajustes" aria-label="Abrir ajustes: som, alertas e instalar app">
       <span class="icon">⚙️</span>
@@ -2370,23 +2410,33 @@
     </section>
   </div>
 
-  <!-- TELA 5C: CONVERSA COM O BICHINHO (v24; v32 só digitada) -->
-  <div id="screen-chat" class="overlay feature-overlay hidden">
-    <section class="chat-card" role="dialog" aria-modal="true" aria-labelledby="chat-title">
-      <div class="chat-header">
-        <h2 class="chat-title" id="chat-title">💬 Conversar</h2>
-        <button type="button" class="feature-close" onclick="closeChatPanel()" aria-label="Fechar a conversa">✕</button>
+  <!-- TELA 5C: DESPERTADOR (v33) -->
+  <div id="screen-alarm" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="alarm-title">
+      <div class="feature-header">
+        <div>
+          <h2 id="alarm-title">⏰ Hora de acordar</h2>
+          <p class="feature-subtitle">Que horas o bichinho deve acordar todos os dias? Ele dorme às 19h e só acorda quando o despertador tocar e você tocar nele — sem pressa, ele fica protegido dormindo.</p>
+        </div>
+        <button type="button" class="feature-close" onclick="closeAlarmModal()" aria-label="Fechar o despertador">✕</button>
       </div>
-      <p class="chat-subtitle">Escreve comigo! Eu respondo conforme eu estiver me sentindo. 💖</p>
-      <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-label="Conversa com o bichinho"></div>
-      <div class="chat-yesno" id="chat-yesno" hidden>
-        <button type="button" class="edu-btn edu-btn-yes" onclick="chatAnswerYesNo(true)">Sim 😊</button>
-        <button type="button" class="edu-btn edu-btn-no" onclick="chatAnswerYesNo(false)">Não 🙈</button>
+      <div class="alarm-clock" aria-label="Relógio do despertador">
+        <div class="alarm-clock-col">
+          <button type="button" class="alarm-step" onclick="stepAlarmDraft('hour', 1)" aria-label="Aumentar a hora">▲</button>
+          <span id="alarm-draft-hour">08</span>
+          <button type="button" class="alarm-step" onclick="stepAlarmDraft('hour', -1)" aria-label="Diminuir a hora">▼</button>
+        </div>
+        <span aria-hidden="true">:</span>
+        <div class="alarm-clock-col">
+          <button type="button" class="alarm-step" onclick="stepAlarmDraft('minute', 1)" aria-label="Aumentar os minutos">▲</button>
+          <span id="alarm-draft-minute">00</span>
+          <button type="button" class="alarm-step" onclick="stepAlarmDraft('minute', -1)" aria-label="Diminuir os minutos">▼</button>
+        </div>
       </div>
-      <div class="chat-chips" id="chat-chips" aria-label="Sugestões do que falar"></div>
-      <div class="chat-input-row">
-        <input type="text" class="chat-input" id="chat-input" maxlength="200" placeholder="Escreve aqui..." aria-label="Escrever para o bichinho" autocomplete="off" enterkeyhint="send">
-        <button type="button" class="chat-send" id="chat-send-btn" onclick="sendChatFromInput()" aria-label="Enviar mensagem">➤</button>
+      <p class="feature-note" style="text-align:center;">Pode escolher das 05:00 às 12:55, de 5 em 5 minutos.</p>
+      <div class="alarm-actions">
+        <button type="button" class="primary-btn" onclick="saveAlarmModal()">Salvar despertador</button>
+        <button type="button" class="alarm-cancel" onclick="closeAlarmModal()">Cancelar</button>
       </div>
     </section>
   </div>
@@ -2737,13 +2787,21 @@
 
   const SLEEP_CONFIG = {
     nightSleepStartHour: 19,
-    morningWakeHour: 7
+    // v33: nao ha mais despertar fixo as 7h. A crianca escolhe a
+    // hora de acordar no despertador (05:00-12:55, de 5 em 5 min);
+    // padrao de quem nunca salvou: 08:00.
+    defaultWakeMinutes: 8 * 60,
+    minWakeMinutes: 5 * 60,
+    maxWakeMinutes: 12 * 60 + 55
   };
 
-  // Sono da noite (19:00-07:00) e periodo de protecao/recuperacao:
-  // dormindo nesse horario o bichinho nao morre (nem por saude/fome/
-  // higiene, nem por fim de vida) e a saude se recupera aos poucos.
-  // Acordado a noite ou em cochilo diurno, valem as regras normais.
+  // Sono da noite (das 19:00 ate a crianca acordar o bichinho,
+  // tocando no despertador ou no botao Acordar) e periodo de
+  // protecao/recuperacao: dormindo o sono da noite, o bichinho
+  // nao morre (nem por saude/fome/higiene) e a saude se recupera
+  // aos poucos — mesmo depois da hora do despertador, enquanto
+  // a crianca ainda nao acordou. Acordado a noite ou em cochilo
+  // diurno, valem as regras normais.
   const NIGHT_RECOVERY_HEALTH_PER_HOUR = 6;
   const NIGHT_RECOVERY_SICK_CLEAR_HEALTH = 65;
 
@@ -3067,6 +3125,12 @@
           playTone({ freq: note, duration: 0.55, type: 'sine', gain: 0.045, delay: 0.83 });
         });
       },
+      alarmBeep() {
+        // Bip-bip do despertador (v33). Com o som desligado nos
+        // Ajustes, getCtx() devolve null e nada toca.
+        playTone({ freq: 880, duration: 0.16, type: 'sine', gain: 0.12 });
+        playTone({ freq: 880, duration: 0.16, type: 'sine', gain: 0.12, delay: 0.22 });
+      },
       blowCandles() {
         playNoiseBurst({ duration: 0.42, gain: 0.11, filterFreq: 1200, filterType: 'lowpass' });
         [783.99, 987.77, 1174.66, 1567.98].forEach((note, i) => {
@@ -3135,7 +3199,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v32';
+  const APP_VERSION = 'v33';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -3178,7 +3242,8 @@
   let lastAutoSleepSlotKey = '';
   // Metadados locais do sono (snapshot por código, sem novo SQL):
   // sleepMode distingue cochilo diurno de sono da noite; o mau humor
-  // de um despertar manual noturno dura até dormir de novo ou 07:00.
+  // de um despertar manual antes do despertador dura até dormir de
+  // novo ou dar a hora do despertador.
   let sleepMode = '';
   // sleepOrigin: 'auto-night' somente quando o horario das 19:00
   // colocou para dormir (ou um cochilo atravessou as 19:00);
@@ -3189,6 +3254,13 @@
   let nightGrumpyUntil = 0;
   let manualNightWakeAt = 0;
   let lastSleepTransitionEvent = '';
+  // v33: despertador. lastAlarmWakeDateKey marca o dia em que o
+  // bichinho ja acordou pelo despertador (o dia comecou), para nao
+  // voltar a dormir sozinho se a hora for mudada para mais tarde.
+  let lastAlarmWakeDateKey = '';
+  let alarmRinging = false;
+  let alarmBeepTimer = null;
+  let alarmDraftMinutes = SLEEP_CONFIG.defaultWakeMinutes;
   // Morte ocorrida num segmento offline sem protecao (dia/cochilo/
   // acordado a noite): registrada na simulacao para a noite seguinte
   // nao "reviver" o bichinho com a recuperacao.
@@ -3487,10 +3559,11 @@
       ]);
     }
     if (context === 'morning-wake') {
+      const alarmTime = formatWakeAlarm(wakeAlarmMinutes(pet));
       return pickPhrase([
-        'Bom dia, {nome}! Dormi a noite todinha, me recuperei e acordei às sete! ☀️',
-        'Bom dia, {nome}! Sono da noite concluído, energia e saúde recarregadas! ⚡',
-        'Acordei, {nome}! Sete da manhã, hora de começar o dia! 😄'
+        `Bom dia, {nome}! O despertador tocou às ${alarmTime} e eu acordei feliz! ☀️`,
+        'Bom dia, {nome}! Dormi a noite todinha, me recuperei e acordei com o despertador! ⚡',
+        `Acordei, {nome}! ${alarmTime}, hora de começar o dia! 😄`
       ]);
     }
     if (context === 'nap-full') {
@@ -3513,10 +3586,11 @@
       ]);
     }
     if (context === 'night-sleep') {
+      const alarmTime = formatWakeAlarm(wakeAlarmMinutes(pet));
       return pickPhrase([
         'Boa noite, {nome}... deu 19h, hora do meu sono da noite para me recuperar 🌙💤',
-        'Boa noite, {nome}! Vou descansar e me recuperar até às sete da manhã ✨',
-        'Hora de dormir, {nome}... até amanhã às sete! 💤'
+        `Boa noite, {nome}! Vou descansar e me recuperar até o despertador das ${alarmTime} ✨`,
+        `Hora de dormir, {nome}... até amanhã às ${alarmTime}! 💤`
       ]);
     }
     if (context === 'nap-sleep') {
@@ -3539,7 +3613,7 @@
       ]);
     }
     if (context === 'sleep') {
-      if (isNightSleepWindow(now.getHours())) {
+      if (isNightAt(now)) {
         return pickPhrase([
           'Boa noite, {nome}... vou descansar 🌙',
           'Boa noite, {nome}! Sonha comigo, tá? 💤',
@@ -3739,7 +3813,10 @@
 
   function eduPeriod(now = new Date()) {
     const minutes = now.getHours() * 60 + now.getMinutes();
-    if (minutes >= 7 * 60 && minutes < 12 * 60) return 'manha';
+    // v33: a manha comeca ao acordar — se o despertador e antes
+    // das 7h, a perguntinha da manha ja pode aparecer ao acordar.
+    const morningStart = Math.min(7 * 60, wakeAlarmMinutes(pet));
+    if (minutes >= morningStart && minutes < 12 * 60) return 'manha';
     if (minutes >= 12 * 60 && minutes < 17.5 * 60) return 'tarde';
     if (minutes >= 17.5 * 60 && minutes < 19 * 60) return 'noite';
     return null;
@@ -3765,9 +3842,16 @@
     const minutes = now.getHours() * 60 + now.getMinutes();
     const weekend = now.getDay() === 0 || now.getDay() === 6;
     const vacationKnown = eduVacationKnown(state, todayKey);
+    const morningStart = Math.min(7 * 60, wakeAlarmMinutes(pet));
     const candidates = EDU_QUESTIONS.filter((entry) => {
       if (entry.weekdayOnly && weekend) return false;
-      if (!entry.windows.some(([start, end]) => minutes >= start * 60 && minutes < end * 60)) return false;
+      // Janelas da manha que comecavam as 7h acompanham o
+      // despertador quando ele e mais cedo (acordou, ja vale).
+      // Almoco continua so depois das 12h, sem excecao.
+      if (!entry.windows.some(([start, end]) => {
+        const startMinutes = start === 7 ? morningStart : start * 60;
+        return minutes >= startMinutes && minutes < end * 60;
+      })) return false;
       if (Array.isArray(day.ids) && day.ids.includes(entry.id)) return false;
       if (state.lastAsked[entry.id] === yesterdayKey) return false;
       if (entry.special === 'ferias' && vacationKnown) return false;
@@ -3852,7 +3936,6 @@
     eduQuestionActive = true;
     const els = eduEls();
     if (els.card) els.card.hidden = false;
-    updateChatFabVisibility();
     if (els.actions) els.actions.hidden = false;
     if (els.skip) els.skip.hidden = false;
     if (els.done) els.done.hidden = true;
@@ -3876,7 +3959,6 @@
     if (eduAutoCloseTimer) { clearTimeout(eduAutoCloseTimer); eduAutoCloseTimer = null; }
     const els = eduEls();
     if (els.card) els.card.hidden = true;
-    updateChatFabVisibility();
     if (wasActive && !silent) {
       say(personalizePhrase('Tudo bem, {nome}! A gente conversa depois 💖'), 3500);
     }
@@ -3960,7 +4042,7 @@
       return pickStablePhrase('mau-humor-noturno', [
         '{nome}... me acordaram de noite e eu continuo cansadinho e mau humorado 😾💤',
         'Hmm, {nome}... ainda queria estar dormindo. Tô emburrado 😒🌙',
-        'Bocejo... {nome}, só volto ao normal quando eu dormir de novo ou der sete da manhã 😴'
+        'Bocejo... {nome}, só volto ao normal quando eu dormir de novo ou der a hora do despertador 😴'
       ], now);
     }
     if (mood.sickLevel === 2 || pet.doente) {
@@ -4796,7 +4878,11 @@
       titulos: [], titulo_ativo: null,
       dias_cuidado: [], dias_missoes: [], dias_saude: [], dias_adulto: [],
       minigames_tipos: [], minigames_total: 0, perguntas: 0,
-      desafios_premiados: [], desafios_recompensa_dias: {}
+      desafios_premiados: [], desafios_recompensa_dias: {},
+      // v33: hora do despertador espelhada aqui para sincronizar
+      // sem SQL novo (a coluna conquistas ja existe). O espelho
+      // local por codigo continua sendo a copia deste aparelho.
+      despertador: null, despertador_at: 0
     };
   }
 
@@ -4839,6 +4925,9 @@
         }
       }
     }
+    state.despertador = parseWakeAlarmMinutes(value.despertador) !== null
+      ? formatWakeAlarm(parseWakeAlarmMinutes(value.despertador)) : null;
+    state.despertador_at = Math.max(0, Math.floor(Number(value.despertador_at) || 0));
     return state;
   }
 
@@ -5599,12 +5688,105 @@
     say(personalizePhrase(phrase), 4500);
   }
 
-  function isNightSleepWindow(hour) {
-    return hour >= SLEEP_CONFIG.nightSleepStartHour || hour < SLEEP_CONFIG.morningWakeHour;
+  /* ============================================================
+     Despertador (v33): a criança escolhe a hora de acordar
+     (05:00-12:55, de 5 em 5 minutos; padrão 08:00). A hora fica
+     no aparelho por código do pet (localStorage) e espelhada no
+     objeto `conquistas` já sincronizado — sem SQL novo. Se os
+     dois divergirem, vence o salvo mais recentemente.
+     ============================================================ */
+  function parseWakeAlarmMinutes(value) {
+    let minutes = null;
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      minutes = Math.round(value);
+    } else if (typeof value === 'string') {
+      const match = value.trim().match(/^(\d{1,2}):(\d{2})$/);
+      if (match) minutes = Number(match[1]) * 60 + Number(match[2]);
+    }
+    if (minutes === null) return null;
+    minutes = Math.round(minutes / 5) * 5;
+    if (minutes < SLEEP_CONFIG.minWakeMinutes
+        || minutes > SLEEP_CONFIG.maxWakeMinutes) return null;
+    return minutes;
   }
 
-  function isNightAt(date = new Date()) {
-    return isNightSleepWindow(date.getHours());
+  function formatWakeAlarm(minutes) {
+    const total = parseWakeAlarmMinutes(minutes) ?? SLEEP_CONFIG.defaultWakeMinutes;
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
+  }
+
+  function wakeAlarmStorageKey(code) {
+    return `tamagotchi_despertador_${String(code || '').trim().toUpperCase()}`;
+  }
+
+  function readLocalWakeAlarm(code) {
+    if (!code) return null;
+    try {
+      const parsed = JSON.parse(localStorage.getItem(wakeAlarmStorageKey(code)) || 'null');
+      if (!parsed || typeof parsed !== 'object') return null;
+      const minutes = parseWakeAlarmMinutes(parsed.hora);
+      if (minutes === null) return null;
+      return { minutes, at: Math.max(0, Math.floor(Number(parsed.at) || 0)) };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function saveLocalWakeAlarm(code, minutes, at) {
+    if (!code) return;
+    try {
+      localStorage.setItem(wakeAlarmStorageKey(code), JSON.stringify({
+        hora: formatWakeAlarm(minutes),
+        at: Math.max(0, Math.floor(Number(at) || 0))
+      }));
+    } catch (error) {
+      // Sem storage, o espelho em conquistas continua valendo.
+    }
+  }
+
+  function wakeAlarmMinutes(p = pet) {
+    if (!p) return SLEEP_CONFIG.defaultWakeMinutes;
+    const state = ensureConquests(p);
+    const local = readLocalWakeAlarm(p.codigo_acesso);
+    const mirror = parseWakeAlarmMinutes(state.despertador);
+    const mirrorAt = Math.max(0, Math.floor(Number(state.despertador_at) || 0));
+    if (local && (mirror === null || local.at >= mirrorAt)) {
+      if (mirror !== local.minutes) {
+        state.despertador = formatWakeAlarm(local.minutes);
+        state.despertador_at = local.at;
+      }
+      return local.minutes;
+    }
+    if (mirror !== null) {
+      if (!local || local.minutes !== mirror) {
+        saveLocalWakeAlarm(p.codigo_acesso, mirror, mirrorAt);
+      }
+      return mirror;
+    }
+    return SLEEP_CONFIG.defaultWakeMinutes;
+  }
+
+  function wakeAlarmDateOn(date, p = pet) {
+    const wake = new Date(date);
+    const minutes = wakeAlarmMinutes(p);
+    wake.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+    return wake;
+  }
+
+  function nextWakeAlarm(now = new Date(), p = pet) {
+    const wake = wakeAlarmDateOn(now, p);
+    if (now.getTime() >= wake.getTime()) wake.setDate(wake.getDate() + 1);
+    return wake;
+  }
+
+  // Periodo da noite: das 19:00 ate a hora do despertador do dia
+  // seguinte. Depois do despertador, se ele ainda estiver no sono
+  // da noite, continua protegido ate a crianca acordar (quem
+  // decide e o sleepMode, nao o relogio).
+  function isNightAt(date = new Date(), p = pet) {
+    return date.getHours() >= SLEEP_CONFIG.nightSleepStartHour
+      || date.getTime() < wakeAlarmDateOn(date, p).getTime();
   }
 
   function sleepBoundaryOn(date, hour) {
@@ -5615,28 +5797,27 @@
 
   function currentNightStart(now = new Date()) {
     const start = sleepBoundaryOn(now, SLEEP_CONFIG.nightSleepStartHour);
-    if (now.getHours() < SLEEP_CONFIG.morningWakeHour) {
-      start.setDate(start.getDate() - 1);
-    }
+    if (now.getTime() < start.getTime()) start.setDate(start.getDate() - 1);
     return start;
   }
 
-  function nextMorningWake(now = new Date()) {
-    const wake = sleepBoundaryOn(now, SLEEP_CONFIG.morningWakeHour);
-    if (now.getTime() >= wake.getTime()) wake.setDate(wake.getDate() + 1);
-    return wake;
+  function alarmDayStarted(date = new Date()) {
+    return !!lastAlarmWakeDateKey
+      && lastAlarmWakeDateKey === getLocalDateKey(date);
   }
 
   function isNightGrumpy(now = new Date()) {
-    return !!pet && pet.vivo !== false && !pet.dormindo &&
-      isNightAt(now) && nightGrumpyUntil > now.getTime();
+    return !!pet && pet.vivo !== false && !pet.dormindo
+      && nightGrumpyUntil > now.getTime() && !alarmDayStarted(now);
   }
 
-  // Protecao do sono da noite: vale estar DORMINDO entre 19:00 e
-  // 07:00 (automatico ou manual, apos despertar e dormir de novo).
-  // Acordado a noite e cochilo diurno nao sao protegidos.
+  // Protecao do sono da noite: vale estar no sono da noite
+  // (automatico das 19h ou manual apos despertar e dormir de
+  // novo), inclusive depois da hora do despertador, ate a
+  // crianca acordar. Cochilo diurno nao e protegido.
   function isProtectedNightSleep(p, date = new Date()) {
-    return !!p && p.vivo !== false && p.dormindo === true && isNightAt(date);
+    return !!p && p.vivo !== false && p.dormindo === true
+      && sleepMode === 'night';
   }
 
   function recoverHealthDuringNightSleep(p, hours) {
@@ -5649,7 +5830,7 @@
   }
 
   // Item fofo do sono da noite (bebê e criança): um por noite, estável
-  // durante toda a noite das 19h às 07h e sempre diferente da noite
+  // durante todo o sono da noite (das 19h até acordar) e sempre diferente da noite
   // anterior. Determinístico pela data de início da noite — sem SQL,
   // sem Math.random a cada desenho (não pisca/troca ao reabrir).
   const NIGHT_SLEEP_ITEMS = [
@@ -5709,11 +5890,12 @@
   function currentNightSleepItem(p = pet, now = new Date()) {
     if (!p || p.vivo === false || !p.dormindo) return null;
     if (!['bebe', 'crianca'].includes(p.estagio)) return null;
-    if (!isNightAt(now) || sleepMode !== 'night' || sleepOrigin !== 'auto-night') return null;
+    if (sleepMode !== 'night' || sleepOrigin !== 'auto-night') return null;
     return nightSleepItemForDate(now, p.codigo_acesso);
   }
 
   function resetSleepMetadata() {
+    stopAlarmRinging();
     sleepMode = '';
     sleepOrigin = '';
     sleepStartedAt = 0;
@@ -5757,18 +5939,25 @@
 
   function markCurrentSleepScheduleSlot(now = new Date()) {
     const keys = sleepScheduleSlotKeys(now);
-    if (isNightSleepWindow(now.getHours())) lastAutoSleepSlotKey = keys.sleep;
-    else lastAutoWakeSlotKey = keys.wake;
+    if (now.getHours() >= SLEEP_CONFIG.nightSleepStartHour) {
+      lastAutoSleepSlotKey = keys.sleep;
+    } else {
+      lastAutoWakeSlotKey = keys.wake;
+    }
   }
 
   /*
-   * Reconcilia o estado no instante `now` e retorna o evento ocorrido
-   * ('' se nada mudou). Regra:
-   * - 19:00–07:00: sono da noite; energia cheia NÃO acorda. Só o
-   *   botão Acordar interrompe, deixando mau humor até dormir de
-   *   novo ou chegar às 07:00.
-   * - 07:00–19:00: cochilo manual só para recarregar; acorda
-   *   sozinho ao chegar a 100 de energia.
+   * Reconcilia o estado no instante `now` e retorna o evento
+   * ocorrido ('' se nada mudou). Regra (v33):
+   * - 19:00: sono da noite automatico. Energia cheia NAO acorda
+   *   e nao ha despertar fixo: ele dorme protegido ate a crianca
+   *   tocar no despertador (na hora escolhida ou depois) ou no
+   *   botao Acordar.
+   * - Acordar manualmente antes do despertador: mau humor ate
+   *   dormir de novo ou dar a hora do despertador; nao volta a
+   *   dormir sozinho.
+   * - Cochilo diurno: so recarrega; acorda sozinho ao encher.
+   *   Cochilo que atravessa as 19:00 vira sono da noite.
    */
   function applySleepSchedule(p, now = new Date(), options = {}) {
     if (!p || p.vivo === false) return '';
@@ -5776,32 +5965,15 @@
     const stateTimestamp = options.stateTimestamp
       ? new Date(options.stateTimestamp).getTime()
       : NaN;
-    const keys = sleepScheduleSlotKeys(now);
     let event = '';
+    const evening = now.getHours() >= SLEEP_CONFIG.nightSleepStartHour;
+    const alarmToday = wakeAlarmDateOn(now, p);
+    const morningSleepPeriod = !evening && nowMs < alarmToday.getTime()
+      && !alarmDayStarted(now);
 
-    if (!isNightAt(now)) {
-      lastAutoWakeSlotKey = keys.wake;
-      if (nightGrumpyUntil && nightGrumpyUntil <= nowMs) clearNightGrumpy();
-
-      if (!p.dormindo) {
-        sleepMode = '';
-        sleepOrigin = '';
-        sleepStartedAt = 0;
-        autoSleepStartedAt = 0;
-        return '';
-      }
-
-      const wakeStart = sleepBoundaryOn(now, SLEEP_CONFIG.morningWakeHour).getTime();
-      const restoredFromNight = sleepMode === 'night' ||
-        (options.initial && Number.isFinite(stateTimestamp) && stateTimestamp < wakeStart);
-
-      if (restoredFromNight) {
-        finishSleep(p, now);
-        clearNightGrumpy();
-        event = 'morning-wake';
-      } else {
-        // Dormindo durante o dia = cochilo de recarga.
-        sleepMode = 'nap';
+    if (p.dormindo) {
+      if (sleepMode === 'nap' && !evening && !morningSleepPeriod) {
+        // Cochilo diurno de recarga.
         if (!sleepOrigin) sleepOrigin = 'manual';
         if (!sleepStartedAt) {
           sleepStartedAt = Number.isFinite(stateTimestamp) ? stateTimestamp : nowMs;
@@ -5812,26 +5984,20 @@
           finishSleep(p, now);
           event = 'nap-full';
         }
+      } else {
+        // Sono da noite: continua dormindo protegido, mesmo
+        // depois da hora do despertador, ate a crianca acordar.
+        if (sleepMode === 'nap') sleepOrigin = 'auto-night';
+        else if (!sleepOrigin) sleepOrigin = 'auto-night';
+        sleepMode = 'night';
+        if (!sleepStartedAt) {
+          sleepStartedAt = Number.isFinite(stateTimestamp) ? stateTimestamp : nowMs;
+          autoSleepStartedAt = sleepStartedAt;
+        }
+        clearNightGrumpy();
       }
       lastSleepTransitionEvent = event;
       return event;
-    }
-
-    // Período da noite (19:00–07:00).
-    lastAutoSleepSlotKey = keys.sleep;
-    if (p.dormindo) {
-      // Cochilo que atravessou as 19:00 vira sono automatico da
-      // noite e não acorda ao encher a energia. Sono manual da
-      // noite (acordou e dormiu de novo) continua manual, sem item.
-      if (sleepMode === 'nap') sleepOrigin = 'auto-night';
-      else if (!sleepOrigin) sleepOrigin = 'auto-night';
-      sleepMode = 'night';
-      if (!sleepStartedAt) {
-        sleepStartedAt = Number.isFinite(stateTimestamp) ? stateTimestamp : nowMs;
-        autoSleepStartedAt = sleepStartedAt;
-      }
-      clearNightGrumpy();
-      return '';
     }
 
     sleepMode = '';
@@ -5839,25 +6005,172 @@
     sleepStartedAt = 0;
     autoSleepStartedAt = 0;
 
-    if (nightGrumpyUntil > nowMs) {
-      // Despertar manual noturno: não volta a dormir sozinho.
-      return '';
+    if (evening || morningSleepPeriod) {
+      if (nightGrumpyUntil > nowMs) {
+        // Despertar manual antes do despertador: nao volta a
+        // dormir sozinho.
+        return '';
+      }
+      if (options.initial && Number.isFinite(stateTimestamp)
+          && stateTimestamp >= currentNightStart(now).getTime()) {
+        // Restaurado ja acordado dentro da noite, sem metadados:
+        // presume-se despertar manual, com mau humor ate o
+        // despertador.
+        manualNightWakeAt = stateTimestamp;
+        nightGrumpyUntil = nextWakeAlarm(now, p).getTime();
+        return '';
+      }
+      if (evening) {
+        beginSleep(p, 'night', now, 'auto-night');
+        event = 'night-sleep';
+      } else {
+        // Acordado de manha antes do despertador sem ter sido
+        // acordado por ele: despertar manual, mau humorado.
+        manualNightWakeAt = manualNightWakeAt || nowMs;
+        nightGrumpyUntil = alarmToday.getTime();
+      }
+      lastSleepTransitionEvent = event;
+      return event;
     }
 
-    if (options.initial && Number.isFinite(stateTimestamp) &&
-        stateTimestamp >= currentNightStart(now).getTime()) {
-      // Pet antigo restaurado já acordado dentro da noite, sem
-      // metadados: presume-se despertar manual e preserva-se o
-      // estado, com mau humor até às 07:00.
-      manualNightWakeAt = stateTimestamp;
-      nightGrumpyUntil = nextMorningWake(now).getTime();
-      return '';
-    }
+    if (nightGrumpyUntil && nightGrumpyUntil <= nowMs) clearNightGrumpy();
+    return '';
+  }
 
-    beginSleep(p, 'night', now, 'auto-night');
-    event = 'night-sleep';
-    lastSleepTransitionEvent = event;
-    return event;
+  /* ============================================================
+     Despertador tocando (v33): na hora escolhida, com o app
+     aberto, ele aparece acima da cabecinha balancando, com
+     bip-bip (respeitando o som ligado/desligado) e vibracao
+     quando o aparelho permite. Abrir o app depois da hora
+     mostra tocando do mesmo jeito. Tocar acorda feliz.
+     ============================================================ */
+  function alarmShouldRing(now = new Date()) {
+    return !!pet && pet.vivo !== false && pet.dormindo === true
+      && sleepMode === 'night'
+      && now.getHours() < SLEEP_CONFIG.nightSleepStartHour
+      && now.getTime() >= wakeAlarmDateOn(now, pet).getTime();
+  }
+
+  function ringAlarmOnce() {
+    if (!alarmRinging) return;
+    soundFX.alarmBeep();
+    try {
+      if (navigator.vibrate) navigator.vibrate([250, 120, 250]);
+    } catch (error) { /* aparelho sem vibracao: segue so o visual/som */ }
+  }
+
+  function stopAlarmRinging() {
+    alarmRinging = false;
+    if (alarmBeepTimer) {
+      clearInterval(alarmBeepTimer);
+      alarmBeepTimer = null;
+    }
+    const el = document.getElementById('alarm-ring');
+    if (el) el.hidden = true;
+    try {
+      if (navigator.vibrate) navigator.vibrate(0);
+    } catch (error) { /* sem vibracao */ }
+  }
+
+  function updateAlarmRinging(now = new Date()) {
+    const shouldRing = alarmShouldRing(now);
+    const el = document.getElementById('alarm-ring');
+    if (shouldRing && !alarmRinging) {
+      alarmRinging = true;
+      if (el) el.hidden = false;
+      ringAlarmOnce();
+      if (alarmBeepTimer) clearInterval(alarmBeepTimer);
+      alarmBeepTimer = setInterval(ringAlarmOnce, 1800);
+    } else if (!shouldRing && alarmRinging) {
+      stopAlarmRinging();
+    } else if (el) {
+      el.hidden = !alarmRinging;
+    }
+    return alarmRinging;
+  }
+
+  function wakeFromAlarm() {
+    if (!pet || pet.vivo === false || !pet.dormindo) {
+      stopAlarmRinging();
+      return;
+    }
+    stopAlarmRinging();
+    finishSleep(pet, new Date());
+    clearNightGrumpy();
+    lastAlarmWakeDateKey = getLocalDateKey(new Date());
+    // Acordou: a protecao do sono da noite acaba e as regras
+    // normais voltam a valer neste momento.
+    checkDeathConditions();
+    if (pet.vivo === false) return;
+    soundFX.sleep(false);
+    spawnParticles('☀️', 6);
+    updateUI();
+    sayGreeting('morning-wake', 4500);
+    syncPetToDB();
+    scheduleEduQuestion(2800);
+  }
+
+  function renderWakeAlarmButton() {
+    const el = document.getElementById('ui-alarm-time');
+    if (el) el.textContent = formatWakeAlarm(wakeAlarmMinutes(pet));
+    const btn = document.getElementById('btn-alarm');
+    if (btn) {
+      btn.setAttribute('aria-label',
+        `Despertador às ${formatWakeAlarm(wakeAlarmMinutes(pet))}: tocar para mudar a hora de acordar`);
+    }
+  }
+
+  function renderAlarmDraft() {
+    const pad = (n) => String(n).padStart(2, '0');
+    const hourEl = document.getElementById('alarm-draft-hour');
+    const minuteEl = document.getElementById('alarm-draft-minute');
+    if (hourEl) hourEl.textContent = pad(Math.floor(alarmDraftMinutes / 60));
+    if (minuteEl) minuteEl.textContent = pad(alarmDraftMinutes % 60);
+  }
+
+  function openAlarmModal() {
+    if (!pet) return;
+    closeBottomPanel();
+    alarmDraftMinutes = wakeAlarmMinutes(pet);
+    renderAlarmDraft();
+    document.getElementById('screen-alarm')?.classList.remove('hidden');
+  }
+
+  function closeAlarmModal() {
+    document.getElementById('screen-alarm')?.classList.add('hidden');
+  }
+
+  function stepAlarmDraft(part, direction) {
+    let hour = Math.floor(alarmDraftMinutes / 60);
+    let minute = alarmDraftMinutes % 60;
+    if (part === 'hour') {
+      // Gira dentro da faixa permitida: 05..12.
+      hour = 5 + ((hour - 5 + direction + 8) % 8);
+    } else {
+      minute = (minute + direction * 5 + 60) % 60;
+    }
+    alarmDraftMinutes = Math.max(SLEEP_CONFIG.minWakeMinutes,
+      Math.min(SLEEP_CONFIG.maxWakeMinutes, hour * 60 + minute));
+    renderAlarmDraft();
+    soundFX.pop();
+  }
+
+  function saveAlarmModal() {
+    if (!pet) return;
+    const minutes = Math.max(SLEEP_CONFIG.minWakeMinutes,
+      Math.min(SLEEP_CONFIG.maxWakeMinutes, alarmDraftMinutes));
+    const savedAt = Date.now();
+    saveLocalWakeAlarm(pet.codigo_acesso, minutes, savedAt);
+    const state = ensureConquests(pet);
+    state.despertador = formatWakeAlarm(minutes);
+    state.despertador_at = savedAt;
+    closeAlarmModal();
+    renderWakeAlarmButton();
+    syncPetToDB();
+    showRewardToast(`⏰ Despertador salvo para às ${formatWakeAlarm(minutes)}!`);
+    say(personalizePhrase(
+      `Combinado, {nome}! Acordo às ${formatWakeAlarm(minutes)}, quando o despertador tocar ⏰`), 4200);
+    updateAlarmRinging();
   }
 
   function getEffectiveHairLength(p, dna) {
@@ -6300,7 +6613,8 @@
   function getMoodState(p, now = new Date()) {
     const exactHour = now.getHours() + now.getMinutes() / 60;
     const isNearNight = exactHour >= 17.5 && exactHour <= 18.5;
-    const isLateNight = exactHour >= 19 || exactHour < 7;
+    const isLateNight = exactHour >= 19
+      || (now.getTime() < wakeAlarmDateOn(now, p).getTime() && !alarmDayStarted(now));
 
     let dirtLevel = 0;
     if (p.higiene < 18 || p.cocozinhos >= 3) dirtLevel = 3;
@@ -7538,6 +7852,7 @@
       sleepStartedAt,
       nightGrumpyUntil,
       manualNightWakeAt,
+      lastAlarmWakeDateKey,
       lifeAnchorMs,
       lifeScheduleVersion,
       birthdayCelebrations: birthdayStateSnapshot()
@@ -7579,6 +7894,8 @@
       ? Math.max(0, Number(metadata.nightGrumpyUntil)) : 0;
     manualNightWakeAt = Number.isFinite(Number(metadata.manualNightWakeAt))
       ? Math.max(0, Number(metadata.manualNightWakeAt)) : 0;
+    lastAlarmWakeDateKey = typeof metadata.lastAlarmWakeDateKey === 'string'
+      ? metadata.lastAlarmWakeDateKey : '';
     lifeAnchorMs = Number.isFinite(Number(metadata.lifeAnchorMs))
       ? Number(metadata.lifeAnchorMs) : null;
     lifeScheduleVersion = Number(metadata.lifeScheduleVersion) === 3 ? 3
@@ -7865,7 +8182,9 @@
     lastKnownStage = pet.estagio;
     updateUI();
     queuePushBindingSync();
-    sayGreeting(scheduleEvent || decayEvent || 'load');
+    if (!updateAlarmRinging()) {
+      sayGreeting(scheduleEvent || decayEvent || 'load');
+    }
     maybeShowBirthdayCelebration();
     scheduleEduQuestion(2800);
     return syncPromise;
@@ -7968,13 +8287,17 @@
 
   /*
    * Avança o tempo decorrido em segmentos separados pelas fronteiras
-   * 07:00/19:00 e pelo momento em que um cochilo diurno enche a
-   * energia. Assim, bloquear/reabrir não aplica decay duas vezes nem
-   * mistura sono da noite com cochilo:
+   * das 19:00 e do despertador e pelo momento em que um cochilo
+   * diurno enche a energia. Assim, bloquear/reabrir não aplica
+   * decay duas vezes nem mistura sono da noite com cochilo:
    * - cochilo que enche antes das 19:00 acorda e depois decai acordado;
    * - cochilo que cruza 19:00 vira sono da noite;
-   * - sono da noite que cruza 07:00 acorda e depois decai acordado;
-   * - despertar manual noturno (mau humor) continua acordado.
+   * - sono da noite que cruza a hora do despertador CONTINUA
+   *   dormindo protegido (o despertador toca ao abrir o app);
+   *   nada de acordar sozinho nem morrer porque a criança
+   *   acordou tarde;
+   * - despertar manual antes do despertador (mau humor) continua
+   *   acordado até dormir de novo ou dar a hora do despertador.
    */
   function calculateTimeDecay(p, now = new Date()) {
     lastSleepTransitionEvent = '';
@@ -8020,10 +8343,12 @@
         poopAdded = true;
       }
       if (isProtectedNightSleep(p, new Date(segmentStartMs))) {
-        // Dormindo entre 19:00 e 07:00: a saude nao cai, ela se
-        // recupera proporcional ao tempo dormido, mesmo com fome/
-        // higiene baixas. Fome/higiene/felicidade seguem o decay
-        // normal, mas nao anulam a recuperacao nem causam morte.
+        // No sono da noite (das 19:00 ate a crianca acordar): a
+        // saude nao cai, ela se recupera proporcional ao tempo
+        // dormido, mesmo com fome/higiene baixas e mesmo depois
+        // da hora do despertador. Fome/higiene/felicidade seguem
+        // o decay normal, mas nao anulam a recuperacao nem
+        // causam morte.
         recoverHealthDuringNightSleep(p, (minutes / 60));
       } else if (p.fome === 0 || p.higiene === 0) {
         p.saude = clampStat(p.saude - ticks * 8);
@@ -8054,17 +8379,19 @@
     // Estado inicial do período decorrido.
     const startDate = new Date(cursorMs);
     if (p.dormindo) {
-      if (isNightAt(startDate)) {
+      const eveningStart = startDate.getHours() >= SLEEP_CONFIG.nightSleepStartHour;
+      const morningSleepStart = !eveningStart
+        && cursorMs < wakeAlarmDateOn(startDate, p).getTime()
+        && !alarmDayStarted(startDate);
+      if (sleepMode === 'nap' && !eveningStart && !morningSleepStart) {
+        if (!sleepOrigin) sleepOrigin = 'manual';
+      } else if (sleepMode === 'night' || eveningStart || morningSleepStart) {
         if (sleepMode === 'nap') sleepOrigin = 'auto-night';
         else if (!sleepOrigin) sleepOrigin = 'auto-night';
         sleepMode = 'night';
         clearNightGrumpy();
-      } else if (sleepMode === 'night') {
-        // Já passou das 07:00 com sono da noite registrado.
-        finishSleep(p, startDate);
-        clearNightGrumpy();
-        event = 'morning-wake';
       } else {
+        // Dormindo de dia sem metadados: cochilo de recarga.
         sleepMode = 'nap';
         if (!sleepOrigin) sleepOrigin = 'manual';
       }
@@ -8077,26 +8404,30 @@
       sleepOrigin = '';
       sleepStartedAt = 0;
       autoSleepStartedAt = 0;
-      if (!isNightAt(startDate)) {
+      if (isNightAt(startDate, p) && !alarmDayStarted(startDate)) {
+        if (!(nightGrumpyUntil > cursorMs)) {
+          // Acordado já dentro da noite no início do período: foi um
+          // despertar manual (ou pet antigo sem metadados).
+          manualNightWakeAt = manualNightWakeAt || cursorMs;
+          nightGrumpyUntil = nextWakeAlarm(startDate, p).getTime();
+        }
+      } else if (nightGrumpyUntil && nightGrumpyUntil <= cursorMs) {
         clearNightGrumpy();
-      } else if (!(nightGrumpyUntil > cursorMs)) {
-        // Acordado já dentro da noite no início do período: foi um
-        // despertar manual (ou pet antigo sem metadados).
-        manualNightWakeAt = manualNightWakeAt || cursorMs;
-        nightGrumpyUntil = nextMorningWake(startDate).getTime();
       }
     }
 
     while (cursorMs < toMs) {
       const cursorDate = new Date(cursorMs);
-      const night = isNightAt(cursorDate);
-      const boundary = night
-        ? nextMorningWake(cursorDate).getTime()
-        : sleepBoundaryOn(cursorDate, SLEEP_CONFIG.nightSleepStartHour).getTime();
+      const nextEvening = sleepBoundaryOn(cursorDate, SLEEP_CONFIG.nightSleepStartHour);
+      if (cursorMs >= nextEvening.getTime()) nextEvening.setDate(nextEvening.getDate() + 1);
+      const nextAlarm = nextWakeAlarm(cursorDate, p);
+      const boundary = Math.min(nextEvening.getTime(), nextAlarm.getTime());
+      const boundaryIsAlarm = boundary === nextAlarm.getTime()
+        && boundary !== nextEvening.getTime();
       let segmentEndMs = Math.min(toMs, boundary);
       let napFillsAtEnd = false;
 
-      if (p.dormindo && !night && sleepMode === 'nap' && p.energia < 100) {
+      if (p.dormindo && sleepMode === 'nap' && p.energia < 100) {
         const minutesToFull = (100 - p.energia) / (0.8 * TEST_SPEED_MULTIPLIER);
         const fullAtMs = cursorMs + Math.ceil(minutesToFull * 60000);
         if (fullAtMs <= segmentEndMs) {
@@ -8118,31 +8449,33 @@
         continue;
       }
 
-      if (cursorMs === boundary && cursorMs < toMs || cursorMs === boundary && cursorMs === toMs) {
+      if (cursorMs === boundary) {
         const boundaryDate = new Date(cursorMs);
-        if (boundaryDate.getHours() === SLEEP_CONFIG.nightSleepStartHour) {
-          if (p.dormindo) {
-            // Cochilo atravessando as 19:00 vira sono automatico.
+        if (boundaryIsAlarm) {
+          // Hora do despertador com o app fechado: quem esta no
+          // sono da noite continua dormindo protegido (o
+          // despertador aparece tocando ao abrir). Quem estava
+          // acordado mau humorado volta ao normal.
+          if (!p.dormindo && nightGrumpyUntil && nightGrumpyUntil <= cursorMs) {
+            clearNightGrumpy();
+          }
+        } else if (p.dormindo) {
+          // Cochilo atravessando as 19:00 vira sono automatico.
+          if (sleepMode === 'nap') {
             sleepMode = 'night';
             sleepOrigin = 'auto-night';
-            clearNightGrumpy();
-          } else if (!(nightGrumpyUntil > cursorMs)) {
-            beginSleep(p, 'night', boundaryDate, 'auto-night');
-            event = 'night-sleep';
-          }
-        } else if (boundaryDate.getHours() === SLEEP_CONFIG.morningWakeHour) {
-          if (p.dormindo) {
-            finishSleep(p, boundaryDate);
-            event = 'morning-wake';
           }
           clearNightGrumpy();
+        } else if (!(nightGrumpyUntil > cursorMs)) {
+          beginSleep(p, 'night', boundaryDate, 'auto-night');
+          event = 'night-sleep';
         }
       }
     }
 
     // Cochilo restaurado já com energia cheia acorda; sono da noite
-    // com energia cheia continua dormindo até às 07:00.
-    if (p.dormindo && !isNightAt(now) && sleepMode === 'nap' && p.energia >= 100) {
+    // com energia cheia continua dormindo até a criança acordar.
+    if (p.dormindo && sleepMode === 'nap' && p.energia >= 100) {
       p.energia = 100;
       finishSleep(p, now);
       event = 'nap-full';
@@ -8171,14 +8504,15 @@
     }
     if (pet.vivo === false) return;
 
-    // Dormindo entre 19:00 e 07:00 ele nao morre: e o periodo de
-    // recuperacao. Ao acordar (07:00 ou manualmente), esta funcao
-    // volta a valer normalmente.
+    // No sono da noite ele nao morre: e o periodo de recuperacao,
+    // inclusive depois da hora do despertador. Ao acordar
+    // (despertador ou manualmente), esta funcao volta a valer
+    // normalmente.
     if (isProtectedNightSleep(pet, now)) return;
 
     // Fome e higiene zeradas derrubam a saude aos poucos; a morte e
-    // quando a saude chega a zero. Assim, acordar as 07:00 com fome/
-    // higiene zeradas apos uma noite de recuperacao nao mata na
+    // quando a saude chega a zero. Assim, acordar pelo despertador
+    // com fome/higiene zeradas apos uma noite de recuperacao nao mata na
     // hora: da tempo de cuidar, e sem cuidado a saude volta a cair
     // durante o dia ate a regra normal valer.
     if (pet.saude <= 0) {
@@ -8199,7 +8533,9 @@
       checkDeathConditions();
       if (pet.vivo !== false) noteBirthdayStage(pet.estagio);
       updateUI();
-      if (event) {
+      if (updateAlarmRinging()) {
+        // Despertador tocando: o aviso dele vem primeiro.
+      } else if (event) {
         soundFX.sleep(event === 'night-sleep');
         sayGreeting(event, 4200);
       }
@@ -8742,7 +9078,6 @@
       if ('inert' in el) el.inert = false;
     });
     updateCleanPoopButton();
-    updateChatFabVisibility();
   }
 
   function cancelCareInteraction() {
@@ -9156,7 +9491,11 @@
     markCurrentSleepScheduleSlot(now);
 
     if (!pet.dormindo) {
-      if (!isNightAt(now) && pet.energia >= 100) {
+      const evening = now.getHours() >= SLEEP_CONFIG.nightSleepStartHour;
+      const morningSleepPeriod = !evening
+        && nowMs < wakeAlarmDateOn(now, pet).getTime()
+        && !alarmDayStarted(now);
+      if (!evening && !morningSleepPeriod && pet.energia >= 100) {
         // Cochilo diurno é só recarga: já cheio, não dorme/acorda
         // em loop.
         pet.energia = 100;
@@ -9164,21 +9503,31 @@
         updateUI();
         return;
       }
-      const mode = isNightAt(now) ? 'night' : 'nap';
+      const mode = (evening || morningSleepPeriod) ? 'night' : 'nap';
       beginSleep(pet, mode, now, 'manual');
       soundFX.sleep(true);
-      sayGreeting(mode === 'night' ? 'night-sleep' : 'nap-sleep', 3800);
+      sayGreeting(mode === 'night' ? 'sleep' : 'nap-sleep', 3800);
     } else {
-      const wasNight = isNightAt(now);
+      const wasNightSleep = sleepMode === 'night';
+      const ringing = alarmShouldRing(now);
+      stopAlarmRinging();
       finishSleep(pet, now);
       // Acordou: a protecao do sono da noite acaba e as regras
       // normais voltam a valer neste momento.
       checkDeathConditions(now);
       if (pet.vivo === false) return;
       soundFX.sleep(false);
-      if (wasNight) {
+      if (wasNightSleep && ringing) {
+        // Acordou na hora do despertador (ou depois): feliz.
+        clearNightGrumpy();
+        lastAlarmWakeDateKey = getLocalDateKey(now);
+        sayGreeting('morning-wake', 4500);
+        scheduleEduQuestion(2800);
+      } else if (wasNightSleep) {
+        // Acordou manualmente antes do despertador: cansado e
+        // mau humorado ate dormir de novo ou dar a hora dele.
         manualNightWakeAt = nowMs;
-        nightGrumpyUntil = nextMorningWake(now).getTime();
+        nightGrumpyUntil = nextWakeAlarm(now, pet).getTime();
         sayGreeting('night-manual-wake', 4500);
       } else {
         clearNightGrumpy();
@@ -9205,7 +9554,6 @@
   function finishMiniGame(bonusHappiness, speechText) {
     if (!miniGameActive) return;
     miniGameActive = false;
-    updateChatFabVisibility();
     cleanupMiniGameArtifacts();
     pet.felicidade = Math.min(100, pet.felicidade + bonusHappiness);
     pet.energia = Math.max(0, pet.energia - 12);
@@ -9232,7 +9580,6 @@
     lastGameType = chosenGame;
     miniGameActive = true;
     closeBottomPanel();
-    updateChatFabVisibility();
 
     if (chosenGame === 'baloes') {
       playBalloonsGame();
@@ -10162,7 +10509,8 @@
     normalizePetScenes(pet);
     normalizePetAppearance(pet);
     renderEconomyUI();
-    updateChatFabVisibility();
+    renderWakeAlarmButton();
+    updateAlarmRinging();
     updateFriendsFabVisibility();
 
     if (pet.vivo === false) {
@@ -10401,6 +10749,7 @@
   setInterval(() => {
     updateSkyByTime();
     maybeShowBirthdayCelebration();
+    updateAlarmRinging();
   }, 1000);
 
   setInterval(() => {
@@ -10410,8 +10759,8 @@
     const life = getLifeStageInfo(pet);
     pet.estagio = life.stage;
 
-    // Fronteiras 07:00/19:00 primeiro: quem acordou decai acordado;
-    // quem dormiu às 19:00 já recarrega neste tick.
+    // Fronteira das 19:00 primeiro: quem dormiu às 19:00 já
+    // recarrega neste tick. O despertador nunca acorda sozinho.
     let sleepEvent = applySleepSchedule(pet, now);
 
     pet.crescimento_pelo = Math.min(100, (pet.crescimento_pelo || 0) + (2 * TEST_SPEED_MULTIPLIER));
@@ -10443,7 +10792,9 @@
     ensureDailyMissions(pet, now);
     checkDeathConditions();
     updateUI();
-    if (sleepEvent) {
+    if (alarmRinging) {
+      // Despertador tocando: o aviso dele vem primeiro.
+    } else if (sleepEvent) {
       soundFX.sleep(sleepEvent === 'night-sleep');
       sayGreeting(sleepEvent, 4200);
     }
@@ -11216,1082 +11567,6 @@
   }
 
   /* ============================================================
-     Conversa com o bichinho (v24; v32 só digitada, sem SQL).
-     Cérebro de regras em pt-BR, 100% no aparelho: nenhuma
-     mensagem digitada sai daqui. Sem voz falada e sem
-     microfone (pedido de Jackson: a voz enjoava e falava até
-     dormindo). Dormindo, a conversa nem abre. Histórico só na
-     sessão atual, limpo ao trocar de bichinho. As mensagens
-     automáticas e perguntas educativas continuam como estavam.
-     ============================================================ */
-  const chatState = {
-    open: false,
-    petCode: null,
-    messages: [],
-    pending: null,
-    awaiting: null,
-    lastTopic: null,
-    typingTimer: null,
-    typing: false,
-    variantCounters: {},
-    lastVariantIndex: {},
-    lastReplyText: '',
-    jokeIndex: 0,
-    storyIndex: 0
-  };
-
-  const CHAT_JOKES = [
-    'Por que o bichinho levou uma escada para a cama? Para sonhar mais alto! 😄',
-    'O que o tomate foi fazer no banco? Tirar extrato! 🍅😂',
-    'Por que a abelha não usa computador? Porque ela tem medo do mouse! 🐝',
-    'O que o zero disse para o oito? Que cinto maneiro! 😄',
-    'Por que o livro de matemática se matou de rir? Porque tinha muitos problemas! 📚😂',
-    'Qual é o contrário de volátil? Vem cá, sobrinho! 😄',
-    'Por que a vaca foi para o espaço? Para ver a Via Láctea! 🐄✨',
-    'O que a banana falou para o pijama? Banana de pijama... ops, isso é música! 🍌🎵',
-    'Por que o lápis foi ao médico? Porque ele estava sem ponta! ✏️😄',
-    'O que o pato falou para a pata? Vem quá! 🦆😂',
-    'Por que a formiga é uma ótima amiga? Porque ela sempre ajuda a carregar as coisas! 🐜💖',
-    'Qual é o animal que não vale nada? O javali! 🐗😄'
-  ];
-
-  const CHAT_STORIES = [
-    'Era uma vez uma estrelinha que tinha medo do escuro. Um dia, ela fez amizade com a Lua, que ensinou: "brilha um pouquinho de cada vez". E ela brilhou a noite inteira! ⭐🌙',
-    'Era uma vez um coelhinho que plantou uma sementinha de cenoura. Ele regou todo dia com carinho, cantando baixinho. Quando a cenoura nasceu, ele dividiu com todos os amigos! 🐰🥕',
-    'Era uma vez uma nuvenzinha que adorava fazer cócegas no Sol. Um dia ela choveu de tanto rir e fez um arco-íris gigante para todo mundo ver! ☁️🌈',
-    'Era uma vez um passarinho que não sabia voar. Ele treinou um pouquinho todo dia, sem desistir, até voar mais alto que as árvores! 🐦💪',
-    'Era uma vez uma tartaruguinha que queria chegar ao lago. Ela andou devagarinho, sem parar, e chegou antes de todo mundo que só ficou enrolando! 🐢💧',
-    'Era uma vez um vagalume que acendia a luzinha para ajudar os amigos a acharem o caminho de casa. Brilhar para os outros é o brilho mais bonito! ✨'
-  ];
-
-  function chatNormalize(text) {
-    return String(text || '')
-      .toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-
-  function chatPersonalize(template) {
-    const name = ownerName();
-    let text = String(template || '');
-    if (name) return text.replaceAll('{nome}', name);
-    text = text
-      .replaceAll('{nome}, ', '')
-      .replaceAll(', {nome}', '')
-      .replaceAll('{nome} ', '')
-      .replaceAll('{nome}', '')
-      .replace(/\s+/g, ' ')
-      .replace(/\s+([!?.,])/g, '$1')
-      .trim();
-    return text ? text.charAt(0).toLocaleUpperCase('pt-BR') + text.slice(1) : text;
-  }
-
-  // Sorteia uma variação sem repetir a última daquela intenção
-  // (nem a mesma resposta duas vezes seguidas): a conversa fica
-  // aleatória e não soa mecânica.
-  function chatPick(key, variants) {
-    const list = Array.isArray(variants) ? variants : [variants];
-    if (list.length === 1) return chatPersonalize(list[0]);
-    let index = Math.floor(Math.random() * list.length);
-    const last = chatState.lastVariantIndex[key];
-    let guard = 0;
-    while ((index === last
-        || chatPersonalize(list[index]) === chatState.lastReplyText)
-        && guard < 12) {
-      index = Math.floor(Math.random() * list.length);
-      guard++;
-    }
-    chatState.lastVariantIndex[key] = index;
-    chatState.variantCounters[key] = (chatState.variantCounters[key] || 0) + 1;
-    return chatPersonalize(list[index]);
-  }
-
-  function chatPeriod(now = new Date()) {
-    const hour = now.getHours();
-    if (hour >= 5 && hour < 12) return 'manha';
-    if (hour >= 12 && hour < 18) return 'tarde';
-    return 'noite';
-  }
-
-  function chatGreetingWord(period) {
-    return { manha: 'Bom dia', tarde: 'Boa tarde', noite: 'Boa noite' }[period] || 'Oi';
-  }
-
-  // Lembra a última saudação/pergunta de abertura neste aparelho
-  // para não repetir na próxima vez que entrar na conversa.
-  function chatOpeningMemoryKey(code) {
-    return `tamagotchi_chat_abertura_${String(code || '').trim().toUpperCase()}`;
-  }
-
-  function readChatOpeningMemory(code) {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(chatOpeningMemoryKey(code)) || 'null');
-      if (parsed && typeof parsed === 'object') return parsed;
-    } catch (error) {}
-    return {};
-  }
-
-  function saveChatOpeningMemory(code, memory) {
-    try {
-      localStorage.setItem(chatOpeningMemoryKey(code), JSON.stringify(memory));
-    } catch (error) {}
-  }
-
-  function chatPickDifferent(items, lastId) {
-    const options = items.filter((item) => item.id !== lastId);
-    const pool = options.length ? options : items;
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
-
-  function chatReply(text, pending = null, effect = null) {
-    return { text, pending, effect };
-  }
-
-  function chatPending(yesText, noText, action = null, topic = null) {
-    return {
-      yes: chatPersonalize(yesText),
-      no: chatPersonalize(noText),
-      action,
-      topic
-    };
-  }
-
-  // Cérebro de regras: recebe o texto da criança e devolve a
-  // resposta do bichinho conforme o estado real dele.
-  function chatBrainReply(rawText, now = new Date()) {
-    const t = chatNormalize(rawText);
-    const hour = now.getHours();
-    const period = chatPeriod(now);
-    const greeting = chatGreetingWord(period);
-    const has = (re) => re.test(t);
-
-    if (!pet) {
-      return chatReply('Ainda não tenho um bichinho para conversar. Faz o ovinho nascer primeiro! 🥚💖');
-    }
-    if (pet.vivo === false) {
-      return chatReply(chatPersonalize('{nome}, eu estou descansando agora... 😢 Cuida de um novo bichinho com o mesmo carinho, tá? 💖'));
-    }
-
-    // Resposta digitada para a pergunta Sim/Não pendente. A
-    // memória de contexto faz "sim", "quero", "depois" etc.
-    // fazerem sentido em relação ao último assunto.
-    if (chatState.pending) {
-      if (/^(sim|s|quero|pode|pode ser|claro|aham|uhum|ta|ok|vamos|bora|quero sim|adoro|gosto)\b/.test(t)) {
-        const pending = chatState.pending;
-        chatState.pending = null;
-        chatState.lastTopic = pending.topic || chatState.lastTopic;
-        return { text: pending.yes, pending: null, action: pending.action, answeredPending: true };
-      }
-      if (/^(nao|n|nunca|agora nao|nao quero|depois|nem|talvez depois)\b/.test(t)) {
-        const pending = chatState.pending;
-        chatState.pending = null;
-        chatState.lastTopic = pending.topic || chatState.lastTopic;
-        return { text: pending.no, pending: null, action: null, answeredPending: true };
-      }
-      // Outra coisa: esquece a pergunta e conversa normalmente.
-    }
-
-    // Resposta aberta para uma pergunta do bichinho ("qual sua
-    // comida favorita?"): reage ao que a criança contou, usando
-    // as palavras dela, em vez de uma resposta solta.
-    if (chatState.awaiting && t.length >= 2
-        && !/\b(bom dia|boa tarde|boa noite|tchau|quer comer|quer brincar|conta uma piada)\b/.test(t)) {
-      const awaiting = chatState.awaiting;
-      chatState.awaiting = null;
-      chatState.lastTopic = awaiting.topic;
-      const said = String(rawText || '').trim().replace(/[.!?]+$/, '').slice(0, 40);
-      const reactions = {
-        'comida-favorita': [
-          `${said}! Que delícia, {nome}! 😋 Só de imaginar já deu água na boquinha.`,
-          `Hmm, ${said}... ótima escolha! 🍽️ Um dia a gente faz um lanchinho juntos.`
-        ],
-        'cor-favorita': [
-          `${said} é uma cor linda, {nome}! 🎨 Combina com seu sorriso.`,
-          `Adorei! ${said} deixa tudo mais alegre, né? ✨`
-        ],
-        'animal-favorito': [
-          `${said}! Que animal mais fofo, {nome}! 🐾 Eu adoraria fazer amizade com um.`,
-          `Que legal! ${said} deve ser um ótimo amigo. 💖`
-        ],
-        'desenho-favorito': [
-          `${said}! Esse desenho é muito divertido, {nome}! 📺 Me conta um dia o que acontece nele?`,
-          `Que legal! Adoro quando você me conta dos desenhos que você gosta. 😄`
-        ],
-        'brincadeira-favorita': [
-          `${said}! Essa brincadeira é das boas, {nome}! 🎈 A gente devia brincar disso qualquer dia.`,
-          `Oba! ${said} parece muito divertido. Você me ensina? 😄`
-        ],
-        'fim-de-semana': [
-          `Que plano gostoso, {nome}! ☀️ Fim de semana bom é assim, com calma e brincadeira.`,
-          `Adorei saber! 💖 Depois me conta como foi, tá?`
-        ],
-        'dia-escola': [
-          `Que bom saber, {nome}! 📚 Adoro ouvir como foi seu dia.`,
-          `Entendi! Obrigado por me contar, {nome}. 💖 E agora, quer brincar um pouquinho?`
-        ]
-      };
-      const variants = reactions[awaiting.topic];
-      if (variants) {
-        return chatReply(chatPick(`reacao-${awaiting.topic}`, variants),
-          chatPending('Eba! Vamos brincar então! 🎈', 'Tudo bem, a gente continua conversando. 💬', 'play', 'brincar'));
-      }
-    }
-
-    // Dormindo a conversa nem abre (v32): sem sussurro e sem
-    // resposta dormindo. Se algo chamar o cérebro assim mesmo,
-    // não responde nada.
-    if (pet.dormindo) return null;
-
-    const hungry = pet.fome < 35;
-    const full = pet.fome > 75;
-    const dirty = pet.higiene < 40;
-    const clean = pet.higiene > 80;
-    const tired = pet.energia < 30;
-    const rested = pet.energia > 75;
-    const sick = pet.doente || pet.saude < 60;
-    const sad = pet.felicidade < 40;
-    const happy = pet.felicidade > 75;
-
-    // Segurança: dados pessoais e segredos desviam com gentileza.
-    if (has(/\b(endereco|telefone|celular|senha|onde voce mora|onde mora|escola que voce|nome da sua escola)\b/)) {
-      return chatReply(chatPick('seguranca', [
-        'Isso a gente não conta na internet, {nome}! 🔒 Vamos conversar de brincadeira e de cuidados comigo?',
-        'Hmm, isso é segredo de segurança! 🙈 Me conta uma coisa divertida do seu dia?'
-      ]));
-    }
-    if (has(/\b(segredo)\b/)) {
-      return chatReply('Adoro segredinhos de brincadeira! 🤫 Mas se alguém pedir um segredo que te deixa triste ou com medo, conta para um adulto de confiança, tá, {nome}? 💖');
-    }
-    if (has(/\b(merda|porra|caralho|idiota|burro|burra|odio|odeio voce)\b/)) {
-      return chatReply(chatPick('palavra-feia', [
-        'Ai, essa palavra machuca meu coraçãozinho... 🥺 Vamos falar com carinho, {nome}?',
-        'Hmm, palavras feias não combinam com a gente. 🙈 Que tal me contar uma coisa legal?'
-      ]));
-    }
-
-    // Sentimentos da criança: acolhe sempre.
-    if (has(/\b(estou triste|to triste|tô triste|quero chorar|chorando|estou mal|to mal)\b/)) {
-      return chatReply(chatPick('crianca-triste', [
-        'Oh, {nome}... vem cá, me dá um abraço bem apertado. 🤗 Eu estou aqui com você. Se a tristeza continuar, conta para um adulto de confiança, tá?',
-        'Sinto muito, {nome}. 🥺 Quer me contar o que aconteceu? E lembra: falar com um adulto de confiança sempre ajuda. 💖'
-      ]), null, 'hearts');
-    }
-    if (has(/\b(medo|assustado|assustada|pesadelo)\b/)) {
-      return chatReply('Não precisa ter medo, {nome}, eu estou aqui pertinho de você. 🐾💖 Respira fundo comigo: cheira a florzinha... sopra a velinha... 🌸🕯️');
-    }
-    if (has(/\b(bravo|brava|raiva|irritado|irritada)\b/)) {
-      return chatReply('Respira fundo, {nome}... 🌬️ Quando a gente está bravo, ajuda contar até dez e falar com calma. Quer brincar para relaxar?', null, 'hearts');
-    }
-
-    // Despedida.
-    if (has(/\b(tchau|ate logo|ate mais|vou dormir|vou sair|fui)\b/)) {
-      return chatReply(chatPick('tchau', [
-        'Tchau, {nome}! 👋 Volta logo para cuidar de mim, tá? 💖',
-        'Até logo, {nome}! Vou ficar te esperando com saudade. 🐾💖',
-        'Tchauzinho, {nome}! 🌈 Foi muito bom conversar com você.',
-        'Até mais, {nome}! 👋 Cuida bem de você, igual você cuida de mim.'
-      ]));
-    }
-
-    // Cumprimentos.
-    if (has(/\b(bom dia|boa tarde|boa noite|oi|ola|eae|alo|hey|oie)\b/)) {
-      const saidPeriod = has(/\bbom dia\b/) ? 'manha'
-        : has(/\bboa tarde\b/) ? 'tarde'
-        : has(/\bboa noite\b/) ? 'noite' : period;
-      const wrongTime = saidPeriod !== period;
-      const opening = wrongTime
-        ? chatPick(`cumprimento-errado-${period}`, [
-            `${greeting}, {nome}! 😄 Aqui já é ${period === 'manha' ? 'manhã' : period === 'tarde' ? 'tarde' : 'noite'}!`,
-            `Hehe, {nome}! 🙈 Agora é ${greeting.toLowerCase()}! Mas valeu o carinho.`
-          ])
-        : chatPick(`cumprimento-${period}`, [
-            `${greeting}, {nome}! 😄 Que bom te ver!`,
-            `${greeting}, {nome}! 💖 Estava com saudade de você!`,
-            `${greeting}! 🐾 {nome}, você veio conversar comigo, que alegria!`,
-            `${greeting}, {nome}! ✨ Acordei pensando em você, sabia?`,
-            `Oie, {nome}! ${greeting}! 🌈 Meu dia fica melhor quando você aparece.`
-          ]);
-      const follow = {
-        manha: ['Dormiu bem essa noite?', 'Que bom, {nome}! ☀️ Já escovou os dentes e tomou café?', 'Oh, {nome}... 🥺 Descansa um pouquinho quando der. Quer brincar de leve comigo?'],
-        tarde: ['Já almoçou direitinho?', 'Muito bem, {nome}! 🍽️ Barriguinha cheia dá energia para brincar!', 'Então vai almoçar, {nome}, para ficar forte! 💪 Depois a gente brinca.'],
-        noite: ['Já escovou os dentes para dormir?', 'Isso aí, {nome}! 🪥✨ Dentinhos limpinhos, sono tranquilo!', 'Vai escovar, {nome}, para os dentinhos dormirem limpinhos também! 🪥']
-      }[period];
-      chatState.lastTopic = 'cumprimento';
-      return chatReply(`${opening} ${follow[0]}`,
-        chatPending(follow[1], follow[2], null, 'cumprimento'));
-    }
-
-    // Como você tá?
-    if (has(/\b(como voce ta|como voce esta|como vai|tudo bem|como esta|como ta)\b/)) {
-      if (sick) {
-        return chatReply(chatPick('como-ta-doente', [
-          'Estou dodói, {nome}... 🤒 Um remedinho ia me ajudar muito. Quer me dar o remédio?',
-          'Não estou muito bem, {nome}. 😷 Cuida de mim? Quer me dar um remedinho?'
-        ]), chatPending('Obrigado por cuidar de mim, {nome}! 💖', 'Tá bom... fico esperando seu carinho. 🥺', 'heal'));
-      }
-      if (hungry) {
-        return chatReply(chatPick('como-ta-fome', [
-          'Estou com a barriguinha roncando, {nome}! 🍔 Quer me dar uma comidinha?',
-          'Estou bem, mas com fominha... 😋 Quer me alimentar?'
-        ]), chatPending('Oba! Escolhe uma comidinha gostosa para mim! 🍎', 'Tá bom, espero mais um pouquinho... mas não demora, tá? 🥺', 'feed'));
-      }
-      if (dirty) {
-        return chatReply('Estou me sentindo sujinho, {nome}... 🛁 Quer me dar um banho bem gostoso?',
-          chatPending('Eba, banho com espuma! 🫧', 'Tá bom... mas estou cheirando a chulézinho! 🙈', 'bath'));
-      }
-      if (tired) {
-        return chatReply('Estou cansadinho, {nome}... 😴 Quer me colocar para dormir um pouquinho?',
-          chatPending('Boa noite... digo, bom cochilo! 🌙💤', 'Tá bom, fico acordado mais um pouquinho com você. 🥱', 'sleep'));
-      }
-      if (sad) {
-        return chatReply('Estou um pouquinho triste, {nome}... 🥺 Quer brincar comigo para eu ficar feliz?',
-          chatPending('Oba, brincar com você é o melhor remédio! 🎈', 'Tá bom... um carinho também ajuda. 💖', 'play'));
-      }
-      return chatReply(chatPick('como-ta-bem', [
-        'Estou ótimo, {nome}! 😄 Barriguinha cheia, limpinho e cheio de energia. Quer brincar comigo?',
-        'Estou muito bem, obrigado por cuidar de mim! 💖 Quer brincar um pouquinho?',
-        'Estou feliz da vida, {nome}! ✨ Com você por perto, tudo fica melhor. Vamos brincar?',
-        'Tudo ótimo por aqui! 🐾 E você, {nome}, está bem? Quer brincar comigo?'
-      ]), chatPending('Eba! Vamos brincar! 🎈', 'Tudo bem! A gente conversa então. 💬', 'play', 'brincar'));
-    }
-
-    // Comer / fome.
-    if (!has(/favorita/) && has(/\b(quer comer|comer|fome|comida|almoco|lanche|jantar|cafe da manha|merenda|fruta|hamburguer|pizza)\b/)) {
-      if (hungry) {
-        return chatReply(chatPick('comer-fome', [
-          'Quero sim, {nome}! Minha barriguinha está roncando! 🍔 Quer me dar uma comidinha agora?',
-          'Quero muito! 😋 Estou com uma fominha... Você me alimenta?'
-        ]), chatPending('Oba! Arrasta a comidinha até minha boquinha! 🍎', 'Tá bom... espero com a barriguinha roncando. 🥺', 'feed'));
-      }
-      if (full) {
-        return chatReply(chatPick('comer-cheio', [
-          'Agora não, {nome}, estou com a barriguinha cheia! 😋 Quer brincar comigo?',
-          'Obrigado, mas já comi bastante! 🍽️ Que tal a gente brincar?'
-        ]), chatPending('Eba, vamos brincar! 🎈', 'Tudo bem, a gente conversa! 💬', 'play'));
-      }
-      return chatReply('Um lanchinho cairia bem, {nome}! 🍎 Quer me dar uma comidinha?',
-        chatPending('Oba, adoro lanchinho! 😋', 'Tá bom, como depois então!', 'feed'));
-    }
-
-    // Banho / sujeira.
-    if (has(/\b(banho|sujo|suja|sujeira|cheiro|fedendo|chuveiro)\b/)) {
-      if (dirty) {
-        return chatReply(chatPick('banho-sujo', [
-          'Quero sim, {nome}! Estou sujinho e quero ficar cheiroso! 🛁🫧 Você me dá banho?',
-          'Quero! 🧼 Estou precisando de um banho bem gostoso. Vamos?'
-        ]), chatPending('Eba! Esfrega a bucha até fazer espuma! 🫧', 'Tá bom... mas continuo sujinho. 🙈', 'bath'));
-      }
-      if (clean) {
-        return chatReply('Já estou limpinho e cheiroso, {nome}! ✨ Quer brincar comigo?',
-          chatPending('Vamos brincar! 🎈', 'Tudo bem, conversamos então! 💬', 'play'));
-      }
-      return chatReply('Um banho sempre cai bem, {nome}! 🛁 Quer me dar banho?',
-        chatPending('Oba, banho com espuma! 🫧', 'Tá bom, banho depois!', 'bath'));
-    }
-
-    // Sono.
-    if (has(/\b(acorda|acordar|levanta)\b/)) {
-      return chatReply(chatPick('ja-acordado', [
-        'Já estou acordado, {nome}! ☀️ Olha meus olhinhos abertos!',
-        'Estou acordadinho da silva, {nome}! 😄 Quer brincar?'
-      ]));
-    }
-    if (has(/\b(dormir|sono|cansado|cansada|cochilo|descansar)\b/)) {
-      if (tired || period === 'noite' || period === 'madrugada') {
-        return chatReply(chatPick('sono-cansado', [
-          'Estou com soninho, {nome}... 😴 Quer me colocar para dormir?',
-          'Quero descansar um pouquinho... 🌙 Você me põe para dormir?'
-        ]), chatPending('Boa noite, {nome}... 💤', 'Tá bom, fico acordado com você mais um pouco. 🥱', 'sleep'));
-      }
-      return chatReply(chatPick('sono-descansado', [
-        'Agora não, {nome}, estou cheio de energia! ⚡ Quer brincar comigo?',
-        'Não estou com sono, dormi bem! 😄 Vamos brincar?'
-      ]), chatPending('Eba, vamos brincar! 🎈', 'Tudo bem, a gente conversa! 💬', 'play'));
-    }
-
-    // Brincar.
-    if (!has(/favorita/) && has(/\b(brincar|jogo|jogar|brincadeira|minigame|diversao)\b/)) {
-      if (tired || pet.energia < 15) {
-        return chatReply('Quero muito, mas estou cansadinho, {nome}... 😴 Quer me deixar dormir um pouquinho primeiro?',
-          chatPending('Obrigado! Depois do cochilo a gente brinca muito! 🌙', 'Tá bom... fico descansando aqui com você. 🥱', 'sleep'));
-      }
-      return chatReply(chatPick('brincar', [
-        'Quero sim, {nome}! Adoro brincar com você! 🎈 Vamos jogar?',
-        'Oba! Brincar é minha coisa favorita! 😄 Vamos?',
-        'Quero, quero! 🙌 Estava só esperando você chamar, {nome}. Vamos jogar?',
-        'Brincar com você é o melhor momento do meu dia, {nome}! 💖 Vamos?'
-      ]), chatPending('Eba! Escolhe o jogo para a gente! 🎮', 'Tudo bem, brincamos depois! 💖', 'play', 'brincar'));
-    }
-
-    // Escovar os dentes.
-    if (has(/\b(escovar|dente|dentes|dentinho)\b/)) {
-      return chatReply('Escovar os dentes deixa meu sorriso brilhando! 🪥✨ Quer escovar meus dentinhos?',
-        chatPending('Oba! Arrasta a escova na minha boquinha! 🪥', 'Tá bom, escovo depois! 😁', 'brush'));
-    }
-
-    // Cabelo.
-    if (has(/\b(cabelo|cortar|tesoura|pelo|pelinho)\b/)) {
-      if ((pet.crescimento_pelo || 0) >= 10) {
-        return chatReply('Meu cabelinho está grandinho, {nome}! ✂️ Quer cortar para eu ficar bonitinho?',
-          chatPending('Oba! Corta com carinho, tá? ✂️💖', 'Tá bom, fico cabeludinho mais um pouco! 😄', 'haircut'));
-      }
-      return chatReply('Meu cabelinho ainda está curtinho, {nome}! 💇 Quando crescer, você corta para mim.');
-    }
-
-    // Remédio / doença.
-    if (has(/\b(remedio|doente|dodoi|dor|doendo|febre|machucado|injecao|seringa|xarope)\b/)) {
-      if (sick) {
-        return chatReply(chatPick('remedio-doente', [
-          'Estou dodói, {nome}... 🤒 Um remedinho vai me deixar melhor. Você me dá?',
-          'Não estou bem... 😷 Quer me dar um remédio para eu sarar?'
-        ]), chatPending('Obrigado por cuidar de mim, {nome}! 💖', 'Tá bom... fico esperando seu cuidado. 🥺', 'heal'));
-      }
-      return chatReply('Estou saudável e forte, {nome}! 💪 Não preciso de remédio agora. Quer brincar?',
-        chatPending('Vamos brincar! 🎈', 'Tudo bem! 💬', 'play'));
-    }
-
-    // Cocô / limpeza.
-    if (has(/\b(coco|limpar|limpeza|lixo|pazinha)\b/)) {
-      if ((pet.cocozinhos || 0) > 0) {
-        return chatReply('Tem cocozinho aqui, {nome}! 💩🙈 Quer limpar com a pazinha?',
-          chatPending('Obrigado! Arrasta a pá até o cocozinho! 🪏', 'Tá bom... mas está cheirando! 🙈', 'clean'));
-      }
-      return chatReply('Está tudo limpinho por aqui, {nome}! ✨ Nenhum cocozinho à vista!');
-    }
-
-    // Nome do bichinho / da criança.
-    if (has(/\b(seu nome|como voce chama|como se chama|qual seu nome)\b/)) {
-      return chatReply(chatPick('meu-nome', [
-        `Meu nome é ${pet.nome}! 🐾 Bonito, né, {nome}?`,
-        `Eu me chamo ${pet.nome}! 💖 E adoro quando você me chama!`
-      ]));
-    }
-    if (has(/\b(meu nome|como eu chamo|como me chamo|sabe meu nome)\b/)) {
-      const name = ownerName();
-      return chatReply(name
-        ? `Claro que sei! Você é ${name}, minha pessoa favorita! 💖`
-        : 'Ainda não sei seu nome! 🙈 Você pode cadastrar no botão do meu código, lá em cima. Aí eu te chamo pelo nome sempre!');
-    }
-
-    // Idade / fase.
-    if (has(/\b(quantos anos|sua idade|idade|fase|quantos dias|aniversario|adulto|bebe|crianca|adolescente)\b/)) {
-      const life = getLifeStageInfo(pet, now);
-      const stageName = { bebe: 'bebê', crianca: 'criança', adolescente: 'adolescente', adulto: 'adulto' }[life.stage] || life.stage;
-      const extra = life.stage === 'adulto'
-        ? 'Agora sou adulto para sempre, e meu objetivo é colecionar formas especiais no Álbum! 📖✨'
-        : 'Estou crescendo com seus cuidados! 🌱';
-      return chatReply(`Estou no dia ${life.dayNumber} da minha vida e sou ${stageName}! 🎂 ${extra}`);
-    }
-
-    // Forma especial / álbum / coleção.
-    if (has(/\b(forma especial|album|colecao|raro|epico|mitico|unicornio|dragao|fenix|arco iris)\b/)) {
-      const state = ensureConquests(pet);
-      const active = SPECIAL_FORMS.find((form) => form.id === state.forma_ativa);
-      const count = state.formas.length;
-      const text = active
-        ? `Estou vestindo a forma ${active.nome}! ${active.icon} Já desbloqueei ${count} de ${SPECIAL_FORMS.length} formas. Quer ver meu Álbum?`
-        : count > 0
-          ? `Já tenho ${count} forma${count === 1 ? '' : 's'} especial${count === 1 ? '' : 'is'} no Álbum! 📖✨ Quer ver e vestir uma em mim?`
-          : 'Ainda não desbloqueei nenhuma forma especial... 🥺 Cumprindo as Missões de Conquista, eu ganho formas raras, épicas e até míticas! Quer ver o Álbum?';
-      return chatReply(text, chatPending('Abre o Álbum para a gente ver! 📖', 'Tudo bem, vemos depois! 💖', 'album'));
-    }
-
-    // Missões / moedas / lojinha.
-    if (has(/\b(missao|missoes|moeda|moedas|lojinha|comprar|dinheiro)\b/)) {
-      const done = completedMissionsCount(pet);
-      const total = DAILY_MISSIONS.length;
-      const text = done >= total
-        ? `Você já completou todas as ${total} missões de hoje, {nome}! 🏆 Temos ${pet.moedas} moedas. Quer passear na lojinha?`
-        : `Hoje completamos ${done} de ${total} missões e temos ${pet.moedas} moedas, {nome}! 🪙 Quer ver as missões?`;
-      return chatReply(text, chatPending('Vamos ver! 🎯', 'Tudo bem, depois a gente vê! 💖', 'missions'));
-    }
-
-    // Carinho.
-    if (has(/\b(te amo|amo voce|carinho|abraco|beijo|fofo|fofinho|lindo|linda|bonito|bonita|adoro voce)\b/)) {
-      return chatReply(chatPick('carinho', [
-        'Eu também te amo, {nome}! 💖 Você é a melhor pessoa do mundo!',
-        'Awn, {nome}! 🥰 Meu coraçãozinho faz tum-tum de alegria!',
-        'Recebi seu carinho e fiquei todo quentinho por dentro! 🤗💖'
-      ]), null, 'hearts');
-    }
-
-    // Obrigado / desculpa / por favor.
-    if (has(/\b(obrigado|obrigada|valeu)\b/)) {
-      return chatReply(chatPick('obrigado', [
-        'De nada, {nome}! 💖 Adoro conversar com você!',
-        'Por nada! 😄 Estou sempre aqui para você, {nome}!',
-        'Imagina, {nome}! 🐾 Quem agradece sou eu, por tanto carinho.',
-        'De nada! ✨ Seu sorriso é meu presente favorito, {nome}.'
-      ]));
-    }
-    if (has(/\b(desculpa|perdao|foi mal)\b/)) {
-      return chatReply('Está tudo bem, {nome}! 💖 Eu te desculpo. Vamos brincar e ficar felizes de novo?');
-    }
-
-    // Piada / historinha / música.
-    if (has(/\b(piada|engracado|me faz rir|conta outra)\b/)) {
-      const joke = CHAT_JOKES[chatState.jokeIndex % CHAT_JOKES.length];
-      chatState.jokeIndex++;
-      return chatReply(`${joke} Quer outra piada?`,
-        chatPending('Então lá vai outra! Pede de novo que eu conto! 😄', 'Tá bom! Quando quiser rir, é só pedir! 😄'));
-    }
-    if (has(/\b(historinha|historia|conto|era uma vez)\b/)) {
-      const story = CHAT_STORIES[chatState.storyIndex % CHAT_STORIES.length];
-      chatState.storyIndex++;
-      return chatReply(story);
-    }
-    if (has(/\b(canta|cantar|musica|musiquinha|cançao|cancao)\b/)) {
-      return chatReply('🎵 Sou um bichinho peludinho, cheio de amor e carinho, com você, {nome}, meu amiguinho, meu coração bate rapidinho! 🎶💖');
-    }
-
-    // Horas / dia.
-    if (has(/\b(que horas|horas sao|hora certa)\b/)) {
-      const hh = String(hour).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      const extra = hour >= 19 || hour < 7
-        ? 'É hora de eu dormir, das 19h às 7h eu descanso para recuperar as energias! 🌙'
-        : 'Ainda é hora de brincar e cuidar de mim! ☀️';
-      return chatReply(`Agora são ${hh}:${mm}, {nome}! 🕐 ${extra}`);
-    }
-    if (has(/\b(que dia|dia da semana|hoje e)\b/)) {
-      const days = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
-      return chatReply(`Hoje é ${days[now.getDay()]}, {nome}! 📅 Um ótimo dia para cuidar de mim e brincar!`);
-    }
-
-    // Favoritos e conversa leve: pergunta de volta e guarda o
-    // assunto para reagir ao que a criança responder.
-    if (has(/\b(cor favorita|sua cor|que cor voce gosta)\b/)) {
-      chatState.awaiting = { topic: 'cor-favorita' };
-      return chatReply(chatPick('cor-favorita', [
-        'Minha cor favorita é a do arco-íris inteiro! 🌈 Não consigo escolher uma só. E a sua, {nome}, qual é?',
-        'Eu amo todas as cores do arco-íris! 🎨 Me conta, {nome}: qual é a sua cor favorita?'
-      ]));
-    }
-    if (has(/\b(comida favorita|o que voce gosta de comer|sua comida)\b/)) {
-      chatState.awaiting = { topic: 'comida-favorita' };
-      return chatReply(chatPick('comida-favorita', [
-        'Adoro frutinhas e um hamburguerzinho de vez em quando! 🍎🍔 E você, {nome}, qual sua comida favorita?',
-        'Hmm, eu sou apaixonado por frutinhas docinhas! 🍓 Me conta: o que você mais gosta de comer, {nome}?'
-      ]));
-    }
-    if (has(/\b(animal favorito|que animal|seu animal)\b/)) {
-      chatState.awaiting = { topic: 'animal-favorito' };
-      return chatReply(chatPick('animal-favorito', [
-        'Meu animal favorito é... eu mesmo, um bichinho peludo! 🐾😄 E o seu, {nome}, qual é?',
-        'Adoro coelhinhos e passarinhos! 🐰🐦 Me conta, {nome}: qual animal você mais gosta?'
-      ]));
-    }
-    if (has(/\b(brincadeira favorita|do que voce gosta de brincar|brincar de que)\b/)) {
-      chatState.awaiting = { topic: 'brincadeira-favorita' };
-      return chatReply(chatPick('brincadeira-favorita', [
-        'Minha brincadeira favorita é jogar com você aqui no jogo! 🎮 E fora da tela, {nome}, do que você mais gosta de brincar?',
-        'Eu amo minigame e conversa boa! 🎈 Me conta: qual é sua brincadeira favorita, {nome}?'
-      ]));
-    }
-    if (has(/\b(desenho favorito|desenho animado|que desenho|assistir desenho)\b/)) {
-      chatState.awaiting = { topic: 'desenho-favorito' };
-      return chatReply(chatPick('desenho-favorito', [
-        'Adoro desenho colorido e engraçado! 📺🌈 Qual é o seu desenho favorito, {nome}?',
-        'Desenho animado é muito divertido! 😄 Me conta, {nome}: qual você mais gosta de assistir?'
-      ]));
-    }
-    if (has(/\b(fim de semana|sabado|domingo|ferias|passear|passeio)\b/)) {
-      chatState.awaiting = { topic: 'fim-de-semana' };
-      const weekend = now.getDay() === 0 || now.getDay() === 6;
-      return chatReply(chatPick('fim-de-semana', weekend ? [
-        'Hoje é fim de semana, {nome}! ☀️ Dia de descansar e brincar. O que você vai fazer de legal?',
-        'Fim de semana é tudo de bom! 🎈 Me conta, {nome}: qual é o plano de hoje?'
-      ] : [
-        'Fim de semana está chegando, {nome}! 🌈 O que você quer fazer de divertido?',
-        'Adoro fim de semana: mais tempo para brincar com você! 💖 Me conta seus planos, {nome}?'
-      ]));
-    }
-    if (has(/\b(amigo|amiga|amizade|melhor amigo)\b/)) {
-      return chatReply(chatPick('amizade', [
-        'Você é meu melhor amigo, {nome}! 💖 Amigo de verdade cuida, brinca e conversa — igualzinho você faz comigo!',
-        'Amizade é cuidar um do outro, {nome}. 🐾 E você cuida de mim todos os dias!',
-        'Sabia que dá para fazer amizade com outros bichinhos aqui no jogo, {nome}? 💛 No botão Amigos, com o código de amizade!'
-      ]));
-    }
-    if (has(/\b(escola|estudar|licao|dever|professora|professor)\b/)) {
-      return chatReply(chatPick('escola', [
-        'Estudar é como cuidar de mim: um pouquinho todo dia e a gente fica forte! 📚💪 Você já fez sua lição hoje, {nome}?',
-        'Escola é lugar de aprender coisas novas! ✏️ Me conta, {nome}: você já fez a atividade de hoje?'
-      ]), chatPending('Muito bem! 🎉 Agora pode brincar sem preocupação!', 'Então faz um pouquinho agora, {nome}, eu espero aqui torcendo por você! 📖', null, 'escola'));
-    }
-    if (has(/\b(o que voce fez hoje|como foi seu dia|seu dia)\b/)) {
-      chatState.awaiting = { topic: 'dia-escola' };
-      return chatReply(chatPick('meu-dia', [
-        'Meu dia foi tranquilo, {nome}: descansei, brinquei e fiquei esperando você! 🐾 E o seu dia, como foi?',
-        'Hoje eu fiquei aqui no meu cantinho, pensando em você. 💖 Me conta, {nome}: como foi seu dia?'
-      ]));
-    }
-    if (has(/\b(eu gosto de|adoro|amo)\b/)) {
-      return chatReply(chatPick('crianca-gosta', [
-        'Que legal saber disso, {nome}! 💖 Adoro quando você me conta do que gosta.',
-        'Sério? Que divertido! 😄 Me conta mais sobre isso qualquer dia, tá?'
-      ]));
-    }
-    if (has(/\b(sonho|sonhou|sonhando)\b/)) {
-      return chatReply(chatPick('sonho', [
-        'Eu sonho com nuvens de algodão e arco-íris, {nome}! ☁️🌈 E você, sonhou com o quê?',
-        'Meus sonhos são cheios de brincadeira e frutinhas! 🍓✨ Sonhar é muito gostoso, né, {nome}?'
-      ]));
-    }
-    if (has(/\b(frio|calor|quente|gelado)\b/)) {
-      return chatReply(chatPick('clima', [
-        'Com minha pelagem fofinha, fico quentinho em qualquer tempo, {nome}! 🐾 E você, está confortável aí?',
-        'Se estiver frio, um cobertorzinho ajuda; se estiver calor, água fresquinha! 💧 Cuida de você também, {nome}.'
-      ]));
-    }
-    if (has(/\b(livro|ler|leitura)\b/)) {
-      return chatReply(chatPick('livro', [
-        'Ler historinha é viajar sem sair do lugar! 📚✨ Você leu alguma coisa legal esses dias, {nome}?',
-        'Adoro livro com desenho bonito! 🎨 Ler um pouquinho todo dia deixa a cabecinha forte.'
-      ]));
-    }
-    if (has(/\b(quem e voce|o que voce e|voce e real|voce e robo)\b/)) {
-      return chatReply(`Sou o ${pet.nome}, seu bichinho peludo virtual! 🐾 Moro aqui no jogo e adoro seus cuidados, {nome}! 💖`);
-    }
-    if (has(/\b(feliz|alegre|contente)\b/)) {
-      return chatReply(happy
-        ? 'Estou muito feliz, {nome}! 😄 Seu carinho me deixa assim!'
-        : 'Fico feliz quando você conversa comigo, {nome}! 💖 Quer brincar para eu ficar ainda mais feliz?',
-        happy ? null : chatPending('Eba, vamos brincar! 🎈', 'Tudo bem! 💬', 'play'));
-    }
-    if (has(/\b(triste|sozinho|sozinha|saudade)\b/)) {
-      return chatReply(sad
-        ? 'Estou um pouquinho triste, {nome}... 🥺 Um carinho e uma brincadeira iam me animar. Quer brincar comigo?'
-        : 'Não estou triste não, {nome}! Com você aqui, fico feliz! 💖',
-        sad ? chatPending('Oba! Brincar com você cura a tristeza! 🎈', 'Tá bom... fica aqui conversando comigo então. 💖', 'play') : null,
-        'hearts');
-    }
-
-    // Sim/Não sem pergunta pendente.
-    if (/^(sim|nao|s|n)$/.test(t)) {
-      return chatReply(chatPick('sim-nao-solto', [
-        'Sim o quê, {nome}? 😄 Me conta: quer brincar, comer ou ouvir uma piada?',
-        'Hmm, não entendi, {nome}! 🙈 Toca num dos botõezinhos aqui embaixo para a gente conversar!'
-      ]));
-    }
-
-    // Não entendeu: fofo e oferece caminhos.
-    return chatReply(chatPick('nao-entendi', [
-      'Hmm, essa eu ainda não aprendi, {nome}! 🙈 Mas sei conversar sobre comida, banho, brincadeira, piada e historinha. Toca num botõezinho aqui embaixo!',
-      'Não entendi direitinho, {nome}... 🐾 Pergunta se quero comer, tomar banho ou brincar, ou pede uma piada!',
-      'Essa palavra é nova para mim! 😄 Que tal perguntar como eu estou ou pedir uma historinha?',
-      'Opa, me perdi um pouquinho, {nome}! 🙈 Me conta de outro jeito? Adoro conversar com você.',
-      'Hmm... não sei responder isso ainda. 🐾 Mas posso contar uma piada ou uma historinha, quer?'
-    ]));
-  }
-
-  function chatContextualChips(now = new Date()) {
-    const greeting = chatGreetingWord(chatPeriod(now));
-    const chips = [greeting, 'Como você tá?'];
-    if (!pet || pet.vivo === false || pet.dormindo) return chips;
-    if (pet.fome < 50) chips.push('Quer comer?');
-    if (pet.higiene < 55) chips.push('Quer tomar banho?');
-    if (pet.doente || pet.saude < 60) chips.push('Quer remédio?');
-    if ((pet.cocozinhos || 0) > 0) chips.push('Quer que eu limpe?');
-    // Extras rotativos: a conversa não mostra sempre os mesmos
-    // botõezinhos, para não ficar mecânica.
-    const extras = ['Quer brincar?', 'Conta uma piada', 'Conta uma historinha',
-      'Qual sua comida favorita?', 'Qual sua cor favorita?',
-      'Do que você gosta de brincar?', 'Canta uma musiquinha'];
-    const start = Math.floor(Math.random() * extras.length);
-    for (let i = 0; i < extras.length && chips.length < 6; i++) {
-      chips.push(extras[(start + i) % extras.length]);
-    }
-    return [...new Set(chips)].slice(0, 6);
-  }
-
-  // Abertura da conversa: saudação pelo horário (manhã bom dia,
-  // tarde boa tarde, noite boa noite), chamando pelo nome, com
-  // pergunta de continuação variada por horário/contexto/estado
-  // e sem repetir a última saudação nem a última pergunta.
-  function chatOpeningReply(now = new Date()) {
-    const period = chatPeriod(now);
-    const greeting = chatGreetingWord(period);
-    const weekend = now.getDay() === 0 || now.getDay() === 6;
-    const memory = readChatOpeningMemory(pet?.codigo_acesso);
-    const greetings = {
-      manha: [
-        { id: 'manha-1', text: `${greeting}, {nome}! ☀️ Que bom começar o dia com você!` },
-        { id: 'manha-2', text: `${greeting}, {nome}! 🌈 Acordei cheio de energia e com saudade!` },
-        { id: 'manha-3', text: `Oie, {nome}! ${greeting}! 🐾 Meu dia fica melhor quando você aparece.` },
-        { id: 'manha-4', text: `${greeting}, {nome}! ✨ Sonhei com arco-íris essa noite, sabia?` }
-      ],
-      tarde: [
-        { id: 'tarde-1', text: `${greeting}, {nome}! 🌤️ Que alegria te ver por aqui!` },
-        { id: 'tarde-2', text: `${greeting}, {nome}! 💖 Estava aqui pensando em você.` },
-        { id: 'tarde-3', text: `Oie, {nome}! ${greeting}! 🎈 Veio conversar comigo? Que bom!` },
-        { id: 'tarde-4', text: `${greeting}, {nome}! ☀️ A tarde fica mais divertida com você.` }
-      ],
-      noite: [
-        { id: 'noite-1', text: `${greeting}, {nome}! 🌙 Que bom te ver antes de eu dormir.` },
-        { id: 'noite-2', text: `${greeting}, {nome}! ✨ O céu já está ficando estrelado por aqui.` },
-        { id: 'noite-3', text: `Oie, {nome}! ${greeting}! 💖 Ainda dá tempo de conversar um pouquinho.` },
-        { id: 'noite-4', text: `${greeting}, {nome}! 🌙 Meu coraçãozinho fica quentinho quando você aparece.` }
-      ]
-    }[period];
-    const chosenGreeting = chatPickDifferent(greetings, memory.greetingId);
-
-    const followUps = [];
-    if (pet.doente || pet.saude < 60) {
-      followUps.push({ id: 'precisa-remedio', q: 'Estou dodói, {nome}... 🤒 Quer me dar um remedinho?',
-        yes: 'Obrigado por cuidar de mim, {nome}! 💖', no: 'Tá bom... fico esperando seu carinho. 🥺',
-        action: 'heal', topic: 'remedio' });
-    }
-    if (pet.fome < 35) {
-      followUps.push({ id: 'precisa-comer', q: 'Minha barriguinha está roncando, {nome}! 🍔 Quer me dar uma comidinha?',
-        yes: 'Oba! Arrasta a comidinha até minha boquinha! 🍎', no: 'Tá bom... espero mais um pouquinho, mas não demora, tá? 🥺',
-        action: 'feed', topic: 'comer' });
-    }
-    if (pet.higiene < 40) {
-      followUps.push({ id: 'precisa-banho', q: 'Estou sujinho, {nome}... 🛁 Quer me dar um banho bem gostoso?',
-        yes: 'Eba, banho com espuma! 🫧', no: 'Tá bom... mas continuo sujinho. 🙈',
-        action: 'bath', topic: 'banho' });
-    }
-    if (pet.felicidade < 40) {
-      followUps.push({ id: 'precisa-brincar', q: 'Estou um pouquinho tristinho, {nome}... 🥺 Quer brincar comigo para eu ficar feliz?',
-        yes: 'Oba! Brincar com você é o melhor remédio! 🎈', no: 'Tudo bem, fica aqui conversando comigo então. 💖',
-        action: 'play', topic: 'brincar' });
-    }
-    if (period === 'manha') {
-      followUps.push(
-        { id: 'dormiu-bem', q: 'Dormiu bem essa noite, {nome}?',
-          yes: 'Que bom! ☀️ Dormir bem deixa a gente forte para brincar e aprender.', no: 'Oh, {nome}... 🥺 Descansa um pouquinho quando der, tá? Quer brincar de leve comigo?',
-          action: null, topic: 'manha' },
-        { id: 'cafe-dentes', q: 'Já escovou os dentes e tomou café, {nome}?',
-          yes: 'Muito bem! 🪥✨ Dentinhos limpinhos e barriguinha cheia!', no: 'Então cuida disso primeiro, {nome}, para ficar forte e saudável! 💪',
-          action: null, topic: 'manha' },
-        { id: 'planos-dia', q: 'O que você vai fazer de legal hoje, {nome}?', awaiting: 'dia-escola', topic: 'dia' }
-      );
-    } else if (period === 'tarde') {
-      followUps.push(
-        { id: 'almocou', q: 'Já almoçou direitinho, {nome}?',
-          yes: 'Muito bem! 🍽️ Barriguinha cheia dá energia para brincar!', no: 'Então vai almoçar, {nome}, para ficar forte! 💪 Depois a gente brinca.',
-          action: null, topic: 'tarde' },
-        { id: 'como-dia', q: 'Como está sendo seu dia, {nome}? Me conta!', awaiting: 'dia-escola', topic: 'dia' },
-        { id: 'quer-brincar-tarde', q: 'Quer brincar um pouquinho comigo, {nome}?',
-          yes: 'Eba! Vamos brincar! 🎈', no: 'Tudo bem! A gente conversa então. 💬',
-          action: 'play', topic: 'brincar' }
-      );
-    } else {
-      followUps.push(
-        { id: 'dentes-noite', q: 'Já escovou os dentes para dormir, {nome}?',
-          yes: 'Isso aí! 🪥✨ Dentinhos limpinhos, sono tranquilo!', no: 'Vai escovar, {nome}, para os dentinhos dormirem limpinhos também! 🪥',
-          action: null, topic: 'noite' },
-        { id: 'dia-foi-bom', q: 'Seu dia foi bom, {nome}?',
-          yes: 'Que alegria! 💖 Dia bom é dia para guardar no coração.', no: 'Oh, {nome}... 🥺 Amanhã vai ser melhor, eu torço por você. Quer um abraço?',
-          action: null, topic: 'dia' },
-        { id: 'historinha-noite', q: 'Quer que eu conte uma historinha curtinha antes de dormir, {nome}?',
-          yes: 'Era uma vez uma estrelinha que fez amizade com a Lua e brilhou a noite inteira... ⭐🌙 Boa noite, {nome}!',
-          no: 'Tudo bem! A gente só conversa um pouquinho então. 💬',
-          action: null, topic: 'historinha' }
-      );
-    }
-    if (weekend) {
-      followUps.push({ id: 'fim-de-semana', q: 'Hoje é fim de semana! ☀️ O que você vai fazer de divertido, {nome}?',
-        awaiting: 'fim-de-semana', topic: 'fim-de-semana' });
-    }
-    followUps.push(
-      { id: 'quer-piada', q: 'Quer ouvir uma piada para rir um pouquinho, {nome}?',
-        yes: 'Então pede “conta uma piada” que eu conto uma bem engraçada! 😄', no: 'Tá bom! Quando quiser rir, é só pedir. 😄',
-        action: null, topic: 'piada' },
-      { id: 'saudade', q: 'Estava com saudade de você, {nome}. Você também estava com saudade de mim?',
-        yes: 'Eu sabia! 💖 A gente é uma dupla perfeita.', no: 'Tudo bem, eu estava com saudade pelos dois! 😄💖',
-        action: null, topic: 'carinho' }
-    );
-    const chosenFollow = chatPickDifferent(followUps, memory.questionId);
-    saveChatOpeningMemory(pet?.codigo_acesso, {
-      greetingId: chosenGreeting.id,
-      questionId: chosenFollow.id
-    });
-    chatState.lastTopic = chosenFollow.topic || 'abertura';
-    return {
-      text: chatPersonalize(`${chosenGreeting.text} ${chosenFollow.q}`),
-      pending: chosenFollow.awaiting ? null
-        : chatPending(chosenFollow.yes, chosenFollow.no, chosenFollow.action || null, chosenFollow.topic || null),
-      awaiting: chosenFollow.awaiting ? { topic: chosenFollow.awaiting } : null
-    };
-  }
-
-  function chatAnyOtherOverlayOpen() {
-    return [...document.querySelectorAll('.overlay')]
-      .some((el) => el.id !== 'screen-chat' && !el.classList.contains('hidden'));
-  }
-
-  function updateChatFabVisibility() {
-    const fab = document.getElementById('btn-chat-fab');
-    if (!fab) return;
-    const code = pet?.codigo_acesso || null;
-    if (chatState.petCode && code && chatState.petCode !== code) {
-      // Trocou de bichinho: histórico da conversa anterior some.
-      chatState.messages = [];
-      chatState.pending = null;
-      chatState.awaiting = null;
-      chatState.petCode = code;
-      if (chatState.open) closeChatPanel();
-    }
-    // v32: dormindo não entra na conversa. Se ele dormir com a
-    // conversa aberta, ela fecha com aviso gentil.
-    if (chatState.open && pet && pet.dormindo) {
-      closeChatPanel('sleep');
-      return;
-    }
-    // v26: o botão mora na barra de baixo; em vez de sumir (o que
-    // encolheria a barra), ele fica desativado nas mesmas situações
-    // em que antes ficava escondido. Dormindo, ele continua
-    // tocável só para mostrar o aviso “Shh… ele está dormindo”.
-    const sleeping = !!(pet && pet.vivo !== false && pet.dormindo);
-    fab.disabled = !pet || !!careInteraction || miniGameActive || chatState.open
-      || (typeof eduQuestionActive !== 'undefined' && eduQuestionActive);
-    fab.classList.toggle('chat-sleeping', sleeping);
-    fab.setAttribute('aria-disabled', String(sleeping));
-    fab.title = sleeping ? 'Ele está dormindo agora' : '';
-    // v25: o botão Amigos segue as mesmas travas do Conversar.
-    if (typeof updateFriendsFabVisibility === 'function') {
-      updateFriendsFabVisibility();
-    }
-  }
-
-  // Vigia o sono: se o bichinho dormir (19h, cochilo ou botão
-  // Dormir) com a conversa aberta, fecha na hora com aviso; e
-  // mantém o visual “dormindo” do botão Conversar em dia.
-  setInterval(() => {
-    if (!pet) return;
-    if (chatState.open && pet.dormindo) {
-      closeChatPanel('sleep');
-      return;
-    }
-    const fab = document.getElementById('btn-chat-fab');
-    if (!fab) return;
-    const sleeping = pet.vivo !== false && !!pet.dormindo;
-    if (fab.classList.contains('chat-sleeping') !== sleeping) {
-      updateChatFabVisibility();
-    }
-  }, 1000);
-
-  function appendChatBubble(who, text) {
-    chatState.messages.push({ who, text });
-    if (chatState.messages.length > 60) {
-      chatState.messages = chatState.messages.slice(-60);
-    }
-    renderChatMessages();
-  }
-
-  function renderChatMessages() {
-    const box = document.getElementById('chat-messages');
-    if (!box) return;
-    box.innerHTML = '';
-    chatState.messages.forEach((message) => {
-      const bubble = document.createElement('div');
-      bubble.className = `chat-bubble chat-bubble-${message.who}`;
-      bubble.textContent = message.text;
-      box.appendChild(bubble);
-    });
-    box.scrollTop = box.scrollHeight;
-  }
-
-  function renderChatChips() {
-    const row = document.getElementById('chat-chips');
-    if (!row) return;
-    row.innerHTML = '';
-    chatContextualChips().forEach((label) => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'chat-chip';
-      chip.textContent = label;
-      chip.disabled = chatState.typing;
-      chip.addEventListener('click', () => sendChatMessage(label));
-      row.appendChild(chip);
-    });
-  }
-
-  function renderChatYesNo() {
-    const row = document.getElementById('chat-yesno');
-    if (row) {
-      row.hidden = !chatState.pending;
-      row.querySelectorAll('button').forEach((btn) => { btn.disabled = chatState.typing; });
-    }
-  }
-
-  function chatRunCareAction(action) {
-    if (!action) return;
-    const actions = {
-      feed: () => actionFeed(),
-      bath: () => actionBath(),
-      brush: () => actionBrushTeeth(),
-      haircut: () => actionHaircut(),
-      heal: () => actionHeal(),
-      clean: () => actionCleanPoop(),
-      sleep: () => actionSleep(),
-      play: () => startMiniGame(),
-      album: () => openAlbumModal(),
-      missions: () => openMissionsModal(),
-      shop: () => openShopModal()
-    };
-    const run = actions[action];
-    if (!run) return;
-    closeChatPanel();
-    setTimeout(() => { try { run(); } catch (error) {} }, 280);
-  }
-
-  function deliverChatReply(reply) {
-    if (!chatState.open || !pet || pet.dormindo) return;
-    chatState.pending = reply.pending || null;
-    chatState.awaiting = reply.awaiting || chatState.awaiting;
-    chatState.lastReplyText = reply.text;
-    appendChatBubble('pet', reply.text);
-    renderChatYesNo();
-    renderChatChips();
-    say(reply.text, 4500);
-    if (reply.effect === 'hearts' && typeof spawnParticles === 'function') {
-      spawnParticles('💖', 5);
-    }
-    if (reply.action) chatRunCareAction(reply.action);
-  }
-
-  // “Digitando…” com espera curta e variada (600–1200ms) para a
-  // conversa parecer de verdade, sem travar a tela.
-  function scheduleChatReply(reply) {
-    const box = document.getElementById('chat-messages');
-    let typing = null;
-    chatState.typing = true;
-    const sendBtn = document.getElementById('chat-send-btn');
-    if (sendBtn) sendBtn.disabled = true;
-    renderChatChips();
-    renderChatYesNo();
-    if (box) {
-      typing = document.createElement('div');
-      typing.className = 'chat-bubble chat-bubble-pet chat-bubble-typing';
-      typing.innerHTML = `${pet ? pet.nome : 'Bichinho'} está digitando <span class="chat-typing-dots"><span>.</span><span>.</span><span>.</span></span>`;
-      box.appendChild(typing);
-      box.scrollTop = box.scrollHeight;
-    }
-    if (chatState.typingTimer) clearTimeout(chatState.typingTimer);
-    const delay = Math.min(1200,
-      600 + Math.floor(Math.random() * 400)
-        + Math.min(String(reply.text || '').length * 2, 200));
-    chatState.typingTimer = setTimeout(() => {
-      chatState.typingTimer = null;
-      chatState.typing = false;
-      if (typing) typing.remove();
-      const btn = document.getElementById('chat-send-btn');
-      if (btn && pet && pet.vivo !== false) btn.disabled = false;
-      if (!chatState.open || !pet || pet.dormindo) return;
-      deliverChatReply(reply);
-    }, delay);
-  }
-
-  function sendChatMessage(rawText) {
-    const text = String(rawText || '').trim().slice(0, 200);
-    if (!text || !chatState.open || chatState.typing) return false;
-    if (!pet || pet.vivo === false) return false;
-    if (pet.dormindo) {
-      closeChatPanel('sleep');
-      return false;
-    }
-    appendChatBubble('user', text);
-    const reply = chatBrainReply(text);
-    if (!reply) return true;
-    if (reply.answeredPending) chatState.pending = null;
-    renderChatYesNo();
-    scheduleChatReply(reply);
-    return true;
-  }
-
-  function sendChatFromInput() {
-    const input = document.getElementById('chat-input');
-    if (!input || chatState.typing) return;
-    const text = input.value;
-    if (sendChatMessage(text)) input.value = '';
-    input.focus({ preventScroll: true });
-  }
-
-  function chatAnswerYesNo(isYes) {
-    if (!chatState.pending || !chatState.open || chatState.typing) return;
-    sendChatMessage(isYes ? 'Sim 😊' : 'Não 🙈');
-  }
-
-  function openChatPanel() {
-    if (!pet) {
-      showRewardToast('Primeiro faz seu bichinho nascer para conversar com ele! 🥚💖');
-      return;
-    }
-    // v32: dormindo não entra na conversa — só o aviso gentil.
-    if (pet.dormindo && pet.vivo !== false) {
-      showRewardToast('Shh… ele está dormindo 😴');
-      say('Shh… estou dormindo 😴💤', 3000);
-      return;
-    }
-    if (careInteraction || miniGameActive) return;
-    // Pergunta educativa aberta bloqueia a conversa, como hoje.
-    if (typeof eduQuestionActive !== 'undefined' && eduQuestionActive) return;
-    if (chatAnyOtherOverlayOpen()) return;
-    closeBottomPanel();
-    const code = pet.codigo_acesso || null;
-    if (chatState.petCode !== code) {
-      chatState.messages = [];
-      chatState.pending = null;
-      chatState.awaiting = null;
-      chatState.petCode = code;
-    }
-    chatState.open = true;
-    const title = document.getElementById('chat-title');
-    if (title) title.textContent = `💬 ${pet.nome}`;
-    document.getElementById('screen-chat')?.classList.remove('hidden');
-    const input = document.getElementById('chat-input');
-    const sendBtn = document.getElementById('chat-send-btn');
-    const dead = pet.vivo === false;
-    if (input) input.disabled = dead;
-    if (sendBtn) sendBtn.disabled = dead;
-    renderChatMessages();
-    renderChatChips();
-    renderChatYesNo();
-    updateChatFabVisibility();
-    if (dead) {
-      if (!chatState.messages.length) {
-        appendChatBubble('system',
-          chatPersonalize('{nome}, eu estou descansando agora... 😢 Obrigado por todo o carinho. Cuida de um novo bichinho com o mesmo amor, tá? 💖'));
-      }
-      return;
-    }
-    // Toda entrada tem saudação pelo horário, variada e sem
-    // repetir a última, com “digitando…” antes de aparecer.
-    scheduleChatReply(chatOpeningReply());
-  }
-
-  function closeChatPanel(reason = '') {
-    if (!chatState.open) {
-      document.getElementById('screen-chat')?.classList.add('hidden');
-      return;
-    }
-    chatState.open = false;
-    chatState.typing = false;
-    if (chatState.typingTimer) {
-      clearTimeout(chatState.typingTimer);
-      chatState.typingTimer = null;
-    }
-    document.getElementById('screen-chat')?.classList.add('hidden');
-    updateChatFabVisibility();
-    if (reason === 'sleep') {
-      showRewardToast('Shh… ele dormiu 😴 Conversamos quando ele acordar!');
-    }
-  }
-
-  document.getElementById('chat-input')?.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      sendChatFromInput();
-    }
-  });
-
-
-  /* ============================================================
      v25: amizade entre bichinhos de usuários diferentes.
      Código de amizade (AMIGO-XXXXXX) SEPARADO do código de
      acesso: compartilhar o código de amizade não abre o
@@ -12458,7 +11733,7 @@
       badge.hidden = friendsState.badge <= 0;
       badge.textContent = friendsState.badge > 99 ? '99+' : String(friendsState.badge);
     }
-    // v26: idem ao Conversar — desativado na barra, sem sumir.
+    // Desativado na barra durante cuidado/minigame/pergunta, sem sumir.
     fab.disabled = !pet || !!careInteraction || miniGameActive
       || friendsState.open || friendsState.visitOpen
       || socialState.chatOpen || socialState.challengeOpen
