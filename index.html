@@ -948,10 +948,24 @@
     }
     .bottom-nav .nav-amigos span.label { color: #fff; font-weight: 800; }
     .bottom-nav .nav-amigos span.label { text-shadow: 0 1px 2px rgba(146,64,14,.45); }
-    /* v34: botão desativado na barra (ex.: Amigos durante o
-       cuidado) mantém cor e opacidade normais, igual aos outros. */
-    .bottom-nav .action-btn:disabled { opacity: 1; cursor: default; filter: none; }
-    .bottom-nav .action-btn:disabled:active { transform: none; }
+    /* v34/v35: botão bloqueado na barra (ex.: Amigos durante o
+       cuidado) mantém cor e opacidade normais, igual aos outros.
+       v35: o bloqueio NÃO usa mais o atributo disabled — o
+       navegador impõe color/-webkit-text-fill-color com alfa
+       (rgba(16,16,16,.3)) em botão disabled e o coração 💛
+       herdava isso, ficando apagado no celular durante o
+       arrastar. Agora é aria-disabled + trava no clique. */
+    .bottom-nav .action-btn:disabled,
+    .bottom-nav .action-btn[aria-disabled="true"] {
+      opacity: 1; cursor: default; filter: none;
+      color: inherit; -webkit-text-fill-color: currentColor;
+      pointer-events: none;
+    }
+    .bottom-nav .action-btn:disabled:active,
+    .bottom-nav .action-btn[aria-disabled="true"]:active { transform: none; }
+    .bottom-nav .nav-amigos span.icon {
+      color: inherit; -webkit-text-fill-color: currentColor;
+    }
     .bottom-nav .action-btn:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
     @media (max-width: 380px) {
       .bottom-nav .action-btn span.label { font-size: .62rem; }
@@ -2285,7 +2299,7 @@
       <span class="icon">🛒</span>
       <span class="label">Loja</span>
     </button>
-    <button type="button" class="action-btn nav-amigos" id="btn-friends-fab" onclick="openFriendsModal()" aria-label="Amigos do bichinho" disabled>
+    <button type="button" class="action-btn nav-amigos" id="btn-friends-fab" onclick="openFriendsModal()" aria-label="Amigos do bichinho" aria-disabled="true">
       <span class="icon">💛</span>
       <span class="label">Amigos</span>
       <span class="friends-badge" id="friends-badge" hidden>0</span>
@@ -3205,7 +3219,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v34';
+  const APP_VERSION = 'v35';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -9062,6 +9076,7 @@
     }
     positionCareTarget();
     els.tool.focus({ preventScroll: true });
+    updateFriendsFabVisibility();
   }
 
   function closeCareInteraction() {
@@ -9084,6 +9099,7 @@
       if ('inert' in el) el.inert = false;
     });
     updateCleanPoopButton();
+    updateFriendsFabVisibility();
   }
 
   function cancelCareInteraction() {
@@ -11717,6 +11733,16 @@
       + Math.max(0, Math.floor(Number(data.acenos_pendentes) || 0));
   }
 
+  // Amigos bloqueado na barra? (cuidado, minigame, pergunta
+  // educativa ou tela social já aberta). Sem atributo disabled,
+  // para o coração 💛 não apagar no celular (ver v35 no CSS).
+  function friendsNavBlocked() {
+    return !pet || !!careInteraction || miniGameActive
+      || friendsState.open || friendsState.visitOpen
+      || socialState.chatOpen || socialState.challengeOpen
+      || (typeof eduQuestionActive !== 'undefined' && eduQuestionActive);
+  }
+
   function updateFriendsFabVisibility() {
     const fab = document.getElementById('btn-friends-fab');
     if (!fab) return;
@@ -11739,11 +11765,14 @@
       badge.hidden = friendsState.badge <= 0;
       badge.textContent = friendsState.badge > 99 ? '99+' : String(friendsState.badge);
     }
-    // Desativado na barra durante cuidado/minigame/pergunta, sem sumir.
-    fab.disabled = !pet || !!careInteraction || miniGameActive
-      || friendsState.open || friendsState.visitOpen
-      || socialState.chatOpen || socialState.challengeOpen
-      || (typeof eduQuestionActive !== 'undefined' && eduQuestionActive);
+    // Bloqueado na barra durante cuidado/minigame/pergunta, sem sumir
+    // e sem mudar de aparência: aria-disabled em vez de disabled,
+    // porque o disabled do navegador apaga o coração 💛 no celular
+    // (color/-webkit-text-fill-color com alfa herdado pelo ícone).
+    // A barra já fica inert/não clicável no cuidado e o clique é
+    // travado em openFriendsModal().
+    fab.disabled = false;
+    fab.setAttribute('aria-disabled', String(friendsNavBlocked()));
   }
 
   async function refreshFriends(options = {}) {
@@ -11917,6 +11946,7 @@
   }
 
   function openFriendsModal() {
+    if (friendsNavBlocked()) return;
     closeBottomPanel();
     if (!pet) return;
     friendsState.open = true;
