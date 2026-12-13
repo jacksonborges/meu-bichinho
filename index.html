@@ -886,14 +886,17 @@
       border-left: 12px solid #E0F2FE; border-right: 12px solid #E0F2FE;
     }
     /* v34: chuveirinho mais baixo, logo abaixo da caixa de
-       mensagem e pertinho da cabecinha na banheira. */
-    .care-shower { top: 35%; right: 10%; z-index: 7; font-size: 3.3rem; filter: drop-shadow(0 6px 6px rgba(0,0,0,.2)); }
-    .care-shower::after {
-      content: '💧 💧 💧'; position: absolute; top: 52px; right: 2px; width: 92px;
-      font-size: 1.05rem; letter-spacing: .25rem; animation: careDrops .65s linear infinite;
-    }
-    @keyframes careDrops { from { transform: translateY(-5px); opacity: .45; } to { transform: translateY(18px); opacity: 1; } }
-    .care-layer.rinsing .care-shower::after { content: '💧💧💧💧💧'; font-size: 1.35rem; }
+       mensagem e pertinho da cabecinha na banheira.
+       v37: desenho antigo que o Jackson prefere — chuveiro de
+       contorno preto grosso, água azul em diagonal e gotinhas
+       azuis caindo (SVG no código, sem imagem externa). */
+    .care-shower { top: 35%; right: 8%; z-index: 7; width: 104px; filter: drop-shadow(0 6px 6px rgba(0,0,0,.2)); }
+    .care-shower svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .care-shower .shower-drop { animation: careDrops .65s linear infinite; }
+    .care-shower .shower-drop.d2 { animation-delay: .22s; }
+    .care-shower .shower-drop.d3 { animation-delay: .44s; }
+    @keyframes careDrops { from { transform: translateY(-4px); opacity: .45; } to { transform: translateY(14px); opacity: 1; } }
+    .care-layer.rinsing .care-shower .shower-drop { animation-duration: .38s; }
     .care-trash {
       right: 18px; bottom: 48px; z-index: 7; width: 88px; height: 98px;
       display: grid; place-items: center; font-size: 4.3rem;
@@ -928,7 +931,7 @@
       .care-trash { width: 76px; height: 86px; font-size: 3.7rem; right: 10px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .care-target, .care-shower::after, #pet-container.care-chewing { animation: none !important; }
+      .care-target, .care-shower .shower-drop, #pet-container.care-chewing { animation: none !important; }
     }
 
     /* ---------- Barra de ações ---------- */
@@ -2679,7 +2682,22 @@
     <button type="button" class="clean-poop-btn" id="btn-clean-poop" onclick="actionCleanPoop()" aria-label="Limpar os cocozinhos com pá e lixeira" hidden>🧹 Limpar</button>
     <div class="care-layer" id="care-layer" hidden aria-label="Cuidado interativo">
       <div class="care-bathtub" id="care-bathtub" hidden aria-hidden="true"></div>
-      <div class="care-shower" id="care-shower" hidden aria-hidden="true">🚿</div>
+      <div class="care-shower" id="care-shower" hidden aria-hidden="true"><svg viewBox="0 0 130 142" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <!-- cano -->
+        <path d="M106 4 v38" fill="none" stroke="#111827" stroke-width="17" stroke-linecap="round"/>
+        <path d="M106 4 v38" fill="none" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round"/>
+        <!-- cabeça do chuveiro: contorno preto grosso, corpo branco -->
+        <polygon points="20,32 80,12 98,46 38,68" fill="#FFFFFF" stroke="#111827" stroke-width="6" stroke-linejoin="round"/>
+        <!-- parte de baixo azul com listras em diagonal -->
+        <polygon points="38,68 98,46 90,60 46,80" fill="#1293D8" stroke="#111827" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M52 66 l-6 12 M66 61 l-6 12 M80 56 l-6 12" stroke="#0B5E8C" stroke-width="4" stroke-linecap="round"/>
+        <!-- jatos de água azuis em diagonal -->
+        <path d="M44 84 l-9 15 M62 79 l-9 15 M80 73 l-9 15" stroke="#19A7E8" stroke-width="5" stroke-linecap="round"/>
+        <!-- gotinhas azuis caindo -->
+        <path class="shower-drop d1" d="M30 108 c5 7 8 11 8 15 a8 8 0 1 1 -16 0 c0 -4 3 -8 8 -15z" fill="#19A7E8" stroke="#0B6EA8" stroke-width="2.5"/>
+        <path class="shower-drop d2" d="M60 112 c5 7 8 11 8 15 a8 8 0 1 1 -16 0 c0 -4 3 -8 8 -15z" fill="#19A7E8" stroke="#0B6EA8" stroke-width="2.5"/>
+        <path class="shower-drop d3" d="M90 106 c5 7 8 11 8 15 a8 8 0 1 1 -16 0 c0 -4 3 -8 8 -15z" fill="#19A7E8" stroke="#0B6EA8" stroke-width="2.5"/>
+      </svg></div>
       <div class="care-target" id="care-target" aria-hidden="true"></div>
       <div class="care-trash" id="care-trash" hidden aria-hidden="true">🗑️</div>
       <div class="care-header">
@@ -3721,7 +3739,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v36';
+  const APP_VERSION = 'v37';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
