@@ -204,7 +204,13 @@
     #app[data-scene="praia"] .scene-praia,
     #app[data-scene="parque-corrida"] .scene-parque-corrida,
     #app[data-scene="floresta-magica"] .scene-floresta-magica,
-    #app[data-scene="neve-fofa"] .scene-neve-fofa { opacity: 1; }
+    #app[data-scene="neve-fofa"] .scene-neve-fofa,
+    #app[data-scene="parque-diversoes"] .scene-parque-diversoes,
+    #app[data-scene="vale-dinossauros"] .scene-vale-dinossauros,
+    #app[data-scene="ilha-pirata"] .scene-ilha-pirata,
+    #app[data-scene="mundo-encantado"] .scene-mundo-encantado,
+    #app[data-scene="cidade-herois"] .scene-cidade-herois,
+    #app[data-scene="galaxia"] .scene-galaxia { opacity: 1; }
     #app[data-phase="dawn"] .scene-layer svg { filter: brightness(.97) saturate(1.05); }
     #app[data-phase="dusk"] .scene-layer svg { filter: brightness(.88) saturate(1.12) sepia(.16); }
     #app[data-phase="night"] .scene-layer svg { filter: brightness(.58) saturate(.82) hue-rotate(8deg); }
@@ -220,6 +226,45 @@
     #app[data-scene="parque-corrida"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(80,28,20,.42), rgba(80,28,20,0) 70%); }
     #app[data-scene="floresta-magica"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(8,45,38,.5), rgba(8,45,38,0) 70%); }
     #app[data-scene="neve-fofa"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(70,110,160,.34), rgba(70,110,160,0) 70%); }
+    /* Cenários especiais (v36) */
+    #app[data-scene="parque-diversoes"] { --butterfly-opacity: .5; }
+    #app[data-scene="vale-dinossauros"] { --butterfly-opacity: .4; }
+    #app[data-scene="ilha-pirata"] { --butterfly-opacity: .25; }
+    #app[data-scene="mundo-encantado"][data-phase="day"],
+    #app[data-scene="mundo-encantado"][data-phase="dawn"] { --firefly-opacity: .5; --butterfly-opacity: .6; }
+    #app[data-scene="mundo-encantado"][data-phase="dusk"],
+    #app[data-scene="mundo-encantado"][data-phase="night"] { --firefly-opacity: 1; --butterfly-opacity: 0; }
+    #app[data-scene="cidade-herois"] { --butterfly-opacity: 0; --firefly-opacity: 0; }
+    #app[data-scene="galaxia"] { --butterfly-opacity: 0; --firefly-opacity: 0; }
+    #app[data-scene="galaxia"] .celestial { opacity: .85; }
+    #app[data-scene="galaxia"][data-phase="night"] .scene-layer svg { filter: brightness(.92) saturate(1.02); }
+    #app[data-scene="mundo-encantado"][data-phase="night"] .scene-layer svg { filter: brightness(.72) saturate(.95); }
+    #app[data-scene="parque-diversoes"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(120,60,110,.36), rgba(120,60,110,0) 70%); }
+    #app[data-scene="vale-dinossauros"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(70,60,25,.42), rgba(70,60,25,0) 70%); }
+    #app[data-scene="ilha-pirata"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(120,80,30,.38), rgba(120,80,30,0) 70%); }
+    #app[data-scene="mundo-encantado"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(90,50,140,.4), rgba(90,50,140,0) 70%); }
+    #app[data-scene="cidade-herois"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(25,35,70,.45), rgba(25,35,70,0) 70%); }
+    #app[data-scene="galaxia"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(20,15,60,.55), rgba(20,15,60,0) 70%); }
+    .ferris-spin { transform-box: fill-box; transform-origin: center; animation: ferrisSpin 38s linear infinite; }
+    @keyframes ferrisSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .balloon-float { animation: balloonFloat 5s ease-in-out infinite alternate; }
+    @keyframes balloonFloat { from { transform: translateY(0); } to { transform: translateY(-16px); } }
+    .carousel-bob { animation: carouselBob 2.6s ease-in-out infinite alternate; }
+    @keyframes carouselBob { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+    .dino-bob { transform-box: fill-box; transform-origin: bottom center; animation: dinoBob 4.5s ease-in-out infinite alternate; }
+    @keyframes dinoBob { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+    .rocket-bob { animation: rocketBob 3.4s ease-in-out infinite alternate; }
+    @keyframes rocketBob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-13px) rotate(2deg); } }
+    .shooting-star { animation: shootingStar 4.8s ease-in infinite; opacity: 0; }
+    @keyframes shootingStar {
+      0%, 55% { transform: translate(0,0); opacity: 0; }
+      62% { opacity: 1; }
+      78%, 100% { transform: translate(-130px, 72px); opacity: 0; }
+    }
+    .hero-beam { animation: heroBeam 3.6s ease-in-out infinite alternate; }
+    @keyframes heroBeam { from { opacity: .28; } to { opacity: .55; } }
+    .cape-wave { transform-box: fill-box; transform-origin: left center; animation: capeWave 2.2s ease-in-out infinite alternate; }
+    @keyframes capeWave { from { transform: rotate(-2.5deg) skewY(-2deg); } to { transform: rotate(3deg) skewY(3deg); } }
     .wave-drift { animation: waveDrift 5.5s ease-in-out infinite alternate; }
     .wave-drift.slow { animation-duration: 8s; animation-direction: alternate-reverse; }
     @keyframes waveDrift { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
@@ -596,6 +641,12 @@
     .visit-stage.scene-parque-corrida { background: linear-gradient(180deg,#8ED8FF 0%,#D8F3FF 55%,#E8A798 55%,#C96F5A 100%); }
     .visit-stage.scene-floresta-magica { background: linear-gradient(180deg,#134E4A 0%,#1F6F5B 55%,#14532D 55%,#166534 100%); }
     .visit-stage.scene-neve-fofa { background: linear-gradient(180deg,#BFDBFE 0%,#EFF6FF 55%,#FFFFFF 55%,#E0F2FE 100%); }
+    .visit-stage.scene-parque-diversoes { background: linear-gradient(180deg,#FBCFE8 0%,#FDE68A 48%,#F9A8D4 62%,#C084FC 100%); }
+    .visit-stage.scene-vale-dinossauros { background: linear-gradient(180deg,#FDE68A 0%,#FDBA74 45%,#86EFAC 62%,#4ADE80 100%); }
+    .visit-stage.scene-ilha-pirata { background: linear-gradient(180deg,#7DD3FC 0%,#BAE6FD 40%,#1597B8 55%,#F4C978 78%,#F4C978 100%); }
+    .visit-stage.scene-mundo-encantado { background: linear-gradient(180deg,#C4B5FD 0%,#FBCFE8 48%,#A7F3D0 68%,#6EE7B7 100%); }
+    .visit-stage.scene-cidade-herois { background: linear-gradient(180deg,#312E81 0%,#6366F1 45%,#475569 68%,#334155 100%); }
+    .visit-stage.scene-galaxia { background: linear-gradient(180deg,#0B0620 0%,#2E1065 50%,#7C6BB5 78%,#B7A6E8 100%); }
     .visit-scene-icon {
       position: absolute; top: 10px; left: 12px; font-size: 1.9rem;
       filter: drop-shadow(0 4px 6px rgba(0,0,0,.2));
@@ -1695,6 +1746,13 @@
       background: rgba(255,255,255,.92); box-shadow: 0 4px 10px rgba(40,50,80,.25);
       font-size: .95rem;
     }
+    .scene-card.special { border: 2px solid rgba(245,197,66,.9); box-shadow: 0 8px 20px rgba(180,120,10,.28), inset 0 1.5px 0 #fff; }
+    .scene-special-badge {
+      position: absolute; left: 7px; top: 7px; padding: 3px 9px; border-radius: 999px;
+      background: linear-gradient(160deg, #FFE58A, #FFB020); color: #7A4A00;
+      font-size: .68rem; font-weight: 900; letter-spacing: .02em;
+      box-shadow: 0 3px 8px rgba(150,90,0,.35), inset 0 1px 0 rgba(255,255,255,.85);
+    }
     .scene-card-body { padding: 10px 9px 11px; }
     .scene-name { font-weight: 700; line-height: 1.16; min-height: 2.3em; display: grid; place-items: center; }
     .scene-desc { color: #64748B; font-size: .74rem; line-height: 1.3; min-height: 2.6em; margin: 3px 0 7px; }
@@ -1874,6 +1932,7 @@
         transition-duration: 0.01ms !important;
       }
       .cloud, .butterfly, .fireflies i, .sparkle-field i, .wave-drift, .magic-glow, .snow-dot, .flag-wave,
+      .ferris-spin, .balloon-float, .carousel-bob, .dino-bob, .rocket-bob, .shooting-star, .hero-beam, .cape-wave,
       .birthday-confetti i, .birthday-balloon, .birthday-star, #birthday-pet, .birthday-banner, .candle-flame { animation: none !important; }
     }
   </style>
@@ -2115,6 +2174,413 @@
           <circle class="snow-dot" cx="206" cy="368" r="5" style="animation-delay:-2.6s"/><circle class="snow-dot" cx="292" cy="326" r="4" style="animation-delay:-.8s"/>
           <circle class="snow-dot" cx="382" cy="364" r="5" style="animation-delay:-3.4s"/><circle class="snow-dot" cx="88" cy="468" r="4" style="animation-delay:-4.2s"/>
           <circle class="snow-dot" cx="338" cy="474" r="4" style="animation-delay:-2s"/><circle class="snow-dot" cx="238" cy="452" r="3.5" style="animation-delay:-5s"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Parque de Diversões (especial) -->
+    <div class="scene-layer scene-parque-diversoes">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="fairGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F9C6E0"/><stop offset="1" stop-color="#C084FC"/>
+          </linearGradient>
+        </defs>
+        <path d="M-10,300 Q110,352 220,308 Q330,264 450,312" fill="none" stroke="#8B5E34" stroke-width="3" opacity=".55"/>
+        <g>
+          <circle cx="40" cy="322" r="7" fill="#FFD93D"/><circle cx="95" cy="336" r="7" fill="#FF7BAC"/>
+          <circle cx="150" cy="332" r="7" fill="#6FE3E6"/><circle cx="220" cy="308" r="7" fill="#FFD93D"/>
+          <circle cx="290" cy="290" r="7" fill="#FF7BAC"/><circle cx="350" cy="292" r="7" fill="#6FE3E6"/>
+          <circle cx="405" cy="306" r="7" fill="#FFD93D"/>
+        </g>
+        <g class="balloon-float">
+          <ellipse cx="372" cy="392" rx="21" ry="27" fill="#FF7BAC"/>
+          <ellipse cx="404" cy="416" rx="17" ry="22" fill="#FFD93D"/>
+          <ellipse cx="344" cy="424" rx="15" ry="20" fill="#6FE3E6"/>
+          <path d="M372,419 q-4,26 2,44 M404,438 q2,20 -2,34 M344,444 q4,16 0,28" fill="none" stroke="#7A4A6B" stroke-width="2.5"/>
+        </g>
+        <g>
+          <path d="M58,650 L112,470 L166,650" fill="none" stroke="#7C4A8C" stroke-width="13" stroke-linecap="round"/>
+          <g class="ferris-spin">
+            <circle cx="112" cy="452" r="104" fill="none" stroke="#FF7BAC" stroke-width="9"/>
+            <circle cx="112" cy="452" r="66" fill="none" stroke="#FFC2D9" stroke-width="5"/>
+            <g stroke="#B565A7" stroke-width="5" stroke-linecap="round">
+              <path d="M112,348 L112,556 M8,452 L216,452 M38,378 L186,526 M186,378 L38,526"/>
+            </g>
+            <g>
+              <rect x="94" y="330" width="36" height="30" rx="12" fill="#FFD93D"/>
+              <rect x="168" y="360" width="36" height="30" rx="12" fill="#6FE3E6"/>
+              <rect x="198" y="437" width="36" height="30" rx="12" fill="#FF7BAC"/>
+              <rect x="168" y="514" width="36" height="30" rx="12" fill="#A7F3D0"/>
+              <rect x="94" y="544" width="36" height="30" rx="12" fill="#C4B5FD"/>
+              <rect x="20" y="514" width="36" height="30" rx="12" fill="#FFB38A"/>
+              <rect x="-10" y="437" width="36" height="30" rx="12" fill="#93C5FD"/>
+              <rect x="20" y="360" width="36" height="30" rx="12" fill="#F9A8D4"/>
+            </g>
+            <circle cx="112" cy="452" r="17" fill="#FFF7ED" stroke="#FF7BAC" stroke-width="6"/>
+          </g>
+        </g>
+        <path d="M0,648 C90,622 175,650 265,636 C345,624 395,644 440,632 L440,850 L0,850 Z" fill="url(#fairGround)"/>
+        <path d="M168,850 L206,660 L240,660 L286,850 Z" fill="#FFF1F7" opacity=".75"/>
+        <g>
+          <path d="M292,540 L368,452 L444,540 Z" fill="#FF7BAC"/>
+          <path d="M330,496 L368,452 L406,496 L388,540 L348,540 Z" fill="#FFF7ED"/>
+          <circle cx="368" cy="446" r="11" fill="#FFD93D"/>
+          <rect x="362" y="540" width="12" height="96" fill="#8B5E34"/>
+          <g class="carousel-bob">
+            <ellipse cx="322" cy="592" rx="27" ry="17" fill="#FFF7ED"/>
+            <circle cx="298" cy="578" r="12" fill="#FFF7ED"/>
+            <path d="M300,566 q10,-14 24,-8 q-12,4 -14,14 Z" fill="#FF7BAC"/>
+            <rect x="318" y="540" width="6" height="66" fill="#FFD93D"/>
+          </g>
+          <g class="carousel-bob" style="animation-delay:-1.3s">
+            <ellipse cx="414" cy="598" rx="25" ry="16" fill="#E0F2FE"/>
+            <circle cx="392" cy="585" r="11" fill="#E0F2FE"/>
+            <path d="M394,573 q10,-13 22,-7 q-11,4 -13,13 Z" fill="#38BDF8"/>
+            <rect x="410" y="540" width="6" height="66" fill="#FFD93D"/>
+          </g>
+          <ellipse cx="368" cy="652" rx="82" ry="17" fill="#B565A7"/>
+          <ellipse cx="368" cy="644" rx="82" ry="16" fill="#E9D5FF"/>
+        </g>
+        <g>
+          <rect x="14" y="700" width="86" height="76" rx="10" fill="#FFF7ED"/>
+          <path d="M4,706 L57,652 L110,706 Z" fill="#FF7BAC"/>
+          <path d="M30,680 L57,652 L84,680 L70,706 L44,706 Z" fill="#FFF7ED"/>
+          <rect x="38" y="722" width="38" height="34" rx="7" fill="#FBCFE8"/>
+          <circle cx="57" cy="696" r="8" fill="#FFD93D"/>
+        </g>
+        <g fill="#FFF7ED" opacity=".9">
+          <circle cx="150" cy="742" r="6"/><circle cx="316" cy="756" r="6"/><circle cx="196" cy="806" r="6"/><circle cx="352" cy="818" r="6"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Vale dos Dinossauros (especial) -->
+    <div class="scene-layer scene-vale-dinossauros">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="dinoGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#A7E8A0"/><stop offset="1" stop-color="#57B96B"/>
+          </linearGradient>
+        </defs>
+        <g opacity=".55" fill="#FFF7ED">
+          <circle cx="86" cy="322" r="17"/><circle cx="112" cy="300" r="22"/><circle cx="142" cy="322" r="16"/>
+        </g>
+        <g>
+          <path d="M-16,640 L74,408 L118,408 L196,640 Z" fill="#8A6D5C"/>
+          <path d="M74,408 L96,470 L112,428 L118,408 Z" fill="#FF7A45"/>
+          <path d="M92,452 q-6,64 -22,108 M104,448 q10,58 30,96" fill="none" stroke="#FF9F68" stroke-width="11" stroke-linecap="round"/>
+          <ellipse cx="96" cy="406" rx="25" ry="10" fill="#FFB38A"/>
+        </g>
+        <path d="M0,596 C80,552 160,592 245,570 C330,548 390,584 440,564 L440,850 L0,850 Z" fill="#7BD88F"/>
+        <path d="M0,668 C90,632 180,664 270,648 C350,634 400,656 440,644 L440,850 L0,850 Z" fill="url(#dinoGround)"/>
+        <g class="dino-bob">
+          <ellipse cx="356" cy="596" rx="66" ry="46" fill="#7BC96F"/>
+          <path d="M398,566 C414,506 420,462 408,424" fill="none" stroke="#7BC96F" stroke-width="34" stroke-linecap="round"/>
+          <circle cx="404" cy="414" r="25" fill="#8FD67F"/>
+          <circle cx="396" cy="408" r="4.5" fill="#243447"/>
+          <path d="M414,428 q12,4 18,-4" fill="none" stroke="#3E7A3A" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="380" cy="420" r="7" fill="#FFB7C5" opacity=".8"/>
+          <path d="M296,584 q-44,6 -62,34 q34,10 66,-8 Z" fill="#6BB85E"/>
+          <rect x="316" y="624" width="24" height="52" rx="11" fill="#6BB85E"/>
+          <rect x="372" y="624" width="24" height="52" rx="11" fill="#6BB85E"/>
+          <circle cx="338" cy="580" r="13" fill="#A7E8A0"/><circle cx="376" cy="602" r="10" fill="#A7E8A0"/>
+          <path d="M322,556 l14,-20 14,20 M356,548 l14,-20 14,20" fill="#4E9A51"/>
+        </g>
+        <g>
+          <ellipse cx="74" cy="726" rx="52" ry="34" fill="#F2C879"/>
+          <circle cx="34" cy="706" r="30" fill="#F7D894"/>
+          <path d="M8,690 q26,-30 54,-6 q-26,16 -54,6Z" fill="#E8A90C"/>
+          <polygon points="34,676 42,700 26,700" fill="#FFF7ED"/>
+          <circle cx="30" cy="704" r="4.5" fill="#243447"/>
+          <rect x="52" y="748" width="20" height="34" rx="9" fill="#E3B45E"/>
+          <rect x="94" y="748" width="20" height="34" rx="9" fill="#E3B45E"/>
+        </g>
+        <g fill="none" stroke="#2F7D4F" stroke-width="9" stroke-linecap="round">
+          <path d="M18,660 q-8,-52 -34,-76 M24,660 q4,-56 -14,-92 M30,660 q18,-50 44,-70"/>
+          <path d="M424,724 q-4,-46 -28,-68 M430,724 q8,-48 -6,-80"/>
+        </g>
+        <g fill="#3E7A3A" opacity=".5">
+          <ellipse cx="196" cy="748" rx="15" ry="9" transform="rotate(-16 196 748)"/>
+          <ellipse cx="238" cy="786" rx="15" ry="9" transform="rotate(14 238 786)"/>
+          <ellipse cx="196" cy="824" rx="15" ry="9" transform="rotate(-16 196 824)"/>
+        </g>
+        <g>
+          <ellipse cx="356" cy="800" rx="52" ry="20" fill="#B08954"/>
+          <ellipse cx="330" cy="778" rx="17" ry="23" fill="#FFF7ED"/>
+          <ellipse cx="362" cy="772" rx="17" ry="23" fill="#FFE3EE"/>
+          <ellipse cx="390" cy="780" rx="15" ry="20" fill="#E0F2FE"/>
+          <circle cx="326" cy="772" r="4" fill="#F9A8D4"/><circle cx="366" cy="766" r="4" fill="#F9A8D4"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Ilha Pirata (especial) -->
+    <div class="scene-layer scene-ilha-pirata">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="pirateSea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2FB3C9"/><stop offset="1" stop-color="#0E7490"/>
+          </linearGradient>
+          <linearGradient id="pirateSand" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFE7B3"/><stop offset="1" stop-color="#EDBE72"/>
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="#FFF" stroke-width="5" stroke-linecap="round" opacity=".85">
+          <path d="M52,356 q14,-13 28,0 q14,-13 28,0"/>
+          <path d="M300,326 q12,-11 24,0 q12,-11 24,0"/>
+        </g>
+        <path d="M0,428 C80,412 160,434 245,422 C330,410 390,430 440,420 L440,660 L0,660 Z" fill="url(#pirateSea)"/>
+        <g class="wave-drift" fill="none" stroke="#D9F7FF" stroke-width="6" stroke-linecap="round" opacity=".8">
+          <path d="M-20,500 q35,-17 70,0 t70,0 t70,0 t70,0 t70,0 t70,0"/>
+          <path d="M-35,566 q35,-15 70,0 t70,0 t70,0 t70,0 t70,0 t70,0" opacity=".65"/>
+        </g>
+        <g>
+          <rect x="330" y="330" width="10" height="212" rx="5" fill="#7C4A2D"/>
+          <path d="M340,342 L404,398 L340,452 Z" fill="#FFF7ED"/>
+          <path d="M330,366 L282,414 L330,462 Z" fill="#FFE3EE"/>
+          <g class="flag-wave">
+            <path d="M340,330 L392,340 L340,356 Z" fill="#243447"/>
+            <circle cx="358" cy="342" r="7" fill="#FFF"/>
+            <circle cx="355" cy="341" r="1.8" fill="#243447"/><circle cx="361" cy="341" r="1.8" fill="#243447"/>
+          </g>
+          <path d="M256,536 L424,536 L396,592 L286,592 Z" fill="#8A5A3B"/>
+          <path d="M256,536 L424,536 L414,556 L266,556 Z" fill="#A9714B"/>
+          <circle cx="312" cy="572" r="9" fill="#FFD93D"/><circle cx="348" cy="572" r="9" fill="#FFD93D"/><circle cx="384" cy="572" r="9" fill="#FFD93D"/>
+          <rect x="398" y="488" width="34" height="50" rx="8" fill="#7C4A2D"/>
+        </g>
+        <path d="M0,646 C90,618 180,650 270,634 C350,620 400,642 440,630 L440,850 L0,850 Z" fill="url(#pirateSand)"/>
+        <g>
+          <path d="M40,720 C48,640 58,566 84,502" fill="none" stroke="#8A5A3B" stroke-width="16" stroke-linecap="round"/>
+          <g fill="none" stroke="#1F9D68" stroke-width="12" stroke-linecap="round">
+            <path d="M84,502 C48,470 14,470 -14,492"/><path d="M84,502 C64,462 32,450 0,458"/>
+            <path d="M84,502 C92,460 120,442 154,450"/><path d="M84,502 C118,474 152,476 178,498"/>
+          </g>
+          <circle cx="74" cy="516" r="10" fill="#7C4A2D"/><circle cx="96" cy="518" r="9" fill="#96613C"/>
+          <g class="carousel-bob">
+            <ellipse cx="128" cy="486" rx="15" ry="21" fill="#38BDF8"/>
+            <circle cx="128" cy="460" r="12" fill="#7DD3FC"/>
+            <polygon points="138,458 156,464 138,472" fill="#FF9F43"/>
+            <circle cx="132" cy="458" r="3" fill="#243447"/>
+            <path d="M116,500 q-8,26 -22,36 q20,4 30,-16 Z" fill="#E85D75"/>
+          </g>
+        </g>
+        <g>
+          <rect x="22" y="742" width="104" height="62" rx="12" fill="#8A5A3B"/>
+          <path d="M22,754 C22,712 126,712 126,754 Z" fill="#A9714B"/>
+          <path d="M22,754 L126,754" stroke="#FFD93D" stroke-width="8"/>
+          <rect x="64" y="744" width="20" height="26" rx="6" fill="#FFD93D"/>
+          <circle cx="74" cy="756" r="5" fill="#B45309"/>
+          <g fill="#FFE58A">
+            <circle cx="40" cy="726" r="9"/><circle cx="62" cy="716" r="10"/><circle cx="86" cy="714" r="10"/><circle cx="108" cy="724" r="9"/>
+          </g>
+        </g>
+        <g stroke="#C0392B" stroke-width="8" stroke-linecap="round">
+          <path d="M330,748 L362,780 M362,748 L330,780"/>
+        </g>
+        <g fill="none" stroke="#B08954" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 14">
+          <path d="M196,812 C240,790 282,806 322,776"/>
+        </g>
+        <g>
+          <rect x="382" y="730" width="44" height="58" rx="14" fill="#A9714B"/>
+          <path d="M382,748 L426,748 M382,770 L426,770" stroke="#7C4A2D" stroke-width="6"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Mundo Encantado (especial) -->
+    <div class="scene-layer scene-mundo-encantado">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="magicGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#B7F0C8"/><stop offset="1" stop-color="#6FCF9B"/>
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke-linecap="round" opacity=".85">
+          <path d="M30,520 A215,215 0 0 1 410,520" stroke="#FF8FAB" stroke-width="17"/>
+          <path d="M52,520 A193,193 0 0 1 388,520" stroke="#FFD93D" stroke-width="15"/>
+          <path d="M74,520 A171,171 0 0 1 366,520" stroke="#7BD88F" stroke-width="14"/>
+          <path d="M95,520 A150,150 0 0 1 345,520" stroke="#6FE3E6" stroke-width="13"/>
+        </g>
+        <g>
+          <rect x="168" y="452" width="104" height="168" rx="14" fill="#F3E8FF"/>
+          <rect x="128" y="486" width="52" height="134" rx="12" fill="#E9D5FF"/>
+          <rect x="260" y="486" width="52" height="134" rx="12" fill="#E9D5FF"/>
+          <polygon points="154,486 116,486 154,404" fill="#FF7BAC"/>
+          <polygon points="286,486 248,486 286,404" fill="#FF7BAC"/>
+          <polygon points="220,452 160,452 220,348" fill="#B565A7"/>
+          <g class="flag-wave"><path d="M220,348 L262,358 L220,372 Z" fill="#FFD93D"/></g>
+          <rect x="204" y="540" width="32" height="80" rx="16" fill="#8B5E9E"/>
+          <g fill="#FFE58A">
+            <rect x="146" y="520" width="16" height="24" rx="8"/><rect x="278" y="520" width="16" height="24" rx="8"/>
+            <rect x="212" y="478" width="16" height="24" rx="8"/>
+          </g>
+          <circle cx="220" cy="420" r="13" fill="#FFF7ED" stroke="#FFD93D" stroke-width="5"/>
+        </g>
+        <path d="M0,620 C90,580 180,616 270,596 C350,578 400,606 440,592 L440,850 L0,850 Z" fill="url(#magicGround)"/>
+        <path d="M186,850 L212,640 L232,640 L262,850 Z" fill="#FFF7ED" opacity=".8"/>
+        <g class="magic-glow" fill="#FFF6A5">
+          <path d="M66,470 l5,14 14,5 -14,5 -5,14 -5,-14 -14,-5 14,-5 Z"/>
+          <path d="M376,452 l5,14 14,5 -14,5 -5,14 -5,-14 -14,-5 14,-5 Z"/>
+          <path d="M104,586 l4,11 11,4 -11,4 -4,11 -4,-11 -11,-4 11,-4 Z"/>
+          <path d="M344,600 l4,11 11,4 -11,4 -4,11 -4,-11 -11,-4 11,-4 Z"/>
+        </g>
+        <g>
+          <ellipse cx="84" cy="712" rx="42" ry="27" fill="#FFF"/>
+          <circle cx="44" cy="692" r="20" fill="#FFF"/>
+          <polygon points="36,664 46,640 54,668" fill="#FFD93D"/>
+          <path d="M52,676 q22,-16 34,2 q-18,8 -34,-2Z" fill="#F9A8D4"/>
+          <path d="M118,696 q26,-4 34,18 q-22,6 -36,-6Z" fill="#C4B5FD"/>
+          <rect x="58" y="730" width="13" height="34" rx="6" fill="#F3E8FF"/>
+          <rect x="100" y="730" width="13" height="34" rx="6" fill="#F3E8FF"/>
+          <circle cx="40" cy="690" r="3.5" fill="#243447"/>
+          <circle cx="56" cy="702" r="6" fill="#FFB7C5"/>
+        </g>
+        <g>
+          <path d="M338,780 L356,780 L352,742 L342,742 Z" fill="#FFF1D6"/>
+          <path d="M322,746 C330,714 364,714 372,746 C356,736 338,736 322,746 Z" fill="#E85D75"/>
+          <circle cx="342" cy="730" r="5" fill="#FFF"/><circle cx="358" cy="724" r="4" fill="#FFF"/>
+          <path d="M384,806 L398,806 L395,778 L387,778 Z" fill="#FFF1D6"/>
+          <path d="M372,780 C378,758 404,758 410,780 C398,772 384,772 372,780 Z" fill="#B565A7"/>
+        </g>
+        <g>
+          <circle cx="52" cy="806" r="7" fill="#FF9EC4"/><circle cx="120" cy="826" r="7" fill="#FFD93D"/>
+          <circle cx="310" cy="822" r="7" fill="#FF9EC4"/><circle cx="404" cy="700" r="7" fill="#FFF"/>
+          <circle cx="36" cy="640" r="7" fill="#FFF"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Cidade dos Heróis (especial) -->
+    <div class="scene-layer scene-cidade-herois">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="heroStreet" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#64748B"/><stop offset="1" stop-color="#334155"/>
+          </linearGradient>
+        </defs>
+        <g class="hero-beam">
+          <polygon points="352,640 262,372 392,330" fill="#FFE58A"/>
+        </g>
+        <circle cx="338" cy="368" r="46" fill="#FFF3B0" opacity=".92"/>
+        <path d="M338,338 l9,20 22,3 -16,15 4,22 -19,-11 -19,11 4,-22 -16,-15 22,-3 Z" fill="#F59E0B"/>
+        <g>
+          <rect x="-8" y="430" width="86" height="240" rx="10" fill="#475569"/>
+          <rect x="70" y="372" width="78" height="298" rx="10" fill="#3B4A6B"/>
+          <rect x="292" y="398" width="76" height="272" rx="10" fill="#3B4A6B"/>
+          <rect x="362" y="452" width="86" height="218" rx="10" fill="#475569"/>
+          <rect x="148" y="470" width="66" height="200" rx="10" fill="#52688C"/>
+          <rect x="226" y="486" width="64" height="184" rx="10" fill="#52688C"/>
+          <g fill="#FFE58A">
+            <rect x="12" y="462" width="16" height="20" rx="4"/><rect x="42" y="462" width="16" height="20" rx="4"/>
+            <rect x="12" y="506" width="16" height="20" rx="4"/><rect x="42" y="550" width="16" height="20" rx="4"/>
+            <rect x="88" y="404" width="16" height="20" rx="4"/><rect x="116" y="404" width="16" height="20" rx="4"/>
+            <rect x="88" y="450" width="16" height="20" rx="4"/><rect x="116" y="496" width="16" height="20" rx="4"/>
+            <rect x="88" y="542" width="16" height="20" rx="4"/><rect x="116" y="588" width="16" height="20" rx="4"/>
+            <rect x="310" y="430" width="16" height="20" rx="4"/><rect x="338" y="476" width="16" height="20" rx="4"/>
+            <rect x="310" y="522" width="16" height="20" rx="4"/><rect x="338" y="568" width="16" height="20" rx="4"/>
+            <rect x="382" y="484" width="16" height="20" rx="4"/><rect x="412" y="528" width="16" height="20" rx="4"/>
+            <rect x="382" y="572" width="16" height="20" rx="4"/>
+            <rect x="164" y="502" width="14" height="18" rx="4"/><rect x="188" y="546" width="14" height="18" rx="4"/>
+            <rect x="242" y="518" width="14" height="18" rx="4"/><rect x="264" y="562" width="14" height="18" rx="4"/>
+          </g>
+          <g fill="#BFE3FF" opacity=".75">
+            <rect x="42" y="506" width="16" height="20" rx="4"/><rect x="116" y="450" width="16" height="20" rx="4"/>
+            <rect x="338" y="430" width="16" height="20" rx="4"/><rect x="412" y="484" width="16" height="20" rx="4"/>
+          </g>
+        </g>
+        <g class="carousel-bob">
+          <path class="cape-wave" d="M118,352 q-58,10 -84,48 q44,14 88,-6 Z" fill="#E85D75"/>
+          <circle cx="128" cy="344" r="17" fill="#FFD9B3"/>
+          <path d="M112,340 q16,-18 34,-2 l-4,12 q-14,-8 -26,0 Z" fill="#2563EB"/>
+          <ellipse cx="150" cy="362" rx="26" ry="17" fill="#2563EB"/>
+          <path d="M150,350 l4,9 10,1 -7,7 2,10 -9,-5 -9,5 2,-10 -7,-7 10,-1 Z" fill="#FFD93D"/>
+          <path d="M168,368 q26,2 40,-12" fill="none" stroke="#FFD9B3" stroke-width="11" stroke-linecap="round"/>
+        </g>
+        <path d="M0,668 L440,668 L440,850 L0,850 Z" fill="url(#heroStreet)"/>
+        <path d="M0,668 L440,668" stroke="#94A3B8" stroke-width="8"/>
+        <g fill="#FFE58A">
+          <rect x="30" y="752" width="54" height="12" rx="6"/><rect x="118" y="752" width="54" height="12" rx="6"/>
+          <rect x="268" y="752" width="54" height="12" rx="6"/><rect x="356" y="752" width="54" height="12" rx="6"/>
+        </g>
+        <g>
+          <rect x="36" y="612" width="8" height="84" rx="4" fill="#1E293B"/>
+          <circle cx="40" cy="604" r="15" fill="#FFE58A"/>
+          <circle cx="40" cy="604" r="24" fill="#FFE58A" opacity=".28"/>
+          <rect x="396" y="612" width="8" height="84" rx="4" fill="#1E293B"/>
+          <circle cx="400" cy="604" r="15" fill="#FFE58A"/>
+          <circle cx="400" cy="604" r="24" fill="#FFE58A" opacity=".28"/>
+        </g>
+        <g>
+          <path d="M196,700 h52 l-6,44 h-40 Z" fill="#2563EB"/>
+          <path d="M222,708 l5,12 13,2 -9,9 2,13 -11,-6 -11,6 2,-13 -9,-9 13,-2 Z" fill="#FFD93D"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Galáxia (especial) -->
+    <div class="scene-layer scene-galaxia">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="galaxyGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#C9BCEF"/><stop offset="1" stop-color="#8B7BC7"/>
+          </linearGradient>
+        </defs>
+        <g fill="#FFF">
+          <circle cx="42" cy="340" r="3"/><circle cx="120" cy="300" r="2.5"/><circle cx="206" cy="352" r="3"/>
+          <circle cx="286" cy="306" r="2.5"/><circle cx="398" cy="452" r="3"/><circle cx="64" cy="486" r="2.5"/>
+          <circle cx="160" cy="438" r="2.5"/><circle cx="330" cy="520" r="2.5"/>
+        </g>
+        <g class="shooting-star">
+          <path d="M392,330 L322,368" stroke="#FFF" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="396" cy="328" r="6" fill="#FFF6A5"/>
+        </g>
+        <g class="shooting-star" style="animation-delay:-2.6s">
+          <path d="M196,300 L138,332" stroke="#BFE3FF" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="200" cy="298" r="5" fill="#FFF"/>
+        </g>
+        <g>
+          <circle cx="86" cy="424" r="52" fill="#F9A8D4"/>
+          <path d="M40,404 q46,-24 92,0 M36,440 q50,24 100,0" fill="none" stroke="#EC4899" stroke-width="9" opacity=".55"/>
+          <ellipse cx="86" cy="438" rx="86" ry="20" fill="none" stroke="#FFD93D" stroke-width="9" transform="rotate(-12 86 438)"/>
+          <circle cx="66" cy="404" r="10" fill="#FBCFE8"/>
+        </g>
+        <g>
+          <circle cx="382" cy="556" r="34" fill="#6FE3E6"/>
+          <path d="M354,540 q28,-16 56,0 M356,574 q26,14 52,0" fill="none" stroke="#2AB0B3" stroke-width="7" opacity=".6"/>
+          <circle cx="368" cy="544" r="7" fill="#D8FAFA"/>
+        </g>
+        <circle cx="300" cy="404" r="20" fill="#C4B5FD"/>
+        <circle cx="293" cy="398" r="5" fill="#A78BFA"/><circle cx="308" cy="412" r="4" fill="#A78BFA"/>
+        <g class="rocket-bob">
+          <path d="M356,470 C356,420 378,392 400,378 C422,392 444,420 444,470 L444,512 L356,512 Z" fill="#FFF7ED" transform="translate(-44,6)"/>
+          <circle cx="356" cy="452" r="17" fill="#BFE3FF" stroke="#94A3B8" stroke-width="5"/>
+          <path d="M316,486 q-30,26 -34,58 q28,-6 44,-30 Z" fill="#E85D75"/>
+          <path d="M396,486 q30,26 34,58 q-28,-6 -44,-30 Z" fill="#E85D75"/>
+          <path d="M334,526 q22,44 22,66 q0,-22 22,-66 q-22,12 -44,0Z" fill="#FF9F43"/>
+          <path d="M344,528 q12,26 12,40 q0,-14 12,-40 q-12,7 -24,0Z" fill="#FFD93D"/>
+        </g>
+        <path d="M0,656 C90,618 180,652 270,634 C350,618 400,644 440,630 L440,850 L0,850 Z" fill="url(#galaxyGround)"/>
+        <g fill="#7C6BB5" opacity=".65">
+          <ellipse cx="92" cy="744" rx="34" ry="12"/><ellipse cx="330" cy="788" rx="42" ry="14"/>
+          <ellipse cx="196" cy="820" rx="28" ry="10"/>
+        </g>
+        <g fill="#E9E2FF" opacity=".8">
+          <ellipse cx="86" cy="738" rx="26" ry="8"/><ellipse cx="322" cy="781" rx="32" ry="9"/>
+        </g>
+        <g>
+          <rect x="52" y="612" width="7" height="72" rx="3" fill="#E9E2FF"/>
+          <path class="flag-wave" d="M59,612 L112,624 L59,640 Z" fill="#FF7BAC"/>
+          <path d="M78,620 l3,7 8,1 -6,5 2,8 -7,-4 -7,4 2,-8 -6,-5 8,-1 Z" fill="#FFF"/>
+        </g>
+        <g fill="none" stroke="#7EE8C7" stroke-width="8" stroke-linecap="round">
+          <path d="M398,700 q-4,-40 -26,-58 M406,700 q8,-42 -4,-70 M414,700 q20,-34 42,-44"/>
+        </g>
+        <circle cx="370" cy="640" r="9" fill="#FF9EC4"/><circle cx="402" cy="628" r="10" fill="#6FE3E6"/>
+        <g>
+          <path d="M24,806 C24,762 58,738 92,738 C126,738 156,762 156,806 Z" fill="#E9E2FF" opacity=".92"/>
+          <path d="M66,806 C66,780 114,780 114,806 Z" fill="#8B7BC7"/>
+          <circle cx="90" cy="764" r="9" fill="#BFE3FF"/>
         </g>
       </svg>
     </div>
@@ -2904,6 +3370,42 @@
       descricao: 'Neve macia, pinheiros, iglu e um boneco de neve.',
       fraseDesbloqueio: '{nome}, desbloqueamos a Neve Fofa! Brrr... mas é tão linda! ⛄❄️',
       fraseUso: 'Neve Fofa, {nome}! Vou deixar pegadinhas na neve ❄️'
+    },
+    {
+      id: 'parque-diversoes', nome: 'Parque de Diversões', icon: '🎡', preco: 600, especial: true,
+      descricao: 'Roda-gigante girando, carrossel e balões coloridos.',
+      fraseDesbloqueio: '{nome}, chegamos ao Parque de Diversões! Olha a roda-gigante girando! 🎡🎈',
+      fraseUso: 'Parque de Diversões, {nome}! Vamos no carrossel de novo? 🎠'
+    },
+    {
+      id: 'vale-dinossauros', nome: 'Vale dos Dinossauros', icon: '🦕', preco: 800, especial: true,
+      descricao: 'Vulcão, pegadas gigantes e dinossaurinhos amigos.',
+      fraseDesbloqueio: '{nome}, desbloqueamos o Vale dos Dinossauros! Olha o pescoçudo ali! 🦕🌋',
+      fraseUso: 'Vale dos Dinossauros, {nome}! Vou seguir essas pegadas 🐾'
+    },
+    {
+      id: 'ilha-pirata', nome: 'Ilha Pirata', icon: '🏴‍☠️', preco: 1000, especial: true,
+      descricao: 'Navio, mapa do tesouro e um baú cheio de ouro.',
+      fraseDesbloqueio: '{nome}, achamos a Ilha Pirata! O tesouro é nosso! 🏴‍☠️💰',
+      fraseUso: 'Ilha Pirata, {nome}! Arr, vamos caçar tesouro! 🗺️'
+    },
+    {
+      id: 'mundo-encantado', nome: 'Mundo Encantado', icon: '🦄', preco: 1200, especial: true,
+      descricao: 'Castelo, arco-íris e fadinhas brilhando.',
+      fraseDesbloqueio: '{nome}, entramos no Mundo Encantado! Olha as fadinhas brilhando! 🦄✨',
+      fraseUso: 'Mundo Encantado, {nome}! Tudo aqui é magia 🌈'
+    },
+    {
+      id: 'cidade-herois', nome: 'Cidade dos Heróis', icon: '🦸', preco: 1500, especial: true,
+      descricao: 'Prédios altos, capa voando e sinal no céu.',
+      fraseDesbloqueio: '{nome}, chegamos à Cidade dos Heróis! O sinal acendeu no céu! 🦸⭐',
+      fraseUso: 'Cidade dos Heróis, {nome}! Prontos para salvar o dia? 🦸'
+    },
+    {
+      id: 'galaxia', nome: 'Galáxia', icon: '🚀', preco: 2000, especial: true,
+      descricao: 'Planetas, foguete e estrelas cadentes.',
+      fraseDesbloqueio: '{nome}, decolamos para a Galáxia! Olha quanta estrela! 🚀🌟',
+      fraseUso: 'Galáxia, {nome}! Vamos passear entre os planetas 🪐'
     }
   ];
 
@@ -3219,7 +3721,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v35';
+  const APP_VERSION = 'v36';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -3364,6 +3866,42 @@
       { skyTop: '#7D8FC4', skyMid: '#FFD9C9', groundTop: '#EFF7FF', groundBot: '#CBDEF2', starsOpacity: .2 },
       { skyTop: '#8ECDF2', skyMid: '#EFF9FF', groundTop: '#FFFFFF', groundBot: '#DCEEFF', starsOpacity: 0 },
       { skyTop: '#7D7BC0', skyMid: '#FFC4B8', groundTop: '#EAF2FF', groundBot: '#C9DDF2', starsOpacity: .3 }
+    ),
+    'parque-diversoes': makeSceneSkyKeyframes(
+      { skyTop: '#1B1140', skyMid: '#3B2566', groundTop: '#5B3A7A', groundBot: '#3E2760', starsOpacity: 1 },
+      { skyTop: '#8E7CC3', skyMid: '#FFC4D6', groundTop: '#E8A2C8', groundBot: '#B565A7', starsOpacity: .2 },
+      { skyTop: '#7CC6FE', skyMid: '#FFE3F0', groundTop: '#F9C6E0', groundBot: '#C084FC', starsOpacity: 0 },
+      { skyTop: '#7C4DA0', skyMid: '#FF9E9E', groundTop: '#D98CB8', groundBot: '#8B5EA8', starsOpacity: .3 }
+    ),
+    'vale-dinossauros': makeSceneSkyKeyframes(
+      { skyTop: '#0E1A2E', skyMid: '#1E3350', groundTop: '#1E4630', groundBot: '#122B1E', starsOpacity: 1 },
+      { skyTop: '#7A9AC4', skyMid: '#FFD9A6', groundTop: '#5FA86E', groundBot: '#3E7A4A', starsOpacity: .2 },
+      { skyTop: '#6FC3F7', skyMid: '#FFF3D6', groundTop: '#A7E8A0', groundBot: '#57B96B', starsOpacity: 0 },
+      { skyTop: '#C96F4A', skyMid: '#F7B267', groundTop: '#6FA876', groundBot: '#43704F', starsOpacity: .25 }
+    ),
+    'ilha-pirata': makeSceneSkyKeyframes(
+      { skyTop: '#0A1730', skyMid: '#1B2F52', groundTop: '#0B3B4F', groundBot: '#7A5A38', starsOpacity: 1 },
+      { skyTop: '#6D8FC4', skyMid: '#FFD3A6', groundTop: '#1B8CA8', groundBot: '#E9B978', starsOpacity: .2 },
+      { skyTop: '#4FB6E8', skyMid: '#E0F7FF', groundTop: '#2FB3C9', groundBot: '#F4C978', starsOpacity: 0 },
+      { skyTop: '#7C4DA0', skyMid: '#FF9E7A', groundTop: '#116B87', groundBot: '#D99A5B', starsOpacity: .3 }
+    ),
+    'mundo-encantado': makeSceneSkyKeyframes(
+      { skyTop: '#1E1040', skyMid: '#3A2566', groundTop: '#2E5C4A', groundBot: '#1B3A30', starsOpacity: 1 },
+      { skyTop: '#A78BDB', skyMid: '#FFD6EC', groundTop: '#8FD8AC', groundBot: '#5FA87E', starsOpacity: .25 },
+      { skyTop: '#A5C8FF', skyMid: '#FCE7F6', groundTop: '#B7F0C8', groundBot: '#6FCF9B', starsOpacity: 0 },
+      { skyTop: '#8B5EA8', skyMid: '#FFB3C8', groundTop: '#7AC79A', groundBot: '#4A8A66', starsOpacity: .35 }
+    ),
+    'cidade-herois': makeSceneSkyKeyframes(
+      { skyTop: '#0B1030', skyMid: '#1E2A52', groundTop: '#2A3A55', groundBot: '#16213A', starsOpacity: 1 },
+      { skyTop: '#5B7FC0', skyMid: '#FFD3A6', groundTop: '#5A6E8C', groundBot: '#3A4A66', starsOpacity: .2 },
+      { skyTop: '#5BB5F8', skyMid: '#E6F7FF', groundTop: '#7A8CA8', groundBot: '#4A5A78', starsOpacity: 0 },
+      { skyTop: '#4A3A7A', skyMid: '#F79E7A', groundTop: '#4A5A78', groundBot: '#2E3E5C', starsOpacity: .3 }
+    ),
+    'galaxia': makeSceneSkyKeyframes(
+      { skyTop: '#05031A', skyMid: '#1B0F45', groundTop: '#6B5CA8', groundBot: '#453A78', starsOpacity: 1 },
+      { skyTop: '#2A1A66', skyMid: '#5B439E', groundTop: '#9A8AC9', groundBot: '#6B5CA8', starsOpacity: .8 },
+      { skyTop: '#3B2A7A', skyMid: '#7A63C4', groundTop: '#C9BCEF', groundBot: '#8B7BC7', starsOpacity: .55 },
+      { skyTop: '#241254', skyMid: '#4A3385', groundTop: '#8B7BC7', groundBot: '#5B4A96', starsOpacity: .85 }
     )
   };
 
@@ -5577,6 +6115,103 @@
         <circle cx="132" cy="82" r="17" fill="#FFF" stroke="#C7E2F5" stroke-width="3"/><circle cx="132" cy="58" r="12" fill="#FFF" stroke="#C7E2F5" stroke-width="3"/>
         <polygon points="132,58 146,61 132,64" fill="#FF8C42"/><path d="M120,68 Q132,74 144,68 L142,76 Q132,80 122,76 Z" fill="#E85D75"/>
         <circle cx="76" cy="28" r="3" fill="#FFF"/><circle cx="104" cy="42" r="2.5" fill="#FFF"/><circle cx="158" cy="24" r="3" fill="#FFF"/>
+      </svg>`,
+      'parque-diversoes': `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#FDE7F3"/>
+        <path d="M0,78 C45,68 95,80 180,72 L180,100 L0,100 Z" fill="#C084FC"/>
+        <circle cx="52" cy="46" r="34" fill="none" stroke="#FF7BAC" stroke-width="5"/>
+        <path d="M52,12 L52,80 M18,46 L86,46 M28,22 L76,70 M76,22 L28,70" stroke="#B565A7" stroke-width="3"/>
+        <rect x="42" y="6" width="20" height="16" rx="7" fill="#FFD93D"/><rect x="76" y="38" width="20" height="16" rx="7" fill="#6FE3E6"/>
+        <rect x="42" y="70" width="20" height="16" rx="7" fill="#FF7BAC"/><rect x="8" y="38" width="20" height="16" rx="7" fill="#A7F3D0"/>
+        <circle cx="52" cy="46" r="7" fill="#FFF7ED" stroke="#FF7BAC" stroke-width="4"/>
+        <path d="M112,66 L142,30 L172,66 Z" fill="#FF7BAC"/>
+        <path d="M128,48 L142,30 L156,48 L148,66 L136,66 Z" fill="#FFF7ED"/>
+        <rect x="139" y="66" width="6" height="22" fill="#8B5E34"/>
+        <ellipse cx="122" cy="80" rx="14" ry="9" fill="#FFF7ED"/><ellipse cx="162" cy="82" rx="13" ry="8" fill="#E0F2FE"/>
+        <ellipse cx="104" cy="26" rx="9" ry="12" fill="#FFD93D"/>
+      </svg>`,
+      'vale-dinossauros': `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#FFF3D6"/>
+        <path d="M-6,100 L34,30 L52,30 L86,100 Z" fill="#8A6D5C"/>
+        <path d="M34,30 L43,52 L50,36 L52,30 Z" fill="#FF7A45"/>
+        <ellipse cx="43" cy="29" rx="11" ry="4.5" fill="#FFB38A"/>
+        <path d="M0,76 C45,64 95,78 180,68 L180,100 L0,100 Z" fill="#57B96B"/>
+        <ellipse cx="128" cy="74" rx="34" ry="21" fill="#7BC96F"/>
+        <path d="M152,60 C160,38 162,26 156,14" fill="none" stroke="#7BC96F" stroke-width="15" stroke-linecap="round"/>
+        <circle cx="154" cy="12" r="11" fill="#8FD67F"/><circle cx="150" cy="10" r="2.2" fill="#243447"/>
+        <path d="M98,70 q-22,3 -30,16 q17,5 32,-4 Z" fill="#6BB85E"/>
+        <rect x="110" y="88" width="11" height="14" rx="5" fill="#6BB85E"/><rect x="140" y="88" width="11" height="14" rx="5" fill="#6BB85E"/>
+        <ellipse cx="66" cy="92" rx="8" ry="4.5" fill="#3E7A3A" opacity=".55"/>
+      </svg>`,
+      'ilha-pirata': `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#BDEBFF"/>
+        <path d="M0,52 C40,45 90,55 180,48 L180,80 L0,80 Z" fill="#1597B8"/>
+        <path d="M0,76 C45,66 95,78 180,70 L180,100 L0,100 Z" fill="#F4C978"/>
+        <rect x="118" y="14" width="5" height="52" fill="#7C4A2D"/>
+        <path d="M123,18 L152,38 L123,56 Z" fill="#FFF7ED"/>
+        <path d="M118,24 L96,40 L118,56 Z" fill="#FFE3EE"/>
+        <path d="M123,14 L146,19 L123,26 Z" fill="#243447"/><circle cx="131" cy="19.5" r="3.4" fill="#FFF"/>
+        <path d="M86,64 L160,64 L146,80 L100,80 Z" fill="#8A5A3B"/>
+        <path d="M22,92 C26,66 32,50 42,36" fill="none" stroke="#8A5A3B" stroke-width="7" stroke-linecap="round"/>
+        <path d="M42,36 C28,24 12,24 2,32 M42,36 C48,20 64,16 78,22 M42,36 C58,28 72,30 82,40" fill="none" stroke="#1F9D68" stroke-width="6" stroke-linecap="round"/>
+        <rect x="52" y="82" width="34" height="16" rx="4" fill="#8A5A3B"/>
+        <path d="M52,86 C52,72 86,72 86,86 Z" fill="#A9714B"/>
+        <circle cx="62" cy="78" r="5" fill="#FFE58A"/><circle cx="74" cy="76" r="5" fill="#FFE58A"/>
+      </svg>`,
+      'mundo-encantado': `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#F3E8FF"/>
+        <g fill="none" stroke-linecap="round">
+          <path d="M14,84 A78,78 0 0 1 166,84" stroke="#FF8FAB" stroke-width="8"/>
+          <path d="M28,84 A64,64 0 0 1 152,84" stroke="#FFD93D" stroke-width="7"/>
+          <path d="M42,84 A50,50 0 0 1 138,84" stroke="#6FE3E6" stroke-width="6"/>
+        </g>
+        <path d="M0,80 C45,70 95,82 180,74 L180,100 L0,100 Z" fill="#6FCF9B"/>
+        <rect x="70" y="52" width="40" height="34" rx="5" fill="#F3E8FF"/>
+        <rect x="52" y="60" width="20" height="26" rx="4" fill="#E9D5FF"/>
+        <rect x="108" y="60" width="20" height="26" rx="4" fill="#E9D5FF"/>
+        <polygon points="62,60 46,60 62,34" fill="#FF7BAC"/>
+        <polygon points="118,60 102,60 118,34" fill="#FF7BAC"/>
+        <polygon points="90,52 66,52 90,20" fill="#B565A7"/>
+        <path d="M90,20 L106,24 L90,29 Z" fill="#FFD93D"/>
+        <rect x="84" y="68" width="12" height="18" rx="6" fill="#8B5E9E"/>
+        <path d="M30,44 l3,8 8,3 -8,3 -3,8 -3,-8 -8,-3 8,-3 Z" fill="#FFF6A5"/>
+        <path d="M150,40 l3,8 8,3 -8,3 -3,8 -3,-8 -8,-3 8,-3 Z" fill="#FFF6A5"/>
+      </svg>`,
+      'cidade-herois': `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#2A3560"/>
+        <circle cx="142" cy="26" r="19" fill="#FFF3B0"/>
+        <path d="M142,14 l4,8 9,1 -6,6 1,9 -8,-4 -8,4 1,-9 -6,-6 9,-1 Z" fill="#F59E0B"/>
+        <rect x="2" y="42" width="34" height="58" fill="#475569"/>
+        <rect x="40" y="28" width="34" height="72" fill="#3B4A6B"/>
+        <rect x="78" y="52" width="30" height="48" fill="#52688C"/>
+        <rect x="112" y="62" width="30" height="38" fill="#3B4A6B"/>
+        <rect x="146" y="48" width="34" height="52" fill="#475569"/>
+        <g fill="#FFE58A">
+          <rect x="10" y="52" width="8" height="10"/><rect x="22" y="70" width="8" height="10"/>
+          <rect x="48" y="38" width="8" height="10"/><rect x="60" y="56" width="8" height="10"/>
+          <rect x="48" y="74" width="8" height="10"/><rect x="86" y="62" width="8" height="10"/>
+          <rect x="120" y="72" width="8" height="10"/><rect x="156" y="60" width="8" height="10"/>
+          <rect x="166" y="78" width="8" height="10"/>
+        </g>
+        <path d="M0,92 L180,92 L180,100 L0,100 Z" fill="#334155"/>
+        <rect x="24" y="95" width="24" height="4" rx="2" fill="#FFE58A"/>
+        <rect x="78" y="95" width="24" height="4" rx="2" fill="#FFE58A"/>
+        <rect x="132" y="95" width="24" height="4" rx="2" fill="#FFE58A"/>
+      </svg>`,
+      'galaxia': `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#1B0F45"/>
+        <g fill="#FFF"><circle cx="20" cy="18" r="2"/><circle cx="70" cy="12" r="1.8"/><circle cx="118" cy="20" r="2"/><circle cx="164" cy="44" r="1.8"/><circle cx="44" cy="44" r="1.8"/></g>
+        <circle cx="42" cy="42" r="21" fill="#F9A8D4"/>
+        <ellipse cx="42" cy="47" rx="36" ry="8" fill="none" stroke="#FFD93D" stroke-width="4" transform="rotate(-12 42 47)"/>
+        <circle cx="150" cy="66" r="14" fill="#6FE3E6"/>
+        <path d="M104,58 C104,38 116,26 128,20 C140,26 152,38 152,58 L152,72 L104,72 Z" fill="#FFF7ED" transform="translate(-18,-2)"/>
+        <circle cx="110" cy="44" r="8" fill="#BFE3FF" stroke="#94A3B8" stroke-width="3"/>
+        <path d="M88,62 q-14,12 -16,26 q13,-3 20,-14 Z" fill="#E85D75"/>
+        <path d="M132,62 q14,12 16,26 q-13,-3 -20,-14 Z" fill="#E85D75"/>
+        <path d="M100,76 q10,16 10,24 q0,-8 10,-24 q-10,5 -20,0Z" fill="#FF9F43"/>
+        <path d="M0,84 C45,74 95,86 180,78 L180,100 L0,100 Z" fill="#8B7BC7"/>
+        <ellipse cx="52" cy="92" rx="16" ry="5" fill="#6B5CA8"/>
+        <ellipse cx="140" cy="94" rx="19" ry="6" fill="#6B5CA8"/>
       </svg>`
     };
     return previews[sceneId] || previews.campinho;
@@ -5615,9 +6250,10 @@
       }
 
       return `
-        <article class="scene-card ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}">
+        <article class="scene-card ${scene.especial ? 'special' : ''} ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}">
           <div class="scene-preview" aria-hidden="true">
             ${scenePreviewSVG(scene.id)}
+            ${scene.especial ? '<span class="scene-special-badge">⭐ Especial</span>' : ''}
             ${unlocked ? '' : '<span class="scene-lock">🔒</span>'}
           </div>
           <div class="scene-card-body">
