@@ -782,7 +782,8 @@
       position: relative; margin: 12px 0 4px; border-radius: 26px; overflow: hidden;
       border: 2px solid rgba(255,255,255,.95);
       box-shadow: inset 0 2px 0 #fff, 0 14px 28px rgba(70,90,140,.22);
-      min-height: 262px; display: grid; place-items: end center;
+      min-height: 304px; display: flex; align-items: flex-end; justify-content: center;
+      gap: 4px; padding: 12px 8px 14px;
       background: linear-gradient(180deg,#8ED8FF 0%,#D8F3FF 55%,#A5E39B 55%,#6FCF72 100%);
     }
     .visit-stage.scene-praia { background: linear-gradient(180deg,#FDBA74 0%,#FDE68A 42%,#FECDD3 58%,#FDE8C8 58%,#F5D9A8 100%); }
@@ -796,12 +797,81 @@
     .visit-stage.scene-cidade-herois { background: linear-gradient(180deg,#312E81 0%,#6366F1 45%,#475569 68%,#334155 100%); }
     .visit-stage.scene-galaxia { background: linear-gradient(180deg,#0B0620 0%,#2E1065 50%,#7C6BB5 78%,#B7A6E8 100%); }
     .visit-scene-icon {
-      position: absolute; top: 10px; left: 12px; font-size: 1.9rem;
+      position: absolute; top: 10px; left: 12px; font-size: 1.9rem; z-index: 3;
       filter: drop-shadow(0 4px 6px rgba(0,0,0,.2));
     }
-    .visit-pet-wrap { width: 216px; height: 216px; position: relative; z-index: 2; }
-    .visit-pet-wrap svg { width: 100%; height: 100%; display: block; }
+    /* Brincar junto na visita (v47): os dois bichinhos lado a
+       lado, bolinha que eles rebatem um para o outro e falinhas
+       alternadas. Decoração de evento atrás de tudo (regra v46):
+       enfeite nenhum cobre balão, nome ou botão. */
+    .visit-season-deco {
+      position: absolute; inset: 0; z-index: 0; overflow: hidden;
+      pointer-events: none;
+    }
+    .visit-season-deco svg { width: 100%; height: 100%; display: block; }
+    .visit-pet-col {
+      position: relative; z-index: 2; flex: 1 1 0; min-width: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    }
+    .visit-speech {
+      position: relative; z-index: 14; min-height: 46px; max-width: 100%;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      margin-bottom: 4px; padding: 7px 10px; border-radius: 16px;
+      background: rgba(255,255,255,.96); color: #2D3748;
+      border: 2px solid rgba(249,168,212,.65);
+      box-shadow: 0 6px 14px rgba(70,90,140,.20);
+      font-size: .82rem; font-weight: 800; line-height: 1.3;
+      overflow-wrap: anywhere; opacity: 0; transform: translateY(4px) scale(.96);
+      transition: opacity .18s ease, transform .18s ease; pointer-events: none;
+    }
+    .visit-speech.show { opacity: 1; transform: none; }
+    .visit-pet-wrap { width: min(168px, 42vw); height: min(168px, 42vw); position: relative; z-index: 2; }
+    .visit-pet-wrap.mine { width: min(150px, 38vw); height: min(150px, 38vw); }
+    .visit-pet-wrap svg { width: 100%; height: 100%; display: block; overflow: visible; }
     .visit-pet-wrap.waving { animation: visitWave 1.15s ease-in-out; transform-origin: 50% 92%; }
+    .visit-pet-wrap.hopping { animation: visitHop .5s ease 2; transform-origin: 50% 92%; }
+    @keyframes visitHop {
+      0%, 100% { translate: 0 0; rotate: 0deg; }
+      35% { translate: 0 -22px; rotate: -3deg; }
+      70% { translate: 0 -6px; rotate: 3deg; }
+    }
+    .visit-pet-tag {
+      position: relative; z-index: 3; margin-top: 2px; max-width: 100%;
+      padding: 3px 11px; border-radius: 999px; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+      background: rgba(255,255,255,.92); color: #475569;
+      border: 1.5px solid rgba(255,255,255,.95);
+      box-shadow: 0 4px 10px rgba(70,90,140,.18);
+      font-size: .78rem; font-weight: 900; line-height: 1.35;
+    }
+    .visit-ball {
+      position: absolute; left: 50%; bottom: 64px; z-index: 12;
+      width: 50px; height: 50px; margin-left: -25px; padding: 0; border: 0; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff, #FFE3EE 55%, #FFB7D5);
+      box-shadow: 0 8px 16px rgba(35,80,110,.28), inset 0 -4px 8px rgba(201,74,124,.25);
+      font-size: 1.75rem; line-height: 50px; text-align: center; cursor: grab;
+      touch-action: none; -webkit-tap-highlight-color: transparent;
+      transition: left .5s cubic-bezier(.34,1.3,.64,1), top .5s cubic-bezier(.34,1.3,.64,1), transform .18s ease;
+      animation: ballIdle 2.6s ease-in-out infinite;
+    }
+    .visit-ball.dragging { cursor: grabbing; animation: none; transform: scale(1.12); transition: transform .18s ease; }
+    .visit-ball:focus-visible { outline: 3px solid #2563EB; outline-offset: 3px; }
+    .visit-ball[hidden], .visit-rally[hidden] { display: none !important; }
+    .visit-rally {
+      position: absolute; top: 10px; right: 12px; z-index: 13;
+      padding: 4px 11px; border-radius: 999px; pointer-events: none;
+      background: rgba(255,255,255,.92); color: #9D174D;
+      border: 1.5px solid rgba(255,255,255,.95);
+      box-shadow: 0 4px 10px rgba(70,90,140,.18);
+      font-size: .78rem; font-weight: 900; white-space: nowrap;
+    }
+    .visit-play-hint {
+      text-align: center; color: #64748B; font-weight: 700;
+      font-size: .86rem; line-height: 1.4; margin: 8px 4px 0;
+    }
+    /* Coraçõezinhos da brincadeira ficam atrás do balãozinho e
+       da bolinha, para nunca cobrirem a falinha. */
+    .visit-stage .floating-heart { z-index: 11; }
     @keyframes visitWave {
       0%, 100% { rotate: 0deg; }
       20% { rotate: -5deg; } 40% { rotate: 5deg; }
@@ -823,7 +893,9 @@
       100% { opacity: 0; transform: translateY(-190px) scale(1.3) rotate(12deg); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .visit-pet-wrap.waving, .floating-heart { animation: none; }
+      .visit-pet-wrap.waving, .visit-pet-wrap.hopping, .floating-heart,
+      .visit-ball { animation: none !important; }
+      .visit-ball, .visit-speech { transition: none; }
     }
 
     /* ---------- Mensagens e desafios entre amigos (v27) ---------- */
@@ -3125,7 +3197,7 @@
       <div class="feature-header">
         <div>
           <h2>🏠 Visita</h2>
-          <p class="feature-subtitle">Você está visitando o cantinho do seu amigo. Só dá para olhar, acenar e mandar coração.</p>
+          <p class="feature-subtitle">Você está visitando o cantinho do seu amigo. Toque ou arraste a bolinha para os dois brincarem juntos, acene e mande coração.</p>
         </div>
         <button type="button" class="feature-close" onclick="closeVisitFriend()" aria-label="Voltar da visita">✕</button>
       </div>
@@ -3936,7 +4008,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v46';
+  const APP_VERSION = 'v47';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -13649,6 +13721,247 @@
     });
   }
 
+  // v47: o bichinho de quem visita, com aparência/forma/
+  // acessórios reais dele, para brincar junto na visita.
+  // Dormindo ele aparece dormindo; morto, a visita continua
+  // somente leitura como antes (sem brincadeira).
+  function myVisitPetSvg() {
+    if (!pet) return '';
+    return renderPetSVG(pet.dna, petRenderState(pet, {
+      dormindo: pet.dormindo === true,
+      doente: pet.doente === true,
+      estagio: pet.estagio || 'adulto',
+      hairLength: getEffectiveHairLength(pet, pet.dna),
+      mood: getMoodState(pet)
+    }));
+  }
+
+  /* ============================================================
+     BRINCAR JUNTO NA VISITA (v47) — bolinha que os dois
+     bichinhos rebatem um para o outro, só na tela de quem
+     visita: sem tempo real, sem gravar nada no servidor e
+     sem cuidar do bichinho do amigo (visita somente leitura).
+     Felicidade só para o bichinho visitante, com teto por
+     visita e sem moedas. Sem voz.
+     ============================================================ */
+  const VISIT_PLAY_PHRASES = {
+    amigo: [
+      'Sua vez, {meu}! ⚽',
+      'Peguei! Vai, {meu}! 🎉',
+      'Olha essa, {meu}! Hihihi! 😄',
+      'De novo, {meu}, de novo! ⚽💖',
+      'Você é bom nisso, {meu}! ⭐'
+    ],
+    meu: [
+      'Sua vez, {amigo}! ⚽',
+      'Peguei! Vai, {amigo}! 🎉',
+      'Olha essa, {amigo}! Hihihi! 😄',
+      'Adoro brincar com você, {amigo}! 💖',
+      'De novo, {amigo}, de novo! ⚽😄'
+    ]
+  };
+  const visitPlay = {
+    rally: 0,
+    turn: 'amigo',
+    gain: 0,
+    lastGainAt: 0,
+    lastPhraseIndex: {},
+    speechTimer: null,
+    drag: null
+  };
+
+  function visitPlayBlocked() {
+    return !pet || pet.vivo === false || pet.dormindo === true;
+  }
+
+  function resetVisitPlay() {
+    visitPlay.rally = 0;
+    visitPlay.turn = 'amigo';
+    visitPlay.gain = 0;
+    visitPlay.lastGainAt = 0;
+    visitPlay.drag = null;
+    if (visitPlay.speechTimer) clearTimeout(visitPlay.speechTimer);
+    visitPlay.speechTimer = null;
+  }
+
+  function visitPlayPhrase(who) {
+    const variants = VISIT_PLAY_PHRASES[who] || VISIT_PLAY_PHRASES.meu;
+    let idx = Math.floor(Math.random() * variants.length);
+    if (variants.length > 1 && idx === visitPlay.lastPhraseIndex[who]) {
+      idx = (idx + 1) % variants.length;
+    }
+    visitPlay.lastPhraseIndex[who] = idx;
+    const meuNome = pet?.nome || 'amigo';
+    const amigoNome = friendsState.visitFriend?.nome || 'amigo';
+    return variants[idx]
+      .replaceAll('{meu}', meuNome)
+      .replaceAll('{amigo}', amigoNome);
+  }
+
+  function visitSay(who, text) {
+    const amigoEl = document.getElementById('visit-speech-amigo');
+    const meuEl = document.getElementById('visit-speech-meu');
+    if (!amigoEl || !meuEl) return;
+    const alvo = who === 'amigo' ? amigoEl : meuEl;
+    const outro = who === 'amigo' ? meuEl : amigoEl;
+    outro.classList.remove('show');
+    outro.textContent = '';
+    alvo.textContent = text;
+    alvo.classList.add('show');
+    if (visitPlay.speechTimer) clearTimeout(visitPlay.speechTimer);
+    visitPlay.speechTimer = setTimeout(() => {
+      alvo.classList.remove('show');
+      alvo.textContent = '';
+    }, 3200);
+  }
+
+  function visitHop(who) {
+    const wrap = document.getElementById(
+      who === 'amigo' ? 'visit-pet-wrap' : 'visit-my-pet-wrap');
+    if (!wrap) return;
+    wrap.classList.remove('hopping');
+    void wrap.offsetWidth;
+    wrap.classList.add('hopping');
+    setTimeout(() => wrap.classList.remove('hopping'), 1050);
+  }
+
+  function visitPupilsFollow(ball) {
+    if (!ball) return;
+    const br = ball.getBoundingClientRect();
+    const bx = br.left + br.width / 2;
+    const by = br.top + br.height / 2;
+    ['visit-pet-wrap', 'visit-my-pet-wrap'].forEach((id) => {
+      const wrap = document.getElementById(id);
+      if (!wrap) return;
+      const r = wrap.getBoundingClientRect();
+      const dx = bx - (r.left + r.width / 2);
+      const dy = by - (r.top + r.height * 0.42);
+      const tx = Math.max(-5, Math.min(5, dx / 26));
+      const ty = Math.max(-4, Math.min(4, dy / 32));
+      wrap.querySelectorAll('.pet-pupils').forEach((g) => {
+        g.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`;
+      });
+    });
+  }
+
+  function visitBallHome(ball) {
+    if (!ball) return;
+    ball.style.left = '';
+    ball.style.top = '';
+    ball.style.bottom = '';
+    ball.style.marginLeft = '';
+    ball.classList.remove('dragging');
+  }
+
+  // Uma rebatida: quem está com a vez pula, fala e manda a
+  // bolinha para o outro lado. A criança toca ou arrasta a
+  // bolinha para continuar a brincadeira.
+  function visitPlayHit() {
+    const stage = document.getElementById('visit-stage');
+    const ball = document.getElementById('visit-ball');
+    if (!stage || !ball || !friendsState.visitOpen) return false;
+    if (visitPlayBlocked()) {
+      const feedback = document.getElementById('visit-feedback');
+      const texto = pet && pet.vivo === false
+        ? 'Seu bichinho está descansando... a visita é só para olhar e mandar coração 💛'
+        : 'Shhh... seu bichinho está dormindo. Acorde ele para brincar junto! 💤';
+      if (feedback) {
+        feedback.textContent = texto;
+        feedback.classList.remove('ok');
+      }
+      visitBallHome(ball);
+      return false;
+    }
+    const who = visitPlay.turn;
+    visitPlay.turn = who === 'amigo' ? 'meu' : 'amigo';
+    visitPlay.rally += 1;
+    soundFX.tickle(false);
+    visitHop(who);
+    visitSay(who, visitPlayPhrase(who));
+    spawnFloatingHearts(2, stage);
+    const rallyEl = document.getElementById('visit-rally');
+    if (rallyEl) {
+      rallyEl.hidden = false;
+      rallyEl.textContent = `⚽ ${visitPlay.rally} rebatida${visitPlay.rally === 1 ? '' : 's'}`;
+    }
+    // Bolinha voa para o lado de quem vai rebater agora.
+    const sr = stage.getBoundingClientRect();
+    const alvoWrap = document.getElementById(
+      visitPlay.turn === 'amigo' ? 'visit-pet-wrap' : 'visit-my-pet-wrap');
+    if (alvoWrap) {
+      const ar = alvoWrap.getBoundingClientRect();
+      ball.style.bottom = 'auto';
+      ball.style.marginLeft = '0';
+      ball.style.left = `${ar.left - sr.left + ar.width / 2 - ball.offsetWidth / 2}px`;
+      ball.style.top = `${ar.top - sr.top + ar.height * 0.60}px`;
+    }
+    visitPupilsFollow(ball);
+    // Felicidade do visitante: +1 a cada 3 rebatidas, teto de
+    // +6 por visita e cooldown — sem farmar, sem moedas.
+    const now = performance.now();
+    if (visitPlay.rally % 3 === 0 && visitPlay.gain < 6 &&
+        now - visitPlay.lastGainAt >= 4000) {
+      visitPlay.lastGainAt = now;
+      visitPlay.gain += 1;
+      pet.felicidade = Math.min(100, (Number(pet.felicidade) || 0) + 1);
+      syncPetToDB();
+    }
+    return true;
+  }
+
+  function initVisitPlay() {
+    const stage = document.getElementById('visit-stage');
+    const ball = document.getElementById('visit-ball');
+    if (!stage || !ball || ball.dataset.visitPlayReady) return;
+    ball.dataset.visitPlayReady = '1';
+    ball.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      const sr = stage.getBoundingClientRect();
+      const br = ball.getBoundingClientRect();
+      visitPlay.drag = { id: event.pointerId,
+        dx: event.clientX - br.left, dy: event.clientY - br.top,
+        stageLeft: sr.left, stageTop: sr.top, moved: 0,
+        x: event.clientX, y: event.clientY };
+      ball.classList.add('dragging');
+      ball.style.left = `${br.left - sr.left}px`;
+      ball.style.top = `${br.top - sr.top}px`;
+      ball.style.bottom = 'auto';
+      ball.style.marginLeft = '0';
+      try { ball.setPointerCapture(event.pointerId); } catch (e) {}
+      visitPupilsFollow(ball);
+    });
+    ball.addEventListener('pointermove', (event) => {
+      const drag = visitPlay.drag;
+      if (!drag || event.pointerId !== drag.id) return;
+      drag.moved += Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+      const sr = stage.getBoundingClientRect();
+      const maxX = Math.max(0, sr.width - ball.offsetWidth);
+      const maxY = Math.max(0, sr.height - ball.offsetHeight);
+      const x = Math.max(0, Math.min(maxX, event.clientX - drag.stageLeft - drag.dx));
+      const y = Math.max(0, Math.min(maxY, event.clientY - drag.stageTop - drag.dy));
+      ball.style.left = `${x}px`;
+      ball.style.top = `${y}px`;
+      visitPupilsFollow(ball);
+    });
+    const end = (event) => {
+      const drag = visitPlay.drag;
+      if (!drag || event.pointerId !== drag.id) return;
+      visitPlay.drag = null;
+      ball.classList.remove('dragging');
+      // Toque ou arrastar e soltar: os dois rebatem a bolinha.
+      visitPlayHit();
+    };
+    ball.addEventListener('pointerup', end);
+    ball.addEventListener('pointercancel', end);
+    ball.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      visitPlayHit();
+    });
+  }
+
   function friendsBackendMissing(error) {
     if (!error) return false;
     const text = `${error.code || ''} ${error.message || ''} ${error.details || ''}`;
@@ -14053,17 +14366,45 @@
   function renderVisitFriend(amigo) {
     const body = document.getElementById('visit-body');
     if (!body || !amigo) return;
+    resetVisitPlay();
     const scene = SCENES.find((item) => item.id === amigo.cenario_atual) || SCENES[0];
     const nome = escapeFriendHtml(amigo.nome || 'Peludinho');
+    const meuNome = escapeFriendHtml(pet?.nome || 'Meu bichinho');
     const meta = [friendStageLabel(amigo.estagio), friendFormName(amigo.forma_especial),
       friendTitleName(amigo.titulo), `no ${friendSceneName(amigo.cenario_atual)}`]
       .filter(Boolean).join(' · ');
     const codigo = isValidFriendCode(amigo.codigo_amizade) ? amigo.codigo_amizade : '';
+    // v47: decoração do evento de época também na visita, sempre
+    // atrás dos textos e botões (regra da v46).
+    const ev = typeof currentSeasonEvent === 'function' ? currentSeasonEvent() : null;
+    const deco = ev && typeof seasonDecoSVG === 'function'
+      ? `<div class="visit-season-deco" id="visit-season-deco" aria-hidden="true">${seasonDecoSVG(ev.id)}</div>`
+      : '';
+    const bloqueado = visitPlayBlocked();
+    const hint = bloqueado
+      ? (pet && pet.vivo === false
+        ? 'Seu bichinho está descansando... a visita é só para olhar, acenar e mandar coração 💛'
+        : 'Shhh... seu bichinho está dormindo. Acorde ele para brincar junto! 💤')
+      : '⚽ Toque ou arraste a bolinha para os dois brincarem juntos!';
     body.innerHTML = `
       <div class="visit-stage scene-${escapeFriendHtml(scene.id)}" id="visit-stage">
+        ${deco}
         <div class="visit-scene-icon" aria-hidden="true">${scene.icon}</div>
-        <div class="visit-pet-wrap" id="visit-pet-wrap">${friendPetSvg(amigo)}</div>
+        <div class="visit-rally" id="visit-rally" hidden>⚽ 0 rebatidas</div>
+        <div class="visit-pet-col">
+          <div class="visit-speech" id="visit-speech-amigo" role="status" aria-live="polite"></div>
+          <div class="visit-pet-wrap" id="visit-pet-wrap">${friendPetSvg(amigo)}</div>
+          <div class="visit-pet-tag">${nome}</div>
+        </div>
+        <div class="visit-pet-col">
+          <div class="visit-speech" id="visit-speech-meu" role="status" aria-live="polite"></div>
+          <div class="visit-pet-wrap mine" id="visit-my-pet-wrap">${myVisitPetSvg()}</div>
+          <div class="visit-pet-tag">${meuNome} (você)</div>
+        </div>
+        <button type="button" class="visit-ball" id="visit-ball"
+          aria-label="Bolinha: toque ou arraste para os bichinhos brincarem juntos">⚽</button>
       </div>
+      <p class="visit-play-hint" id="visit-play-hint">${hint}</p>
       <div class="visit-name" id="visit-name">${nome}</div>
       <div class="visit-meta">${escapeFriendHtml(meta)}</div>
       <div class="visit-actions">
@@ -14074,6 +14415,7 @@
       </div>
       <button type="button" class="primary-btn visit-back" onclick="closeVisitFriend()">Voltar para casa 🏠</button>
       <p class="friends-feedback" id="visit-feedback" role="status" aria-live="polite"></p>`;
+    initVisitPlay();
   }
 
   async function visitFriend(codigo) {
@@ -14101,8 +14443,10 @@
   function closeVisitFriend() {
     friendsState.visitOpen = false;
     friendsState.visitFriend = null;
+    resetVisitPlay();
     document.getElementById('screen-visit')?.classList.add('hidden');
     updateFriendsFabVisibility();
+    if (pet && pet.vivo !== false) updateUI();
   }
 
   function spawnFloatingHearts(count, host) {
@@ -14164,13 +14508,15 @@
   }
 
   async function waveAtFriend(codigo, btn) {
-    const wrap = document.getElementById('visit-pet-wrap');
-    if (wrap) {
+    ['visit-pet-wrap', 'visit-my-pet-wrap'].forEach((id) => {
+      const wrap = document.getElementById(id);
+      if (!wrap) return;
+      if (id === 'visit-my-pet-wrap' && visitPlayBlocked()) return;
       wrap.classList.remove('waving');
       void wrap.offsetWidth;
       wrap.classList.add('waving');
       setTimeout(() => wrap.classList.remove('waving'), 1250);
-    }
+    });
     await sendFriendHeart(codigo, 'aceno', btn);
   }
 
