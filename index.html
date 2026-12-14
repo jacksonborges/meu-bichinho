@@ -457,20 +457,22 @@
       .free-ball { transition: none; }
       .pet-pupils { transition: none; }
     }
-    /* ---------- Foto do bichinho (v42) ---------- */
+    /* ---------- Foto do bichinho (v42; botão no topo desde a v43) ---------- */
     .photo-btn {
-      position: absolute; right: 12px; bottom: 118px; z-index: 12;
-      border: 2px solid rgba(255,255,255,.95); border-radius: 999px;
-      padding: 9px 14px; cursor: pointer; touch-action: manipulation;
+      height: 26px; min-width: 38px; padding: 0 8px; flex: 0 0 auto;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(255,255,255,.95); border-radius: 999px;
+      cursor: pointer; touch-action: manipulation;
       background: linear-gradient(160deg,#fff,#FFD9E8); color: #9D174D;
-      font: inherit; font-size: .86rem; font-weight: 800;
-      box-shadow: 0 5px 0 #F472B6, 0 10px 18px rgba(120,40,80,.25), inset 0 1.5px 0 #fff;
+      font: inherit; font-size: .82rem; font-weight: 800; line-height: 1;
+      box-shadow: 0 3px 0 #F472B6, 0 4px 10px rgba(120,40,80,.18), inset 0 1px 0 #fff;
       -webkit-tap-highlight-color: transparent;
     }
-    .photo-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #F472B6; }
-    .photo-btn:focus-visible { outline: 3px solid #2563EB; outline-offset: 3px; }
+    .photo-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #F472B6; }
+    .photo-btn:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
     .photo-btn[hidden] { display: none !important; }
-    #app.care-active .photo-btn { display: none !important; }
+    .photo-btn[aria-disabled="true"] { opacity: .45; filter: saturate(.6); cursor: default; }
+    .photo-btn[aria-disabled="true"]:active { transform: none; }
     .photo-flash {
       position: absolute; inset: 0; z-index: 40; pointer-events: none;
       background: #fff; opacity: 0;
@@ -2701,6 +2703,7 @@
         <span class="stage-pill" id="ui-stage">Bebê 🌱</span>
       </div>
       <div class="header-actions">
+        <button type="button" class="photo-btn" id="btn-photo" onclick="openPhotoModal()" aria-label="Tirar foto do bichinho para compartilhar" title="Foto do bichinho" hidden>📸</button>
         <div class="code-badge" id="ui-code" onclick="openSwitchModal()" title="Clique para trocar ou salvar código">---</div>
       </div>
     </div>
@@ -2769,7 +2772,6 @@
     </button>
     <div id="pet-container" onclick="petTickle(event)"></div>
     <button type="button" class="free-ball" id="free-ball" aria-label="Bolinha: arraste até o bichinho para brincar">⚽</button>
-    <button type="button" class="photo-btn" id="btn-photo" onclick="openPhotoModal()" aria-label="Tirar foto do bichinho para compartilhar" hidden>📸 Foto</button>
     <div class="photo-flash" id="photo-flash" aria-hidden="true"></div>
     <div class="poop-area" id="poop-area"></div>
     <button type="button" class="clean-poop-btn" id="btn-clean-poop" onclick="actionCleanPoop()" aria-label="Limpar os cocozinhos com pá e lixeira" hidden>🧹 Limpar</button>
@@ -3841,7 +3843,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v42';
+  const APP_VERSION = 'v43';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -9942,7 +9944,12 @@
   function updatePhotoButtonVisibility() {
     const btn = document.getElementById('btn-photo');
     if (!btn) return;
-    btn.hidden = !pet || pet.vivo === false || !!careInteraction || miniGameActive;
+    // v43: botão mora na caixa de cima; durante cuidado/minigame ele
+    // fica visível porém apagado e bloqueado (openPhotoModal já barra
+    // via photoBlocked), para o código não pular de lugar.
+    btn.hidden = !pet || pet.vivo === false;
+    btn.setAttribute('aria-disabled',
+      (!!careInteraction || miniGameActive) ? 'true' : 'false');
   }
 
   function escapePhotoXml(value) {
@@ -10453,6 +10460,7 @@
       if ('inert' in el) el.inert = true;
     });
     updateCleanPoopButton();
+    updatePhotoButtonVisibility();
     setCareProgress(0);
 
     const stageWidth = els.stage.clientWidth || 360;
@@ -10517,6 +10525,7 @@
       if ('inert' in el) el.inert = false;
     });
     updateCleanPoopButton();
+    updatePhotoButtonVisibility();
     updateFriendsFabVisibility();
   }
 
