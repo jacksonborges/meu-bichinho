@@ -1012,6 +1012,12 @@
     }
     #pet-container.care-chewing { animation: careChew .28s ease-in-out 3 !important; }
     #pet-container.care-happy { animation: jump .45s ease 2 !important; }
+    /* v44: bebendo água — cabecinha inclinando no "glup glup". */
+    #pet-container.care-drinking { animation: careDrink .32s ease-in-out 3 !important; }
+    @keyframes careDrink {
+      0%,100% { transform: rotate(0deg) translateY(0); }
+      50% { transform: rotate(-3deg) translateY(-4px) scale(1.02,.98); }
+    }
     @keyframes careChew {
       0%,100% { transform: scale(1,1); }
       50% { transform: scale(1.045,.94) rotate(-1deg); }
@@ -1023,7 +1029,7 @@
       .care-trash { width: 76px; height: 86px; font-size: 3.7rem; right: 10px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .care-target, .care-shower::after, #pet-container.care-chewing { animation: none !important; }
+      .care-target, .care-shower::after, #pet-container.care-chewing, #pet-container.care-drinking { animation: none !important; }
     }
 
     /* ---------- Barra de ações ---------- */
@@ -1076,6 +1082,19 @@
     .bottom-panel { margin-bottom: 8px; }
     .bottom-panel.panel-loja,
     .bottom-panel.panel-ajustes { grid-template-columns: repeat(3, 1fr); }
+    /* v44: painel Ações com 8 botões (entrou 💧 Água, logo depois
+       de Comer) em grade 4+4. As cores de cada botão atual são
+       fixadas aqui para ninguém mudar de cor com a entrada da
+       Água; a Água ganha o azul de água. */
+    .bottom-panel.panel-acoes { grid-template-columns: repeat(4, 1fr); }
+    .panel-acoes .action-btn:nth-child(1) { --btn-a:#FFF4E5; --btn-b:#FFD9AE; --btn-edge:#EFA35C; }
+    .panel-acoes .action-btn:nth-child(2) { --btn-a:#E0F2FE; --btn-b:#BAE6FD; --btn-edge:#38BDF8; }
+    .panel-acoes .action-btn:nth-child(3) { --btn-a:#EAF7FF; --btn-b:#C4E9FF; --btn-edge:#7FC4EC; }
+    .panel-acoes .action-btn:nth-child(4) { --btn-a:#E9FBFF; --btn-b:#BDEFF5; --btn-edge:#6FCBD6; }
+    .panel-acoes .action-btn:nth-child(5) { --btn-a:#F3EEFF; --btn-b:#DDD0FF; --btn-edge:#AB93EC; }
+    .panel-acoes .action-btn:nth-child(6) { --btn-a:#FFF0F6; --btn-b:#FFC9DE; --btn-edge:#F08FB4; }
+    .panel-acoes .action-btn:nth-child(7) { --btn-a:#EEF1FF; --btn-b:#CBD4FF; --btn-edge:#8E9CE8; }
+    .panel-acoes .action-btn:nth-child(8) { --btn-a:#EBFFF2; --btn-b:#BDF0CF; --btn-edge:#72C98F; }
     /* Barra de baixo com 4 botões — Loja, Amigos, Ações, Ajustes
        (v33: a conversa com o bichinho saiu por enquanto; volta numa
        evolução futura com IA). Amigos mantém o amarelo 💛;
@@ -2817,6 +2836,10 @@
       <span class="icon">🍔</span>
       <span class="label">Comer</span>
     </button>
+    <button type="button" class="action-btn" onclick="actionWater()" aria-label="Dar água: arrastar o copinho ou a garrafinha até a boca">
+      <span class="icon">💧</span>
+      <span class="label">Água</span>
+    </button>
     <button type="button" class="action-btn" onclick="actionBrushTeeth()" aria-label="Escovar os dentes arrastando a escova">
       <span class="icon">🪥</span>
       <span class="label">Escovar</span>
@@ -3415,16 +3438,20 @@
 
   /* ============================================================
      Missões diárias, moedas e lojinha (persistidos no Supabase)
-     Ganho máximo por dia: 15 + 15 + 10 + 20 + 10 + bônus 30 = 100.
+     Ganho máximo por dia: 15 + 10 + 15 + 10 + 20 + 10 + bônus 20
+     = 100 (v44: entrou a missão de dar água 2 vezes, +10, e o
+     bônus de completar todas ajustou de 30 para 20 — o teto
+     diário continua 100).
      ============================================================ */
   const DAILY_MISSIONS = [
     { id: 'alimentar', icon: '🍎', label: 'Alimentar o bichinho', target: 1, reward: 15 },
+    { id: 'agua', icon: '💧', label: 'Dar água 2 vezes', target: 2, reward: 10 },
     { id: 'banho', icon: '🛁', label: 'Dar um banho', target: 1, reward: 15 },
     { id: 'escovar', icon: '🪥', label: 'Escovar os dentinhos', target: 1, reward: 10 },
     { id: 'minigame', icon: '🎈', label: 'Concluir um minigame', target: 1, reward: 20 },
     { id: 'carinho', icon: '❤️', label: 'Fazer carinho 3 vezes', target: 3, reward: 10 }
   ];
-  const DAILY_BONUS_REWARD = 30;
+  const DAILY_BONUS_REWARD = 20;
   const STARTING_COINS = 50;
 
   const SHOP_CATEGORIES = [
@@ -3702,6 +3729,13 @@
           playTone({ freq: f, endFreq: f * 1.15, duration: 0.09, type: 'sine', gain: 0.12, delay: i * 0.1 });
         });
       },
+      drink() {
+        // "glup glup": bolhinhas descendo, três golinhos.
+        [620, 520, 430].forEach((f, i) => {
+          playTone({ freq: f, endFreq: f * 0.72, duration: 0.11, type: 'sine', gain: 0.11, delay: i * 0.13 });
+        });
+        playTone({ freq: 880, endFreq: 1174.66, duration: 0.14, type: 'sine', gain: 0.09, delay: 0.42 });
+      },
       brushTeeth() {
         for (let i = 0; i < 4; i++) {
           playNoiseBurst({
@@ -3843,7 +3877,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v43';
+  const APP_VERSION = 'v44';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -4376,8 +4410,11 @@
       yes: ['Que bom, {nome}! Dormir bem deixa a gente forte e feliz ☀️', 'Fico feliz, {nome}! Sono bom é superpoder 💪'],
       no: ['Sinto muito, {nome}. Hoje tenta descansar um pouquinho mais cedo, tá? 💖', 'Poxa, {nome}... um dia calminho ajuda. Estou aqui com você 💕'] },
     { id: 'agua', windows: [[9, 18.5]], q: '{nome}, você já bebeu água hoje? 💧',
-      yes: ['Muito bem, {nome}! Água deixa o corpinho funcionando direitinho 💧', 'Isso aí, {nome}! Hidratação é cuidado de verdade ✨'],
-      no: ['Que tal um copinho de água agora, {nome}? 💧', 'Sem problema! Um gole de água e pronto, {nome} 😊'] },
+      yes: ['Muito bem, {nome}! Água deixa o corpinho funcionando direitinho 💧', 'Isso aí, {nome}! Hidratação é cuidado de verdade ✨', 'Oba, {nome}! Eu também adoro um copinho de água 💧😋'],
+      no: ['Que tal um copinho de água agora, {nome}? 💧', 'Sem problema! Um gole de água e pronto, {nome} 😊', 'Bebe um pouquinho de água, {nome}, que eu bebo junto com você 💧'] },
+    { id: 'agua-tarde', windows: [[13, 18.5]], q: '{nome}, você já tomou um copinho de água depois do almoço? 🥤',
+      yes: ['Muito bem, {nome}! Água depois do almoço ajuda a digestão 💧✨', 'Isso aí, {nome}! Corpinho hidratado, tarde com energia ☀️'],
+      no: ['Que tal um copinho agora, {nome}? Eu também vou beber um pouquinho 💧', 'Sem problema, {nome}: um gole de água e a tarde fica mais leve 😊'] },
     { id: 'almoco', windows: [[12, 14.5]], q: '{nome}, você já almoçou? 🍽️',
       yes: ['Que ótimo, {nome}! Comer bem ajuda a ter energia pra brincar e aprender 🍽️', 'Muito bem, {nome}! Almoço feito, tarde com energia ☀️'],
       no: ['Então aproveita pra almoçar com calma, {nome}. Seu corpinho precisa de energia 🍎', 'Hora boa de almoçar, {nome}. Come devagarinho e aproveita 😋'] },
@@ -4534,6 +4571,13 @@
       })) return false;
       if (Array.isArray(day.ids) && day.ids.includes(entry.id)) return false;
       if (state.lastAsked[entry.id] === yesterdayKey) return false;
+      // v44: as duas perguntas de água não aparecem no mesmo dia
+      // nem em dias seguidos uma da outra.
+      if (entry.id === 'agua' || entry.id === 'agua-tarde') {
+        const outraAgua = entry.id === 'agua' ? 'agua-tarde' : 'agua';
+        if (Array.isArray(day.ids) && day.ids.includes(outraAgua)) return false;
+        if (state.lastAsked[outraAgua] === yesterdayKey) return false;
+      }
       if (entry.special === 'ferias' && vacationKnown) return false;
       if (entry.special === 'atividade' && !(vacationKnown && state.vacation.value === false)) return false;
       return true;
@@ -5081,6 +5125,15 @@
       state.recompensadas[mission.id] = recompensadas[mission.id] === true;
     });
     state.bonus_resgatado = value.bonus_resgatado === true;
+    // v44: estado salvo antes da missão de água (sem a chave
+    // 'agua') num dia em que o bônus antigo já foi resgatado: a
+    // missão de água entra sem recompensa nesse dia, para o teto
+    // de 100 moedas não estourar na transição. Nos dias
+    // seguintes ela vale normalmente.
+    if (!Object.prototype.hasOwnProperty.call(progresso, 'agua') &&
+        state.bonus_resgatado) {
+      state.recompensadas.agua = true;
+    }
     return state;
   }
 
@@ -10246,6 +10299,11 @@
     { id: 'melancia', icon: '🍉', label: 'melancia' },
     { id: 'cupcake', icon: '🧁', label: 'cupcake' }
   ];
+  const CARE_WATERS = [
+    { id: 'copinho', icon: '🥤', label: 'copinho de água' },
+    { id: 'garrafinha', icon: '🧴', label: 'garrafinha de água' },
+    { id: 'jarra', icon: '🫗', label: 'jarra de água' }
+  ];
   const CARE_MEDICINES = [
     { id: 'comprimido', icon: '💊', label: 'remédio', target: 'mouth' },
     { id: 'xarope', icon: '🧪', label: 'xarope', target: 'mouth' },
@@ -10336,7 +10394,7 @@
       radius: Math.max(58, g.petWidth * 0.28),
       label: 'boquinha'
     };
-    if (careInteraction.type === 'feed' || careInteraction.type === 'brush') return mouth;
+    if (careInteraction.type === 'feed' || careInteraction.type === 'brush' || careInteraction.type === 'water') return mouth;
     if (careInteraction.type === 'heal') {
       const medicine = CARE_MEDICINES.find((item) => item.id === careInteraction.selected) || CARE_MEDICINES[0];
       return medicine.target === 'arm'
@@ -10429,7 +10487,7 @@
       type,
       petCode: pet.codigo_acesso,
       progress: 0,
-      selected: type === 'feed' ? 'hamburguer' : (type === 'heal' ? 'comprimido' : ''),
+      selected: type === 'feed' ? 'hamburguer' : (type === 'heal' ? 'comprimido' : (type === 'water' ? 'copinho' : '')),
       dragging: false,
       armed: false,
       completing: false,
@@ -10476,6 +10534,14 @@
         setCareTool(food.icon, food.label);
         setCareInstruction(`Arraste ${food.label} até a boquinha! ${food.icon}`);
       });
+    } else if (type === 'water') {
+      setCareInstruction('Escolha o copinho ou a garrafinha e arraste até a boquinha! 💧');
+      setCareTool('🥤', 'Copinho de água');
+      renderCareChoices(CARE_WATERS, careInteraction.selected, (water) => {
+        careInteraction.selected = water.id;
+        setCareTool(water.icon, water.label);
+        setCareInstruction(`Arraste ${water.label} até a boquinha! ${water.icon}`);
+      });
     } else if (type === 'brush') {
       setCareInstruction('Arraste a escova de um lado para o outro na boquinha! 🪥');
       setCareTool('🪥', 'Escova de dentes');
@@ -10519,7 +10585,7 @@
     els.choices.innerHTML = '';
     els.tool.classList.remove('dragging', 'armed', 'consumed');
     els.toolBadge.hidden = true;
-    els.petContainer.classList.remove('care-chewing', 'care-happy');
+    els.petContainer.classList.remove('care-chewing', 'care-happy', 'care-drinking');
     els.app.classList.remove('care-active');
     document.querySelectorAll('.top-bar, .actions-bar').forEach((el) => {
       if ('inert' in el) el.inert = false;
@@ -10639,6 +10705,29 @@
     syncPetToDB();
   }
 
+  let lastWaterPhraseIndex = -1;
+  function completeWaterCare(water) {
+    soundFX.drink();
+    spawnParticles('💧', 5);
+    pet.felicidade = Math.min(100, pet.felicidade + 6);
+    pet.saude = Math.min(100, pet.saude + 3);
+    pet.fome = Math.min(100, pet.fome + 4);
+    pet.energia = Math.min(100, pet.energia + 2);
+    registerMissionProgress('agua');
+    const phrases = [
+      'Glup glup, {nome}! Que água gostosa! 💧😋',
+      'Obrigado pela água, {nome}! Estava com sede! 🥤💖',
+      'Ahh, refrescou, {nome}! Água faz tão bem! 💧✨',
+      'Bebi tudinho, {nome}! Agora estou hidratado! 🌈'
+    ];
+    let index = Math.floor(Math.random() * phrases.length);
+    if (index === lastWaterPhraseIndex) index = (index + 1) % phrases.length;
+    lastWaterPhraseIndex = index;
+    say(personalizePhrase(phrases[index]), 3500);
+    updateUI();
+    syncPetToDB();
+  }
+
   function completeBrushCare() {
     performBrushTeeth(8, 5, 'Escova-escova, {nome}! Dentinhos limpinhos e brilhando! 🪥✨');
     updateUI();
@@ -10686,6 +10775,13 @@
         consumeTool: true, petClass: 'care-chewing',
         particles: [food.icon, '✨', '💖'], sound: () => soundFX.eat(), delay: 820
       }, () => completeFeedCare(food));
+    } else if (careInteraction.type === 'water' && carePointInTarget(x, y)) {
+      const water = CARE_WATERS.find((item) => item.id === careInteraction.selected) || CARE_WATERS[0];
+      setCareInstruction('Bebendo água... glup glup! 💧');
+      finishCareWithEffect({
+        consumeTool: true, petClass: 'care-drinking',
+        particles: ['💧', '💧', '✨', '💖'], sound: () => soundFX.drink(), delay: 860
+      }, () => completeWaterCare(water));
     } else if (careInteraction.type === 'heal' && carePointInTarget(x, y)) {
       const medicine = CARE_MEDICINES.find((item) => item.id === careInteraction.selected) || CARE_MEDICINES[0];
       setCareInstruction(medicine.id === 'seringa' ? 'Aplicando a injeção... pronto! 💉' : 'Tomando o remedinho... 💊');
@@ -10897,6 +10993,11 @@
     if (!canStartCareInteraction('Acorde ele primeiro para comer!')) return;
     if (pet.fome >= 100) return say('Barriguinha cheia! Não aguento mais 😋', 2500);
     openCareInteraction('feed');
+  }
+
+  function actionWater() {
+    if (!canStartCareInteraction('Acorde ele primeiro para beber água! 💧')) return;
+    openCareInteraction('water');
   }
 
   function actionBath() {
