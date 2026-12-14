@@ -457,6 +457,57 @@
       .free-ball { transition: none; }
       .pet-pupils { transition: none; }
     }
+    /* ---------- Eventos de época (v45) ---------- */
+    .season-deco {
+      position: absolute; inset: 0; z-index: 1; overflow: hidden;
+      pointer-events: none;
+    }
+    .season-deco[hidden], .season-badge[hidden], .season-surprise[hidden] { display: none !important; }
+    .season-deco svg { width: 100%; height: 100%; display: block; }
+    .season-light { animation: seasonTwinkle 1.6s ease-in-out infinite alternate; }
+    @keyframes seasonTwinkle { from { opacity: .35; } to { opacity: 1; } }
+    .season-snow i {
+      position: absolute; top: -12px; border-radius: 50%;
+      background: #FFFFFF; opacity: .9;
+      animation: seasonSnow linear infinite;
+    }
+    @keyframes seasonSnow {
+      from { transform: translate(0, -12px); }
+      to { transform: translate(-26px, 560px); }
+    }
+    .season-flag { transform-box: fill-box; transform-origin: top center; animation: seasonFlag 2.8s ease-in-out infinite alternate; }
+    @keyframes seasonFlag { from { rotate: -4deg; } to { rotate: 4deg; } }
+    .season-flame { transform-box: fill-box; transform-origin: bottom center; animation: seasonFlame .7s ease-in-out infinite alternate; }
+    @keyframes seasonFlame { from { scale: 1 .92; } to { scale: .94 1.08; } }
+    .season-badge {
+      position: absolute; top: 4px; left: 10px; z-index: 13;
+      padding: 5px 12px; border-radius: 999px; pointer-events: none;
+      background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(255,244,214,.94));
+      border: 2px solid rgba(255,255,255,.95);
+      box-shadow: 0 6px 16px rgba(90,60,20,.22);
+      font-size: .82rem; font-weight: 800; color: #7C4A03; white-space: nowrap;
+    }
+    .season-surprise {
+      position: absolute; right: 14px; bottom: 118px; z-index: 12;
+      width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff, #FFF3D6 55%, #FFD98A);
+      box-shadow: 0 8px 16px rgba(120,80,20,.30), inset 0 -4px 8px rgba(217,154,22,.28);
+      font-size: 1.9rem; line-height: 54px; text-align: center; cursor: pointer;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      animation: seasonSurpriseBob 1.8s ease-in-out infinite;
+    }
+    @keyframes seasonSurpriseBob { 0%, 100% { translate: 0 0; rotate: -4deg; } 50% { translate: 0 -7px; rotate: 4deg; } }
+    .season-surprise:focus-visible { outline: 3px solid #2563EB; outline-offset: 3px; }
+    .shop-event-tag {
+      display: inline-block; margin: 2px auto 0; padding: 2px 9px;
+      border-radius: 999px; font-size: .68rem; font-weight: 800;
+      background: linear-gradient(160deg, #FFF3D6, #FFD98A); color: #7C4A03;
+      border: 1.5px solid #F5C451;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .season-light, .season-flag, .season-flame, .season-surprise { animation: none !important; }
+      .season-snow { display: none; }
+    }
     /* ---------- Foto do bichinho (v42; botão no topo desde a v43) ---------- */
     .photo-btn {
       height: 26px; min-width: 38px; padding: 0 8px; flex: 0 0 auto;
@@ -2789,6 +2840,9 @@
       <span class="alarm-ring-icon" aria-hidden="true">⏰</span>
       <span class="alarm-ring-label">Hora de acordar! Toque no despertador</span>
     </button>
+    <div class="season-deco" id="season-deco" hidden aria-hidden="true"></div>
+    <div class="season-badge" id="season-badge" hidden aria-hidden="true"></div>
+    <button type="button" class="season-surprise" id="season-surprise" onclick="openSeasonSurprise()" aria-label="Surpresinha do evento de hoje" hidden>🎁</button>
     <div id="pet-container" onclick="petTickle(event)"></div>
     <button type="button" class="free-ball" id="free-ball" aria-label="Bolinha: arraste até o bichinho para brincar">⚽</button>
     <div class="photo-flash" id="photo-flash" aria-hidden="true"></div>
@@ -3487,7 +3541,10 @@
     { id: 'botinha', nome: 'Botinha de inverno', icon: '🥾', preco: 150, categoria: 'pes', descricao: 'Para passear na neve sem frio.' },
     { id: 'tenis-corrida', nome: 'Tênis de corrida', icon: '👟', preco: 160, categoria: 'pes', descricao: 'Amortecimento para acompanhar você.' },
     { id: 'gravatinha', nome: 'Gravatinha borboleta', icon: '🎩', preco: 90, categoria: 'extra', descricao: 'Elegância em tamanho mini.' },
-    { id: 'mochilinha', nome: 'Mochilinha de passeio', icon: '🎒', preco: 170, categoria: 'extra', descricao: 'Para levar lanchinho e brinquedos.' }
+    { id: 'mochilinha', nome: 'Mochilinha de passeio', icon: '🎒', preco: 170, categoria: 'extra', descricao: 'Para levar lanchinho e brinquedos.' },
+    { id: 'gorro-natal', nome: 'Gorrinho de Natal', icon: '🎅', preco: 0, categoria: 'cabeca', evento: 'natal', descricao: 'Presente do evento de Natal, grátis na época!' },
+    { id: 'chapeu-junino', nome: 'Chapeuzinho de palha', icon: '🌽', preco: 0, categoria: 'cabeca', evento: 'junina', descricao: 'Presente da Festa Junina, grátis na época!' },
+    { id: 'orelhas-pascoa', nome: 'Orelhinhas de coelho', icon: '🐰', preco: 0, categoria: 'cabeca', evento: 'pascoa', descricao: 'Presente da Páscoa, grátis na época!' }
   ];
 
   const SCENES = [
@@ -3877,7 +3934,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v44';
+  const APP_VERSION = 'v45';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -5440,8 +5497,11 @@
       });
     }
 
+    const seasonNow = currentSeasonEvent();
     const visibleItems = SHOP_ITEMS.filter((item) =>
-      shopCategory === 'todos' || item.categoria === shopCategory);
+      (shopCategory === 'todos' || item.categoria === shopCategory)
+      && (!item.evento || pet.itens_comprados.includes(item.id)
+        || (seasonNow && seasonNow.id === item.evento)));
     if (!visibleItems.length) {
       grid.innerHTML = '<div class="shop-empty">Nenhum item nesta categoria ainda.</div>';
       return;
@@ -5464,6 +5524,8 @@
       } else if (missing > 0) {
         buttonText = `Faltam 🪙 ${missing}`;
         disabled = 'disabled';
+      } else if (item.preco === 0) {
+        buttonText = 'Pegar grátis 🎁';
       } else {
         buttonText = `Comprar · 🪙 ${item.preco}`;
       }
@@ -5472,6 +5534,7 @@
         <article class="shop-item ${equipped ? 'equipped' : ''}">
           <div class="shop-icon" aria-hidden="true">${item.icon}</div>
           <div class="shop-name">${item.nome}</div>
+          ${item.evento ? `<div class="shop-event-tag">${seasonEventById(item.evento)?.icon || '🎉'} Evento ${seasonEventById(item.evento)?.nome || ''} · grátis</div>` : ''}
           <div class="shop-desc">${item.descricao}</div>
           <button type="button" class="${buttonClass}" ${disabled}
             onclick="buyOrToggleShopItem('${item.id}')"
@@ -5742,7 +5805,7 @@
       case 'jogos_tipos': return Math.min(mission.target, state.minigames_tipos.length);
       case 'perguntas': return Math.min(mission.target, state.perguntas);
       case 'dias_saude': return Math.min(mission.target, state.dias_saude.length);
-      case 'itens': return Math.min(mission.target, Array.isArray(p?.itens_comprados) ? p.itens_comprados.length : 0);
+      case 'itens': return Math.min(mission.target, Array.isArray(p?.itens_comprados) ? p.itens_comprados.filter((id) => !shopItemById(id)?.evento).length : 0);
       case 'jogos_total': return Math.min(mission.target, state.minigames_total);
       case 'dias_adulto': return Math.min(mission.target, state.dias_adulto.length);
       default: return 0;
@@ -6050,7 +6113,7 @@
       soundFX.win();
       spawnParticles('✨', 6);
       popCoinPill();
-      showRewardToast(`${item.icon} ${item.nome} comprado e equipado!`);
+      showRewardToast(item.preco === 0 ? `${item.icon} ${item.nome} é seu, equipado!` : `${item.icon} ${item.nome} comprado e equipado!`);
     }
 
     saveLocalAppearance(pet, !appearanceColumnsAvailable);
@@ -8248,6 +8311,34 @@
           <path d="M168,118 Q150,104 142,128" fill="none" stroke="#D95D0E" stroke-width="7" stroke-linecap="round"/>
           <circle cx="183" cy="140" r="5" fill="#FFF"/>
         </g>`;
+      } else if (itemId === 'gorro-natal') {
+        svg = `<g transform="rotate(-8 110 44)">
+          <path d="M64,58 C68,20 104,8 132,16 C154,22 162,40 158,52 C168,44 180,50 178,62 C176,74 162,76 154,66 L150,58 Q110,70 64,58 Z" fill="#E63946" stroke="#B91C2E" stroke-width="2.8" stroke-linejoin="round"/>
+          <rect x="58" y="52" width="104" height="20" rx="10" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2.4"/>
+          <circle cx="172" cy="66" r="13" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2.4"/>
+          <circle cx="168" cy="62" r="3.5" fill="#F3F4F6"/>
+        </g>`;
+      } else if (itemId === 'chapeu-junino') {
+        svg = `<g transform="rotate(-4 110 46)">
+          <path d="M74,54 C78,24 142,24 146,54 Q110,64 74,54 Z" fill="#F2C14E" stroke="#C98F1B" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M86,34 Q110,42 134,34 M80,46 Q110,55 140,46" fill="none" stroke="#D9A62E" stroke-width="3" stroke-linecap="round"/>
+          <path d="M74,50 Q110,60 146,50 L146,58 Q110,68 74,58 Z" fill="#E63946"/>
+          <ellipse cx="110" cy="60" rx="58" ry="11" fill="#F6CE68" stroke="#C98F1B" stroke-width="2.6"/>
+          <path d="M60,60 Q110,72 160,60" fill="none" stroke="#D9A62E" stroke-width="2.4"/>
+        </g>`;
+      } else if (itemId === 'orelhas-pascoa') {
+        svg = `<g>
+          <g transform="rotate(-13 84 40)">
+            <ellipse cx="84" cy="26" rx="15" ry="34" fill="#FFFFFF" stroke="#E5B8CC" stroke-width="2.6"/>
+            <ellipse cx="84" cy="30" rx="7.5" ry="23" fill="#FFB7D5"/>
+          </g>
+          <g transform="rotate(13 136 40)">
+            <ellipse cx="136" cy="26" rx="15" ry="34" fill="#FFFFFF" stroke="#E5B8CC" stroke-width="2.6"/>
+            <ellipse cx="136" cy="30" rx="7.5" ry="23" fill="#FFB7D5"/>
+          </g>
+          <path d="M66,58 Q110,40 154,58 L154,68 Q110,52 66,68 Z" fill="#FF85B3" stroke="#D53F8C" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="110" cy="54" r="6" fill="#FFD93D" stroke="#D99A16" stroke-width="2"/>
+        </g>`;
       }
 
       return svg;
@@ -9645,6 +9736,20 @@
   };
   const freeLastPhraseIndex = {};
   function pickFreePhrase(key) {
+    // v45: durante um evento de época, metade das chamadinhas
+    // usa falinhas temáticas do evento (sem voz, como sempre).
+    if (key === 'call' && Math.random() < 0.5) {
+      const ev = currentSeasonEvent();
+      if (ev && ev.frases && ev.frases.length) {
+        const lastKey = `evento-${ev.id}`;
+        let idx = Math.floor(Math.random() * ev.frases.length);
+        if (ev.frases.length > 1 && idx === freeLastPhraseIndex[lastKey]) {
+          idx = (idx + 1) % ev.frases.length;
+        }
+        freeLastPhraseIndex[lastKey] = idx;
+        return personalizePhrase(ev.frases[idx]);
+      }
+    }
     const variants = FREE_PHRASES[key] || FREE_PHRASES.generic;
     let idx = Math.floor(Math.random() * variants.length);
     if (variants.length > 1 && idx === freeLastPhraseIndex[key]) {
@@ -9952,6 +10057,309 @@
   }
   initFreeInteraction();
 
+
+  /* ============================================================
+     EVENTOS DE ÉPOCA (v45) — Natal, Festa Junina e Páscoa.
+     Decoração temporária por cima de qualquer cenário, selinho,
+     falinhas temáticas, acessório grátis do evento na lojinha
+     (quem pegou mantém para sempre) e surpresinha diária de
+     +5 moedas (bônus do evento, não mexe no teto das missões).
+     Janelas pela data local do aparelho; fora delas, nada muda.
+     Sem SQL novo, sem voz, sem imagens externas.
+     ============================================================ */
+  const SEASON_EVENTS = [
+    {
+      id: 'natal', nome: 'Natal', icon: '🎄', selo: '🎄 É Natal!',
+      itemId: 'gorro-natal', surpresaIcon: '🎁',
+      surpresaNome: 'presentinho de Natal',
+      frases: [
+        '{nome}, olha as luzinhas de Natal piscando! 🎄✨',
+        'É Natal, {nome}! Quero montar a arvorezinha com você 🎄',
+        '{nome}, será que tem presentinho pra mim hoje? 🎁',
+        'Neve caindo, luzinhas brilhando... adoro o Natal, {nome}! ❄️'
+      ]
+    },
+    {
+      id: 'junina', nome: 'Festa Junina', icon: '🎉', selo: '🎉 Festa Junina!',
+      itemId: 'chapeu-junino', surpresaIcon: '🎈',
+      surpresaNome: 'balãozinho da festa',
+      frases: [
+        '{nome}, olha as bandeirinhas da festa junina! 🎉',
+        'É festa junina, {nome}! Vamos dançar quadrilha? 🌽',
+        '{nome}, a fogueirinha está tão quentinha... 🔥',
+        'Anarriê, {nome}! Adoro festa junina! 🎈'
+      ]
+    },
+    {
+      id: 'pascoa', nome: 'Páscoa', icon: '🐰', selo: '🐰 É Páscoa!',
+      itemId: 'orelhas-pascoa', surpresaIcon: '🥚',
+      surpresaNome: 'ovinho de Páscoa',
+      frases: [
+        '{nome}, o coelhinho escondeu ovinhos por aqui! 🐰🥚',
+        'É Páscoa, {nome}! Vamos procurar os ovinhos coloridos? 🥚',
+        '{nome}, olha que ovinhos lindos escondidos! 🌷',
+        'O coelhinho passou por aqui, {nome}! 🐰💖'
+      ]
+    }
+  ];
+
+  function seasonEventById(id) {
+    return SEASON_EVENTS.find((ev) => ev.id === id) || null;
+  }
+
+  // Domingo de Páscoa pelo algoritmo de Computus (gregoriano),
+  // sem tabela fixa: vale para qualquer ano.
+  function easterSunday(year) {
+    const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+    const d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31); // 3=março, 4=abril
+    const day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(year, month - 1, day);
+  }
+
+  // Janelas: Natal 1–26/12; Junina 1–30/6; Páscoa na semana que
+  // termina no domingo de Páscoa (7 dias, incluindo o domingo),
+  // para a criança aproveitar a caça aos ovinhos a semana toda.
+  function currentSeasonEvent(date = new Date()) {
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    if (month === 12 && day >= 1 && day <= 26) return seasonEventById('natal');
+    if (month === 6) return seasonEventById('junina');
+    const easter = easterSunday(date.getFullYear());
+    const start = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() - 6);
+    const end = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() + 1);
+    if (date >= start && date < end) return seasonEventById('pascoa');
+    return null;
+  }
+
+  function seasonDecoSVG(eventId) {
+    if (eventId === 'natal') {
+      const lightColors = ['#FF6B6B', '#FFD93D', '#6BCB77', '#4D96FF', '#FF9EC4'];
+      let lights = '';
+      for (let i = 0; i < 9; i++) {
+        const x = 26 + i * 43.5;
+        const y = 34 + Math.sin(i * 1.15) * 13;
+        lights += `<circle class="season-light" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="6" fill="${lightColors[i % lightColors.length]}" style="animation-delay:${(i * 0.22).toFixed(2)}s"/>`;
+      }
+      let snow = '';
+      for (let i = 0; i < 26; i++) {
+        const left = (i * 37.7) % 100;
+        const size = 4 + (i % 4) * 2;
+        const dur = 7 + (i % 5) * 1.8;
+        snow += `<i style="left:${left.toFixed(1)}%;width:${size}px;height:${size}px;animation-duration:${dur.toFixed(1)}s;animation-delay:-${(i * 0.9).toFixed(1)}s"></i>`;
+      }
+      return `<svg viewBox="0 0 400 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <path d="M0,18 Q100,58 200,26 Q300,-4 400,30" fill="none" stroke="#2F8F4E" stroke-width="4" stroke-linecap="round"/>
+        ${lights}
+        <g transform="translate(36 0)">
+          <polygon points="52,300 18,392 86,392" fill="#2F8F4E"/>
+          <polygon points="52,252 24,332 80,332" fill="#35A35A"/>
+          <polygon points="52,208 30,278 74,278" fill="#3FB96B"/>
+          <rect x="44" y="390" width="16" height="20" rx="3" fill="#8A5A3B"/>
+          <polygon points="52,182 56,196 71,196 59,205 63,219 52,211 41,219 45,205 33,196 48,196" fill="#FFD93D" stroke="#D99A16" stroke-width="1.6" stroke-linejoin="round"/>
+          <circle class="season-light" cx="40" cy="268" r="5" fill="#FF6B6B"/>
+          <circle class="season-light" cx="64" cy="292" r="5" fill="#FFD93D" style="animation-delay:.4s"/>
+          <circle class="season-light" cx="36" cy="330" r="5" fill="#4D96FF" style="animation-delay:.8s"/>
+          <circle class="season-light" cx="66" cy="356" r="5" fill="#FF9EC4" style="animation-delay:1.2s"/>
+          <circle class="season-light" cx="52" cy="316" r="5" fill="#FFFFFF" style="animation-delay:.6s"/>
+          <rect x="8" y="404" width="30" height="24" rx="4" fill="#E63946"/>
+          <path d="M23,404 L23,428 M8,416 L38,416" stroke="#FFD93D" stroke-width="4"/>
+          <rect x="66" y="408" width="26" height="20" rx="4" fill="#4D96FF"/>
+          <path d="M79,408 L79,428 M66,418 L92,418" stroke="#FFFFFF" stroke-width="4"/>
+        </g>
+        <g transform="translate(-44 0)">
+          <circle cx="356" cy="96" r="26" fill="none" stroke="#2F8F4E" stroke-width="13"/>
+          <circle cx="338" cy="80" r="5" fill="#E63946"/><circle cx="372" cy="84" r="5" fill="#FFD93D"/>
+          <circle cx="356" cy="118" r="5" fill="#E63946"/><circle cx="334" cy="104" r="4.5" fill="#FFFFFF"/>
+          <path d="M344,124 L356,112 L368,124 L362,140 L356,132 L350,140 Z" fill="#E63946"/>
+        </g>
+      </svg><div class="season-snow" aria-hidden="true">${snow}</div>`;
+    }
+    if (eventId === 'junina') {
+      const flagColors = ['#FF6B6B', '#FFD93D', '#6BCB77', '#4D96FF', '#FF9EC4', '#FF9F45'];
+      let flags = '';
+      for (let row = 0; row < 2; row++) {
+        for (let i = 0; i < 9; i++) {
+          const x = 14 + i * 46 + row * 20;
+          const y = 22 + row * 44 + Math.sin((i + row * 2) * 1.1) * 9;
+          flags += `<polygon class="season-flag" points="${x},${y.toFixed(0)} ${x + 30},${y.toFixed(0)} ${x + 15},${(y + 30).toFixed(0)}" fill="${flagColors[(i + row * 3) % flagColors.length]}" style="animation-delay:${(i * 0.18).toFixed(2)}s"/>`;
+        }
+      }
+      return `<svg viewBox="0 0 400 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <path d="M0,16 Q200,64 400,16" fill="none" stroke="#8A5A3B" stroke-width="3.4"/>
+        <path d="M0,60 Q200,108 400,60" fill="none" stroke="#8A5A3B" stroke-width="3.4"/>
+        ${flags}
+        <g>
+          <ellipse cx="316" cy="150" rx="24" ry="30" fill="#FF6B6B"/>
+          <path d="M316,180 L310,192 L322,192 Z" fill="#D64545"/>
+          <path d="M316,192 Q304,226 318,256" fill="none" stroke="#8A5A3B" stroke-width="2.4"/>
+          <ellipse cx="308" cy="138" rx="7" ry="12" fill="#FFFFFF" opacity=".55"/>
+          <ellipse cx="76" cy="196" rx="20" ry="25" fill="#4D96FF"/>
+          <path d="M76,221 L71,231 L81,231 Z" fill="#2B6CB0"/>
+          <path d="M76,231 Q86,258 76,282" fill="none" stroke="#8A5A3B" stroke-width="2.4"/>
+          <ellipse cx="69" cy="186" rx="6" ry="10" fill="#FFFFFF" opacity=".55"/>
+        </g>
+        <g transform="translate(36 0)">
+          <path d="M18,424 L86,404 M86,424 L18,404" stroke="#8A5A3B" stroke-width="11" stroke-linecap="round"/>
+          <path class="season-flame" d="M52,356 C70,382 74,400 52,416 C30,400 34,382 52,356 Z" fill="#FF9F45"/>
+          <path class="season-flame" d="M52,378 C63,394 64,404 52,414 C40,404 41,394 52,378 Z" fill="#FFD93D" style="animation-delay:.25s"/>
+          <circle cx="30" cy="352" r="3.4" fill="#FFD93D"/><circle cx="74" cy="340" r="3" fill="#FF9F45"/>
+          <circle cx="60" cy="326" r="2.6" fill="#FFD93D"/>
+        </g>
+      </svg>`;
+    }
+    if (eventId === 'pascoa') {
+      const egg = (x, y, c1, c2, rot) => `<g transform="rotate(${rot} ${x} ${y})">
+        <ellipse cx="${x}" cy="${y}" rx="17" ry="23" fill="${c1}" stroke="${c2}" stroke-width="2.6"/>
+        <path d="M${x - 15},${y - 4} Q${x - 7},${y - 12} ${x},${y - 4} Q${x + 7},${y - 12} ${x + 15},${y - 4}" fill="none" stroke="${c2}" stroke-width="3.4"/>
+        <circle cx="${x - 6}" cy="${y + 9}" r="3.4" fill="${c2}"/><circle cx="${x + 6}" cy="${y + 9}" r="3.4" fill="${c2}"/>
+      </g>`;
+      return `<svg viewBox="0 0 400 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        ${egg(72, 414, '#FFD1E8', '#D53F8C', -12)}
+        ${egg(118, 428, '#C7F0FF', '#2B8FC7', 9)}
+        ${egg(292, 428, '#FFF3B0', '#D99A16', -8)}
+        ${egg(332, 410, '#D8F7DC', '#2F8F4E', 12)}
+        ${egg(322, 250, '#E9D5FF', '#7C3AED', 14)}
+        ${egg(70, 286, '#FFE3C2', '#E07B39', -14)}
+        <g transform="translate(34 0)">
+          <ellipse cx="66" cy="330" rx="30" ry="24" fill="#FFFFFF" stroke="#E5B8CC" stroke-width="2.6"/>
+          <circle cx="92" cy="312" r="17" fill="#FFFFFF" stroke="#E5B8CC" stroke-width="2.6"/>
+          <g transform="rotate(-10 84 282)"><ellipse cx="84" cy="278" rx="7" ry="20" fill="#FFFFFF" stroke="#E5B8CC" stroke-width="2.4"/><ellipse cx="84" cy="280" rx="3.4" ry="13" fill="#FFB7D5"/></g>
+          <g transform="rotate(12 100 282)"><ellipse cx="100" cy="278" rx="7" ry="20" fill="#FFFFFF" stroke="#E5B8CC" stroke-width="2.4"/><ellipse cx="100" cy="280" rx="3.4" ry="13" fill="#FFB7D5"/></g>
+          <circle cx="97" cy="310" r="2.8" fill="#2D3748"/>
+          <ellipse cx="105" cy="317" rx="3.4" ry="2.6" fill="#FF85B3"/>
+          <circle cx="38" cy="322" r="9" fill="#FFFFFF" stroke="#E5B8CC" stroke-width="2.2"/>
+          <ellipse cx="58" cy="352" rx="15" ry="6" fill="#FFFFFF" stroke="#E5B8CC" stroke-width="2.2"/>
+        </g>
+        <g fill="#FF9EC4">
+          <circle cx="150" cy="436" r="6"/><circle cx="250" cy="442" r="6"/><circle cx="200" cy="430" r="5"/>
+        </g>
+        <g fill="#FFD93D">
+          <circle cx="176" cy="444" r="5"/><circle cx="226" cy="434" r="5"/>
+        </g>
+      </svg>`;
+    }
+    return '';
+  }
+
+  // Decoração simples do evento no cartão de foto (v45).
+  function seasonPhotoArt() {
+    const ev = currentSeasonEvent();
+    if (!ev) return '';
+    if (ev.id === 'natal') {
+      const colors = ['#FF6B6B', '#FFD93D', '#6BCB77', '#4D96FF', '#FF9EC4'];
+      let lights = '';
+      for (let i = 0; i < 11; i++) {
+        const x = 90 + i * 90;
+        const y = 196 + Math.sin(i * 1.15) * 26;
+        lights += `<circle cx="${x}" cy="${y.toFixed(0)}" r="13" fill="${colors[i % colors.length]}"/>`;
+      }
+      return `<path d="M40,168 Q540,262 1040,168" fill="none" stroke="#2F8F4E" stroke-width="9" stroke-linecap="round"/>${lights}`
+        + `<g><polygon points="150,760 62,1010 238,1010" fill="#2F8F4E"/><polygon points="150,640 84,850 216,850" fill="#35A35A"/><polygon points="150,530 104,700 196,700" fill="#3FB96B"/>`
+        + `<polygon points="150,478 160,508 192,508 166,528 176,560 150,540 124,560 134,528 108,508 140,508" fill="#FFD93D" stroke="#D99A16" stroke-width="4" stroke-linejoin="round"/>`
+        + `<circle cx="122" cy="700" r="13" fill="#FF6B6B"/><circle cx="180" cy="800" r="13" fill="#FFD93D"/><circle cx="118" cy="920" r="13" fill="#4D96FF"/><circle cx="186" cy="950" r="13" fill="#FF9EC4"/></g>`
+        + `<text x="540" y="238" text-anchor="middle" font-family="Fredoka, 'Segoe UI', sans-serif" font-size="54" font-weight="700" fill="#B91C2E">🎄 É Natal!</text>`;
+    }
+    if (ev.id === 'junina') {
+      const colors = ['#FF6B6B', '#FFD93D', '#6BCB77', '#4D96FF', '#FF9EC4', '#FF9F45'];
+      let flags = '';
+      for (let i = 0; i < 10; i++) {
+        const x = 56 + i * 104;
+        const y = 176 + Math.sin(i * 1.1) * 22;
+        flags += `<polygon points="${x},${y.toFixed(0)} ${x + 68},${y.toFixed(0)} ${x + 34},${(y + 72).toFixed(0)}" fill="${colors[i % colors.length]}"/>`;
+      }
+      return `<path d="M30,160 Q540,268 1050,160" fill="none" stroke="#8A5A3B" stroke-width="8"/>${flags}`
+        + `<text x="540" y="330" text-anchor="middle" font-family="Fredoka, 'Segoe UI', sans-serif" font-size="54" font-weight="700" fill="#B45309">🎉 Festa Junina!</text>`;
+    }
+    const egg = (x, y, c1, c2) => `<g><ellipse cx="${x}" cy="${y}" rx="42" ry="56" fill="${c1}" stroke="${c2}" stroke-width="6"/>`
+      + `<path d="M${x - 38},${y - 8} Q${x - 18},${y - 28} ${x},${y - 8} Q${x + 18},${y - 28} ${x + 38},${y - 8}" fill="none" stroke="${c2}" stroke-width="8"/>`
+      + `<circle cx="${x - 15}" cy="${y + 22}" r="8" fill="${c2}"/><circle cx="${x + 15}" cy="${y + 22}" r="8" fill="${c2}"/></g>`;
+    return egg(130, 990, '#FFD1E8', '#D53F8C') + egg(950, 990, '#C7F0FF', '#2B8FC7')
+      + egg(215, 1030, '#FFF3B0', '#D99A16') + egg(868, 1030, '#D8F7DC', '#2F8F4E')
+      + `<text x="540" y="238" text-anchor="middle" font-family="Fredoka, 'Segoe UI', sans-serif" font-size="54" font-weight="700" fill="#9D174D">🐰 É Páscoa!</text>`;
+  }
+
+  function seasonSurpriseKey() {
+    const code = String(pet?.codigo_acesso || '').trim().toUpperCase();
+    return `tamagotchi_evento_surpresa_${code}`;
+  }
+  function seasonTodayKey(date = new Date()) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  }
+  function seasonSurpriseClaimedToday(ev) {
+    try {
+      const map = JSON.parse(localStorage.getItem(seasonSurpriseKey()) || '{}');
+      return map[seasonTodayKey()] === ev.id;
+    } catch (e) { return false; }
+  }
+  function seasonSurpriseMarkClaimed(ev) {
+    try {
+      const map = JSON.parse(localStorage.getItem(seasonSurpriseKey()) || '{}');
+      map[seasonTodayKey()] = ev.id;
+      // Guarda só os últimos dias para não crescer sem fim.
+      Object.keys(map).sort().slice(0, -14).forEach((k) => delete map[k]);
+      localStorage.setItem(seasonSurpriseKey(), JSON.stringify(map));
+    } catch (e) { /* sem armazenamento, a surpresa some nesta abertura */ }
+  }
+
+  let seasonDecoShownId = null;
+  function updateSeasonEventUI() {
+    const deco = document.getElementById('season-deco');
+    const badge = document.getElementById('season-badge');
+    const surprise = document.getElementById('season-surprise');
+    if (!deco || !badge || !surprise) return;
+    const ev = pet && pet.vivo !== false ? currentSeasonEvent() : null;
+    if (!ev) {
+      deco.hidden = true; badge.hidden = true; surprise.hidden = true;
+      seasonDecoShownId = null;
+      return;
+    }
+    if (seasonDecoShownId !== ev.id) {
+      deco.innerHTML = seasonDecoSVG(ev.id);
+      seasonDecoShownId = ev.id;
+    }
+    deco.hidden = false;
+    badge.textContent = ev.selo;
+    badge.hidden = false;
+    surprise.textContent = ev.surpresaIcon;
+    surprise.setAttribute('aria-label',
+      `Abrir o ${ev.surpresaNome} de hoje e ganhar 5 moedas`);
+    surprise.hidden = seasonSurpriseClaimedToday(ev);
+  }
+
+  function openSeasonSurprise() {
+    const ev = currentSeasonEvent();
+    if (!ev || !pet || pet.vivo === false) return false;
+    if (careInteraction || miniGameActive) return false;
+    if (seasonSurpriseClaimedToday(ev)) { updateSeasonEventUI(); return false; }
+    if (pet.dormindo) {
+      say('Shhh... estou dormindo! 💤', 2500);
+      return false;
+    }
+    seasonSurpriseMarkClaimed(ev);
+    normalizePetEconomy(pet);
+    pet.moedas += 5;
+    pet.felicidade = Math.min(100, pet.felicidade + 4);
+    soundFX.win();
+    spawnParticles('🪙', 6);
+    spawnParticles(ev.icon, 4);
+    popCoinPill();
+    showRewardToast(`${ev.surpresaIcon} ${ev.surpresaNome}: +🪙 5`);
+    say(personalizePhrase(`{nome}, abri o ${ev.surpresaNome} e ganhei 5 moedinhas! ${ev.icon}`), 3800);
+    updateSeasonEventUI();
+    renderEconomyUI();
+    updateUI();
+    syncPetToDB();
+    return true;
+  }
+
   /* ============================================================
      FOTO DO BICHINHO (v42) — cartão para redes sociais.
      O cartão é desenhado no aparelho (SVG -> canvas 1080x1350,
@@ -10129,6 +10537,7 @@
       + `<stop offset="0" stop-color="${art.ground[0]}"/><stop offset="1" stop-color="${art.ground[1]}"/></linearGradient></defs>`
       + `<rect x="0" y="0" width="1080" height="1350" fill="url(#photoSky)"/>`
       + decoArt
+      + seasonPhotoArt()
       + `<ellipse cx="540" cy="1065" rx="720" ry="330" fill="url(#photoGround)"/>`
       + `<ellipse cx="540" cy="1018" rx="300" ry="52" fill="#000000" opacity="0.16"/>`
       + `<g transform="translate(166 268) scale(3.4)">${petInner}</g>`
@@ -12063,6 +12472,7 @@
     updateAlarmRinging();
     updateFriendsFabVisibility();
     updatePhotoButtonVisibility();
+    updateSeasonEventUI();
 
     if (pet.vivo === false) {
       if (careInteraction) cancelCareInteraction();
