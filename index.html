@@ -457,6 +457,53 @@
       .free-ball { transition: none; }
       .pet-pupils { transition: none; }
     }
+    /* ---------- Foto do bichinho (v42) ---------- */
+    .photo-btn {
+      position: absolute; right: 12px; bottom: 118px; z-index: 12;
+      border: 2px solid rgba(255,255,255,.95); border-radius: 999px;
+      padding: 9px 14px; cursor: pointer; touch-action: manipulation;
+      background: linear-gradient(160deg,#fff,#FFD9E8); color: #9D174D;
+      font: inherit; font-size: .86rem; font-weight: 800;
+      box-shadow: 0 5px 0 #F472B6, 0 10px 18px rgba(120,40,80,.25), inset 0 1.5px 0 #fff;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .photo-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #F472B6; }
+    .photo-btn:focus-visible { outline: 3px solid #2563EB; outline-offset: 3px; }
+    .photo-btn[hidden] { display: none !important; }
+    #app.care-active .photo-btn { display: none !important; }
+    .photo-flash {
+      position: absolute; inset: 0; z-index: 40; pointer-events: none;
+      background: #fff; opacity: 0;
+    }
+    .photo-flash.flashing { animation: photoFlash .45s ease-out 1; }
+    @keyframes photoFlash { 0% { opacity: 0; } 18% { opacity: .92; } 100% { opacity: 0; } }
+    .photo-preview-wrap { margin: 14px 0 4px; text-align: center; }
+    .photo-preview-wrap canvas {
+      width: min(100%, 300px); height: auto; border-radius: 18px;
+      box-shadow: 0 14px 30px rgba(15,40,70,.30); background: #FFF4F8;
+    }
+    .photo-frames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 4px; }
+    .photo-frame-btn {
+      border: 2px solid rgba(255,255,255,.95); border-radius: 16px; cursor: pointer;
+      padding: 8px 2px 7px; font: inherit; font-size: .68rem; font-weight: 800; color: #475569;
+      background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(234,247,255,.9));
+      box-shadow: 0 4px 10px rgba(70,110,150,.12), inset 0 1.5px 0 #fff;
+      touch-action: manipulation;
+    }
+    .photo-frame-btn .photo-frame-icon { display: block; font-size: 1.25rem; line-height: 1.15; }
+    .photo-frame-btn.selected { outline: 3px solid #EC4899; outline-offset: 1px; color: #9D174D; }
+    .photo-frame-btn:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+    .photo-actions { display: grid; gap: 9px; margin-top: 14px; }
+    .photo-actions .primary-btn { width: 100%; margin: 0; }
+    .photo-save-btn {
+      background: linear-gradient(165deg, #7DD3FC, #0284C7) !important;
+      box-shadow: 0 5px 0 #075985, 0 10px 18px rgba(2,90,140,.25);
+    }
+    .photo-feedback { min-height: 1.35em; margin: 10px 0 0; color: #64748B; font-size: .85rem; font-weight: 700; text-align: center; }
+    @media (prefers-reduced-motion: reduce) {
+      .photo-flash.flashing { animation: none !important; }
+      .photo-btn:active { transform: none; }
+    }
     .stink-cloud {
       position: absolute; pointer-events: none; font-size: 1.5rem; opacity: 0; z-index: 15;
       filter: hue-rotate(65deg) saturate(1.8);
@@ -2722,6 +2769,8 @@
     </button>
     <div id="pet-container" onclick="petTickle(event)"></div>
     <button type="button" class="free-ball" id="free-ball" aria-label="Bolinha: arraste até o bichinho para brincar">⚽</button>
+    <button type="button" class="photo-btn" id="btn-photo" onclick="openPhotoModal()" aria-label="Tirar foto do bichinho para compartilhar" hidden>📸 Foto</button>
+    <div class="photo-flash" id="photo-flash" aria-hidden="true"></div>
     <div class="poop-area" id="poop-area"></div>
     <button type="button" class="clean-poop-btn" id="btn-clean-poop" onclick="actionCleanPoop()" aria-label="Limpar os cocozinhos com pá e lixeira" hidden>🧹 Limpar</button>
     <div class="care-layer" id="care-layer" hidden aria-label="Cuidado interativo">
@@ -3083,6 +3132,30 @@
       <div class="scene-grid" id="scene-grid"></div>
       <p class="scene-feedback" id="scenes-feedback" role="status" aria-live="polite"></p>
       <p class="feature-note">O Campinho é gratuito. Depois de desbloquear, trocar de cenário não custa moedas.</p>
+    </section>
+  </div>
+
+
+  <!-- TELA 7B: FOTO DO BICHINHO (v42) -->
+  <div id="screen-photo" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="photo-title">
+      <div class="feature-header">
+        <div>
+          <h2 id="photo-title">📸 Foto do bichinho</h2>
+          <p class="feature-subtitle">Escolha a moldura e compartilhe com a família e os amigos!</p>
+        </div>
+        <button type="button" class="feature-close" onclick="closePhotoModal()" aria-label="Fechar foto">✕</button>
+      </div>
+      <div class="photo-preview-wrap">
+        <canvas id="photo-canvas" width="1080" height="1350" role="img" aria-label="Prévia do cartão de foto do bichinho"></canvas>
+      </div>
+      <div class="photo-frames" id="photo-frames" role="group" aria-label="Escolher moldura da foto"></div>
+      <div class="photo-actions">
+        <button type="button" class="primary-btn" id="btn-photo-share" onclick="sharePhoto()">💌 Compartilhar</button>
+        <button type="button" class="primary-btn photo-save-btn" id="btn-photo-save" onclick="savePhoto()">💾 Salvar foto</button>
+        <button type="button" class="feature-close" style="width:100%;height:auto;padding:11px;border-radius:18px;" onclick="closePhotoModal()">Fechar</button>
+      </div>
+      <p class="photo-feedback" id="photo-feedback" role="status" aria-live="polite"></p>
     </section>
   </div>
 
@@ -3768,7 +3841,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v41';
+  const APP_VERSION = 'v42';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -9824,6 +9897,325 @@
   }
   initFreeInteraction();
 
+  /* ============================================================
+     FOTO DO BICHINHO (v42) — cartão para redes sociais.
+     O cartão é desenhado no aparelho (SVG -> canvas 1080x1350,
+     formato 4:5): bichinho no cenário atual, com aparência,
+     acessórios e forma especial, nome, fase/dia e moldura com
+     o nome do jogo. Nada é enviado a servidor e nenhum dado
+     pessoal entra no cartão (sem nome do dono, sem códigos).
+     Compartilha pela folha do celular (Web Share com arquivo)
+     e, sem ela, baixa a imagem. Sem SQL novo, sem voz.
+     Molduras colecionáveis e álbum de evolução ficam para uma
+     evolução futura; aqui as molduras são livres.
+     ============================================================ */
+  const PHOTO_FRAMES = [
+    { id: 'rosa', nome: 'Rosa', icon: '💖' },
+    { id: 'arco-iris', nome: 'Arco-íris', icon: '🌈' },
+    { id: 'estrelas', nome: 'Estrelas', icon: '⭐' },
+    { id: 'natureza', nome: 'Natureza', icon: '🌿' }
+  ];
+  // Arte simplificada de cada cenário para o cartão (céu, chão
+  // e enfeites), combinando com as cores do cenário no jogo.
+  const PHOTO_SCENE_ART = {
+    'campinho': { sky: ['#8ED8FF', '#E8FBFF'], ground: ['#8FE08A', '#4CAF6D'], deco: 'flores', sol: '#FFD93D' },
+    'praia': { sky: ['#FFB7D5', '#FFE7B3'], ground: ['#FFE7B3', '#F4C978'], deco: 'mar', sol: '#FF9F45' },
+    'parque-corrida': { sky: ['#8ED8FF', '#EAF7FF'], ground: ['#F6B26B', '#E07B39'], deco: 'flores', sol: '#FFD93D' },
+    'floresta-magica': { sky: ['#9FE8C8', '#E6FFF2'], ground: ['#57B96B', '#2F8F6B'], deco: 'vagalumes', sol: '#FFF3A3' },
+    'neve-fofa': { sky: ['#BFE6FF', '#FFFFFF'], ground: ['#FFFFFF', '#DCEFFF'], deco: 'neve', sol: '#FFF3A3' },
+    'parque-diversoes': { sky: ['#FFC7E3', '#FFF3D6'], ground: ['#FFD1E8', '#FF9EC4'], deco: 'baloes', sol: '#FFD93D' },
+    'vale-dinossauros': { sky: ['#FFD9A0', '#FFF7E0'], ground: ['#B7D98A', '#7FA653'], deco: 'flores', sol: '#FF9F45' },
+    'ilha-pirata': { sky: ['#8ED8FF', '#FFF3D6'], ground: ['#FFE7B3', '#E8B45A'], deco: 'mar', sol: '#FFD93D' },
+    'mundo-encantado': { sky: ['#D8B4FE', '#FFE3F1'], ground: ['#C4B5FD', '#8B7BD8'], deco: 'vagalumes', sol: '#FFF3A3' },
+    'cidade-herois': { sky: ['#7FC4EC', '#EAF7FF'], ground: ['#A8BEDD', '#6E87AC'], deco: 'predios', sol: '#FFD93D' },
+    'galaxia': { sky: ['#141A45', '#3B2A6D'], ground: ['#55488F', '#33265E'], deco: 'estrelas', sol: '#F5F3FF' }
+  };
+  const photoState = { frame: 'rosa', blob: null, renderToken: 0, open: false };
+
+  function photoBlocked() {
+    if (!pet || pet.vivo === false) return true;
+    if (careInteraction || miniGameActive || birthdayShowingStage) return true;
+    return [...document.querySelectorAll('.overlay')].some((el) =>
+      el.id !== 'screen-photo' && !el.classList.contains('hidden'));
+  }
+
+  function updatePhotoButtonVisibility() {
+    const btn = document.getElementById('btn-photo');
+    if (!btn) return;
+    btn.hidden = !pet || pet.vivo === false || !!careInteraction || miniGameActive;
+  }
+
+  function escapePhotoXml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  }
+
+  // Pontinhos determinísticos (flores, neve, estrelas...) para o
+  // cartão não mudar a cada desenho da mesma moldura.
+  function photoDots(seedText, count, yMin, yMax, colors, rMin, rMax) {
+    let seed = 7;
+    for (const ch of String(seedText)) seed = (seed * 31 + ch.charCodeAt(0)) % 100000;
+    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    let out = '';
+    for (let i = 0; i < count; i++) {
+      const x = 70 + rnd() * 940;
+      const y = yMin + rnd() * (yMax - yMin);
+      const r = rMin + rnd() * (rMax - rMin);
+      out += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="${colors[i % colors.length]}" opacity="0.9"/>`;
+    }
+    return out;
+  }
+
+  function photoStar(cx, cy, r, fill) {
+    const pts = [];
+    for (let i = 0; i < 10; i++) {
+      const ang = (Math.PI / 5) * i - Math.PI / 2;
+      const rad = i % 2 === 0 ? r : r * 0.45;
+      pts.push(`${(cx + Math.cos(ang) * rad).toFixed(1)},${(cy + Math.sin(ang) * rad).toFixed(1)}`);
+    }
+    return `<polygon points="${pts.join(' ')}" fill="${fill}"/>`;
+  }
+
+  function photoHeart(cx, cy, s, fill) {
+    return `<path transform="translate(${cx} ${cy}) scale(${s})" d="M0,10 C-16,-6 -34,2 -34,16 C-34,30 -16,40 0,52 C16,40 34,30 34,16 C34,2 16,-6 0,10 Z" fill="${fill}"/>`;
+  }
+
+  function photoFrameArt(frameId) {
+    if (frameId === 'arco-iris') {
+      const colors = ['#FF6B6B', '#FF9F45', '#FFD93D', '#6BCB77', '#4D96FF', '#9B5DE5'];
+      return colors.map((color, i) => {
+        const inset = 14 + i * 17;
+        return `<rect x="${inset}" y="${inset}" width="${1080 - inset * 2}" height="${1350 - inset * 2}" rx="${64 - i * 6}" fill="none" stroke="${color}" stroke-width="17"/>`;
+      }).join('');
+    }
+    if (frameId === 'estrelas') {
+      let stars = '';
+      for (let x = 90; x <= 990; x += 90) {
+        stars += photoStar(x, 34, 17, '#FFD93D') + photoStar(x, 1316, 17, '#FFD93D');
+      }
+      for (let y = 140; y <= 1210; y += 107) {
+        stars += photoStar(34, y, 17, '#FFD93D') + photoStar(1046, y, 17, '#FFD93D');
+      }
+      return `<rect x="10" y="10" width="1060" height="1330" rx="58" fill="none" stroke="#23255E" stroke-width="58"/>${stars}`;
+    }
+    if (frameId === 'natureza') {
+      let deco = '';
+      for (let x = 100; x <= 980; x += 110) {
+        deco += `<ellipse cx="${x}" cy="36" rx="30" ry="15" fill="#57B96B" transform="rotate(-24 ${x} 36)"/>`
+          + `<ellipse cx="${x}" cy="1314" rx="30" ry="15" fill="#57B96B" transform="rotate(24 ${x} 1314)"/>`
+          + `<circle cx="${x + 52}" cy="34" r="11" fill="#FF9EC4"/><circle cx="${x + 52}" cy="1316" r="11" fill="#FFD93D"/>`;
+      }
+      for (let y = 170; y <= 1180; y += 126) {
+        deco += `<ellipse cx="34" cy="${y}" rx="15" ry="30" fill="#3E9A5C" transform="rotate(18 34 ${y})"/>`
+          + `<ellipse cx="1046" cy="${y}" rx="15" ry="30" fill="#3E9A5C" transform="rotate(-18 1046 ${y})"/>`;
+      }
+      return `<rect x="10" y="10" width="1060" height="1330" rx="58" fill="none" stroke="#2F8F4E" stroke-width="58"/>${deco}`;
+    }
+    // Moldura clássica rosa com coraçõezinhos.
+    let hearts = '';
+    for (let x = 110; x <= 970; x += 123) {
+      hearts += photoHeart(x, 8, 0.62, '#FFFFFF') + photoHeart(x, 1290, 0.62, '#FFFFFF');
+    }
+    for (let y = 180; y <= 1170; y += 141) {
+      hearts += photoHeart(30, y, 0.62, '#FFFFFF') + photoHeart(1050, y, 0.62, '#FFFFFF');
+    }
+    return `<rect x="10" y="10" width="1060" height="1330" rx="58" fill="none" stroke="#FF85A1" stroke-width="58"/>`
+      + `<rect x="46" y="46" width="988" height="1258" rx="40" fill="none" stroke="#FFFFFF" stroke-width="6" opacity="0.85"/>${hearts}`;
+  }
+
+  function buildPhotoCardSVG(frameId) {
+    const sceneId = pet?.cenario_atual || 'campinho';
+    const scene = SCENES.find((item) => item.id === sceneId) || SCENES[0];
+    const art = PHOTO_SCENE_ART[sceneId] || PHOTO_SCENE_ART.campinho;
+    const life = getLifeStageInfo(pet);
+    const mood = getMoodState(pet);
+    // Mesmo desenho da tela principal: aparência, acessórios,
+    // forma especial e expressão atual (dormindo sai dormindo).
+    const petSvg = renderPetSVG(pet.dna, petRenderState(pet, {
+      dormindo: pet.dormindo,
+      doente: pet.doente,
+      estagio: pet.estagio || life.stage,
+      hairLength: getEffectiveHairLength(pet, pet.dna),
+      mood
+    }));
+    const petInner = petSvg
+      .replace(/^[\s\S]*?<svg[^>]*>/, '')
+      .replace(/<\/svg>\s*$/, '');
+    const night = art.deco === 'estrelas';
+    const decoArt = night
+      ? photoDots(sceneId, 90, 90, 820, ['#FFFFFF', '#FFE9A8', '#BDEBFF'], 2.5, 6)
+        + `<circle cx="880" cy="215" r="62" fill="${art.sol}"/><circle cx="852" cy="196" r="54" fill="${art.sky[1]}" opacity="0.55"/>`
+      : `<circle cx="882" cy="218" r="66" fill="${art.sol}"/><circle cx="882" cy="218" r="92" fill="${art.sol}" opacity="0.28"/>`
+        + `<g fill="#FFFFFF" opacity="0.92"><ellipse cx="215" cy="205" rx="105" ry="42"/><ellipse cx="285" cy="182" rx="78" ry="38"/>`
+        + `<ellipse cx="700" cy="150" rx="86" ry="34"/><ellipse cx="758" cy="132" rx="60" ry="30"/></g>`
+        + (art.deco === 'flores'
+          ? photoDots(sceneId, 42, 1010, 1240, ['#FF9EC4', '#FFD93D', '#FFFFFF', '#FF85A1'], 6, 11)
+          : art.deco === 'neve'
+            ? photoDots(sceneId, 80, 90, 1150, ['#FFFFFF'], 4, 9)
+            : art.deco === 'vagalumes'
+              ? photoDots(sceneId, 46, 220, 1000, ['#FFF3A3', '#B8F7D4', '#FFD1F2'], 4, 8)
+              : art.deco === 'baloes'
+                ? photoDots(sceneId, 26, 130, 640, ['#FF85A1', '#FFD93D', '#7DD3FC', '#A7F3D0'], 16, 30)
+                : art.deco === 'predios'
+                  ? '<g fill="#5B7BA8" opacity="0.55"><rect x="90" y="560" width="130" height="470" rx="14"/><rect x="855" y="500" width="140" height="530" rx="14"/><rect x="235" y="660" width="95" height="370" rx="12"/><rect x="750" y="680" width="90" height="350" rx="12"/></g>'
+                    + photoDots(sceneId, 60, 540, 980, ['#FFE9A8'], 5, 8)
+                  : '<path d="M0,900 Q180,855 360,900 T720,900 T1080,900 L1080,1350 L0,1350 Z" fill="#35B6C9" opacity="0.55"/>');
+    const stageLine = `${life.label} · ${scene.icon} ${scene.nome}`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350">`
+      + `<defs><linearGradient id="photoSky" x1="0" y1="0" x2="0" y2="1">`
+      + `<stop offset="0" stop-color="${art.sky[0]}"/><stop offset="1" stop-color="${art.sky[1]}"/></linearGradient>`
+      + `<linearGradient id="photoGround" x1="0" y1="0" x2="0" y2="1">`
+      + `<stop offset="0" stop-color="${art.ground[0]}"/><stop offset="1" stop-color="${art.ground[1]}"/></linearGradient></defs>`
+      + `<rect x="0" y="0" width="1080" height="1350" fill="url(#photoSky)"/>`
+      + decoArt
+      + `<ellipse cx="540" cy="1065" rx="720" ry="330" fill="url(#photoGround)"/>`
+      + `<ellipse cx="540" cy="1018" rx="300" ry="52" fill="#000000" opacity="0.16"/>`
+      + `<g transform="translate(166 268) scale(3.4)">${petInner}</g>`
+      + `<rect x="240" y="72" width="600" height="86" rx="43" fill="#FFFFFF" opacity="0.88"/>`
+      + `<text x="540" y="130" text-anchor="middle" font-family="Fredoka, 'Segoe UI', sans-serif" font-size="47" font-weight="700" fill="#C2185B">🐾 Bichinho Peludo Virtual</text>`
+      + `<rect x="150" y="1082" width="780" height="196" rx="48" fill="#FFFFFF" opacity="0.9"/>`
+      + `<text x="540" y="1184" text-anchor="middle" font-family="Fredoka, 'Segoe UI', sans-serif" font-size="92" font-weight="700" fill="#2D3748">${escapePhotoXml(pet.nome || 'Bichinho')}</text>`
+      + `<text x="540" y="1248" text-anchor="middle" font-family="Fredoka, 'Segoe UI', sans-serif" font-size="43" font-weight="600" fill="#64748B">${escapePhotoXml(stageLine)}</text>`
+      + photoFrameArt(frameId)
+      + `</svg>`;
+  }
+
+  function renderPhotoFrames() {
+    const host = document.getElementById('photo-frames');
+    if (!host) return;
+    host.innerHTML = PHOTO_FRAMES.map((frame) =>
+      `<button type="button" class="photo-frame-btn${frame.id === photoState.frame ? ' selected' : ''}" `
+      + `data-frame="${frame.id}" onclick="selectPhotoFrame('${frame.id}')" `
+      + `aria-pressed="${frame.id === photoState.frame}" aria-label="Moldura ${frame.nome}">`
+      + `<span class="photo-frame-icon" aria-hidden="true">${frame.icon}</span>${frame.nome}</button>`
+    ).join('');
+  }
+
+  function setPhotoFeedback(text) {
+    const el = document.getElementById('photo-feedback');
+    if (el) el.textContent = text || '';
+  }
+
+  async function renderPhotoCard() {
+    const canvas = document.getElementById('photo-canvas');
+    if (!canvas || !pet) return;
+    const token = ++photoState.renderToken;
+    photoState.blob = null;
+    const svg = buildPhotoCardSVG(photoState.frame);
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+    try {
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = url;
+      });
+      if (token !== photoState.renderToken) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      photoState.blob = await new Promise((resolve) =>
+        canvas.toBlob(resolve, 'image/png'));
+      if (token !== photoState.renderToken) photoState.blob = null;
+    } catch (error) {
+      if (token === photoState.renderToken) {
+        setPhotoFeedback('Ops, a foto não saiu. Tenta de novo? 📸');
+      }
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function selectPhotoFrame(frameId) {
+    if (!PHOTO_FRAMES.some((frame) => frame.id === frameId)) return;
+    photoState.frame = frameId;
+    renderPhotoFrames();
+    setPhotoFeedback('');
+    renderPhotoCard();
+  }
+
+  function openPhotoModal() {
+    if (photoBlocked()) return;
+    closeBottomPanel();
+    const reduced = window.matchMedia
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const flash = document.getElementById('photo-flash');
+    if (flash && !reduced) {
+      flash.classList.remove('flashing');
+      void flash.offsetWidth;
+      flash.classList.add('flashing');
+    }
+    const show = () => {
+      if (photoBlocked()) return;
+      photoState.open = true;
+      renderPhotoFrames();
+      setPhotoFeedback('');
+      document.getElementById('screen-photo').classList.remove('hidden');
+      renderPhotoCard();
+    };
+    if (reduced) show();
+    else setTimeout(show, 200);
+  }
+
+  function closePhotoModal() {
+    photoState.open = false;
+    document.getElementById('screen-photo').classList.add('hidden');
+    updatePhotoButtonVisibility();
+  }
+
+  function photoFileName() {
+    const slug = String(pet?.nome || 'bichinho')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return `bichinho-${slug || 'peludo'}.png`;
+  }
+
+  async function ensurePhotoBlob() {
+    if (!photoState.blob) await renderPhotoCard();
+    return photoState.blob;
+  }
+
+  async function sharePhoto() {
+    const blob = await ensurePhotoBlob();
+    if (!blob) { setPhotoFeedback('A foto ainda está revelando... tenta de novo 📸'); return; }
+    const file = new File([blob], photoFileName(), { type: 'image/png' });
+    const shareData = {
+      files: [file],
+      title: 'Bichinho Peludo Virtual',
+      text: `Olha meu bichinho ${pet.nome}! 🐾💖 #BichinhoPeludoVirtual`
+    };
+    if (navigator.canShare && navigator.canShare({ files: [file] })
+        && typeof navigator.share === 'function') {
+      try {
+        await navigator.share(shareData);
+        setPhotoFeedback('Foto compartilhada! 💖');
+        showRewardToast('📸 Foto compartilhada!');
+        return;
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+        // Sem folha de compartilhamento: cai para salvar a foto.
+      }
+    }
+    setPhotoFeedback('Neste aparelho não dá para compartilhar direto — salvando a foto para você postar 💾');
+    savePhoto();
+  }
+
+  async function savePhoto() {
+    const blob = await ensurePhotoBlob();
+    if (!blob) { setPhotoFeedback('A foto ainda está revelando... tenta de novo 📸'); return; }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = photoFileName();
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setPhotoFeedback('Foto salva! Agora é só postar onde quiser 💖');
+    showRewardToast('📸 Foto salva!');
+  }
+
   function performBrushTeeth(hygieneGain = 6, happinessGain = 4, customMessage = null) {
     soundFX.brushTeeth();
     spawnParticles('🪥', 4);
@@ -11560,6 +11952,7 @@
     renderWakeAlarmButton();
     updateAlarmRinging();
     updateFriendsFabVisibility();
+    updatePhotoButtonVisibility();
 
     if (pet.vivo === false) {
       if (careInteraction) cancelCareInteraction();
