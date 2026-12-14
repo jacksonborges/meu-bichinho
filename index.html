@@ -393,7 +393,7 @@
     #pet-container {
       width: min(78vw, 292px); height: min(78vw, 292px);
       max-width: 292px; max-height: 292px;
-      cursor: pointer; position: relative;
+      cursor: pointer; position: relative; z-index: 2;
       transform-origin: center bottom;
       transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
       animation: breathe 3s ease-in-out infinite;
@@ -458,8 +458,10 @@
       .pet-pupils { transition: none; }
     }
     /* ---------- Eventos de época (v45) ---------- */
+    /* v46: decoração sempre atrás do balão de fala, do bichinho
+       e dos botões — enfeite nenhum pode cobrir a mensagem. */
     .season-deco {
-      position: absolute; inset: 0; z-index: 1; overflow: hidden;
+      position: absolute; inset: 0; z-index: 0; overflow: hidden;
       pointer-events: none;
     }
     .season-deco[hidden], .season-badge[hidden], .season-surprise[hidden] { display: none !important; }
@@ -574,7 +576,7 @@
       border: 2px solid rgba(255,255,255,.95);
       font-weight: 600; color: #2D3748;
       box-shadow: 0 10px 24px rgba(50,90,120,0.20), inset 0 1px 0 #fff;
-      margin-bottom: 8px; position: relative;
+      margin-bottom: 8px; position: relative; z-index: 14;
       animation: float 2.4s ease-in-out infinite;
       text-align: center; min-height: 38px; max-width: 92%;
     }
@@ -3934,7 +3936,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v45';
+  const APP_VERSION = 'v46';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -10173,7 +10175,7 @@
           <rect x="66" y="408" width="26" height="20" rx="4" fill="#4D96FF"/>
           <path d="M79,408 L79,428 M66,418 L92,418" stroke="#FFFFFF" stroke-width="4"/>
         </g>
-        <g transform="translate(-44 0)">
+        <g transform="translate(109 106) scale(0.62)">
           <circle cx="356" cy="96" r="26" fill="none" stroke="#2F8F4E" stroke-width="13"/>
           <circle cx="338" cy="80" r="5" fill="#E63946"/><circle cx="372" cy="84" r="5" fill="#FFD93D"/>
           <circle cx="356" cy="118" r="5" fill="#E63946"/><circle cx="334" cy="104" r="4.5" fill="#FFFFFF"/>
@@ -10196,14 +10198,14 @@
         <path d="M0,60 Q200,108 400,60" fill="none" stroke="#8A5A3B" stroke-width="3.4"/>
         ${flags}
         <g>
-          <ellipse cx="316" cy="150" rx="24" ry="30" fill="#FF6B6B"/>
-          <path d="M316,180 L310,192 L322,192 Z" fill="#D64545"/>
-          <path d="M316,192 Q304,226 318,256" fill="none" stroke="#8A5A3B" stroke-width="2.4"/>
-          <ellipse cx="308" cy="138" rx="7" ry="12" fill="#FFFFFF" opacity=".55"/>
-          <ellipse cx="76" cy="196" rx="20" ry="25" fill="#4D96FF"/>
-          <path d="M76,221 L71,231 L81,231 Z" fill="#2B6CB0"/>
-          <path d="M76,231 Q86,258 76,282" fill="none" stroke="#8A5A3B" stroke-width="2.4"/>
-          <ellipse cx="69" cy="186" rx="6" ry="10" fill="#FFFFFF" opacity=".55"/>
+          <ellipse cx="340" cy="176" rx="24" ry="30" fill="#FF6B6B"/>
+          <path d="M340,206 L334,218 L346,218 Z" fill="#D64545"/>
+          <path d="M340,218 Q328,252 342,282" fill="none" stroke="#8A5A3B" stroke-width="2.4"/>
+          <ellipse cx="332" cy="164" rx="7" ry="12" fill="#FFFFFF" opacity=".55"/>
+          <ellipse cx="62" cy="222" rx="20" ry="25" fill="#4D96FF"/>
+          <path d="M62,247 L57,257 L67,257 Z" fill="#2B6CB0"/>
+          <path d="M62,257 Q72,284 62,308" fill="none" stroke="#8A5A3B" stroke-width="2.4"/>
+          <ellipse cx="55" cy="212" rx="6" ry="10" fill="#FFFFFF" opacity=".55"/>
         </g>
         <g transform="translate(36 0)">
           <path d="M18,424 L86,404 M86,424 L18,404" stroke="#8A5A3B" stroke-width="11" stroke-linecap="round"/>
