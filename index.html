@@ -411,6 +411,52 @@
     @keyframes sleepySway { 0%, 100% { translate: 0 2px; rotate: -1.5deg; } 50% { translate: 0 5px; rotate: 1.5deg; } }
     .bounce-happy { animation: jump 0.5s ease infinite !important; }
     @keyframes jump { 0%, 100% { translate: 0 0; } 50% { translate: 0 -28px; } }
+    /* ---------- Interação livre (v41, sem voz) ---------- */
+    #pet-container { touch-action: none; }
+    #pet-container.tickle-wiggle { animation: tickleWiggle .45s ease-in-out 2 !important; }
+    @keyframes tickleWiggle {
+      0%, 100% { rotate: 0deg; translate: 0 0; }
+      25% { rotate: -4deg; translate: -4px -3px; }
+      55% { rotate: 4deg; translate: 4px -5px; }
+      80% { rotate: -2.5deg; translate: -2px -2px; }
+    }
+    #pet-container.touch-head { animation: headNod .8s ease-in-out 1 !important; }
+    @keyframes headNod {
+      0%, 100% { rotate: 0deg; translate: 0 0; }
+      35% { rotate: -3deg; translate: 0 4px; }
+      70% { rotate: 2deg; translate: 0 1px; }
+    }
+    #pet-container.touch-paw { animation: pawWave .7s ease-in-out 2 !important; }
+    @keyframes pawWave {
+      0%, 100% { rotate: 0deg; translate: 0 0; }
+      50% { rotate: -5deg; translate: -3px -8px; }
+    }
+    #pet-container.call-hop { animation: jump .5s ease 3 !important; }
+    #pet-container.call-wave { animation: pawWave .7s ease-in-out 3 !important; }
+    #pet-container.call-wiggle { animation: tickleWiggle .45s ease-in-out 3 !important; }
+    #pet-container.ball-catch { animation: jump .45s ease 2 !important; }
+    .pet-pupils { transform-box: fill-box; transform-origin: center; transition: transform .16s ease-out; }
+    #pet-container.touch-head .pet-pupils { transform: scaleY(.12); }
+    .free-ball {
+      position: absolute; left: 14px; bottom: 64px; z-index: 12;
+      width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff, #FFE3EE 55%, #FFB7D5);
+      box-shadow: 0 8px 16px rgba(35,80,110,.28), inset 0 -4px 8px rgba(201,74,124,.25);
+      font-size: 1.9rem; line-height: 54px; text-align: center; cursor: grab;
+      touch-action: none; -webkit-tap-highlight-color: transparent;
+      transition: left .55s cubic-bezier(.34,1.3,.64,1), top .55s cubic-bezier(.34,1.3,.64,1), transform .18s ease;
+      animation: ballIdle 2.6s ease-in-out infinite;
+    }
+    @keyframes ballIdle { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+    .free-ball.dragging { cursor: grabbing; animation: none; transform: scale(1.12); transition: transform .18s ease; }
+    .free-ball:focus-visible { outline: 3px solid #2563EB; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) {
+      #pet-container.tickle-wiggle, #pet-container.touch-head, #pet-container.touch-paw,
+      #pet-container.call-hop, #pet-container.call-wave, #pet-container.call-wiggle,
+      #pet-container.ball-catch, .free-ball { animation: none !important; }
+      .free-ball { transition: none; }
+      .pet-pupils { transition: none; }
+    }
     .stink-cloud {
       position: absolute; pointer-events: none; font-size: 1.5rem; opacity: 0; z-index: 15;
       filter: hue-rotate(65deg) saturate(1.8);
@@ -2674,7 +2720,8 @@
       <span class="alarm-ring-icon" aria-hidden="true">⏰</span>
       <span class="alarm-ring-label">Hora de acordar! Toque no despertador</span>
     </button>
-    <div id="pet-container" onclick="petTickle()"></div>
+    <div id="pet-container" onclick="petTickle(event)"></div>
+    <button type="button" class="free-ball" id="free-ball" aria-label="Bolinha: arraste até o bichinho para brincar">⚽</button>
     <div class="poop-area" id="poop-area"></div>
     <button type="button" class="clean-poop-btn" id="btn-clean-poop" onclick="actionCleanPoop()" aria-label="Limpar os cocozinhos com pá e lixeira" hidden>🧹 Limpar</button>
     <div class="care-layer" id="care-layer" hidden aria-label="Cuidado interativo">
@@ -3721,7 +3768,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v40';
+  const APP_VERSION = 'v41';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -7728,9 +7775,9 @@
       } else if (isGrumpy) {
         eyesSVG += `
           <ellipse cx="${e.x}" cy="${e.y + 2}" rx="${e.r}" ry="${e.r - 1}" fill="#FFFFFF" stroke="#2D3748" stroke-width="2.6"/>
-          <circle cx="${e.x - side * 2.5}" cy="${e.y + 4}" r="${e.r * 0.52}" fill="url(#${uid}_brownIris)"/>
+          <g class="pet-pupils"><circle cx="${e.x - side * 2.5}" cy="${e.y + 4}" r="${e.r * 0.52}" fill="url(#${uid}_brownIris)"/>
           <circle cx="${e.x - side * 2.5}" cy="${e.y + 4}" r="${e.r * 0.26}" fill="#1A0E06"/>
-          <circle cx="${e.x - side * 2.5 + 3.5}" cy="${e.y}" r="3.4" fill="#FFFFFF"/>
+          <circle cx="${e.x - side * 2.5 + 3.5}" cy="${e.y}" r="3.4" fill="#FFFFFF"/></g>
           <path d="M${e.x - e.r - 2},${e.y - e.r + 3} L${e.x + e.r + 2},${e.y - 2} L${e.x + e.r + 2},${e.y - e.r - 8} L${e.x - e.r - 2},${e.y - e.r - 8} Z" fill="${baseColor}" transform="rotate(${side * -13} ${e.x} ${e.y - 6})"/>
           <path d="M${e.x - side * (e.r + 3)},${e.y - e.r - 4} L${e.x + side * (e.r - 1)},${e.y - e.r + 9}" stroke="#3A2415" stroke-width="6" stroke-linecap="round"/>
         `;
@@ -7738,8 +7785,8 @@
         eyesSVG += `
           <path d="M${e.x - e.r + 1},${e.y - e.r - 6} Q${e.x},${e.y - e.r - 12} ${e.x + e.r - 1},${e.y - e.r - 4}" stroke="#2D3748" stroke-width="3.4" fill="none" stroke-linecap="round"/>
           <ellipse cx="${e.x}" cy="${e.y + 2}" rx="${e.r}" ry="${e.r - 2}" fill="#F4FBF4" stroke="#2D3748" stroke-width="2.6"/>
-          <circle cx="${e.x}" cy="${e.y + 5}" r="${e.r * 0.42}" fill="url(#${uid}_brownIris)"/>
-          <circle cx="${e.x}" cy="${e.y + 5}" r="${e.r * 0.2}" fill="#1A0E06"/>
+          <g class="pet-pupils"><circle cx="${e.x}" cy="${e.y + 5}" r="${e.r * 0.42}" fill="url(#${uid}_brownIris)"/>
+          <circle cx="${e.x}" cy="${e.y + 5}" r="${e.r * 0.2}" fill="#1A0E06"/></g>
           <path d="M${e.x - e.r - 1},${e.y - e.r + 2} Q${e.x},${e.y - 2} ${e.x + e.r + 1},${e.y - e.r + 2} L${e.x + e.r + 1},${e.y - e.r - 8} L${e.x - e.r - 1},${e.y - e.r - 8} Z" fill="${baseColor}"/>
           <path d="M${e.x - e.r + 1},${e.y - e.r + 3} Q${e.x},${e.y - 3} ${e.x + e.r - 1},${e.y - e.r + 3}" stroke="#2D3748" stroke-width="3.4" fill="none" stroke-linecap="round"/>
           <path d="M${e.x - e.r + 4},${e.y + e.r + 3} Q${e.x},${e.y + e.r + 8} ${e.x + e.r - 4},${e.y + e.r + 3}" stroke="#7C5AA6" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.65"/>
@@ -7747,8 +7794,8 @@
       } else if (expression === 'cansado') {
         eyesSVG += `
           <ellipse cx="${e.x}" cy="${e.y + 3}" rx="${e.r}" ry="${e.r - 3}" fill="#FFFFFF" stroke="#2D3748" stroke-width="2.6"/>
-          <circle cx="${e.x}" cy="${e.y + 6}" r="${e.r * 0.46}" fill="url(#${uid}_iris)"/>
-          <circle cx="${e.x}" cy="${e.y + 6}" r="${e.r * 0.22}" fill="#10233B"/>
+          <g class="pet-pupils"><circle cx="${e.x}" cy="${e.y + 6}" r="${e.r * 0.46}" fill="url(#${uid}_iris)"/>
+          <circle cx="${e.x}" cy="${e.y + 6}" r="${e.r * 0.22}" fill="#10233B"/></g>
           <path d="M${e.x - e.r - 1},${e.y - e.r + 4} Q${e.x},${e.y + 1} ${e.x + e.r + 1},${e.y - e.r + 4} L${e.x + e.r + 1},${e.y - e.r - 8} L${e.x - e.r - 1},${e.y - e.r - 8} Z" fill="${baseColor}"/>
           <path d="M${e.x - e.r + 1},${e.y - e.r + 5} Q${e.x},${e.y - 1} ${e.x + e.r - 1},${e.y - e.r + 5}" stroke="#2D3748" stroke-width="3.6" fill="none" stroke-linecap="round"/>
           <path d="M${e.x - e.r + 3},${e.y + e.r + 2} Q${e.x},${e.y + e.r + 8} ${e.x + e.r - 3},${e.y + e.r + 2}" stroke="#7C5AA6" stroke-width="3.4" fill="none" stroke-linecap="round" opacity="0.8"/>
@@ -7757,17 +7804,17 @@
         eyesSVG += `
           <path d="M${e.x - side * (e.r - 1)},${e.y - e.r - 10} Q${e.x},${e.y - e.r - 13} ${e.x + side * (e.r - 1)},${e.y - e.r - 4}" stroke="#2D3748" stroke-width="3.6" fill="none" stroke-linecap="round"/>
           <ellipse cx="${e.x}" cy="${e.y + 2}" rx="${e.r}" ry="${e.r + 1}" fill="url(#${uid}_cryEye)" stroke="#2D3748" stroke-width="2.6"/>
-          <circle cx="${e.x - 4}" cy="${e.y - 3}" r="4.4" fill="#FFFFFF"/>
-          <circle cx="${e.x + 5}" cy="${e.y + 7}" r="2.4" fill="#FFFFFF"/>
+          <g class="pet-pupils"><circle cx="${e.x - 4}" cy="${e.y - 3}" r="4.4" fill="#FFFFFF"/>
+          <circle cx="${e.x + 5}" cy="${e.y + 7}" r="2.4" fill="#FFFFFF"/></g>
           <path d="M${e.x - e.r + 2},${e.y - e.r + 5} Q${e.x},${e.y - e.r - 2} ${e.x + e.r - 2},${e.y - e.r + 5}" stroke="#2D3748" stroke-width="3.2" fill="none" stroke-linecap="round"/>
         `;
       } else {
         eyesSVG += `
           <ellipse cx="${e.x}" cy="${e.y}" rx="${e.r}" ry="${e.r + 2.5}" fill="#FFFFFF" stroke="#2D3748" stroke-width="2.6"/>
-          <circle cx="${e.x}" cy="${e.y + 1.5}" r="${e.r * 0.68}" fill="url(#${uid}_iris)"/>
+          <g class="pet-pupils"><circle cx="${e.x}" cy="${e.y + 1.5}" r="${e.r * 0.68}" fill="url(#${uid}_iris)"/>
           <circle cx="${e.x}" cy="${e.y + 1.5}" r="${e.r * 0.36}" fill="#10233B"/>
           <circle cx="${e.x - 4.5}" cy="${e.y - 4.5}" r="5" fill="#FFFFFF"/>
-          <circle cx="${e.x + 4.5}" cy="${e.y + 5}" r="2.6" fill="#FFFFFF"/>
+          <circle cx="${e.x + 4.5}" cy="${e.y + 5}" r="2.6" fill="#FFFFFF"/></g>
           <path d="M${e.x - e.r + 2},${e.y - e.r + 3} Q${e.x},${e.y - e.r - 4} ${e.x + e.r - 2},${e.y - e.r + 3}" stroke="#2D3748" stroke-width="3.2" fill="none" stroke-linecap="round"/>
           <path d="M${e.x + side * (e.r - 2)},${e.y - e.r + 4} l${side * 6},-4 M${e.x + side * (e.r - 6)},${e.y - e.r + 1} l${side * 4},-6" stroke="#2D3748" stroke-width="2.8" stroke-linecap="round"/>
         `;
@@ -9413,26 +9460,369 @@
     }, intervalTime);
   }
 
-  function petTickle() {
+  /* ============================================================
+     INTERAÇÃO LIVRE (v41) — sem voz: só animação e falinhas
+     escritas no balão. Cócegas arrastando na barriguinha,
+     toques diferentes por região, chamadinha sozinho de tempos
+     em tempos e bolinha livre que ele persegue com os olhos.
+     Sem SQL novo; ganhos de felicidade com cooldown/teto.
+     ============================================================ */
+  const FREE_PHRASES = {
+    tickle: [
+      'Hihihi! Cócegas, {nome}! 😆',
+      'Para, {nome}! Hihihi, não aguento! 🤣',
+      'Cócegas na barriguinha! Hihihi! 😄',
+      'Hihihi! Você sabe onde faz cócegas, {nome}! 🙈',
+      'Ai, ai, ai! Cócegas! 😆💖'
+    ],
+    head: [
+      'Mmm... carinho na cabecinha é tão bom, {nome} 😌',
+      'Adoro quando você faz carinho na minha cabeça, {nome} 💖',
+      'Que gostoso... quase dormi de tão bom, {nome} 😊',
+      'Carinho na cabecinha! Meu favorito, {nome} 🥰'
+    ],
+    belly: [
+      'Hihihi! Na barriguinha faz cócegas, {nome}! 😄',
+      'Minha barriguinha adora carinho, {nome} 💖',
+      'Hihihi! De novo, de novo, {nome}! 😆'
+    ],
+    paw: [
+      'Oi, {nome}! 👋 Pegou na minha patinha!',
+      'Toca aqui, {nome}! ✋💖',
+      'Minha patinha fez tchau pra você, {nome}! 🐾',
+      'Hihihi! Cócegas na patinha, {nome}! 🐾😄'
+    ],
+    generic: [
+      'Hihihi! Faz cócegas, {nome}! 😄',
+      'Adoro seu carinho, {nome}! 💖',
+      'Mais carinho, {nome}! Hihihi! 😄'
+    ],
+    call: [
+      '{nome}! Olha eu aqui! 🙋',
+      'Ei, {nome}! Vem brincar comigo? 🎈',
+      '{nome}, {nome}! Fiz uma gracinha pra você! 🤸',
+      'Estou aqui, {nome}! Senti sua falta 💖',
+      'Olha o que eu sei fazer, {nome}! ✨'
+    ],
+    ballCatch: [
+      'Peguei! ⚽ De novo, {nome}, de novo!',
+      'Uhuu! Peguei a bolinha, {nome}! 🎉',
+      'É minha! Hihihi, joga outra vez, {nome}! ⚽😄',
+      'Que divertido, {nome}! Amo brincar de bolinha! 💖'
+    ],
+    sick: [
+      'Estou dodói, {nome}... preciso de remédio 🤒',
+      '{nome}, cuida de mim? Estou dodói... 💊'
+    ]
+  };
+  const freeLastPhraseIndex = {};
+  function pickFreePhrase(key) {
+    const variants = FREE_PHRASES[key] || FREE_PHRASES.generic;
+    let idx = Math.floor(Math.random() * variants.length);
+    if (variants.length > 1 && idx === freeLastPhraseIndex[key]) {
+      idx = (idx + 1 + Math.floor(Math.random() * (variants.length - 1))) % variants.length;
+    }
+    freeLastPhraseIndex[key] = idx;
+    return personalizePhrase(variants[idx]);
+  }
+
+  // Bloqueio compartilhado: nada de interação livre dormindo,
+  // morto, em minigame/cuidado/modal/pergunta/aniversário ou
+  // estado crítico (mesmo critério das perguntas educativas).
+  function freeInteractionBlocked() {
+    if (!pet || pet.vivo === false || pet.dormindo) return true;
+    if (miniGameActive || careInteraction || birthdayShowingStage) return true;
+    if (eduQuestionActive) return true;
+    const eduCard = document.getElementById('edu-card');
+    if (eduCard && !eduCard.hidden) return true;
+    if ([...document.querySelectorAll('.overlay')].some((el) =>
+      !el.classList.contains('hidden'))) return true;
+    if (pet.saude <= 35 || (pet.doente && pet.saude < 45) ||
+        pet.fome < 18 || pet.higiene < 18) return true;
+    return false;
+  }
+
+  let freeLastGainAt = 0;
+  function freeHappinessGain(amount, cooldownMs) {
+    const now = performance.now();
+    if (now - freeLastGainAt < cooldownMs) return false;
+    freeLastGainAt = now;
+    pet.felicidade = Math.min(100, pet.felicidade + amount);
+    return true;
+  }
+
+  function freeAnimate(className, durationMs) {
+    const container = document.getElementById('pet-container');
+    if (!container) return;
+    container.classList.remove('tickle-wiggle', 'touch-head', 'touch-paw',
+      'call-hop', 'call-wave', 'call-wiggle', 'ball-catch', 'bounce-happy');
+    // Reinicia a animação mesmo se a classe for a mesma.
+    void container.offsetWidth;
+    container.classList.add(className);
+    setTimeout(() => container.classList.remove(className), durationMs);
+  }
+
+  function petRegionFromEvent(event) {
+    const container = document.getElementById('pet-container');
+    if (!container || !event || typeof event.clientX !== 'number') return 'generic';
+    const r = container.getBoundingClientRect();
+    if (!r.width || !r.height) return 'generic';
+    const x = (event.clientX - r.left) / r.width;
+    const y = (event.clientY - r.top) / r.height;
+    if (y < 0.38) return 'head';
+    if (y > 0.78 && (x < 0.30 || x > 0.70)) return 'paw';
+    if (y >= 0.42 && y <= 0.88 && x >= 0.22 && x <= 0.78) return 'belly';
+    return 'generic';
+  }
+
+  let freeSuppressClickUntil = 0;
+  function petTickle(event) {
     if (!pet || !pet.vivo || careInteraction) return;
+    if (performance.now() < freeSuppressClickUntil) return;
     if (pet.dormindo) {
       soundFX.tickle(true);
       say('Shhh... estou dormindo! 💤', 2500);
       return;
     }
+    const region = petRegionFromEvent(event);
     soundFX.tickle(false);
-    pet.felicidade = Math.min(100, pet.felicidade + 4);
-    spawnParticles('❤️', 3);
-    const container = document.getElementById('pet-container');
-    container.classList.add('bounce-happy');
-    setTimeout(() => container.classList.remove('bounce-happy'), 600);
-    say(pet.doente
-      ? pickPhrase(['Estou dodói, {nome}... preciso de remédio 🤒', '{nome}, cuida de mim? Estou dodói... 💊'])
-      : pickPhrase(['Hihihi! Faz cócegas, {nome}! 😄', 'Adoro seu carinho, {nome}! 💖', 'Mais cócegas, {nome}! Hihihi! 😄']), 3000);
+    freeHappinessGain(4, 3000);
+    if (pet.doente) {
+      spawnParticles('💖', 3);
+      freeAnimate('bounce-happy', 600);
+      say(pickFreePhrase('sick'), 3000);
+    } else if (region === 'head') {
+      spawnParticles('💖', 3);
+      freeAnimate('touch-head', 850);
+      say(pickFreePhrase('head'), 3000);
+    } else if (region === 'paw') {
+      spawnParticles('🐾', 3);
+      freeAnimate('touch-paw', 1450);
+      say(pickFreePhrase('paw'), 3000);
+    } else if (region === 'belly') {
+      spawnParticles('❤️', 3);
+      freeAnimate('tickle-wiggle', 950);
+      say(pickFreePhrase('belly'), 3000);
+    } else {
+      spawnParticles('❤️', 3);
+      freeAnimate('bounce-happy', 600);
+      say(pickFreePhrase('generic'), 3000);
+    }
     registerMissionProgress('carinho');
     updateUI();
     syncPetToDB();
   }
+
+  /* Cócegas: arrastar sobre a barriguinha. Cada trecho de
+     arrastar dispara risadinha, contorção e coraçõezinhos. */
+  let tickleDrag = null;
+  let tickleSessionGain = 0;
+  function tickleBurst() {
+    soundFX.tickle(false);
+    spawnParticles('💖', 3);
+    freeAnimate('tickle-wiggle', 950);
+    say(pickFreePhrase('tickle'), 2600);
+    if (tickleSessionGain < 6 && freeHappinessGain(1, 4000)) {
+      tickleSessionGain += 1;
+      updateUI();
+      syncPetToDB();
+    }
+  }
+  function initTickleDrag() {
+    const container = document.getElementById('pet-container');
+    if (!container || container.dataset.freeTickleReady) return;
+    container.dataset.freeTickleReady = '1';
+    container.addEventListener('pointerdown', (event) => {
+      tickleDrag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+        dist: 0, bursts: 0 };
+    });
+    container.addEventListener('pointermove', (event) => {
+      if (!tickleDrag || event.pointerId !== tickleDrag.id) return;
+      if (!pet || !pet.vivo || pet.dormindo || careInteraction || miniGameActive) return;
+      const dx = event.clientX - tickleDrag.x;
+      const dy = event.clientY - tickleDrag.y;
+      tickleDrag.x = event.clientX;
+      tickleDrag.y = event.clientY;
+      if (petRegionFromEvent(event) !== 'belly') return;
+      tickleDrag.dist += Math.hypot(dx, dy);
+      if (tickleDrag.dist >= 90) {
+        tickleDrag.dist = 0;
+        tickleDrag.bursts += 1;
+        freeSuppressClickUntil = performance.now() + 450;
+        tickleBurst();
+      }
+    });
+    const end = (event) => {
+      if (tickleDrag && event.pointerId === tickleDrag.id) {
+        if (tickleDrag.bursts > 0) freeSuppressClickUntil = performance.now() + 450;
+        tickleDrag = null;
+      }
+    };
+    container.addEventListener('pointerup', end);
+    container.addEventListener('pointercancel', end);
+  }
+
+  /* Chamadinha: sozinho, de tempos em tempos, ele pula, acena
+     ou faz uma gracinha. Só na tela principal, acordado e sem
+     nada aberto; com o app oculto, espera. */
+  let freeCallTimer = null;
+  let freeCallDelay = 0;
+  function scheduleFreeCall(minMs = 45000, maxMs = 90000) {
+    if (freeCallTimer) clearTimeout(freeCallTimer);
+    freeCallDelay = Math.round(minMs + Math.random() * (maxMs - minMs));
+    freeCallTimer = setTimeout(maybeFreeCall, freeCallDelay);
+  }
+  function maybeFreeCall() {
+    freeCallTimer = null;
+    if (document.visibilityState === 'hidden' || freeInteractionBlocked() ||
+        actionSpeechActive) {
+      scheduleFreeCall(15000, 30000);
+      return false;
+    }
+    const tricks = ['call-hop', 'call-wave', 'call-wiggle'];
+    freeAnimate(tricks[Math.floor(Math.random() * tricks.length)], 1600);
+    spawnParticles('✨', 3);
+    say(pickFreePhrase('call'), 3400);
+    scheduleFreeCall();
+    return true;
+  }
+
+  /* Bolinha livre: arrastar pelo cenário; os olhinhos seguem e,
+     chegando perto dele, ele pula e pega. Soltar longe, ela
+     volta sozinha para o cantinho. */
+  let ballDrag = null;
+  let ballLastCatchAt = 0;
+  function ballHome(ball) {
+    ball.style.left = '';
+    ball.style.top = '';
+    ball.classList.remove('dragging');
+    resetPupils();
+  }
+  function resetPupils() {
+    document.querySelectorAll('#pet-container .pet-pupils').forEach((g) => {
+      g.style.transform = '';
+    });
+  }
+  function pupilsFollowBall(ball) {
+    const container = document.getElementById('pet-container');
+    if (!container || !pet || pet.dormindo) return;
+    const pr = container.getBoundingClientRect();
+    const br = ball.getBoundingClientRect();
+    const dx = (br.left + br.width / 2) - (pr.left + pr.width / 2);
+    const dy = (br.top + br.height / 2) - (pr.top + pr.height * 0.42);
+    const tx = Math.max(-5, Math.min(5, dx / 28));
+    const ty = Math.max(-4, Math.min(4, dy / 34));
+    document.querySelectorAll('#pet-container .pet-pupils').forEach((g) => {
+      g.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`;
+    });
+  }
+  function ballNearPet(ball) {
+    const container = document.getElementById('pet-container');
+    if (!container) return false;
+    const pr = container.getBoundingClientRect();
+    const br = ball.getBoundingClientRect();
+    const cx = br.left + br.width / 2;
+    const cy = br.top + br.height / 2;
+    return cx >= pr.left + pr.width * 0.12 && cx <= pr.right - pr.width * 0.12 &&
+      cy >= pr.top + pr.height * 0.18 && cy <= pr.bottom - pr.height * 0.05;
+  }
+  function ballCatch(ball) {
+    soundFX.tickle(false);
+    spawnParticles('💖', 4);
+    spawnParticles('⭐', 3);
+    freeAnimate('ball-catch', 950);
+    say(pickFreePhrase('ballCatch'), 3200);
+    ballLastCatchAt = performance.now();
+    if (freeHappinessGain(2, 15000)) {
+      updateUI();
+      syncPetToDB();
+    }
+    setTimeout(() => ballHome(ball), 380);
+  }
+  function initFreeBall() {
+    const ball = document.getElementById('free-ball');
+    const stage = document.getElementById('stage');
+    if (!ball || !stage || ball.dataset.freeBallReady) return;
+    ball.dataset.freeBallReady = '1';
+    ball.addEventListener('pointerdown', (event) => {
+      if (careInteraction || miniGameActive) return;
+      event.preventDefault();
+      const sr = stage.getBoundingClientRect();
+      const br = ball.getBoundingClientRect();
+      ballDrag = { id: event.pointerId,
+        dx: event.clientX - br.left, dy: event.clientY - br.top,
+        stageLeft: sr.left, stageTop: sr.top, caught: false };
+      ball.classList.add('dragging');
+      ball.style.left = `${br.left - sr.left}px`;
+      ball.style.top = `${br.top - sr.top}px`;
+      ball.style.bottom = 'auto';
+      try { ball.setPointerCapture(event.pointerId); } catch (e) {}
+      pupilsFollowBall(ball);
+    });
+    ball.addEventListener('pointermove', (event) => {
+      if (!ballDrag || event.pointerId !== ballDrag.id || ballDrag.caught) return;
+      const sr = stage.getBoundingClientRect();
+      const maxX = Math.max(0, sr.width - ball.offsetWidth);
+      const maxY = Math.max(0, sr.height - ball.offsetHeight);
+      const x = Math.max(0, Math.min(maxX, event.clientX - ballDrag.stageLeft - ballDrag.dx));
+      const y = Math.max(0, Math.min(maxY, event.clientY - ballDrag.stageTop - ballDrag.dy));
+      ball.style.left = `${x}px`;
+      ball.style.top = `${y}px`;
+      pupilsFollowBall(ball);
+      if (!freeInteractionBlocked() && ballNearPet(ball) &&
+          performance.now() - ballLastCatchAt > 1200) {
+        ballDrag.caught = true;
+        ball.classList.remove('dragging');
+        ballCatch(ball);
+      }
+    });
+    const end = (event) => {
+      if (!ballDrag || event.pointerId !== ballDrag.id) return;
+      const wasCaught = ballDrag.caught;
+      ballDrag = null;
+      ball.style.bottom = '';
+      if (wasCaught) return;
+      if (!freeInteractionBlocked() && ballNearPet(ball)) {
+        ball.classList.remove('dragging');
+        ballCatch(ball);
+        return;
+      }
+      if (pet && pet.dormindo && ballNearPet(ball)) {
+        say('Shhh... estou dormindo! 💤', 2500);
+      }
+      ballHome(ball);
+    };
+    ball.addEventListener('pointerup', end);
+    ball.addEventListener('pointercancel', end);
+    ball.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      if (freeInteractionBlocked()) return;
+      const sr = stage.getBoundingClientRect();
+      const pr = document.getElementById('pet-container').getBoundingClientRect();
+      ball.style.bottom = 'auto';
+      ball.style.left = `${pr.left - sr.left + pr.width / 2 - ball.offsetWidth / 2}px`;
+      ball.style.top = `${pr.top - sr.top + pr.height * 0.55}px`;
+      pupilsFollowBall(ball);
+      ballCatch(ball);
+      setTimeout(() => { ball.style.bottom = ''; }, 420);
+    });
+  }
+
+  function initFreeInteraction() {
+    initTickleDrag();
+    initFreeBall();
+    scheduleFreeCall();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        if (freeCallTimer) clearTimeout(freeCallTimer);
+        freeCallTimer = null;
+      } else if (!freeCallTimer) {
+        scheduleFreeCall();
+      }
+    });
+  }
+  initFreeInteraction();
 
   function performBrushTeeth(hygieneGain = 6, happinessGain = 4, customMessage = null) {
     soundFX.brushTeeth();
