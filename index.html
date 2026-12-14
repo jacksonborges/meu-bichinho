@@ -1220,16 +1220,18 @@
     .panel-acoes .action-btn:nth-child(6) { --btn-a:#FFF0F6; --btn-b:#FFC9DE; --btn-edge:#F08FB4; }
     .panel-acoes .action-btn:nth-child(7) { --btn-a:#EEF1FF; --btn-b:#CBD4FF; --btn-edge:#8E9CE8; }
     .panel-acoes .action-btn:nth-child(8) { --btn-a:#EBFFF2; --btn-b:#BDF0CF; --btn-edge:#72C98F; }
-    /* Barra de baixo com 4 botões — Loja, Amigos, Ações, Ajustes
-       (v33: a conversa com o bichinho saiu por enquanto; volta numa
-       evolução futura com IA). Amigos mantém o amarelo 💛;
-       Loja/Ações/Ajustes mantêm as cores que já tinham, fixadas
-       por botão. Só layout; nenhuma função muda. */
-    .bottom-nav { grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 7px; }
+    /* Barra de baixo com 5 botões — Loja, Amigos, Ações, Hortinha,
+       Ajustes (v48: a 🌱 Hortinha entrou entre Ações e Ajustes, a
+       pedido de Jackson; a conversa com o bichinho saiu na v33 e
+       volta numa evolução futura com IA). Amigos mantém o amarelo
+       💛; Loja/Ações/Ajustes mantêm as cores que já tinham, fixadas
+       por botão; a Hortinha ganha o verde da plantinha. */
+    .bottom-nav { grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 7px; }
     .bottom-nav .action-btn { position: relative; min-width: 0; padding: 8px 1px 6px; }
-    .bottom-nav .action-btn span.label { font-size: .70rem; white-space: nowrap; }
+    .bottom-nav .action-btn span.label { font-size: .66rem; white-space: nowrap; }
     .bottom-nav #btn-nav-loja { --btn-a:#FFF4E5; --btn-b:#FFD9AE; --btn-edge:#EFA35C; }
     .bottom-nav #btn-nav-acoes { --btn-a:#EAF7FF; --btn-b:#C4E9FF; --btn-edge:#7FC4EC; }
+    .bottom-nav #btn-nav-hortinha { --btn-a:#EBFFF2; --btn-b:#BDF0CF; --btn-edge:#4CAF6D; }
     .bottom-nav #btn-nav-ajustes { --btn-a:#E9FBFF; --btn-b:#BDEFF5; --btn-edge:#6FCBD6; }
     .bottom-nav .nav-amigos {
       --btn-edge:#B45309;
@@ -1258,12 +1260,12 @@
     }
     .bottom-nav .action-btn:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
     @media (max-width: 380px) {
-      .bottom-nav .action-btn span.label { font-size: .62rem; }
+      .bottom-nav .action-btn span.label { font-size: .58rem; }
       .bottom-nav .action-btn span.icon { font-size: 1.2rem; }
     }
     @media (max-width: 340px) {
       .bottom-nav { gap: 3px; padding: 6px; }
-      .bottom-nav .action-btn span.label { font-size: .57rem; }
+      .bottom-nav .action-btn span.label { font-size: .53rem; }
     }
     .economy-bar.top-menu-v19 {
       /* v21: moedas e Missões à esquerda. v33: o despertador entra
@@ -2174,6 +2176,73 @@
       .ferris-spin, .balloon-float, .carousel-bob, .dino-bob, .rocket-bob, .shooting-star, .hero-beam, .cape-wave,
       .birthday-confetti i, .birthday-balloon, .birthday-star, #birthday-pet, .birthday-banner, .candle-flame { animation: none !important; }
     }
+    /* ---------- Hortinha (v48) ---------- */
+    .garden-speech {
+      margin: 0 0 12px; padding: 10px 13px; border-radius: 17px;
+      background: linear-gradient(160deg, #F0FFF5, #D8F7E5);
+      border: 1.5px solid rgba(255,255,255,.95); color: #276749;
+      font-weight: 700; font-size: .9rem; line-height: 1.35;
+      box-shadow: inset 0 1.5px 0 #fff, 0 6px 14px rgba(60,140,90,.14);
+    }
+    .garden-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .garden-plot {
+      position: relative; min-height: 104px; padding: 8px 4px 7px;
+      border-radius: 18px; cursor: pointer; font: inherit;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      background: linear-gradient(180deg, #9C6B3F, #7A4E26);
+      border: 3px solid rgba(255,255,255,.65); color: #fff;
+      box-shadow: inset 0 3px 0 rgba(255,255,255,.25), 0 6px 14px rgba(90,55,20,.28);
+      touch-action: manipulation;
+    }
+    .garden-plot:active { transform: translateY(2px); }
+    .garden-plot:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+    .garden-plot .garden-plant { font-size: 2.3rem; line-height: 1.15; }
+    .garden-plot .garden-plot-label { font-size: .68rem; font-weight: 800; line-height: 1.2; text-align: center; }
+    .garden-plot .garden-plot-hint { font-size: .62rem; font-weight: 700; opacity: .92; line-height: 1.2; text-align: center; }
+    .garden-plot.ready { outline: 3px solid #FFD93D; animation: gardenReadyGlow 1.2s ease-in-out infinite alternate; }
+    @keyframes gardenReadyGlow {
+      from { box-shadow: inset 0 3px 0 rgba(255,255,255,.25), 0 0 0 0 rgba(255,217,61,.0); }
+      to { box-shadow: inset 0 3px 0 rgba(255,255,255,.25), 0 0 16px 3px rgba(255,217,61,.75); }
+    }
+    .garden-plot .garden-drops {
+      position: absolute; inset: 2px 0 auto; text-align: center;
+      font-size: 1rem; pointer-events: none;
+      animation: gardenDrops .8s ease-in forwards;
+    }
+    @keyframes gardenDrops {
+      from { opacity: 0; transform: translateY(-8px); }
+      35% { opacity: 1; }
+      to { opacity: 0; transform: translateY(26px); }
+    }
+    .garden-seeds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .garden-seed {
+      padding: 9px 2px 7px; border-radius: 16px; cursor: pointer; font: inherit;
+      display: flex; flex-direction: column; align-items: center; gap: 1px;
+      background: linear-gradient(160deg, rgba(255,255,255,.97), #EAFBF0);
+      border: 2px solid #BDE9CB; color: #276749;
+      box-shadow: 0 4px 0 #9AD8AE, inset 0 1.5px 0 #fff;
+      touch-action: manipulation;
+    }
+    .garden-seed:active { transform: translateY(2px); box-shadow: 0 2px 0 #9AD8AE; }
+    .garden-seed .garden-seed-icon { font-size: 1.55rem; line-height: 1.1; }
+    .garden-seed .garden-seed-name { font-size: .62rem; font-weight: 800; }
+    .care-choice { position: relative; }
+    .care-choice .care-choice-count {
+      position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px;
+      padding: 0 5px; border-radius: 999px; display: grid; place-items: center;
+      background: linear-gradient(160deg, #4ADE80, #16A34A); color: #fff;
+      font-size: .68rem; font-weight: 800; border: 2px solid #fff;
+    }
+    .garden-basket {
+      margin-top: 13px; padding: 11px 13px; border-radius: 18px;
+      background: linear-gradient(160deg, #FFF8E6, #FFEBC2);
+      border: 1.5px dashed rgba(190,140,20,.45); color: #7A4A00;
+      font-weight: 700; font-size: .88rem; line-height: 1.45;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .garden-plot.ready { animation: none !important; }
+      .garden-plot .garden-drops { animation: none !important; opacity: 0; }
+    }
   </style>
 </head>
 <body>
@@ -3023,6 +3092,10 @@
       <span class="icon">🎈</span>
       <span class="label">Ações</span>
     </button>
+    <button type="button" class="action-btn" id="btn-nav-hortinha" onclick="openGardenModal()" aria-label="Abrir a hortinha do bichinho">
+      <span class="icon">🌱</span>
+      <span class="label">Hortinha</span>
+    </button>
     <button type="button" class="action-btn" id="btn-nav-ajustes" onclick="toggleBottomPanel('ajustes')" aria-expanded="false" aria-controls="panel-ajustes" aria-label="Abrir ajustes: som, alertas e instalar app">
       <span class="icon">⚙️</span>
       <span class="label">Ajustes</span>
@@ -3142,6 +3215,27 @@
       <h3 class="album-section-title">🏅 Meus títulos</h3>
       <div id="album-titles"></div>
       <p class="feature-note">Toque numa forma desbloqueada para vestir ou tirar. O título ativo aparece junto ao nome do bichinho.</p>
+    </section>
+  </div>
+
+  <!-- TELA 5B2: HORTINHA (v48) -->
+  <div id="screen-garden" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="garden-title">
+      <div class="feature-header">
+        <div>
+          <h2 id="garden-title">🌱 Hortinha do bichinho</h2>
+          <p class="feature-subtitle">Plante, regue e espere crescer. Ao colher, a comidinha vai para a cestinha e aparece no Comer!</p>
+        </div>
+        <button type="button" class="feature-close" onclick="closeGardenModal()" aria-label="Fechar hortinha">✕</button>
+      </div>
+      <p class="garden-speech" id="garden-speech">Vamos plantar juntinhos? Toque num canteiro vazio! 🌱</p>
+      <div class="garden-grid" id="garden-grid"></div>
+      <div id="garden-seed-picker" hidden>
+        <h3 class="album-section-title">🌰 Escolha a sementinha (grátis!)</h3>
+        <div class="garden-seeds" id="garden-seeds"></div>
+      </div>
+      <div class="garden-basket" id="garden-basket">🧺 Cestinha vazia por enquanto. Colha uma comidinha e ela aparece aqui e no Comer!</div>
+      <p class="feature-note">A plantinha cresce em etapas e precisa de uma regada em cada etapa. Se esquecer de regar, ela só espera — nunca murcha. 💧</p>
     </section>
   </div>
 
@@ -4008,7 +4102,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v47';
+  const APP_VERSION = 'v48';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -4588,6 +4682,9 @@
     { id: 'sentindo-bem', windows: [[7, 18.5]], q: '{nome}, você está se sentindo bem hoje? 💭',
       yes: ['Que bom, {nome}! Fico muito feliz em saber 💖', 'Oba, {nome}! Dia bom é pra aproveitar 🌈'],
       no: ['Sinto muito, {nome}. Se quiser, conte pra um adulto em quem você confia. Estou aqui com você 💖', 'Poxa, {nome}... respira fundo. Falar com um adulto de confiança pode ajudar. Estou aqui 💕'] },
+    { id: 'hortinha', windows: [[8, 18.5]], q: '{nome}, você já regou sua plantinha hoje? 🌱💧',
+      yes: ['Muito bem, {nome}! Plantinha regada cresce feliz 🌱✨', 'Isso aí, {nome}! Cuidar da plantinha é cuidar da natureza 💚'],
+      no: ['Que tal regar rapidinho, {nome}? Ela adora uma aguinha 💧', 'Sem problema, {nome}: um copinho de água na plantinha e pronto 🌱'] },
     { id: 'ferias', windows: [[9, 17.5]], weekdayOnly: true, special: 'ferias', weight: 1.4,
       q: '{nome}, você está de férias da escola? ☀️', yes: [], no: [] },
     { id: 'atividade', windows: [[12, 18]], weekdayOnly: true, special: 'atividade', weight: 1.4,
@@ -5752,7 +5849,12 @@
       // v33: hora do despertador espelhada aqui para sincronizar
       // sem SQL novo (a coluna conquistas ja existe). O espelho
       // local por codigo continua sendo a copia deste aparelho.
-      despertador: null, despertador_at: 0
+      despertador: null, despertador_at: 0,
+      // v48: hortinha espelhada aqui tambem, sem SQL novo.
+      // canteiros: 6 posicoes, null ou { c, t, s, w } (cultura,
+      // inicio da etapa, etapa 0-3, regada nesta etapa).
+      // cesta: comidinhas colhidas esperando no Comer.
+      hortinha: { canteiros: [null, null, null, null, null, null], cesta: {}, at: 0 }
     };
   }
 
@@ -5798,6 +5900,7 @@
     state.despertador = parseWakeAlarmMinutes(value.despertador) !== null
       ? formatWakeAlarm(parseWakeAlarmMinutes(value.despertador)) : null;
     state.despertador_at = Math.max(0, Math.floor(Number(value.despertador_at) || 0));
+    state.hortinha = normalizeGardenState(value.hortinha);
     return state;
   }
 
@@ -6051,6 +6154,299 @@
     renderAlbumModal();
     updateUI();
     syncPetToDB();
+  }
+
+
+  /* ============================================================
+     Hortinha (v48): plantar, regar, esperar e colher.
+     6 canteirinhos; plantar é grátis (criança não trava por
+     moeda). A plantinha cresce em etapas (sementinha ->
+     brotinho -> crescendo -> prontinha) e precisa de uma
+     regada em cada etapa; se esquecer, ela só pausa esperando
+     — nunca murcha. Colher rende +5 moedas de bônus (fora das
+     missões, teto diário de 100 intacto) e a comidinha vai
+     para a cestinha, aparecendo como opção EXTRA no Comer —
+     hambúrguer, pizza, maçã, melancia e cupcake continuam
+     exatamente como sempre. Estado em conquistas.hortinha,
+     sincronizado sem SQL novo.
+     ============================================================ */
+  const GARDEN_CROPS = [
+    { id: 'cenoura', nome: 'Cenoura', icon: '🥕' },
+    { id: 'morango', nome: 'Morango', icon: '🍓' },
+    { id: 'milho', nome: 'Milho', icon: '🌽' },
+    { id: 'tomate', nome: 'Tomate', icon: '🍅' },
+    { id: 'abobora', nome: 'Abóbora', icon: '🎃' }
+  ];
+  const GARDEN_PLOTS = 6;
+  // Horas de cada etapa: 2 + 4 + 8 = prontinha em cerca de um
+  // dia, regando em cada etapa (voltar todo dia faz sentido).
+  const GARDEN_STAGE_HOURS = [2, 4, 8];
+  const GARDEN_STAGE_ICONS = ['🌰', '🌱', '🌿'];
+  const GARDEN_STAGE_LABELS = ['sementinha', 'brotinho', 'crescendo', 'prontinho!'];
+  let gardenSelectedPlot = -1;
+
+  function gardenCropById(id) {
+    return GARDEN_CROPS.find((crop) => crop.id === id) || null;
+  }
+
+  function normalizeGardenState(raw) {
+    const state = {
+      canteiros: Array.from({ length: GARDEN_PLOTS }, () => null),
+      cesta: {}, at: 0
+    };
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return state;
+    if (Array.isArray(raw.canteiros)) {
+      raw.canteiros.slice(0, GARDEN_PLOTS).forEach((plot, index) => {
+        if (!plot || typeof plot !== 'object' || !gardenCropById(plot.c)) return;
+        const stage = Math.max(0, Math.min(3, Math.floor(Number(plot.s) || 0)));
+        const startedAt = Math.max(0, Math.floor(Number(plot.t) || 0));
+        state.canteiros[index] = {
+          c: plot.c, t: startedAt, s: stage, w: plot.w === true
+        };
+      });
+    }
+    if (raw.cesta && typeof raw.cesta === 'object' && !Array.isArray(raw.cesta)) {
+      GARDEN_CROPS.forEach((crop) => {
+        const count = Math.max(0, Math.min(99,
+          Math.floor(Number(raw.cesta[crop.id]) || 0)));
+        if (count > 0) state.cesta[crop.id] = count;
+      });
+    }
+    state.at = Math.max(0, Math.floor(Number(raw.at) || 0));
+    return state;
+  }
+
+  function gardenState(p = pet) {
+    const state = ensureConquests(p);
+    state.hortinha = normalizeGardenState(state.hortinha);
+    return state.hortinha;
+  }
+
+  // Avança as etapas que já venceram o tempo E foram regadas.
+  // Sem rega, a etapa pausa no fim do prazo (nunca murcha).
+  // Offline funciona igual: ao reabrir, o tempo decorrido conta
+  // uma única vez, etapa a etapa.
+  function gardenAdvancePlot(plot, nowMs) {
+    let changed = false;
+    while (plot && plot.s < 3 && plot.w
+        && nowMs - plot.t >= GARDEN_STAGE_HOURS[plot.s] * 3600000) {
+      plot.t += GARDEN_STAGE_HOURS[plot.s] * 3600000;
+      plot.s += 1;
+      plot.w = false;
+      changed = true;
+    }
+    return changed;
+  }
+
+  function gardenRefresh(nowMs = Date.now()) {
+    if (!pet) return false;
+    const garden = gardenState(pet);
+    let changed = false;
+    garden.canteiros.forEach((plot) => {
+      if (gardenAdvancePlot(plot, nowMs)) changed = true;
+    });
+    if (changed) gardenSave(false);
+    return changed;
+  }
+
+  function gardenSave(sync = true) {
+    if (!pet) return;
+    gardenState(pet).at = Date.now();
+    saveLocalConquests(pet, !conquestColumnsAvailable);
+    if (sync) syncPetToDB();
+    renderEconomyUI();
+  }
+
+  function gardenCanAct() {
+    return !!(pet && pet.vivo && !pet.dormindo);
+  }
+
+  function gardenBasketItems() {
+    if (!pet) return [];
+    const cesta = gardenState(pet).cesta;
+    return GARDEN_CROPS
+      .filter((crop) => (cesta[crop.id] || 0) > 0)
+      .map((crop) => ({
+        id: `horta-${crop.id}`, icon: crop.icon,
+        label: `${crop.nome.toLowerCase()} da hortinha`,
+        horta: crop.id, count: cesta[crop.id]
+      }));
+  }
+
+  function openGardenModal() {
+    closeBottomPanel();
+    if (!pet) return;
+    gardenSelectedPlot = -1;
+    gardenRefresh();
+    ['screen-missions', 'screen-shop', 'screen-scenes',
+      'screen-custom', 'screen-album'].forEach((id) =>
+      document.getElementById(id)?.classList.add('hidden'));
+    document.getElementById('screen-garden')?.classList.remove('hidden');
+    renderGardenModal();
+  }
+
+  function closeGardenModal() {
+    document.getElementById('screen-garden')?.classList.add('hidden');
+    gardenSelectedPlot = -1;
+  }
+
+  function gardenDefaultSpeech(garden) {
+    if (!pet.vivo) return 'A hortinha está aqui guardadinha. 💚';
+    if (pet.dormindo) return 'Shhh... ele está dormindo 😴 Você pode olhar a hortinha, e a gente cuida dela quando ele acordar.';
+    const ready = garden.canteiros.filter((plot) => plot && plot.s >= 3).length;
+    if (ready > 0) return `Olha só, ${ready === 1 ? 'uma comidinha ficou' : `${ready} comidinhas ficaram`} prontinha${ready === 1 ? '' : 's'}! Toque para colher! 🧺🎉`;
+    const thirsty = garden.canteiros.some((plot) => plot && plot.s < 3 && !plot.w);
+    if (thirsty) return 'Tem plantinha esperando uma aguinha! Toque nela para regar. 💧🌱';
+    const planted = garden.canteiros.some(Boolean);
+    return planted
+      ? 'As plantinhas estão crescendo... volte mais tarde para regar e colher! 🌿'
+      : 'Vamos plantar juntinhos? Toque num canteiro vazio! 🌱';
+  }
+
+  function renderGardenModal(speechText = null) {
+    const grid = document.getElementById('garden-grid');
+    const speech = document.getElementById('garden-speech');
+    const picker = document.getElementById('garden-seed-picker');
+    const seeds = document.getElementById('garden-seeds');
+    const basket = document.getElementById('garden-basket');
+    if (!grid || !pet) return;
+    gardenRefresh();
+    const garden = gardenState(pet);
+    if (speech) speech.textContent = speechText || gardenDefaultSpeech(garden);
+    grid.innerHTML = garden.canteiros.map((plot, index) => {
+      if (!plot) {
+        return `<button type="button" class="garden-plot" onclick="gardenTapPlot(${index})"
+          aria-label="Canteiro ${index + 1} vazio, tocar para plantar">
+          <span class="garden-plant" aria-hidden="true">🟫</span>
+          <span class="garden-plot-label">canteiro vazio</span>
+          <span class="garden-plot-hint">toque p/ plantar 🌰</span>
+        </button>`;
+      }
+      const crop = gardenCropById(plot.c);
+      const ready = plot.s >= 3;
+      const icon = ready ? crop.icon : GARDEN_STAGE_ICONS[plot.s];
+      const hint = ready ? 'toque p/ colher 🧺'
+        : (!plot.w ? 'toque p/ regar 💧' : 'crescendo... 🌿');
+      return `<button type="button" class="garden-plot ${ready ? 'ready' : ''}"
+        onclick="gardenTapPlot(${index})"
+        aria-label="${crop.nome}, ${GARDEN_STAGE_LABELS[plot.s]}, ${hint}">
+        <span class="garden-plant" aria-hidden="true">${icon}</span>
+        <span class="garden-plot-label">${crop.nome} · ${GARDEN_STAGE_LABELS[plot.s]}</span>
+        <span class="garden-plot-hint">${hint}</span>
+      </button>`;
+    }).join('');
+    const showPicker = gardenSelectedPlot >= 0
+      && !garden.canteiros[gardenSelectedPlot] && gardenCanAct();
+    if (picker) picker.hidden = !showPicker;
+    if (seeds && showPicker) {
+      seeds.innerHTML = GARDEN_CROPS.map((crop) =>
+        `<button type="button" class="garden-seed" onclick="gardenPlant('${crop.id}')"
+          aria-label="Plantar ${crop.nome}, grátis">
+          <span class="garden-seed-icon" aria-hidden="true">${crop.icon}</span>
+          <span class="garden-seed-name">${crop.nome}</span>
+        </button>`).join('');
+    }
+    if (basket) {
+      const items = gardenBasketItems();
+      basket.innerHTML = items.length
+        ? `🧺 Na cestinha: ${items.map((item) =>
+            `${item.icon} ${gardenCropById(item.horta).nome} ×${item.count}`).join(' · ')}<br>
+           É só abrir <strong>Ações → Comer</strong> e arrastar até a boquinha!`
+        : '🧺 Cestinha vazia por enquanto. Colha uma comidinha e ela aparece aqui e no Comer!';
+    }
+  }
+
+  function gardenBlockedSpeech() {
+    return !pet.vivo
+      ? 'A hortinha está aqui guardadinha. 💚'
+      : 'Shhh... ele está dormindo 😴 A gente cuida da hortinha quando ele acordar.';
+  }
+
+  function gardenTapPlot(index) {
+    if (!pet) return;
+    gardenRefresh();
+    const garden = gardenState(pet);
+    const plot = garden.canteiros[index];
+    if (!gardenCanAct()) {
+      gardenSelectedPlot = -1;
+      renderGardenModal(gardenBlockedSpeech());
+      return;
+    }
+    if (!plot) {
+      gardenSelectedPlot = gardenSelectedPlot === index ? -1 : index;
+      renderGardenModal(gardenSelectedPlot >= 0
+        ? 'Escolha a sementinha aqui embaixo — plantar é grátis! 🌰'
+        : null);
+      return;
+    }
+    if (plot.s >= 3) { gardenHarvest(index); return; }
+    gardenWater(index);
+  }
+
+  function gardenPlant(cropId) {
+    if (!pet || !gardenCanAct() || gardenSelectedPlot < 0) return;
+    const crop = gardenCropById(cropId);
+    if (!crop) return;
+    const garden = gardenState(pet);
+    if (garden.canteiros[gardenSelectedPlot]) return;
+    garden.canteiros[gardenSelectedPlot] = {
+      c: crop.id, t: Date.now(), s: 0, w: false
+    };
+    gardenSelectedPlot = -1;
+    gardenSave();
+    soundFX.pop();
+    renderGardenModal(personalizePhrase(
+      `Plantamos ${crop.nome.toLowerCase()}, {nome}! Agora toque na sementinha para regar. 💧🌰`));
+  }
+
+  function gardenWater(index) {
+    const garden = gardenState(pet);
+    const plot = garden.canteiros[index];
+    if (!plot || plot.s >= 3) return;
+    const crop = gardenCropById(plot.c);
+    if (plot.w) {
+      renderGardenModal(personalizePhrase(
+        `A ${crop.nome.toLowerCase()} já bebeu aguinha, {nome}! Agora é esperar crescer um pouquinho. 🌿`));
+      return;
+    }
+    plot.w = true;
+    const advanced = gardenAdvancePlot(plot, Date.now());
+    gardenSave();
+    soundFX.drink();
+    renderGardenModal(personalizePhrase(advanced
+      ? (plot.s >= 3
+        ? `Olha, {nome}! A ${crop.nome.toLowerCase()} ficou prontinha! Toque para colher! 🧺🎉`
+        : `Regou e cresceu, {nome}! Agora é ${GARDEN_STAGE_LABELS[plot.s]}. 🌱`)
+      : `Glup glup! A ${crop.nome.toLowerCase()} adorou a aguinha, {nome}! 💧`));
+    const plotEl = document.querySelectorAll('#garden-grid .garden-plot')[index];
+    if (plotEl) {
+      const drops = document.createElement('span');
+      drops.className = 'garden-drops';
+      drops.setAttribute('aria-hidden', 'true');
+      drops.textContent = '💧 💧 💧';
+      plotEl.appendChild(drops);
+      setTimeout(() => drops.remove(), 850);
+    }
+  }
+
+  function gardenHarvest(index) {
+    const garden = gardenState(pet);
+    const plot = garden.canteiros[index];
+    if (!plot || plot.s < 3) return;
+    const crop = gardenCropById(plot.c);
+    garden.canteiros[index] = null;
+    garden.cesta[crop.id] = Math.min(99, (garden.cesta[crop.id] || 0) + 1);
+    normalizePetEconomy(pet);
+    pet.moedas += 5;
+    gardenSave();
+    soundFX.win();
+    spawnParticles(crop.icon, 5);
+    spawnParticles('🪙', 4);
+    popCoinPill();
+    showRewardToast(personalizePhrase(
+      `🧺 Colheu ${crop.nome.toLowerCase()}, {nome}! +🪙 5`));
+    renderGardenModal(personalizePhrase(
+      `Colhemos ${crop.nome.toLowerCase()}, {nome}! ${crop.icon} Ela foi para a cestinha — no Comer, arraste até a minha boquinha! 💖`));
   }
 
   function renderAlbumModal() {
@@ -10937,6 +11333,12 @@
       btn.type = 'button';
       btn.className = 'care-choice';
       btn.textContent = item.icon;
+      if (item.count) {
+        const badge = document.createElement('span');
+        badge.className = 'care-choice-count';
+        badge.textContent = `×${item.count}`;
+        btn.appendChild(badge);
+      }
       btn.setAttribute('aria-label', `Escolher ${item.label}`);
       btn.setAttribute('aria-pressed', String(item.id === selectedId));
       btn.addEventListener('click', () => {
@@ -11012,7 +11414,10 @@
     if (type === 'feed') {
       setCareInstruction('Escolha a comidinha e arraste até a boquinha! 🍔');
       setCareTool('🍔', 'Hambúrguer');
-      renderCareChoices(CARE_FOODS, careInteraction.selected, (food) => {
+      // v48: alimentos de sempre + comidinhas da cestinha da
+      // hortinha como opção extra (nada é substituído).
+      renderCareChoices([...CARE_FOODS, ...gardenBasketItems()],
+        careInteraction.selected, (food) => {
         careInteraction.selected = food.id;
         setCareTool(food.icon, food.label);
         setCareInstruction(`Arraste ${food.label} até a boquinha! ${food.icon}`);
@@ -11179,11 +11584,25 @@
     pet.higiene = Math.max(0, pet.higiene - 5);
     if (Math.random() < 0.35 && pet.cocozinhos < 3) pet.cocozinhos++;
     registerMissionProgress('alimentar');
-    say(pickPhrase([
-      `Nham nham, {nome}! Adorei ${food.label}! 🤤`,
-      `Obrigado pela comidinha, {nome}! 😋`,
-      'Minha barriguinha agradece, {nome}! 💖'
-    ]), 3500);
+    if (food.horta) {
+      // Comidinha da hortinha: sai da cestinha e rende orgulho.
+      const garden = gardenState(pet);
+      garden.cesta[food.horta] = Math.max(0, (garden.cesta[food.horta] || 0) - 1);
+      if (garden.cesta[food.horta] === 0) delete garden.cesta[food.horta];
+      gardenSave(false);
+      pet.felicidade = Math.min(100, pet.felicidade + 6);
+      say(pickPhrase([
+        `Você plantou para mim, {nome}! Que ${food.label} deliciosa! 💖`,
+        `Nham nham! ${food.label} da nossa hortinha é a melhor, {nome}! 🌱😋`,
+        `Obrigado por plantar e cuidar, {nome}! Estava uma delícia! 💚`
+      ]), 3800);
+    } else {
+      say(pickPhrase([
+        `Nham nham, {nome}! Adorei ${food.label}! 🤤`,
+        `Obrigado pela comidinha, {nome}! 😋`,
+        'Minha barriguinha agradece, {nome}! 💖'
+      ]), 3500);
+    }
     updateUI();
     syncPetToDB();
   }
@@ -11252,7 +11671,8 @@
   function evaluateCareDragTarget(x, y) {
     if (!careInteraction || careInteraction.completing) return;
     if (careInteraction.type === 'feed' && carePointInTarget(x, y)) {
-      const food = CARE_FOODS.find((item) => item.id === careInteraction.selected) || CARE_FOODS[0];
+      const food = [...CARE_FOODS, ...gardenBasketItems()]
+        .find((item) => item.id === careInteraction.selected) || CARE_FOODS[0];
       setCareInstruction(`Mastigando ${food.label}... nham nham! 😋`);
       finishCareWithEffect({
         consumeTool: true, petClass: 'care-chewing',
