@@ -19,6 +19,33 @@
         : 'day';
       document.documentElement.dataset.bootPhase = phase;
       document.documentElement.classList.add('booting');
+      /* v54: o reload da atualização voltava desalinhado no
+         celular. Causas: o navegador restaurava a rolagem/foco
+         da página anterior e o 100dvh mudava com a barra do
+         navegador. Rolagem manual + altura medida da viewport
+         real mantêm tudo no lugar já na primeira pintura. */
+      try { history.scrollRestoration = 'manual'; } catch (e) {}
+      window.scrollTo(0, 0);
+      var fitAppHeight = function () {
+        var ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
+        var h = (window.visualViewport && window.visualViewport.height) ||
+          window.innerHeight;
+        if (h > 0) {
+          document.documentElement.style.setProperty('--app-h', h + 'px');
+        }
+      };
+      fitAppHeight();
+      window.addEventListener('resize', fitAppHeight);
+      window.addEventListener('orientationchange', function () {
+        setTimeout(fitAppHeight, 60);
+      });
+      window.addEventListener('pageshow', function () {
+        window.scrollTo(0, 0); fitAppHeight();
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', fitAppHeight);
+      }
     })();
   </script>
   <meta name="mobile-web-app-capable" content="yes">
@@ -80,7 +107,7 @@
     }
     body {
       margin: 0; padding: 0;
-      min-height: 100dvh; height: 100dvh;
+      min-height: var(--app-h, 100dvh); height: var(--app-h, 100dvh);
       display: flex; justify-content: center; align-items: center;
       background:
         radial-gradient(900px 600px at 20% 0%, rgba(255,158,196,.35), transparent 60%),
@@ -90,7 +117,7 @@
     }
     #app {
       width: 100%; max-width: 440px;
-      height: 100dvh; max-height: 850px;
+      height: var(--app-h, 100dvh); max-height: 850px;
       background: var(--bg-day);
       position: relative;
       display: flex; flex-direction: column; justify-content: space-between;
@@ -100,7 +127,7 @@
       overflow: hidden; isolation: isolate;
     }
     @media (min-width: 520px) {
-      #app { border-radius: 36px; height: min(100dvh - 32px, 850px); }
+      #app { border-radius: 36px; height: min(calc(var(--app-h, 100dvh) - 32px), 850px); }
     }
 
     /* ---------- Cenário em camadas (decorativo) ---------- */
@@ -4388,7 +4415,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v53';
+  const APP_VERSION = 'v54';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -14783,6 +14810,9 @@
   let appUpdateApplying = false;
   let appUpdateRegistration = null;
   let appUpdateWaitingWorker = null;
+  let appUpdateTargetVersion = null;
+  let appUpdateSkipSent = false;
+  let appUpdateSkipTimer = null;
   let lastServiceWorkerUpdateCheckAt = 0;
 
   function pushAlertsSupported() {
@@ -14918,10 +14948,9 @@
     appUpdateAvailable = true;
     appUpdateBannerVisible = true;
     banner.hidden = false;
-    if (!appUpdateBusy()) {
-      const nowButton = document.getElementById('btn-app-update-now');
-      if (nowButton) nowButton.focus({ preventScroll: true });
-    }
+    // v54: sem foco automático no botão. No celular, focar fazia
+    // o navegador rolar/ampliar a viewport e o jogo voltava
+    // desalinhado depois do reload da atualização.
   }
 
   function hideAppUpdateBanner() {
@@ -14938,29 +14967,87 @@
     hideAppUpdateBanner();
   }
 
+  function appVersionNumber(version) {
+    const match = /^v(\d+)$/.exec(String(version || ''));
+    return match ? Number(match[1]) : null;
+  }
+
+  function askWorkerVersion(worker) {
+    // v54: pergunta a versão ao worker antes de mostrar o aviso.
+    // Sem isso, quando a página já abria na versão nova (a
+    // navegação network-first entrega o index fresco) e o worker
+    // novo assumia o controle, o banner aparecia mesmo com o jogo
+    // já atualizado — e clicar recarregava à toa, desalinhando.
+    return new Promise((resolve) => {
+      if (!worker || typeof MessageChannel === 'undefined') {
+        resolve(null); return;
+      }
+      let done = false;
+      const finish = (value) => { if (!done) { done = true; resolve(value); } };
+      try {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = (event) =>
+          finish(event.data?.version || null);
+        worker.postMessage({ type: 'GET_VERSION' }, [channel.port2]);
+      } catch (error) { finish(null); return; }
+      // Worker antigo (pré-v54) não responde: trata como "não é
+      // mais novo que esta página" e não mostra aviso fantasma.
+      setTimeout(() => finish(null), 800);
+    });
+  }
+
+  async function workerIsNewerThanPage(worker) {
+    const version = await askWorkerVersion(worker);
+    const workerNumber = appVersionNumber(version);
+    const pageNumber = appVersionNumber(APP_VERSION);
+    if (workerNumber !== null && pageNumber !== null &&
+        workerNumber > pageNumber) {
+      appUpdateTargetVersion = version;
+      return true;
+    }
+    return false;
+  }
+
   function applyAppUpdate() {
     if (appUpdateApplying) return;
     appUpdateApplying = true;
     appUpdateApplyRequested = true;
-    hideAppUpdateBanner();
-    // Se houver um worker novo esperando, pede para ele assumir
-    // agora; se ele já assumiu, o reload abaixo basta. Recarregar
-    // carrega o index fresco da rede (navegação network-first),
-    // então o resultado é o mesmo nos dois casos.
-    const waiting = appUpdateWaitingWorker ||
-      appUpdateRegistration?.waiting || null;
-    if (waiting) {
-      try { waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (error) {}
-    }
     appUpdateReloadPending = true;
     tryReloadForAppUpdate();
+  }
+
+  function performAppUpdateReload() {
+    appUpdateReloadPending = false;
+    // Trava anti-loop por versão: no máximo um reload para cada
+    // versão alvo nesta sessão. Com o handshake de versão, uma
+    // versão já ativa nunca pede reload de novo.
+    try {
+      const key = 'bichinho_update_reload_' +
+        (appUpdateTargetVersion || 'next');
+      if (sessionStorage.getItem(key)) {
+        appUpdateApplying = false;
+        appUpdateApplyRequested = false;
+        hideAppUpdateBanner();
+        return;
+      }
+      sessionStorage.setItem(key, String(Date.now()));
+    } catch (error) {
+      // Sem sessionStorage, o reload único desta página já basta.
+    }
+    // Nada se perde: snapshot local síncrono antes de recarregar.
+    if (pet?.codigo_acesso) persistLocalPetSnapshot({ dirty: true });
+    // v54: sai do foco/rolagem antes de recarregar para a página
+    // nova nascer alinhada, sem precisar sair e entrar de novo.
+    try { document.activeElement?.blur(); } catch (error) {}
+    window.scrollTo(0, 0);
+    window.location.reload();
   }
 
   function tryReloadForAppUpdate() {
     if (!appUpdateReloadPending) return;
     if (appUpdateBusy()) {
-      // Aviso persistente no lugar do toast de 2,8s: a pessoa vê
-      // que a versão nova está esperando e aplica quando terminar.
+      // Aviso persistente: a atualização espera a pessoa terminar
+      // o cuidado/minigame/modal e tenta de novo sozinha.
       showAppUpdateBanner();
       if (!appUpdateReloadTimer) {
         appUpdateReloadTimer = setTimeout(() => {
@@ -14970,32 +15057,44 @@
       }
       return;
     }
-    appUpdateReloadPending = false;
-    // Trava anti-loop: no máximo um reload de atualização por minuto
-    // nesta sessão. Se algo der errado, a próxima abertura com
-    // internet já recebe a versão nova pela navegação do SW.
-    try {
-      const lastReloadAt = Number(
-        sessionStorage.getItem('bichinho_update_reload_at') || 0);
-      if (Date.now() - lastReloadAt < 60000) return;
-      sessionStorage.setItem('bichinho_update_reload_at', String(Date.now()));
-    } catch (error) {
-      // Sem sessionStorage, o reload único desta página já basta.
+    hideAppUpdateBanner();
+    const waiting = appUpdateWaitingWorker ||
+      appUpdateRegistration?.waiting || null;
+    if (waiting && !appUpdateSkipSent) {
+      // v54: pede para o worker novo assumir e ESPERA o
+      // controllerchange antes de recarregar. Antes o reload
+      // corria junto com a ativação e a página voltava no meio
+      // da troca (desalinhada / banner de novo). Se o
+      // controllerchange não vier em 3s, recarrega mesmo assim:
+      // a navegação network-first entrega a versão nova.
+      appUpdateSkipSent = true;
+      try { waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (error) {}
+      if (!appUpdateSkipTimer) {
+        appUpdateSkipTimer = setTimeout(() => {
+          appUpdateSkipTimer = null;
+          if (appUpdateReloadPending) performAppUpdateReload();
+        }, 3000);
+      }
+      return;
     }
-    // Nada se perde: snapshot local síncrono antes de recarregar.
-    if (pet?.codigo_acesso) persistLocalPetSnapshot({ dirty: true });
-    window.location.reload();
+    performAppUpdateReload();
   }
 
-  function noteServiceWorkerUpdateAvailable(registration) {
-    // Um worker novo foi instalado (waiting) enquanto esta página
-    // ainda é a versão antiga: mostrar o aviso visível em vez de
-    // recarregar em silêncio. Primeira instalação não conta: sem
-    // controller anterior, a página já é a versão atual.
+  async function noteServiceWorkerUpdateAvailable(registration) {
+    // Worker novo instalado (waiting) enquanto esta página ainda
+    // é a versão antiga: mostrar o aviso visível. Primeira
+    // instalação não conta e versão igual/menor que a página
+    // também não (v54, sem aviso fantasma).
     if (!registration) return;
-    if (registration.waiting) appUpdateWaitingWorker = registration.waiting;
-    if (!hadServiceWorkerController) return;
-    showAppUpdateBanner();
+    const waiting = registration.waiting || appUpdateWaitingWorker;
+    if (waiting) appUpdateWaitingWorker = waiting;
+    if (!hadServiceWorkerController || !waiting) return;
+    if (await workerIsNewerThanPage(waiting)) {
+      showAppUpdateBanner();
+    } else {
+      appUpdateWaitingWorker = null;
+      hideAppUpdateBanner();
+    }
   }
 
   function watchServiceWorkerRegistration(registration) {
@@ -15350,7 +15449,7 @@
         queuePushBindingSync();
       }
     });
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
+    navigator.serviceWorker.addEventListener('controllerchange', async () => {
       queuePushBindingSync();
       if (!hadServiceWorkerController) {
         // Primeira instalação assumindo o controle: a página já é a
@@ -15358,15 +15457,35 @@
         hadServiceWorkerController = true;
         return;
       }
-      // Uma versão nova assumiu o controle: mostrar o aviso visível
-      // em vez de recarregar em silêncio. Só recarrega sozinho se a
-      // pessoa já tiver tocado em "Atualizar agora" (e não estiver
-      // no meio de cuidado/minigame/pergunta/modal/aniversário).
+      // v54: só avisa/recarrega se o worker que assumiu for de
+      // verdade mais novo que esta página. Se a página já abriu
+      // na versão nova, nada de banner fantasma nem reload à toa.
+      const controller = navigator.serviceWorker.controller;
+      const newer = await workerIsNewerThanPage(controller);
       appUpdateWaitingWorker = null;
-      showAppUpdateBanner();
+      if (!newer) {
+        hideAppUpdateBanner();
+        appUpdateApplying = false;
+        appUpdateApplyRequested = false;
+        appUpdateReloadPending = false;
+        appUpdateSkipSent = false;
+        if (appUpdateSkipTimer) {
+          clearTimeout(appUpdateSkipTimer);
+          appUpdateSkipTimer = null;
+        }
+        return;
+      }
       if (appUpdateApplyRequested) {
+        if (appUpdateSkipTimer) {
+          clearTimeout(appUpdateSkipTimer);
+          appUpdateSkipTimer = null;
+        }
         appUpdateReloadPending = true;
-        tryReloadForAppUpdate();
+        // Se a pessoa começou um cuidado no meio da troca, espera.
+        if (appUpdateBusy()) tryReloadForAppUpdate();
+        else performAppUpdateReload();
+      } else {
+        showAppUpdateBanner();
       }
     });
   }
