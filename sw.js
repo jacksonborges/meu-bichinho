@@ -5,7 +5,7 @@
    Também cuida dos alertas push: toda mensagem push mostra uma
    notificação visível (som é o padrão do sistema; o modo silencioso
    e o não perturbe do celular continuam valendo). */
-const CACHE_VERSION = 'v53';
+const CACHE_VERSION = 'v54';
 const CACHE_NAME = `bichinho-peludo-${CACHE_VERSION}`;
 const PUSH_BINDING_CACHE = 'bichinho-push-binding-v1';
 const PUSH_BINDING_KEY = './push-binding.json';
@@ -50,7 +50,12 @@ self.addEventListener('install', (event) => {
       const response = await fetchFresh(asset);
       await cache.put(asset, response);
     }));
-    await self.skipWaiting();
+    // v54: numa atualização, o worker novo ESPERA a pessoa tocar
+    // em "Atualizar agora" (SKIP_WAITING). Assumir sozinho fazia
+    // o banner aparecer com o jogo já atualizado e o clique
+    // recarregar no meio da troca, desalinhando a tela. Na
+    // primeira instalação (sem worker ativo) assume na hora.
+    if (!self.registration.active) await self.skipWaiting();
   })());
 });
 
@@ -94,6 +99,12 @@ self.addEventListener('message', (event) => {
   if (!event.data) return;
   if (event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
+  }
+  if (event.data.type === 'GET_VERSION') {
+    // v54: a página pergunta a versão para só mostrar o aviso de
+    // atualização quando o worker for mais novo que ela.
+    const port = event.ports && event.ports[0];
+    if (port) port.postMessage({ type: 'SW_VERSION', version: CACHE_VERSION });
   }
   if (event.data.type === 'PUSH_BINDING') {
     event.waitUntil(savePushBinding(event.data.binding || null));
