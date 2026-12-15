@@ -2176,7 +2176,45 @@
       .ferris-spin, .balloon-float, .carousel-bob, .dino-bob, .rocket-bob, .shooting-star, .hero-beam, .cape-wave,
       .birthday-confetti i, .birthday-balloon, .birthday-star, #birthday-pet, .birthday-banner, .candle-flame { animation: none !important; }
     }
-    /* ---------- Hortinha (v48) ---------- */
+    /* ---------- Hortinha (v48; cenário de verdade na v51) ---------- */
+    .garden-card { width: min(100%, 430px); padding: 0; overflow-y: auto; }
+    .garden-scene {
+      position: relative; padding: 16px 14px 14px; overflow: hidden;
+      border-radius: 28px 28px 0 0;
+      background: linear-gradient(180deg, #AEE3FF 0%, #DFF6FF 34%, #B9E39A 58%, #8FCE6E 100%);
+    }
+    .garden-scene[data-phase="dawn"] {
+      background: linear-gradient(180deg, #FFD9B8 0%, #FFF0D6 34%, #C4E8A4 58%, #93C96F 100%);
+    }
+    .garden-scene[data-phase="dusk"] {
+      background: linear-gradient(180deg, #FFB37A 0%, #FFD9B8 34%, #A8D68A 58%, #77B45E 100%);
+    }
+    .garden-scene[data-phase="night"] {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255,255,255,.95) 1.6px, transparent 2.4px),
+        radial-gradient(circle at 72% 8%, rgba(255,255,255,.9) 1.4px, transparent 2.2px),
+        radial-gradient(circle at 46% 20%, rgba(255,255,255,.8) 1.2px, transparent 2px),
+        radial-gradient(circle at 88% 26%, rgba(255,255,255,.85) 1.3px, transparent 2.1px),
+        linear-gradient(180deg, #14264D 0%, #27406E 34%, #2E5C3E 58%, #1E4D34 100%);
+    }
+    .garden-scene[data-phase="night"] .garden-title,
+    .garden-scene[data-phase="night"] .garden-subtitle { color: #F4F7FF; }
+    .garden-sky-deco {
+      position: absolute; top: 8px; right: 58px; font-size: 1.9rem;
+      pointer-events: none; filter: drop-shadow(0 3px 5px rgba(0,0,0,.2));
+    }
+    .garden-fence {
+      height: 24px; margin: 8px -14px 10px; opacity: .95;
+      background:
+        repeating-linear-gradient(90deg, #B07B45 0 13px, transparent 13px 21px),
+        linear-gradient(180deg, transparent 7px, #96683C 7px 12px, transparent 12px, transparent 15px, #96683C 15px 20px, transparent 20px);
+      -webkit-mask-image: linear-gradient(180deg, #000 0 4px, transparent 4px), linear-gradient(180deg, #000, #000);
+    }
+    .garden-speech-row { display: flex; align-items: flex-end; gap: 8px; }
+    .garden-speech-row .garden-speech { flex: 1; margin-bottom: 10px; }
+    .garden-pet { flex: 0 0 62px; width: 62px; pointer-events: none; }
+    .garden-pet svg { width: 100%; height: auto; display: block; }
+    .garden-panel { padding: 2px 14px 16px; }
     .garden-speech {
       margin: 0 0 12px; padding: 10px 13px; border-radius: 17px;
       background: linear-gradient(160deg, #F0FFF5, #D8F7E5);
@@ -2186,14 +2224,26 @@
     }
     .garden-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .garden-plot {
-      position: relative; min-height: 104px; padding: 8px 4px 7px;
-      border-radius: 18px; cursor: pointer; font: inherit;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      background: linear-gradient(180deg, #9C6B3F, #7A4E26);
+      position: relative; min-height: 142px; padding: 4px 2px 5px;
+      border-radius: 18px; cursor: pointer; font: inherit; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.20) 0 58%, transparent 58%),
+        repeating-linear-gradient(90deg, #6B421F 0 15px, #7D5027 15px 30px);
+      background-color: #75502A;
       border: 3px solid rgba(255,255,255,.65); color: #fff;
       box-shadow: inset 0 3px 0 rgba(255,255,255,.25), 0 6px 14px rgba(90,55,20,.28);
       touch-action: manipulation;
     }
+    .garden-plant-svg {
+      width: 88px; height: 104px; display: block; margin-bottom: -8px;
+      transform-origin: 50% 96%;
+    }
+    .garden-plot.wilt .garden-plant-svg {
+      transform: rotate(-6deg); filter: saturate(.45) brightness(.92);
+    }
+    .garden-plot .garden-plot-label,
+    .garden-plot .garden-plot-hint { text-shadow: 0 1px 3px rgba(0,0,0,.55); }
     .garden-plot:active { transform: translateY(2px); }
     .garden-plot:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
     .garden-plot .garden-plant { font-size: 2.3rem; line-height: 1.15; }
@@ -2203,6 +2253,12 @@
     @keyframes gardenReadyGlow {
       from { box-shadow: inset 0 3px 0 rgba(255,255,255,.25), 0 0 0 0 rgba(255,217,61,.0); }
       to { box-shadow: inset 0 3px 0 rgba(255,255,255,.25), 0 0 16px 3px rgba(255,217,61,.75); }
+    }
+    .garden-fly {
+      position: fixed; z-index: 1000; pointer-events: none; font-size: 1.9rem;
+      line-height: 1; transform: translate(-50%, -50%);
+      transition: left .75s cubic-bezier(.34,1.2,.64,1), top .75s cubic-bezier(.34,1.2,.64,1), opacity .75s ease;
+      filter: drop-shadow(0 5px 5px rgba(0,0,0,.3));
     }
     .garden-plot .garden-drops {
       position: absolute; inset: 2px 0 auto; text-align: center;
@@ -2280,6 +2336,7 @@
     @media (prefers-reduced-motion: reduce) {
       .garden-plot.ready { animation: none !important; }
       .garden-plot .garden-drops { animation: none !important; opacity: 0; }
+      .garden-fly { transition: none !important; }
     }
   </style>
 </head>
@@ -3257,18 +3314,27 @@
     </section>
   </div>
 
-  <!-- TELA 5B2: HORTINHA (v48; cuidado de verdade na v49) -->
+  <!-- TELA 5B2: HORTINHA (v48; cuidado de verdade na v49;
+       cenário de verdade com frutos nos galhos na v51) -->
   <div id="screen-garden" class="overlay feature-overlay hidden">
-    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="garden-title">
-      <div class="feature-header">
-        <div>
-          <h2 id="garden-title">🌱 Hortinha do bichinho</h2>
-          <p class="feature-subtitle">Plante, regue e espere crescer. Ao colher, a comidinha vai para a cestinha e aparece no Comer!</p>
+    <section class="feature-card garden-card" role="dialog" aria-modal="true" aria-labelledby="garden-title">
+      <div class="garden-scene" id="garden-scene" data-phase="day">
+        <span class="garden-sky-deco" id="garden-sky-deco" aria-hidden="true">☀️</span>
+        <div class="feature-header">
+          <div>
+            <h2 id="garden-title" class="garden-title">🌿 Hortinha do bichinho</h2>
+            <p class="feature-subtitle garden-subtitle">Plante, regue e veja os frutos nascendo nos galhos. Ao colher, a comidinha vai para a cestinha e aparece no Comer!</p>
+          </div>
+          <button type="button" class="feature-close" onclick="closeGardenModal()" aria-label="Fechar hortinha">✕</button>
         </div>
-        <button type="button" class="feature-close" onclick="closeGardenModal()" aria-label="Fechar hortinha">✕</button>
+        <div class="garden-fence" aria-hidden="true"></div>
+        <div class="garden-speech-row">
+          <p class="garden-speech" id="garden-speech">Vamos plantar juntinhos? Toque num canteiro vazio! 🌱</p>
+          <div class="garden-pet" id="garden-pet" aria-hidden="true"></div>
+        </div>
+        <div class="garden-grid" id="garden-grid"></div>
       </div>
-      <p class="garden-speech" id="garden-speech">Vamos plantar juntinhos? Toque num canteiro vazio! 🌱</p>
-      <div class="garden-grid" id="garden-grid"></div>
+      <div class="garden-panel">
       <div class="garden-tools" role="group" aria-label="Ferramentas da hortinha">
         <button type="button" class="garden-tool tool-water" id="garden-tool-water" onclick="gardenSelectTool('water')" aria-pressed="false">
           <span class="garden-tool-icon" aria-hidden="true">🚿</span><span>Regador</span>
@@ -3287,6 +3353,7 @@
       </div>
       <div class="garden-basket" id="garden-basket">🧺 Cestinha vazia por enquanto. Colha uma comidinha e ela aparece aqui e no Comer!</div>
       <p class="feature-note">Pegue uma ferramenta e arraste pelos canteiros (ou toque na ferramenta e depois no canteiro). A plantinha precisa de uma regada em cada etapa: se ficar com sede por muito tempo ela murcha 🥀 e perde moedinhas — regue para salvar! 💧</p>
+      </div>
     </section>
   </div>
 
@@ -3464,7 +3531,7 @@
       <div class="feature-header">
         <div>
           <h2 id="custom-title">🎨 Visual do bichinho</h2>
-          <p class="feature-subtitle">Mude o nome, a cor, a forma, o tamanho e o padrão da pelagem. A prévia mostra tudo ao vivo.</p>
+          <p class="feature-subtitle">Mude o nome, a cor da pelagem, a cor dos olhos, a forma, o tamanho e o padrão. A prévia mostra tudo ao vivo.</p>
         </div>
         <button type="button" class="feature-close" onclick="closeCustomizationModal()" aria-label="Fechar personalização sem salvar">✕</button>
       </div>
@@ -3875,6 +3942,20 @@
     { id: 'listrinhas', nome: 'Listrinhas', icon: '🦓' },
     { id: 'brilhinhos', nome: 'Brilhinhos', icon: '💖' }
   ];
+  /* Cor dos olhos (v51): todo bichinho sempre tem DOIS olhos,
+     e a íris pode ser de várias cores. Fica em
+     aparencia.corOlhos, sem SQL novo. */
+  const PET_EYE_COLORS = [
+    { id: 'vermelho', nome: 'Vermelho', iris: ['#FFB3A7', '#F04438', '#B42318', '#7A271A'], pupil: '#2B0A06' },
+    { id: 'azul', nome: 'Azul', iris: ['#9BE7FF', '#19B6D9', '#0277BD', '#01497C'], pupil: '#10233B' },
+    { id: 'verde', nome: 'Verde', iris: ['#B7F4C8', '#34C759', '#1E8E4A', '#0F5C2E'], pupil: '#0B2B18' },
+    { id: 'castanho', nome: 'Castanho', iris: ['#E8B478', '#B06A28', '#7A4310', '#4A2511'], pupil: '#1A0E06' },
+    { id: 'preto', nome: 'Preto', iris: ['#8A94A6', '#3F4652', '#23272F', '#0B0D10'], pupil: '#000000' },
+    { id: 'laranja', nome: 'Laranja', iris: ['#FFD8A8', '#FF8A1E', '#E06514', '#9A3F06'], pupil: '#2B1402' },
+    { id: 'roxo', nome: 'Roxo', iris: ['#E3C8FF', '#A855F7', '#7C3AED', '#4C1D95'], pupil: '#1E0A3C' },
+    { id: 'rosa', nome: 'Rosa', iris: ['#FFC9DE', '#FF6FA5', '#E84393', '#9D2463'], pupil: '#33091C' },
+    { id: 'dourado', nome: 'Dourado', iris: ['#FFF3B0', '#F5B921', '#D97706', '#92400E'], pupil: '#2B1A02' }
+  ];
 
   /* Crescimento proporcional por fase: o tamanho escolhido na
      personalização é a base e a fase multiplica. Bebê bem
@@ -4154,7 +4235,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v50';
+  const APP_VERSION = 'v51';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -5193,6 +5274,24 @@
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   }
 
+  // Cor de olhos estável para quem ainda não tem uma salva
+  // (migração v51): sorteada de forma determinística a partir
+  // do DNA, para o mesmo bichinho sempre cair na mesma cor —
+  // inclusive o amigo na visita, sem gravar nada novo.
+  function stableEyeColorId(dna) {
+    if (PET_EYE_COLORS.some((item) => item.id === dna?.corOlhos)) {
+      return dna.corOlhos;
+    }
+    const seed = [dna?.palette?.body, dna?.shape, dna?.mouth,
+      dna?.accessory, dna?.babyItem, dna?.kidItem, dna?.teenItem]
+      .map((value) => String(value || '')).join('|');
+    let hash = 0;
+    for (let i = 0; i < seed.length; i++) {
+      hash = ((hash << 5) - hash + seed.charCodeAt(i)) | 0;
+    }
+    return PET_EYE_COLORS[Math.abs(hash) % PET_EYE_COLORS.length].id;
+  }
+
   function defaultAppearanceFromDNA(dna) {
     const paletteBody = dna?.palette?.body;
     const color = PET_COLORS.find((candidate) => candidate.palette.body === paletteBody) || PET_COLORS[0];
@@ -5201,7 +5300,10 @@
       : dna?.shape === 'plush'
         ? 'larguinho'
         : 'redondinho';
-    return { cor: color.id, forma: shape, tamanho: 'normal', padrao: 'liso' };
+    return {
+      cor: color.id, forma: shape, tamanho: 'normal', padrao: 'liso',
+      corOlhos: stableEyeColorId(dna)
+    };
   }
 
   function sanitizeAppearance(value, dna = pet?.dna) {
@@ -5211,7 +5313,8 @@
       cor: PET_COLORS.some((item) => item.id === raw.cor) ? raw.cor : fallback.cor,
       forma: PET_SHAPES.some((item) => item.id === raw.forma) ? raw.forma : fallback.forma,
       tamanho: PET_SIZES.some((item) => item.id === raw.tamanho) ? raw.tamanho : fallback.tamanho,
-      padrao: PET_PATTERNS.some((item) => item.id === raw.padrao) ? raw.padrao : fallback.padrao
+      padrao: PET_PATTERNS.some((item) => item.id === raw.padrao) ? raw.padrao : fallback.padrao,
+      corOlhos: PET_EYE_COLORS.some((item) => item.id === raw.corOlhos) ? raw.corOlhos : fallback.corOlhos
     };
   }
 
@@ -5221,7 +5324,8 @@
       cor: pick(PET_COLORS),
       forma: pick(PET_SHAPES),
       tamanho: pick(PET_SIZES),
-      padrao: pick(PET_PATTERNS)
+      padrao: pick(PET_PATTERNS),
+      corOlhos: pick(PET_EYE_COLORS)
     };
   }
 
@@ -6583,6 +6687,132 @@
     renderGardenModal(gardenTool ? gardenToolSpeech(gardenTool) : null);
   }
 
+
+  /* Hortinha realista (v51): cada cultura desenhada em SVG,
+     crescendo de verdade — sementinha na terra, brotinho,
+     galhos com folhas e frutos aparecendo nos galhos, cada
+     um com sua forma. Frutos surgem aos pouquinhos na etapa
+     de crescimento (verdes/pequenos) e amadurecem no prontinho. */
+  function gardenPlantSVG(crop, plot) {
+    const stage = plot ? plot.s : 0;
+    const wilt = !!(plot && plot.wi);
+    const leaf = wilt ? '#8A9A5B' : '#58B368';
+    const leafLight = wilt ? '#A8B57E' : '#79D98A';
+    const leafDark = wilt ? '#6E7F47' : '#3E8E4F';
+    const stem = wilt ? '#7A6A45' : '#3E8E4F';
+    // Progresso dentro da etapa: frutos aparecem progressivamente.
+    let progress = stage >= 3 ? 1 : 0;
+    if (plot && stage === 2) {
+      const total = GARDEN_STAGE_HOURS[2] * 3600000;
+      progress = Math.max(0, Math.min(1, (Date.now() - plot.t) / total));
+      if (!plot.w) progress = Math.max(progress, 0.35);
+    }
+    const ripe = stage >= 3;
+    const fruitCount = ripe ? 5 : stage === 2 ? 1 + Math.floor(progress * 3) : 0;
+    const soil = '<ellipse cx="43" cy="102" rx="30" ry="7" fill="#5D3819" opacity="0.55"/>';
+    if (stage === 0) {
+      return `<svg class="garden-plant-svg" viewBox="0 0 86 108" aria-hidden="true" data-crop="${crop.id}" data-stage="0" data-fruits="0">${soil}
+        <ellipse cx="32" cy="99" rx="6" ry="4" fill="#D9A05B" transform="rotate(-18 32 99)"/>
+        <ellipse cx="46" cy="101" rx="6" ry="4" fill="#C98F45" transform="rotate(14 46 101)"/>
+        <ellipse cx="57" cy="98" rx="5" ry="3.5" fill="#D9A05B" transform="rotate(-8 57 98)"/>
+        ${plot && plot.w ? `<path d="M43 98 q1 -9 8 -12" stroke="${leafDark}" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="53" cy="85" rx="6" ry="3.5" fill="${leafLight}" transform="rotate(24 53 85)"/>` : ''}
+      </svg>`;
+    }
+    if (stage === 1) {
+      return `<svg class="garden-plant-svg" viewBox="0 0 86 108" aria-hidden="true" data-crop="${crop.id}" data-stage="1" data-fruits="0">${soil}
+        <path d="M43 104 C43 92 43 84 43 74" stroke="${stem}" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="32" cy="76" rx="11" ry="6" fill="${leaf}" transform="rotate(-28 32 76)"/>
+        <ellipse cx="54" cy="72" rx="11" ry="6" fill="${leafLight}" transform="rotate(26 54 72)"/>
+        <ellipse cx="43" cy="64" rx="8" ry="5" fill="${leaf}" transform="rotate(-6 43 64)"/>
+      </svg>`;
+    }
+    const branches = `
+      <path d="M43 106 C43 82 42 60 43 34" stroke="${stem}" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M43 78 C30 74 22 64 20 50 M43 66 C56 62 64 52 66 40 M43 54 C34 48 30 40 30 30" stroke="${stem}" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="19" cy="46" rx="12" ry="7" fill="${leaf}" transform="rotate(-30 19 46)"/>
+      <ellipse cx="67" cy="36" rx="12" ry="7" fill="${leafLight}" transform="rotate(28 67 36)"/>
+      <ellipse cx="29" cy="26" rx="11" ry="6" fill="${leafDark}" transform="rotate(-18 29 26)"/>
+      <ellipse cx="53" cy="21" rx="12" ry="7" fill="${leaf}" transform="rotate(16 53 21)"/>
+      <ellipse cx="43" cy="13" rx="10" ry="6" fill="${leafLight}"/>
+      <ellipse cx="24" cy="66" rx="10" ry="6" fill="${leafLight}" transform="rotate(-22 24 66)"/>
+      <ellipse cx="62" cy="60" rx="10" ry="6" fill="${leaf}" transform="rotate(22 62 60)"/>`;
+    const spots = [[24, 60], [62, 54], [38, 38], [57, 78], [29, 86]];
+    let body = '';
+    if (crop.id === 'cenoura') {
+      const top = ripe ? 34 : 52;
+      body = `${soil}
+        <path d="M43 ${top + 26} C38 48 30 38 22 34 M43 ${top + 26} C43 46 43 34 43 26 M43 ${top + 26} C48 48 56 38 64 34 M43 ${top + 26} C40 50 34 44 27 44 M43 ${top + 26} C46 50 52 44 59 44" stroke="${leafDark}" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="22" cy="33" rx="8" ry="4.5" fill="${leaf}" transform="rotate(-24 22 33)"/>
+        <ellipse cx="64" cy="33" rx="8" ry="4.5" fill="${leafLight}" transform="rotate(24 64 33)"/>
+        <ellipse cx="43" cy="24" rx="8" ry="4.5" fill="${leaf}"/>
+        <path d="M31 ${top + 24} Q43 ${top + 16} 55 ${top + 24} L47 104 Q43 108 39 104 Z" fill="${ripe ? '#F2762E' : '#F5A65B'}"/>
+        <path d="M35 ${top + 38} h14 M37 ${top + 52} h11" stroke="#C2531B" stroke-width="2.6" stroke-linecap="round" opacity="0.7"/>`;
+    } else if (crop.id === 'abobora') {
+      const r = ripe ? 24 : 13 + progress * 6;
+      body = `${soil}
+        <path d="M8 96 C24 84 34 92 43 84 C54 75 66 84 79 76" stroke="${stem}" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="16" cy="84" rx="12" ry="7" fill="${leaf}" transform="rotate(-24 16 84)"/>
+        <ellipse cx="70" cy="72" rx="12" ry="7" fill="${leafLight}" transform="rotate(20 70 72)"/>
+        <ellipse cx="43" cy="62" rx="13" ry="8" fill="${leaf}" transform="rotate(-8 43 62)"/>
+        <g>
+          <ellipse cx="43" cy="${104 - r * 0.72}" rx="${r}" ry="${r * 0.78}" fill="${ripe ? '#F2762E' : '#8FCE6E'}"/>
+          <ellipse cx="43" cy="${104 - r * 0.72}" rx="${r * 0.62}" ry="${r * 0.76}" fill="none" stroke="${ripe ? '#C2531B' : '#5E9E4A'}" stroke-width="2.4" opacity="0.65"/>
+          <ellipse cx="43" cy="${104 - r * 0.72}" rx="${r * 0.3}" ry="${r * 0.74}" fill="none" stroke="${ripe ? '#C2531B' : '#5E9E4A'}" stroke-width="2.2" opacity="0.55"/>
+          <path d="M43 ${104 - r * 1.5} q2 -8 9 -9" stroke="${leafDark}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        </g>`;
+    } else if (crop.id === 'milho') {
+      const cobs = spots.slice(0, Math.min(3, fruitCount)).map((pos) => `
+        <g transform="rotate(${pos[0] < 43 ? -18 : 18} ${pos[0]} ${pos[1]})">
+          <ellipse cx="${pos[0]}" cy="${pos[1]}" rx="7.5" ry="15" fill="${ripe ? '#FFD93D' : '#E8E3A1'}"/>
+          <path d="M${pos[0] - 4} ${pos[1] - 12} v24 M${pos[0]} ${pos[1] - 14} v28 M${pos[0] + 4} ${pos[1] - 12} v24" stroke="#D9A441" stroke-width="1.8" opacity="0.75"/>
+          <path d="M${pos[0] - 7} ${pos[1] + 14} q-6 -16 -2 -26 M${pos[0] + 7} ${pos[1] + 14} q6 -16 2 -26" stroke="${leafDark}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        </g>`).join('');
+      body = `${soil}
+        <path d="M43 106 C43 76 43 44 43 14" stroke="${stem}" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+        <path d="M43 84 C26 78 15 64 13 46 M43 70 C60 64 71 50 73 32 M43 54 C29 48 21 38 20 26 M43 40 C56 34 63 26 65 15" stroke="${leaf}" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M43 14 q-4 -10 -11 -13 M43 14 q1 -11 7 -15 M43 14 q5 -9 12 -11" stroke="#E8C96A" stroke-width="3" fill="none" stroke-linecap="round"/>
+        ${cobs}`;
+    } else {
+      let fruits = '';
+      const shown = spots.slice(0, fruitCount);
+      if (crop.id === 'tomate') {
+        fruits = shown.map((pos) => `
+          <circle cx="${pos[0]}" cy="${pos[1]}" r="${ripe ? 8.5 : 6.5}" fill="${ripe ? '#E8433A' : '#A8C686'}"/>
+          <circle cx="${pos[0] - 2.5}" cy="${pos[1] - 2.5}" r="2.2" fill="rgba(255,255,255,.7)"/>
+          <path d="M${pos[0] - 5} ${pos[1] - (ripe ? 8 : 6)} q5 -5 10 0 q-5 3 -10 0" fill="${leafDark}"/>`).join('');
+      } else if (crop.id === 'morango') {
+        fruits = shown.map((pos) => `
+          <path d="M${pos[0]} ${pos[1] - 7} q8 2 6 10 q-2 9 -6 12 q-4 -3 -6 -12 q-2 -8 6 -10" fill="${ripe ? '#FF4D6D' : '#F2A7B8'}"/>
+          <circle cx="${pos[0] - 2.5}" cy="${pos[1] + 1}" r="1.3" fill="#FFF3F6"/><circle cx="${pos[0] + 2.5}" cy="${pos[1] + 4}" r="1.3" fill="#FFF3F6"/>
+          <path d="M${pos[0] - 6} ${pos[1] - 7} q6 -6 12 0 q-6 3.5 -12 0" fill="${leafDark}"/>`).join('');
+      } else if (crop.id === 'uva') {
+        const cluster = (cx, cy, scale) => {
+          const col = ripe ? '#7B4BB7' : '#B7A6D9';
+          const pts = [[0, 0], [-7, 6], [7, 6], [-4, 13], [4, 13], [0, 20]];
+          return `<g transform="translate(${cx} ${cy}) scale(${scale})">
+            <path d="M0 -4 q1 -7 7 -9" stroke="${stem}" stroke-width="3" fill="none" stroke-linecap="round"/>
+            ${pts.map((pt) => `<circle cx="${pt[0]}" cy="${pt[1]}" r="5.6" fill="${col}"/><circle cx="${pt[0] - 1.8}" cy="${pt[1] - 1.8}" r="1.6" fill="rgba(255,255,255,.75)"/>`).join('')}
+          </g>`;
+        };
+        fruits = shown.slice(0, 3).map((pos, i) =>
+          cluster(pos[0], pos[1] - 6, ripe ? 1 : 0.72 + i * 0.08)).join('');
+      }
+      body = `${soil}${branches}${fruits}`;
+    }
+    return `<svg class="garden-plant-svg" viewBox="0 0 86 108" aria-hidden="true" data-crop="${crop.id}" data-stage="${stage}" data-fruits="${fruitCount}">${body}</svg>`;
+  }
+
+  function gardenEmptyPlotSVG() {
+    return `<svg class="garden-plant-svg" viewBox="0 0 86 108" aria-hidden="true">
+      <ellipse cx="43" cy="100" rx="31" ry="8" fill="#5D3819" opacity="0.6"/>
+      <ellipse cx="30" cy="97" rx="10" ry="5" fill="#8A5A33"/>
+      <ellipse cx="52" cy="98" rx="12" ry="5.5" fill="#96683C"/>
+      <circle cx="24" cy="88" r="2.4" fill="#B07B45"/><circle cx="62" cy="90" r="2.8" fill="#B07B45"/>
+      <path d="M14 104 h58" stroke="#4A2E14" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+    </svg>`;
+  }
+
   function renderGardenModal(speechText = null) {
     const grid = document.getElementById('garden-grid');
     const speech = document.getElementById('garden-speech');
@@ -6592,6 +6822,27 @@
     if (!grid || !pet) return;
     gardenRefresh();
     const garden = gardenState(pet);
+    // Cenário próprio (v51): céu no período correto, igual à
+    // tela principal e à foto, e o bichinho presente na cena.
+    const scene = document.getElementById('garden-scene');
+    if (scene) {
+      const phase = photoDayPhase();
+      scene.dataset.phase = phase;
+      const deco = document.getElementById('garden-sky-deco');
+      if (deco) deco.textContent = phase === 'night' ? '🌙'
+        : phase === 'dawn' ? '🌅' : phase === 'dusk' ? '🌇' : '☀️';
+    }
+    const gardenPet = document.getElementById('garden-pet');
+    if (gardenPet) {
+      gardenPet.innerHTML = renderPetSVG(pet.dna, petRenderState(pet, {
+        dormindo: pet.dormindo === true,
+        doente: false,
+        estagio: pet.estagio || 'adulto',
+        felicidade: 86,
+        hairLength: getEffectiveHairLength(pet, pet.dna),
+        mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 }
+      }));
+    }
     if (speech) speech.textContent = speechText || gardenDefaultSpeech(garden);
     ['water', 'harvest', 'seed'].forEach((tool) => {
       const btn = document.getElementById(`garden-tool-${tool}`);
@@ -6604,7 +6855,7 @@
       if (!plot) {
         return `<button type="button" class="garden-plot" data-plot-index="${index}" onclick="gardenTapPlot(${index})"
           aria-label="Canteiro ${index + 1} vazio, plantar aqui">
-          <span class="garden-plant" aria-hidden="true">🟫</span>
+          ${gardenEmptyPlotSVG()}
           <span class="garden-plot-label">canteiro vazio</span>
           <span class="garden-plot-hint">plante aqui 🌰</span>
         </button>`;
@@ -6612,7 +6863,6 @@
       const crop = gardenCropById(plot.c);
       const ready = plot.s >= 3;
       const thirsty = gardenPlotThirsty(plot);
-      const icon = plot.wi ? '🥀' : (ready ? crop.icon : GARDEN_STAGE_ICONS[plot.s]);
       const stateLabel = plot.wi ? 'murchando!' : GARDEN_STAGE_LABELS[plot.s];
       const hint = ready ? 'pronto p/ colher 🧺'
         : plot.wi ? 'regue p/ salvar! 💧'
@@ -6624,7 +6874,7 @@
         data-plot-index="${index}" onclick="gardenTapPlot(${index})"
         aria-label="${crop.nome}, ${stateLabel}, ${hint}">
         ${tag}
-        <span class="garden-plant" aria-hidden="true">${icon}</span>
+        ${gardenPlantSVG(crop, plot)}
         <span class="garden-plot-label">${crop.nome} · ${stateLabel}</span>
         <span class="garden-plot-hint">${hint}</span>
       </button>`;
@@ -6742,6 +6992,15 @@
     soundFX.pop();
     renderGardenModal(personalizePhrase(
       `Plantamos ${crop.nome.toLowerCase()}, {nome}! Agora pegue o Regador 🚿 e regue a sementinha. 💧🌰`));
+    const plantedEl = document.querySelectorAll('#garden-grid .garden-plot')[index];
+    if (plantedEl) {
+      const rain = document.createElement('span');
+      rain.className = 'garden-drops';
+      rain.setAttribute('aria-hidden', 'true');
+      rain.textContent = '🌰 🌰 🌰';
+      plantedEl.appendChild(rain);
+      setTimeout(() => rain.remove(), 850);
+    }
     return true;
   }
 
@@ -6802,6 +7061,16 @@
       return false;
     }
     const crop = gardenCropById(plot.c);
+    // Mãozinha pega o fruto do galho e leva até o cesto (v51).
+    const plotEl = document.querySelectorAll('#garden-grid .garden-plot')[index];
+    const basketEl = document.getElementById('garden-basket');
+    const reduced = window.matchMedia
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let flyFrom = null;
+    if (plotEl && basketEl && !reduced) {
+      const pr = plotEl.getBoundingClientRect();
+      flyFrom = { x: pr.left + pr.width / 2, y: pr.top + pr.height * 0.38 };
+    }
     garden.canteiros[index] = null;
     garden.cesta[crop.id] = Math.min(99, (garden.cesta[crop.id] || 0) + 1);
     normalizePetEconomy(pet);
@@ -6815,6 +7084,25 @@
       `🧺 Colheu ${crop.nome.toLowerCase()}, {nome}! +🪙 ${crop.colheita}`));
     renderGardenModal(personalizePhrase(
       `Colhemos ${crop.nome.toLowerCase()}, {nome}! ${crop.icon} Ela foi para a cestinha — no Comer, arraste até a minha boquinha! 💖`));
+    if (flyFrom) {
+      const target = document.getElementById('garden-basket');
+      if (target) {
+        const tr = target.getBoundingClientRect();
+        const fly = document.createElement('div');
+        fly.className = 'garden-fly';
+        fly.setAttribute('aria-hidden', 'true');
+        fly.textContent = `${crop.icon}🖐️`;
+        fly.style.left = `${flyFrom.x}px`;
+        fly.style.top = `${flyFrom.y}px`;
+        document.body.appendChild(fly);
+        requestAnimationFrame(() => {
+          fly.style.left = `${tr.left + 34}px`;
+          fly.style.top = `${tr.top + tr.height / 2}px`;
+          fly.style.opacity = '0.25';
+        });
+        setTimeout(() => fly.remove(), 820);
+      }
+    }
     return true;
   }
 
@@ -6824,9 +7112,9 @@
      depois no canteiro também funciona (gardenTapPlot). */
   function gardenDragIcon(drag) {
     if (drag.tool === 'water') return '🚿';
-    if (drag.tool === 'harvest') return '🧺';
-    const crop = gardenCropById(drag.seedId);
-    return crop ? crop.icon : '🌰';
+    // Colher: cesto + mãozinha pegando os frutos dos galhos.
+    if (drag.tool === 'harvest') return '🧺🖐️';
+    return '🌰';
   }
 
   function gardenEndDrag() {
@@ -7119,6 +7407,7 @@
 
   const CUSTOM_CATEGORIES = [
     { id: 'cor', nome: 'Cor da pelagem', icon: '🎨' },
+    { id: 'corOlhos', nome: 'Cor dos olhos', icon: '👀' },
     { id: 'forma', nome: 'Forma', icon: '🔵' },
     { id: 'tamanho', nome: 'Tamanho', icon: '📏' },
     { id: 'padrao', nome: 'Padrão da pelagem', icon: '✨' }
@@ -7175,7 +7464,7 @@
 
     const options = document.getElementById('custom-options');
     if (!options) return;
-    options.className = 'custom-options' + (customizationCategory === 'cor' ? ' colors' : '');
+    options.className = 'custom-options' + (customizationCategory === 'cor' || customizationCategory === 'corOlhos' ? ' colors' : '');
     if (customizationCategory === 'forma') {
       options.innerHTML = PET_SHAPES.map((shape) => customizationOptionButton(
         'forma', shape, draft.forma === shape.id,
@@ -7190,6 +7479,11 @@
       options.innerHTML = PET_PATTERNS.map((pattern) => customizationOptionButton(
         'padrao', pattern, draft.padrao === pattern.id,
         `<span class="option-icon" aria-hidden="true">${pattern.icon}</span>`
+      )).join('');
+    } else if (customizationCategory === 'corOlhos') {
+      options.innerHTML = PET_EYE_COLORS.map((eye) => customizationOptionButton(
+        'corOlhos', eye, draft.corOlhos === eye.id,
+        `<span class="color-swatch" style="background:radial-gradient(circle at 35% 32%, ${eye.iris[0]}, ${eye.iris[1]} 55%, ${eye.iris[3]})" aria-hidden="true"></span>`
       )).join('');
     } else {
       options.innerHTML = PET_COLORS.map((color) => customizationOptionButton(
@@ -8493,7 +8787,6 @@
   function generateRandomDNA() {
     const colors = PET_COLORS.map((color) => color.palette);
     const shapes = ['round', 'pear', 'plush'];
-    const eyesCount = [2, 2, 2, 1];
     const mouths = ['happy', 'smile', 'cute'];
     const accessories = ['ears', 'horns', 'tuft'];
     const babyItems = BABY_ITEM_IDS;
@@ -8504,7 +8797,9 @@
     return {
       palette,
       shape: shapes[Math.floor(Math.random() * shapes.length)],
-      eyes: eyesCount[Math.floor(Math.random() * eyesCount.length)],
+      // v51: sempre dois olhos, com cor de íris sorteada.
+      eyes: 2,
+      corOlhos: PET_EYE_COLORS[Math.floor(Math.random() * PET_EYE_COLORS.length)].id,
       mouth: mouths[Math.floor(Math.random() * mouths.length)],
       accessory: accessories[Math.floor(Math.random() * accessories.length)],
       babyItem: babyItems[Math.floor(Math.random() * babyItems.length)],
@@ -8525,7 +8820,7 @@
     const appearance = sanitizeAppearance(state.aparencia, safeDNA);
     const chosenColor = PET_COLORS.find((color) => color.id === appearance.cor) || PET_COLORS[0];
     const palette = state.aparencia ? chosenColor.palette : (safeDNA.palette || chosenColor.palette);
-    const { shape, eyes, mouth, accessory } = safeDNA;
+    const { shape, mouth, accessory } = safeDNA;
     const shapeId = appearance.forma;
     const sizeScale = (PET_SIZES.find((size) => size.id === appearance.tamanho) || PET_SIZES[1]).scale;
     const babyItem = BABY_ITEM_IDS.includes(safeDNA.babyItem)
@@ -8891,9 +9186,11 @@
 
     let eyesSVG = '';
     let glassesSVG = '';
-    const eyePositions = (eyes === 1
-      ? [{ x: 110, y: 102, r: 21 }]
-      : [{ x: 85, y: 104, r: 17 }, { x: 135, y: 104, r: 17 }])
+    // v51: sempre DOIS olhos — quem nasceu com um olho só
+    // ganha o outro automaticamente neste desenho.
+    const eyeColor = PET_EYE_COLORS.find((item) => item.id === appearance.corOlhos)
+      || PET_EYE_COLORS[1];
+    const eyePositions = [{ x: 85, y: 104, r: 17 }, { x: 135, y: 104, r: 17 }]
       .map((e) => ({ ...e, r: e.r * growth.eye }));
 
     eyePositions.forEach((e, idx) => {
@@ -8907,6 +9204,8 @@
         eyesSVG += `
           <path d="M${e.x - e.r + 1},${e.y - e.r - 7} Q${e.x},${e.y - e.r - 14} ${e.x + e.r - 1},${e.y - e.r - 5}" stroke="#2D3748" stroke-width="3.4" fill="none" stroke-linecap="round"/>
           <ellipse cx="${e.x}" cy="${e.y}" rx="${e.r + 1.5}" ry="${e.r + 3}" fill="url(#${uid}_cryEye)" stroke="#2D3748" stroke-width="2.6"/>
+          <g class="pet-pupils"><circle cx="${e.x}" cy="${e.y + 2}" r="${e.r * 0.58}" fill="url(#${uid}_iris)"/>
+          <circle cx="${e.x}" cy="${e.y + 2}" r="${e.r * 0.3}" fill="${eyeColor.pupil}"/></g>
           <circle cx="${e.x - 5}" cy="${e.y - 6}" r="5" fill="#FFFFFF"/>
           <circle cx="${e.x + 6}" cy="${e.y + 5}" r="2.8" fill="#FFFFFF"/>
           <polygon points="${e.x + 3},${e.y - 9} ${e.x + 5.2},${e.y - 4.8} ${e.x + 9.5},${e.y - 3} ${e.x + 5.2},${e.y - 1.2} ${e.x + 3},${e.y + 3} ${e.x + 0.8},${e.y - 1.2} ${e.x - 3.5},${e.y - 3} ${e.x + 0.8},${e.y - 4.8}" fill="#FFF7AE"/>
@@ -8917,7 +9216,7 @@
         eyesSVG += `
           <ellipse cx="${e.x}" cy="${e.y + 2}" rx="${e.r}" ry="${e.r - 1}" fill="#FFFFFF" stroke="#2D3748" stroke-width="2.6"/>
           <g class="pet-pupils"><circle cx="${e.x - side * 2.5}" cy="${e.y + 4}" r="${e.r * 0.52}" fill="url(#${uid}_brownIris)"/>
-          <circle cx="${e.x - side * 2.5}" cy="${e.y + 4}" r="${e.r * 0.26}" fill="#1A0E06"/>
+          <circle cx="${e.x - side * 2.5}" cy="${e.y + 4}" r="${e.r * 0.26}" fill="${eyeColor.pupil}"/>
           <circle cx="${e.x - side * 2.5 + 3.5}" cy="${e.y}" r="3.4" fill="#FFFFFF"/></g>
           <path d="M${e.x - e.r - 2},${e.y - e.r + 3} L${e.x + e.r + 2},${e.y - 2} L${e.x + e.r + 2},${e.y - e.r - 8} L${e.x - e.r - 2},${e.y - e.r - 8} Z" fill="${baseColor}" transform="rotate(${side * -13} ${e.x} ${e.y - 6})"/>
           <path d="M${e.x - side * (e.r + 3)},${e.y - e.r - 4} L${e.x + side * (e.r - 1)},${e.y - e.r + 9}" stroke="#3A2415" stroke-width="6" stroke-linecap="round"/>
@@ -8927,7 +9226,7 @@
           <path d="M${e.x - e.r + 1},${e.y - e.r - 6} Q${e.x},${e.y - e.r - 12} ${e.x + e.r - 1},${e.y - e.r - 4}" stroke="#2D3748" stroke-width="3.4" fill="none" stroke-linecap="round"/>
           <ellipse cx="${e.x}" cy="${e.y + 2}" rx="${e.r}" ry="${e.r - 2}" fill="#F4FBF4" stroke="#2D3748" stroke-width="2.6"/>
           <g class="pet-pupils"><circle cx="${e.x}" cy="${e.y + 5}" r="${e.r * 0.42}" fill="url(#${uid}_brownIris)"/>
-          <circle cx="${e.x}" cy="${e.y + 5}" r="${e.r * 0.2}" fill="#1A0E06"/></g>
+          <circle cx="${e.x}" cy="${e.y + 5}" r="${e.r * 0.2}" fill="${eyeColor.pupil}"/></g>
           <path d="M${e.x - e.r - 1},${e.y - e.r + 2} Q${e.x},${e.y - 2} ${e.x + e.r + 1},${e.y - e.r + 2} L${e.x + e.r + 1},${e.y - e.r - 8} L${e.x - e.r - 1},${e.y - e.r - 8} Z" fill="${baseColor}"/>
           <path d="M${e.x - e.r + 1},${e.y - e.r + 3} Q${e.x},${e.y - 3} ${e.x + e.r - 1},${e.y - e.r + 3}" stroke="#2D3748" stroke-width="3.4" fill="none" stroke-linecap="round"/>
           <path d="M${e.x - e.r + 4},${e.y + e.r + 3} Q${e.x},${e.y + e.r + 8} ${e.x + e.r - 4},${e.y + e.r + 3}" stroke="#7C5AA6" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.65"/>
@@ -8936,7 +9235,7 @@
         eyesSVG += `
           <ellipse cx="${e.x}" cy="${e.y + 3}" rx="${e.r}" ry="${e.r - 3}" fill="#FFFFFF" stroke="#2D3748" stroke-width="2.6"/>
           <g class="pet-pupils"><circle cx="${e.x}" cy="${e.y + 6}" r="${e.r * 0.46}" fill="url(#${uid}_iris)"/>
-          <circle cx="${e.x}" cy="${e.y + 6}" r="${e.r * 0.22}" fill="#10233B"/></g>
+          <circle cx="${e.x}" cy="${e.y + 6}" r="${e.r * 0.22}" fill="${eyeColor.pupil}"/></g>
           <path d="M${e.x - e.r - 1},${e.y - e.r + 4} Q${e.x},${e.y + 1} ${e.x + e.r + 1},${e.y - e.r + 4} L${e.x + e.r + 1},${e.y - e.r - 8} L${e.x - e.r - 1},${e.y - e.r - 8} Z" fill="${baseColor}"/>
           <path d="M${e.x - e.r + 1},${e.y - e.r + 5} Q${e.x},${e.y - 1} ${e.x + e.r - 1},${e.y - e.r + 5}" stroke="#2D3748" stroke-width="3.6" fill="none" stroke-linecap="round"/>
           <path d="M${e.x - e.r + 3},${e.y + e.r + 2} Q${e.x},${e.y + e.r + 8} ${e.x + e.r - 3},${e.y + e.r + 2}" stroke="#7C5AA6" stroke-width="3.4" fill="none" stroke-linecap="round" opacity="0.8"/>
@@ -8945,7 +9244,9 @@
         eyesSVG += `
           <path d="M${e.x - side * (e.r - 1)},${e.y - e.r - 10} Q${e.x},${e.y - e.r - 13} ${e.x + side * (e.r - 1)},${e.y - e.r - 4}" stroke="#2D3748" stroke-width="3.6" fill="none" stroke-linecap="round"/>
           <ellipse cx="${e.x}" cy="${e.y + 2}" rx="${e.r}" ry="${e.r + 1}" fill="url(#${uid}_cryEye)" stroke="#2D3748" stroke-width="2.6"/>
-          <g class="pet-pupils"><circle cx="${e.x - 4}" cy="${e.y - 3}" r="4.4" fill="#FFFFFF"/>
+          <g class="pet-pupils"><circle cx="${e.x}" cy="${e.y + 3}" r="${e.r * 0.58}" fill="url(#${uid}_iris)"/>
+          <circle cx="${e.x}" cy="${e.y + 3}" r="${e.r * 0.3}" fill="${eyeColor.pupil}"/>
+          <circle cx="${e.x - 4}" cy="${e.y - 3}" r="4.4" fill="#FFFFFF"/>
           <circle cx="${e.x + 5}" cy="${e.y + 7}" r="2.4" fill="#FFFFFF"/></g>
           <path d="M${e.x - e.r + 2},${e.y - e.r + 5} Q${e.x},${e.y - e.r - 2} ${e.x + e.r - 2},${e.y - e.r + 5}" stroke="#2D3748" stroke-width="3.2" fill="none" stroke-linecap="round"/>
         `;
@@ -8953,7 +9254,7 @@
         eyesSVG += `
           <ellipse cx="${e.x}" cy="${e.y}" rx="${e.r}" ry="${e.r + 2.5}" fill="#FFFFFF" stroke="#2D3748" stroke-width="2.6"/>
           <g class="pet-pupils"><circle cx="${e.x}" cy="${e.y + 1.5}" r="${e.r * 0.68}" fill="url(#${uid}_iris)"/>
-          <circle cx="${e.x}" cy="${e.y + 1.5}" r="${e.r * 0.36}" fill="#10233B"/>
+          <circle cx="${e.x}" cy="${e.y + 1.5}" r="${e.r * 0.36}" fill="${eyeColor.pupil}"/>
           <circle cx="${e.x - 4.5}" cy="${e.y - 4.5}" r="5" fill="#FFFFFF"/>
           <circle cx="${e.x + 4.5}" cy="${e.y + 5}" r="2.6" fill="#FFFFFF"/></g>
           <path d="M${e.x - e.r + 2},${e.y - e.r + 3} Q${e.x},${e.y - e.r - 4} ${e.x + e.r - 2},${e.y - e.r + 3}" stroke="#2D3748" stroke-width="3.2" fill="none" stroke-linecap="round"/>
@@ -9508,21 +9809,21 @@
             <stop offset="100%" stop-color="${bellyColor}"/>
           </radialGradient>
           <radialGradient id="${uid}_iris" cx="35%" cy="28%" r="75%">
-            <stop offset="0%" stop-color="#9BE7FF"/>
-            <stop offset="45%" stop-color="#19B6D9"/>
-            <stop offset="78%" stop-color="#0277BD"/>
-            <stop offset="100%" stop-color="#01497C"/>
+            <stop offset="0%" stop-color="${eyeColor.iris[0]}"/>
+            <stop offset="45%" stop-color="${eyeColor.iris[1]}"/>
+            <stop offset="78%" stop-color="${eyeColor.iris[2]}"/>
+            <stop offset="100%" stop-color="${eyeColor.iris[3]}"/>
           </radialGradient>
           <radialGradient id="${uid}_brownIris" cx="38%" cy="30%" r="72%">
-            <stop offset="0%" stop-color="#D99A55"/>
-            <stop offset="60%" stop-color="#8A4B16"/>
-            <stop offset="100%" stop-color="#4A2511"/>
+            <stop offset="0%" stop-color="${eyeColor.iris[0]}"/>
+            <stop offset="60%" stop-color="${eyeColor.iris[2]}"/>
+            <stop offset="100%" stop-color="${eyeColor.iris[3]}"/>
           </radialGradient>
           <clipPath id="${uid}_bodyClip"><path d="${bodyPath()}"/></clipPath>
           <radialGradient id="${uid}_cryEye" cx="40%" cy="32%" r="68%">
-            <stop offset="0%" stop-color="#8FF3FF"/>
-            <stop offset="48%" stop-color="#12B5CB"/>
-            <stop offset="100%" stop-color="#1E3A8A"/>
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="48%" stop-color="${eyeColor.iris[0]}"/>
+            <stop offset="100%" stop-color="${eyeColor.iris[1]}"/>
           </radialGradient>
         </defs>
 
@@ -14706,7 +15007,8 @@
         belly: safeColor(rawPalette.belly, fallbackPalette.belly || '#FFF0F7')
       },
       shape: pick(raw.shape, ['round', 'pear', 'plush'], 'round'),
-      eyes: raw.eyes === 1 ? 1 : 2,
+      eyes: 2,
+      corOlhos: pick(raw.corOlhos, PET_EYE_COLORS.map((item) => item.id), null),
       mouth: pick(raw.mouth, ['happy', 'smile', 'cute'], 'happy'),
       accessory: pick(raw.accessory, ['ears', 'horns', 'tuft'], 'ears'),
       babyItem: pick(raw.babyItem, BABY_ITEM_IDS, 'pacifier'),
