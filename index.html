@@ -1054,8 +1054,9 @@
     }
     .care-choices {
       position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
-      z-index: 8; display: flex; gap: 7px; max-width: 96%; padding: 7px;
-      border-radius: 999px; background: rgba(255,255,255,.78);
+      z-index: 8; display: flex; flex-wrap: wrap; justify-content: center;
+      gap: 7px; max-width: 96%; padding: 7px;
+      border-radius: 28px; background: rgba(255,255,255,.78);
       box-shadow: 0 8px 20px rgba(35,80,110,.20); backdrop-filter: blur(8px);
     }
     .care-choices:empty { display: none; }
@@ -1205,8 +1206,14 @@
     .actions-bar[hidden] { display: none !important; }
     .action-btn[hidden] { display: none !important; }
     .bottom-panel { margin-bottom: 8px; }
-    .bottom-panel.panel-loja,
     .bottom-panel.panel-ajustes { grid-template-columns: repeat(3, 1fr); }
+    /* v52: painel Loja ganha o Mercado (Lojinha, Mercado,
+       Cenários, Visual) em 4 colunas. */
+    .bottom-panel.panel-loja { grid-template-columns: repeat(4, 1fr); }
+    .panel-loja .action-btn:nth-child(1) { --btn-a:#FFF4E5; --btn-b:#FFD9AE; --btn-edge:#EFA35C; }
+    .panel-loja .action-btn:nth-child(2) { --btn-a:#FFF8E1; --btn-b:#FFE082; --btn-edge:#F2B705; }
+    .panel-loja .action-btn:nth-child(3) { --btn-a:#F3EEFF; --btn-b:#DDD0FF; --btn-edge:#AB93EC; }
+    .panel-loja .action-btn:nth-child(4) { --btn-a:#FFF0F6; --btn-b:#FFC9DE; --btn-edge:#F08FB4; }
     /* v44: painel Ações com 8 botões (entrou 💧 Água, logo depois
        de Comer) em grade 4+4. As cores de cada botão atual são
        fixadas aqui para ninguém mudar de cor com a entrada da
@@ -1220,18 +1227,21 @@
     .panel-acoes .action-btn:nth-child(6) { --btn-a:#FFF0F6; --btn-b:#FFC9DE; --btn-edge:#F08FB4; }
     .panel-acoes .action-btn:nth-child(7) { --btn-a:#EEF1FF; --btn-b:#CBD4FF; --btn-edge:#8E9CE8; }
     .panel-acoes .action-btn:nth-child(8) { --btn-a:#EBFFF2; --btn-b:#BDF0CF; --btn-edge:#72C98F; }
-    /* Barra de baixo com 5 botões — Loja, Amigos, Ações, Hortinha,
-       Ajustes (v48: a 🌱 Hortinha entrou entre Ações e Ajustes, a
-       pedido de Jackson; a conversa com o bichinho saiu na v33 e
-       volta numa evolução futura com IA). Amigos mantém o amarelo
-       💛; Loja/Ações/Ajustes mantêm as cores que já tinham, fixadas
-       por botão; a Hortinha ganha o verde da plantinha. */
-    .bottom-nav { grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 7px; }
+    /* Barra de baixo com 6 botões — Loja, Amigos, Ações, Hortinha,
+       Dispensa 📦, Ajustes (v48: a 🌱 Hortinha entrou entre Ações
+       e Ajustes; v52: a 📦 Dispensa entrou entre Hortinha e
+       Ajustes, a pedido de Jackson — caixinha, para não confundir
+       com o cesto 🧺 da colheita). Amigos mantém o amarelo 💛;
+       Loja/Ações/Ajustes mantêm as cores que já tinham, fixadas
+       por botão; a Hortinha ganha o verde da plantinha e a
+       Dispensa um laranja de caixinha. */
+    .bottom-nav { grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 7px; }
     .bottom-nav .action-btn { position: relative; min-width: 0; padding: 8px 1px 6px; }
-    .bottom-nav .action-btn span.label { font-size: .66rem; white-space: nowrap; }
+    .bottom-nav .action-btn span.label { font-size: .62rem; white-space: nowrap; }
     .bottom-nav #btn-nav-loja { --btn-a:#FFF4E5; --btn-b:#FFD9AE; --btn-edge:#EFA35C; }
     .bottom-nav #btn-nav-acoes { --btn-a:#EAF7FF; --btn-b:#C4E9FF; --btn-edge:#7FC4EC; }
     .bottom-nav #btn-nav-hortinha { --btn-a:#EBFFF2; --btn-b:#BDF0CF; --btn-edge:#4CAF6D; }
+    .bottom-nav #btn-nav-dispensa { --btn-a:#FFF7E8; --btn-b:#FFE0B2; --btn-edge:#F59E0B; }
     .bottom-nav #btn-nav-ajustes { --btn-a:#E9FBFF; --btn-b:#BDEFF5; --btn-edge:#6FCBD6; }
     .bottom-nav .nav-amigos {
       --btn-edge:#B45309;
@@ -1260,12 +1270,12 @@
     }
     .bottom-nav .action-btn:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
     @media (max-width: 380px) {
-      .bottom-nav .action-btn span.label { font-size: .58rem; }
-      .bottom-nav .action-btn span.icon { font-size: 1.2rem; }
+      .bottom-nav .action-btn span.label { font-size: .54rem; }
+      .bottom-nav .action-btn span.icon { font-size: 1.15rem; }
     }
     @media (max-width: 340px) {
       .bottom-nav { gap: 3px; padding: 6px; }
-      .bottom-nav .action-btn span.label { font-size: .53rem; }
+      .bottom-nav .action-btn span.label { font-size: .49rem; }
     }
     .economy-bar.top-menu-v19 {
       /* v21: moedas e Missões à esquerda. v33: o despertador entra
@@ -2333,6 +2343,44 @@
       border: 2px solid #4CAF6D; box-shadow: 0 4px 10px rgba(60,140,90,.35);
     }
     .garden-badge[hidden] { display: none !important; }
+    /* v52: selinho ⚠️ da Dispensa quando suprimento essencial
+       está acabando (mesmo formato do selo da hortinha). */
+    .pantry-badge {
+      position: absolute; top: -8px; right: -4px; z-index: 2; min-width: 24px; height: 24px;
+      padding: 0 4px; border-radius: 999px; display: grid; place-items: center;
+      background: #fff; font-size: .82rem; line-height: 1;
+      border: 2px solid #F59E0B; box-shadow: 0 4px 10px rgba(180,120,20,.35);
+    }
+    .pantry-badge[hidden] { display: none !important; }
+    /* v52: item zerado nas escolhas do cuidado fica apagadinho. */
+    .care-choice.care-choice-empty {
+      opacity: .38; filter: grayscale(.7);
+      box-shadow: 0 2px 0 rgba(120,110,90,.35);
+    }
+    .care-choice .care-choice-count.empty-count {
+      background: linear-gradient(160deg, #FCA5A5, #DC2626);
+    }
+    /* v52: linhas da Dispensa 📦. */
+    .pantry-section { margin-top: 14px; }
+    .pantry-section h3 { margin: 0 0 7px; font-size: 1rem; color: #334155; }
+    .pantry-rows { display: grid; gap: 7px; }
+    .pantry-row {
+      display: flex; align-items: center; gap: 10px; padding: 8px 11px;
+      border-radius: 16px; background: linear-gradient(160deg, rgba(255,255,255,.97), #FFF7E8);
+      border: 1.5px solid rgba(255,255,255,.95);
+      box-shadow: 0 4px 10px rgba(150,110,40,.10);
+      font-weight: 700; color: #475569;
+    }
+    .pantry-row .pantry-icon { font-size: 1.5rem; line-height: 1; }
+    .pantry-row .pantry-name { flex: 1; min-width: 0; }
+    .pantry-row .pantry-qty {
+      border-radius: 999px; padding: 3px 10px; font-size: .82rem; font-weight: 800;
+      background: linear-gradient(160deg, #BBF7D0, #4ADE80); color: #14532D;
+    }
+    .pantry-row.low .pantry-qty { background: linear-gradient(160deg, #FDE68A, #F59E0B); color: #7A4A00; }
+    .pantry-row.empty { opacity: .55; filter: grayscale(.5); }
+    .pantry-row.empty .pantry-qty { background: linear-gradient(160deg, #FCA5A5, #DC2626); color: #fff; }
+    .pantry-help-btn { width: 100%; margin-top: 14px; }
     @media (prefers-reduced-motion: reduce) {
       .garden-plot.ready { animation: none !important; }
       .garden-plot .garden-drops { animation: none !important; opacity: 0; }
@@ -3113,6 +3161,10 @@
       <span class="icon">🛍️</span>
       <span class="label">Lojinha</span>
     </button>
+    <button type="button" class="action-btn" onclick="openMarketModal()" aria-label="Abrir mercado: alimentos, bebidas, sementes, farmácia e limpeza">
+      <span class="icon">🛒</span>
+      <span class="label">Mercado</span>
+    </button>
     <button type="button" class="action-btn" onclick="openScenesModal()" aria-label="Abrir cenários desbloqueáveis">
       <span class="icon">🌄</span>
       <span class="label">Cenários</span>
@@ -3191,6 +3243,11 @@
       <span class="icon">🌱</span>
       <span class="label">Hortinha</span>
       <span class="garden-badge" id="garden-badge" hidden aria-hidden="true"></span>
+    </button>
+    <button type="button" class="action-btn" id="btn-nav-dispensa" onclick="openPantryModal()" aria-label="Abrir a dispensa de suprimentos">
+      <span class="icon">📦</span>
+      <span class="label">Dispensa</span>
+      <span class="pantry-badge" id="pantry-badge" hidden aria-hidden="true">⚠️</span>
     </button>
     <button type="button" class="action-btn" id="btn-nav-ajustes" onclick="toggleBottomPanel('ajustes')" aria-expanded="false" aria-controls="panel-ajustes" aria-label="Abrir ajustes: som, alertas e instalar app">
       <span class="icon">⚙️</span>
@@ -3349,7 +3406,7 @@
       <div id="garden-seed-picker" hidden>
         <h3 class="album-section-title">🌰 Suas sementinhas — arraste até o canteiro vazio</h3>
         <div class="garden-seeds" id="garden-seeds"></div>
-        <p class="feature-note">Sem sementinha? Compre mais na Lojinha, na seção 🌱 Sementes.</p>
+        <p class="feature-note">Sem sementinha? Compre mais no Mercado, na prateleira 🌱 Sementes.</p>
       </div>
       <div class="garden-basket" id="garden-basket">🧺 Cestinha vazia por enquanto. Colha uma comidinha e ela aparece aqui e no Comer!</div>
       <p class="feature-note">Pegue uma ferramenta e arraste pelos canteiros (ou toque na ferramenta e depois no canteiro). A plantinha precisa de uma regada em cada etapa: se ficar com sede por muito tempo ela murcha 🥀 e perde moedinhas — regue para salvar! 💧</p>
@@ -3477,6 +3534,46 @@
       <div class="shop-filters" id="shop-filters" role="tablist" aria-label="Categorias da lojinha"></div>
       <div class="shop-grid" id="shop-grid"></div>
       <p class="feature-note">Complete as missões todos os dias para juntar até 100 moedas por dia.</p>
+    </section>
+  </div>
+
+  <!-- TELA 6B: MERCADO (v52) -->
+  <div id="screen-market" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="market-title">
+      <div class="feature-header">
+        <div>
+          <h2 id="market-title">🛒 Mercado do Bichinho</h2>
+          <p class="feature-subtitle">Compre comidinhas, bebidas, sementes, remédios e limpeza com suas moedas. Tudo vai para a Dispensa 📦!</p>
+        </div>
+        <button type="button" class="feature-close" onclick="closeMarketModal()" aria-label="Fechar mercado">✕</button>
+      </div>
+      <div class="feature-balance">
+        <span>Seu saldo</span>
+        <span>🪙 <span id="market-balance">50</span> moedas</span>
+      </div>
+      <div class="shop-filters" id="market-filters" role="tablist" aria-label="Prateleiras do mercado"></div>
+      <div class="shop-grid" id="market-grid"></div>
+      <p class="feature-note">Faça as missões todos os dias para ganhar até 100 moedas e manter a dispensa abastecida.</p>
+    </section>
+  </div>
+
+  <!-- TELA 6C: DISPENSA (v52) -->
+  <div id="screen-pantry" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="pantry-title">
+      <div class="feature-header">
+        <div>
+          <h2 id="pantry-title">📦 Dispensa</h2>
+          <p class="feature-subtitle">Aqui ficam os suprimentos do bichinho. O Comer, a Água, o Remédio e o Banho usam o que está guardado aqui.</p>
+        </div>
+        <button type="button" class="feature-close" onclick="closePantryModal()" aria-label="Fechar dispensa">✕</button>
+      </div>
+      <div class="feature-balance">
+        <span>Seu saldo</span>
+        <span>🪙 <span id="pantry-balance">50</span> moedas</span>
+      </div>
+      <div id="pantry-body"></div>
+      <button type="button" class="primary-btn pantry-help-btn" onclick="openMarketModal()">Ir ao Mercado 🛒</button>
+      <p class="feature-note">Acabando alguma coisa? Faça missões, colha na hortinha e passe no mercado.</p>
     </section>
   </div>
 
@@ -3800,8 +3897,8 @@
     { id: 'rosto', nome: 'Rosto', icon: '👓' },
     { id: 'roupa', nome: 'Roupinhas', icon: '👕' },
     { id: 'pes', nome: 'Pés', icon: '👟' },
-    { id: 'extra', nome: 'Extras', icon: '🎒' },
-    { id: 'sementes', nome: 'Sementes', icon: '🌱' }
+    { id: 'extra', nome: 'Extras', icon: '🎒' }
+    // v52: as sementes saíram da lojinha e foram para o Mercado.
   ];
   const ACCESSORY_SLOTS = ['cabeca', 'rosto', 'roupa', 'pes', 'extra'];
 
@@ -3833,6 +3930,55 @@
     { id: 'chapeu-junino', nome: 'Chapeuzinho de palha', icon: '🌽', preco: 0, categoria: 'cabeca', evento: 'junina', descricao: 'Presente da Festa Junina, grátis na época!' },
     { id: 'orelhas-pascoa', nome: 'Orelhinhas de coelho', icon: '🐰', preco: 0, categoria: 'cabeca', evento: 'pascoa', descricao: 'Presente da Páscoa, grátis na época!' }
   ];
+
+  /* ============================================================
+     Mercado + Dispensa 📦 (v52): comida não é mais infinita.
+     No Mercado (dentro da Loja) a criança compra alimentos,
+     bebidas, sementes, remédios (farmácia) e limpeza com as
+     moedas das missões; tudo fica guardado na Dispensa e os
+     botões Comer/Água/Remédio/Banho das Ações consomem de lá,
+     um item por vez. Preços baixinhos de propósito: com até
+     100 moedas/dia de missões dá para abastecer o essencial
+     (maçã 8, copinho 5, sabonete 6) e ainda sobrar para a
+     lojinha e os cenários; guloseima e remédio custam um
+     pouquinho mais. Estado em conquistas.dispensa, sem SQL.
+     ============================================================ */
+  const MARKET_CATEGORIES = [
+    { id: 'alimentos', nome: 'Alimentos', icon: '🍎' },
+    { id: 'bebidas', nome: 'Bebidas', icon: '💧' },
+    { id: 'sementes', nome: 'Sementes', icon: '🌱' },
+    { id: 'farmacia', nome: 'Farmácia', icon: '💊' },
+    { id: 'limpeza', nome: 'Limpeza', icon: '🧼' }
+  ];
+  const MARKET_ITEMS = [
+    { id: 'maca', nome: 'Maçã', icon: '🍎', preco: 8, categoria: 'alimentos', label: 'maçã', descricao: 'Crocante e docinha, para o Comer.' },
+    { id: 'banana', nome: 'Banana', icon: '🍌', preco: 8, categoria: 'alimentos', label: 'banana', descricao: 'Energia rapidinha para brincar.' },
+    { id: 'melancia', nome: 'Melancia', icon: '🍉', preco: 12, categoria: 'alimentos', label: 'melancia', descricao: 'Suculenta e refrescante.' },
+    { id: 'cupcake', nome: 'Cupcake', icon: '🧁', preco: 15, categoria: 'alimentos', label: 'cupcake', descricao: 'Guloseima de festa, de vez em quando.' },
+    { id: 'hamburguer', nome: 'Hambúrguer', icon: '🍔', preco: 18, categoria: 'alimentos', label: 'hambúrguer', descricao: 'O lanchinho favorito, bem recheado.' },
+    { id: 'pizza', nome: 'Pizza', icon: '🍕', preco: 20, categoria: 'alimentos', label: 'pizza', descricao: 'Fatia quentinha com queijo derretendo.' },
+    { id: 'copinho', nome: 'Copinho de água', icon: '🥤', preco: 5, categoria: 'bebidas', label: 'copinho de água', descricao: 'Água fresquinha para matar a sede.' },
+    { id: 'garrafinha', nome: 'Garrafinha de água', icon: '🧴', preco: 8, categoria: 'bebidas', label: 'garrafinha de água', descricao: 'Garrafinha cheia para beber tudinho.' },
+    { id: 'suquinho', nome: 'Suquinho', icon: '🧃', preco: 10, categoria: 'bebidas', label: 'suquinho', descricao: 'Suco docinho na caixinha.' },
+    { id: 'leitinho', nome: 'Leitinho', icon: '🥛', preco: 10, categoria: 'bebidas', label: 'leitinho', descricao: 'Leite quentinho e gostoso.' },
+    { id: 'jarra', nome: 'Jarra de água', icon: '🫗', preco: 12, categoria: 'bebidas', label: 'jarra de água', descricao: 'Jarra grandona para beber bastante.' },
+    { id: 'comprimido', nome: 'Comprimido', icon: '💊', preco: 12, categoria: 'farmacia', label: 'remédio', descricao: 'Remedinho para quando estiver dodói.' },
+    { id: 'xarope', nome: 'Xarope', icon: '🧪', preco: 15, categoria: 'farmacia', label: 'xarope', descricao: 'Xarope docinho para melhorar rapidinho.' },
+    { id: 'seringa', nome: 'Injeção', icon: '💉', preco: 20, categoria: 'farmacia', label: 'seringa', descricao: 'Injeção rapidinha no bracinho.' },
+    { id: 'sabonete', nome: 'Sabonete', icon: '🧼', preco: 6, categoria: 'limpeza', label: 'sabonete', descricao: 'Um sabonete para cada banho cheiroso.' },
+    { id: 'bucha', nome: 'Bucha de banho', icon: '🧽', preco: 15, categoria: 'limpeza', label: 'bucha de banho', descricao: 'Bucha macia que dura 5 banhos.' }
+  ];
+  const PANTRY_SPONGE_USES = 5; // banhos por bucha comprada
+  // Dispensa inicial (pet novo e migração de quem já joga):
+  // suprimento para os primeiros dias, sem perder nada do que
+  // a criança já tinha de moedas, itens, sementes e cestinha.
+  const PANTRY_STARTER = {
+    maca: 3, banana: 2, melancia: 1, cupcake: 1, hamburguer: 1, pizza: 1,
+    copinho: 4, garrafinha: 2, suquinho: 1, leitinho: 1, jarra: 0,
+    comprimido: 2, xarope: 1, seringa: 1, sabonete: 4
+  };
+  const PANTRY_STARTER_SPONGE_USES = 10; // duas buchas
+  let marketCategory = 'alimentos';
 
   const SCENES = [
     {
@@ -4235,7 +4381,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v51';
+  const APP_VERSION = 'v52';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -5825,36 +5971,18 @@
     }
 
     const seasonNow = currentSeasonEvent();
-    const visibleItems = shopCategory === 'sementes' ? [] : SHOP_ITEMS.filter((item) =>
+    // v52: as sementes saíram da lojinha — agora ficam no
+    // Mercado, na prateleira 🌱 Sementes (sem duplicar).
+    const visibleItems = SHOP_ITEMS.filter((item) =>
       (shopCategory === 'todos' || item.categoria === shopCategory)
       && (!item.evento || pet.itens_comprados.includes(item.id)
         || (seasonNow && seasonNow.id === item.evento)));
-    // v49: seção de sementes da hortinha (comprar quantas quiser;
-    // não são acessórios e não entram em itens_comprados).
-    const seedCards = (shopCategory === 'todos' || shopCategory === 'sementes')
-      ? GARDEN_CROPS.map((crop) => {
-          const have = gardenState(pet).sementes[crop.id] || 0;
-          const missing = Math.max(0, crop.preco - pet.moedas);
-          return `
-        <article class="shop-item">
-          <div class="shop-icon" aria-hidden="true">${crop.icon}</div>
-          <div class="shop-name">Semente de ${crop.nome.toLowerCase()}</div>
-          <div class="shop-event-tag">🌱 Hortinha · você tem ×${have}</div>
-          <div class="shop-desc">Plante na hortinha, cuide direitinho e colha ${crop.icon} (+🪙 ${crop.colheita}).</div>
-          <button type="button" class="shop-action" ${missing > 0 ? 'disabled' : ''}
-            onclick="buyGardenSeed('${crop.id}')"
-            aria-label="Comprar semente de ${crop.nome} por ${crop.preco} moedas">
-            ${missing > 0 ? `Faltam 🪙 ${missing}` : `Comprar semente · 🪙 ${crop.preco}`}
-          </button>
-        </article>`;
-        }).join('')
-      : '';
-    if (!visibleItems.length && !seedCards) {
+    if (!visibleItems.length) {
       grid.innerHTML = '<div class="shop-empty">Nenhum item nesta categoria ainda.</div>';
       return;
     }
 
-    grid.innerHTML = seedCards + visibleItems.map((item) => {
+    grid.innerHTML = visibleItems.map((item) => {
       const owned = pet.itens_comprados.includes(item.id);
       const equipped = pet.acessorios_equipados?.[item.categoria] === item.id;
       const missing = Math.max(0, item.preco - pet.moedas);
@@ -5899,6 +6027,8 @@
     const missionsBalance = document.getElementById('missions-balance');
     const shopBalance = document.getElementById('shop-balance');
     const scenesBalance = document.getElementById('scenes-balance');
+    const marketBalance = document.getElementById('market-balance');
+    const pantryBalance = document.getElementById('pantry-balance');
     if (coinEl) coinEl.textContent = String(coins);
     if (badgeEl) badgeEl.textContent = `${pet ? completedMissionsCount(pet) : 0}/${DAILY_MISSIONS.length}`;
     const albumBadgeEl = document.getElementById('ui-album-badge');
@@ -5906,8 +6036,11 @@
     if (missionsBalance) missionsBalance.textContent = String(coins);
     if (shopBalance) shopBalance.textContent = String(coins);
     if (scenesBalance) scenesBalance.textContent = String(coins);
+    if (marketBalance) marketBalance.textContent = String(coins);
+    if (pantryBalance) pantryBalance.textContent = String(coins);
     if (pet) applySceneVisual();
     updateGardenBadge();
+    updatePantryBadge();
 
     const missionsScreen = document.getElementById('screen-missions');
     const shopScreen = document.getElementById('screen-shop');
@@ -5917,6 +6050,10 @@
     if (scenesScreen && !scenesScreen.classList.contains('hidden')) renderScenesModal();
     const albumScreen = document.getElementById('screen-album');
     if (albumScreen && !albumScreen.classList.contains('hidden')) renderAlbumModal();
+    const marketScreen = document.getElementById('screen-market');
+    if (marketScreen && !marketScreen.classList.contains('hidden')) renderMarketModal();
+    const pantryScreen = document.getElementById('screen-pantry');
+    if (pantryScreen && !pantryScreen.classList.contains('hidden')) renderPantryModal();
   }
 
   function registerMissionProgress(missionId, amount = 1) {
@@ -6031,7 +6168,12 @@
       // canteiros: 6 posicoes, null ou { c, t, s, w } (cultura,
       // inicio da etapa, etapa 0-3, regada nesta etapa).
       // cesta: comidinhas colhidas esperando no Comer.
-      hortinha: { canteiros: [null, null, null, null, null, null], cesta: {}, sementes: { cenoura: 2, morango: 1, milho: 1 }, at: 0 }
+      hortinha: { canteiros: [null, null, null, null, null, null], cesta: {}, sementes: { cenoura: 2, morango: 1, milho: 1 }, at: 0 },
+      // v52: dispensa de suprimentos espelhada aqui tambem.
+      // itens: quantidades por item do mercado; bucha_usos:
+      // banhos restantes da bucha; ajuda_dia: cestinha de
+      // ajuda gratis ja resgatada naquele dia (recuperacao).
+      dispensa: { itens: { ...PANTRY_STARTER }, bucha_usos: PANTRY_STARTER_SPONGE_USES, ajuda_dia: null, at: 0 }
     };
   }
 
@@ -6078,6 +6220,7 @@
       ? formatWakeAlarm(parseWakeAlarmMinutes(value.despertador)) : null;
     state.despertador_at = Math.max(0, Math.floor(Number(value.despertador_at) || 0));
     state.hortinha = normalizeGardenState(value.hortinha);
+    state.dispensa = normalizePantryState(value.dispensa);
     return state;
   }
 
@@ -6337,7 +6480,7 @@
   /* ============================================================
      Hortinha (v48; cuidado de verdade na v49): plantar, regar,
      esperar e colher com ferramentas de arrastar (Regador,
-     Colher e Semente), sementes compradas na Lojinha e selinho
+     Colher e Semente), sementes compradas no Mercado e selinho
      💧/🧺 no botão da barra. A plantinha cresce em etapas e
      precisa de uma regada em cada uma; se ficar com sede por
      muito tempo ela murcha 🥀 (perde poucas moedinhas, uma vez
@@ -6618,7 +6761,7 @@
       soundFX.lose();
       showRewardToast(`🪙 Faltam ${crop.preco - pet.moedas} moedas para a semente de ${crop.nome.toLowerCase()}`);
       renderEconomyUI();
-      renderShopModal();
+      renderMarketModal();
       return;
     }
     pet.moedas -= crop.preco;
@@ -6630,9 +6773,358 @@
     popCoinPill();
     showRewardToast(`🌰 Semente de ${crop.nome.toLowerCase()} comprada! Você tem ×${garden.sementes[crop.id]}`);
     renderEconomyUI();
-    renderShopModal();
+    renderMarketModal();
     updateUI();
     syncPetToDB();
+  }
+
+  /* ============================================================
+     Mercado + Dispensa 📦 (v52). A dispensa guarda os
+     suprimentos comprados no Mercado; Comer, Água, Remédio e
+     Banho das Ações consomem de lá, um item por vez. A
+     cestinha da hortinha continua entrando no Comer como
+     extra e as sementes compradas aparecem na hortinha.
+     Proteção para nunca travar: dispensa inicial, preços
+     baixinhos, missões/hortinha/presentinho rendendo moedas
+     e, se faltar o essencial sem moedas para comprar, uma
+     cestinha de ajuda grátis uma vez por dia no Mercado.
+     ============================================================ */
+  function normalizePantryState(raw) {
+    const state = {
+      itens: { ...PANTRY_STARTER },
+      bucha_usos: PANTRY_STARTER_SPONGE_USES,
+      ajuda_dia: null, at: 0
+    };
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return state;
+    // Migração: quem já jogava ganha a dispensa inicial sem
+    // perder moedas, itens, sementes nem cestinha atuais.
+    if (raw.itens && typeof raw.itens === 'object' && !Array.isArray(raw.itens)) {
+      state.itens = {};
+      MARKET_ITEMS.forEach((item) => {
+        if (item.id === 'bucha') return;
+        state.itens[item.id] = Math.max(0, Math.min(99,
+          Math.floor(Number(raw.itens[item.id]) || 0)));
+      });
+      state.bucha_usos = Math.max(0, Math.min(99,
+        Math.floor(Number(raw.bucha_usos) || 0)));
+    }
+    state.ajuda_dia = typeof raw.ajuda_dia === 'string'
+      && /^\d{4}-\d{2}-\d{2}$/.test(raw.ajuda_dia) ? raw.ajuda_dia : null;
+    state.at = Math.max(0, Math.floor(Number(raw.at) || 0));
+    return state;
+  }
+
+  function pantryState(p = pet) {
+    const state = ensureConquests(p);
+    state.dispensa = normalizePantryState(state.dispensa);
+    return state.dispensa;
+  }
+
+  function marketItemById(id) {
+    return MARKET_ITEMS.find((item) => item.id === id) || null;
+  }
+
+  function pantryCount(id, p = pet) {
+    if (!p) return 0;
+    const pantry = pantryState(p);
+    if (id === 'bucha') return pantry.bucha_usos;
+    return pantry.itens[id] || 0;
+  }
+
+  function pantrySave(sync = true) {
+    if (!pet) return;
+    pantryState(pet).at = Date.now();
+    saveLocalConquests(pet, !conquestColumnsAvailable);
+    if (sync) syncPetToDB();
+    updatePantryBadge();
+  }
+
+  function pantryTotals(p = pet) {
+    const totals = { alimentos: 0, bebidas: 0, farmacia: 0, limpeza: 0 };
+    if (!p) return totals;
+    MARKET_ITEMS.forEach((item) => {
+      if (item.id === 'bucha') return;
+      totals[item.categoria] += pantryCount(item.id, p);
+    });
+    // Comidinhas colhidas na hortinha também alimentam.
+    const cesta = gardenState(p).cesta;
+    totals.alimentos += Object.values(cesta)
+      .reduce((sum, n) => sum + (Number(n) || 0), 0);
+    return totals;
+  }
+
+  function pantryLowStock(p = pet) {
+    if (!p || !p.vivo) return false;
+    const totals = pantryTotals(p);
+    return totals.alimentos <= 2 || totals.bebidas <= 1
+      || totals.farmacia === 0 || pantryCount('sabonete', p) === 0
+      || pantryState(p).bucha_usos <= 1;
+  }
+
+  // O que a dispensa está pedindo (falinhas da chamadinha).
+  function pantryAttention() {
+    if (!pet || !pet.vivo) return null;
+    const totals = pantryTotals(pet);
+    if (totals.alimentos === 0) return 'pantryFood';
+    if (totals.bebidas === 0) return 'pantryDrink';
+    if (pet.doente && totals.farmacia === 0) return 'pantryMed';
+    if (pantryLowStock(pet)) return 'pantryLow';
+    return null;
+  }
+
+  function updatePantryBadge() {
+    const badge = document.getElementById('pantry-badge');
+    if (!badge) return;
+    const low = pantryLowStock(pet);
+    badge.hidden = !low;
+    const btn = document.getElementById('btn-nav-dispensa');
+    if (btn) {
+      btn.setAttribute('aria-label', low
+        ? 'Abrir a dispensa de suprimentos — alguma coisa está acabando'
+        : 'Abrir a dispensa de suprimentos');
+    }
+  }
+
+  // Consome 1 item da dispensa (quem chama sincroniza depois).
+  function consumePantryItem(id) {
+    if (!pet) return false;
+    const pantry = pantryState(pet);
+    if ((pantry.itens[id] || 0) <= 0) return false;
+    pantry.itens[id] -= 1;
+    pantrySave(false);
+    return true;
+  }
+
+  function bathSuppliesOk(p = pet) {
+    return !!p && pantryCount('sabonete', p) > 0
+      && pantryState(p).bucha_usos > 0;
+  }
+
+  // Banho completo gasta 1 sabonete e 1 uso da bucha.
+  function consumeBathSupplies() {
+    if (!bathSuppliesOk(pet)) return false;
+    const pantry = pantryState(pet);
+    pantry.itens.sabonete -= 1;
+    pantry.bucha_usos -= 1;
+    pantrySave(false);
+    if (pantry.bucha_usos === 0) {
+      setTimeout(() => showRewardToast('🧽 A bucha acabou! Compre outra no Mercado, na Limpeza.'), 900);
+    } else if (pantry.itens.sabonete === 0) {
+      setTimeout(() => showRewardToast('🧼 O sabonete acabou! Compre mais no Mercado, na Limpeza.'), 900);
+    }
+    return true;
+  }
+
+  // Cestinha de ajuda: recuperação garantida, 1x por dia, só
+  // quando falta o essencial e não há moedas para repor.
+  function pantryHelpAvailable(p = pet) {
+    if (!p || !p.vivo) return false;
+    normalizePetEconomy(p);
+    const totals = pantryTotals(p);
+    const missingEssential = totals.alimentos === 0 || totals.bebidas === 0
+      || totals.farmacia === 0 || pantryCount('sabonete', p) === 0
+      || pantryState(p).bucha_usos === 0;
+    return missingEssential && p.moedas < 12
+      && pantryState(p).ajuda_dia !== getLocalDateKey(new Date());
+  }
+
+  function claimPantryHelp() {
+    if (!pantryHelpAvailable(pet)) return;
+    const pantry = pantryState(pet);
+    pantry.itens.maca = Math.min(99, (pantry.itens.maca || 0) + 2);
+    pantry.itens.copinho = Math.min(99, (pantry.itens.copinho || 0) + 2);
+    pantry.itens.comprimido = Math.min(99, (pantry.itens.comprimido || 0) + 1);
+    pantry.itens.sabonete = Math.min(99, (pantry.itens.sabonete || 0) + 2);
+    pantry.bucha_usos = Math.min(99, pantry.bucha_usos + PANTRY_SPONGE_USES);
+    pantry.ajuda_dia = getLocalDateKey(new Date());
+    pantrySave();
+    soundFX.win();
+    spawnParticles('📦', 5);
+    showRewardToast('📦 Cestinha de ajuda recebida! Maçãs, águas, remédio, sabonete e bucha na dispensa.');
+    say(personalizePhrase('Obrigado pela cestinha, {nome}! Agora não falta nada 💖'), 3600);
+    renderEconomyUI();
+    updateUI();
+  }
+
+  function setMarketCategory(categoryId) {
+    marketCategory = MARKET_CATEGORIES.some((category) => category.id === categoryId)
+      ? categoryId : 'alimentos';
+    renderMarketModal();
+  }
+
+  function renderMarketModal() {
+    const grid = document.getElementById('market-grid');
+    const filters = document.getElementById('market-filters');
+    if (!grid || !pet) return;
+    normalizePetEconomy(pet);
+    if (filters) {
+      filters.innerHTML = MARKET_CATEGORIES.map((category) => `
+        <button type="button" role="tab" aria-selected="${marketCategory === category.id}"
+          class="shop-filter ${marketCategory === category.id ? 'selected' : ''}"
+          onclick="setMarketCategory('${category.id}')">
+          ${category.icon} ${category.nome}
+        </button>`).join('');
+    }
+    const helpCard = pantryHelpAvailable(pet) ? `
+        <article class="shop-item equipped">
+          <div class="shop-icon" aria-hidden="true">📦</div>
+          <div class="shop-name">Cestinha de ajuda</div>
+          <div class="shop-event-tag">💖 Grátis · 1 vez por dia</div>
+          <div class="shop-desc">Maçãs, águas, remédio, sabonete e bucha para ninguém ficar sem suprimento.</div>
+          <button type="button" class="shop-action owned" onclick="claimPantryHelp()"
+            aria-label="Pegar a cestinha de ajuda grátis">Pegar grátis 📦</button>
+        </article>` : '';
+    let cards = '';
+    if (marketCategory === 'sementes') {
+      // Sementes moram no Mercado; compradas, aparecem na
+      // hortinha em Semente, como sempre.
+      cards = GARDEN_CROPS.map((crop) => {
+        const have = gardenState(pet).sementes[crop.id] || 0;
+        const missing = Math.max(0, crop.preco - pet.moedas);
+        return `
+        <article class="shop-item">
+          <div class="shop-icon" aria-hidden="true">${crop.icon}</div>
+          <div class="shop-name">Semente de ${crop.nome.toLowerCase()}</div>
+          <div class="shop-event-tag">🌱 Hortinha · você tem ×${have}</div>
+          <div class="shop-desc">Plante na hortinha, cuide direitinho e colha ${crop.icon} (+🪙 ${crop.colheita}).</div>
+          <button type="button" class="shop-action" ${missing > 0 ? 'disabled' : ''}
+            onclick="buyGardenSeed('${crop.id}')"
+            aria-label="Comprar semente de ${crop.nome} por ${crop.preco} moedas">
+            ${missing > 0 ? `Faltam 🪙 ${missing}` : `Comprar semente · 🪙 ${crop.preco}`}
+          </button>
+        </article>`;
+      }).join('');
+    } else {
+      cards = MARKET_ITEMS
+        .filter((item) => item.categoria === marketCategory)
+        .map((item) => {
+          const have = item.id === 'bucha'
+            ? `${pantryState(pet).bucha_usos} banhos`
+            : `×${pantryCount(item.id)}`;
+          const missing = Math.max(0, item.preco - pet.moedas);
+          return `
+        <article class="shop-item">
+          <div class="shop-icon" aria-hidden="true">${item.icon}</div>
+          <div class="shop-name">${item.nome}</div>
+          <div class="shop-event-tag">📦 Na dispensa: ${have}</div>
+          <div class="shop-desc">${item.descricao}</div>
+          <button type="button" class="shop-action" ${missing > 0 ? 'disabled' : ''}
+            onclick="buyMarketItem('${item.id}')"
+            aria-label="Comprar ${item.nome} por ${item.preco} moedas">
+            ${missing > 0 ? `Faltam 🪙 ${missing}` : `Comprar · 🪙 ${item.preco}`}
+          </button>
+        </article>`;
+        }).join('');
+    }
+    grid.innerHTML = helpCard + cards;
+  }
+
+  function buyMarketItem(itemId) {
+    if (!pet || pet.vivo === false) return;
+    const item = marketItemById(itemId);
+    if (!item) return;
+    normalizePetEconomy(pet);
+    if (pet.moedas < item.preco) {
+      soundFX.lose();
+      showRewardToast(`🪙 Faltam ${item.preco - pet.moedas} moedas para ${item.nome.toLowerCase()}`);
+      renderEconomyUI();
+      return;
+    }
+    pet.moedas -= item.preco;
+    const pantry = pantryState(pet);
+    if (item.id === 'bucha') {
+      pantry.bucha_usos = Math.min(99, pantry.bucha_usos + PANTRY_SPONGE_USES);
+    } else {
+      pantry.itens[item.id] = Math.min(99, (pantry.itens[item.id] || 0) + 1);
+    }
+    pantrySave();
+    soundFX.win();
+    spawnParticles(item.icon, 4);
+    popCoinPill();
+    showRewardToast(item.id === 'bucha'
+      ? `🧽 Bucha comprada! Agora são ${pantry.bucha_usos} banhos na dispensa.`
+      : `${item.icon} ${item.nome} comprado! Na dispensa: ×${pantry.itens[item.id]}`);
+    renderEconomyUI();
+    updateUI();
+    syncPetToDB();
+  }
+
+  function hideFeatureScreensExcept(keepId) {
+    ['screen-missions', 'screen-shop', 'screen-market', 'screen-pantry',
+      'screen-scenes', 'screen-custom', 'screen-album', 'screen-garden']
+      .forEach((id) => {
+        if (id !== keepId) document.getElementById(id)?.classList.add('hidden');
+      });
+  }
+
+  function openMarketModal() {
+    closeBottomPanel();
+    if (!pet) return;
+    normalizePetEconomy(pet);
+    hideFeatureScreensExcept('screen-market');
+    document.getElementById('screen-market')?.classList.remove('hidden');
+    renderEconomyUI();
+    renderMarketModal();
+  }
+
+  function closeMarketModal() {
+    document.getElementById('screen-market')?.classList.add('hidden');
+  }
+
+  function openPantryModal() {
+    closeBottomPanel();
+    if (!pet) return;
+    normalizePetEconomy(pet);
+    hideFeatureScreensExcept('screen-pantry');
+    document.getElementById('screen-pantry')?.classList.remove('hidden');
+    renderEconomyUI();
+    renderPantryModal();
+  }
+
+  function closePantryModal() {
+    document.getElementById('screen-pantry')?.classList.add('hidden');
+  }
+
+  function renderPantryModal() {
+    const body = document.getElementById('pantry-body');
+    if (!body || !pet) return;
+    normalizePetEconomy(pet);
+    const pantry = pantryState(pet);
+    const row = (icon, name, qtyText, qty) => `
+      <div class="pantry-row ${qty === 0 ? 'empty' : qty === 1 ? 'low' : ''}">
+        <span class="pantry-icon" aria-hidden="true">${icon}</span>
+        <span class="pantry-name">${name}</span>
+        <span class="pantry-qty">${qtyText}</span>
+      </div>`;
+    const section = (title, rows) => `
+      <div class="pantry-section"><h3>${title}</h3>
+      <div class="pantry-rows">${rows}</div></div>`;
+    const itemsRows = (categoria) => MARKET_ITEMS
+      .filter((item) => item.categoria === categoria)
+      .map((item) => item.id === 'bucha'
+        ? row(item.icon, item.nome, `${pantry.bucha_usos} banhos`, pantry.bucha_usos)
+        : row(item.icon, item.nome, `×${pantry.itens[item.id] || 0}`, pantry.itens[item.id] || 0))
+      .join('');
+    const cesta = gardenState(pet).cesta;
+    const harvestRows = GARDEN_CROPS
+      .filter((crop) => (cesta[crop.id] || 0) > 0)
+      .map((crop) => row(crop.icon, `${crop.nome} da hortinha`, `×${cesta[crop.id]}`, cesta[crop.id]))
+      .join('');
+    const seedRows = GARDEN_CROPS
+      .map((crop) => {
+        const qty = gardenState(pet).sementes[crop.id] || 0;
+        return row('🌰', `Semente de ${crop.nome.toLowerCase()} ${crop.icon}`, `×${qty}`, qty);
+      }).join('');
+    const help = pantryHelpAvailable(pet) ? `
+      <button type="button" class="primary-btn pantry-help-btn" onclick="claimPantryHelp()">
+        📦 Pegar cestinha de ajuda grátis
+      </button>` : '';
+    body.innerHTML = help
+      + section('🍎 Alimentos', itemsRows('alimentos') + harvestRows)
+      + section('💧 Bebidas', itemsRows('bebidas'))
+      + section('💊 Farmácia', itemsRows('farmacia'))
+      + section('🧼 Limpeza', itemsRows('limpeza'))
+      + section('🌱 Sementes da hortinha', seedRows);
   }
 
   function openGardenModal() {
@@ -6642,8 +7134,8 @@
     gardenTool = null;
     gardenSeedSel = null;
     gardenRefresh();
-    ['screen-missions', 'screen-shop', 'screen-scenes',
-      'screen-custom', 'screen-album'].forEach((id) =>
+    ['screen-missions', 'screen-shop', 'screen-market', 'screen-pantry',
+      'screen-scenes', 'screen-custom', 'screen-album'].forEach((id) =>
       document.getElementById(id)?.classList.add('hidden'));
     document.getElementById('screen-garden')?.classList.remove('hidden');
     initGardenTools();
@@ -6952,7 +7444,7 @@
     const count = gardenState(pet).sementes[crop.id] || 0;
     if (count <= 0) {
       renderGardenModal(personalizePhrase(
-        `Você não tem semente de ${crop.nome.toLowerCase()}, {nome}. Compre na Lojinha, na seção 🌱 Sementes (🪙 ${crop.preco}).`));
+        `Você não tem semente de ${crop.nome.toLowerCase()}, {nome}. Compre no Mercado, na prateleira 🌱 Sementes (🪙 ${crop.preco}).`));
       return;
     }
     gardenTool = 'seed';
@@ -6978,7 +7470,7 @@
     }
     if ((garden.sementes[crop.id] || 0) <= 0) {
       renderGardenModal(personalizePhrase(
-        `Você não tem semente de ${crop.nome.toLowerCase()}, {nome}. Compre na Lojinha, na seção 🌱 Sementes (🪙 ${crop.preco}).`));
+        `Você não tem semente de ${crop.nome.toLowerCase()}, {nome}. Compre no Mercado, na prateleira 🌱 Sementes (🪙 ${crop.preco}).`));
       return false;
     }
     garden.sementes[crop.id] -= 1;
@@ -7309,6 +7801,8 @@
     if (!pet) return;
     normalizePetEconomy(pet);
     document.getElementById('screen-missions')?.classList.add('hidden');
+    document.getElementById('screen-market')?.classList.add('hidden');
+    document.getElementById('screen-pantry')?.classList.add('hidden');
     document.getElementById('screen-scenes')?.classList.add('hidden');
     document.getElementById('screen-custom')?.classList.add('hidden');
     document.getElementById('screen-album')?.classList.add('hidden');
@@ -10996,6 +11490,22 @@
     gardenReady: [
       '{nome}, tem comidinha prontinha na hortinha! 🧺🎉',
       'Olha, {nome}! A hortinha deu comidinha! Vamos colher? 🧺'
+    ],
+    pantryFood: [
+      '{nome}, minha dispensa está sem comidinha! Vamos ao mercado? 🛒🍎',
+      'Barriguinha vazia e dispensa vazia, {nome}... mercado? 🛒'
+    ],
+    pantryDrink: [
+      '{nome}, acabou a bebidinha da dispensa! Vamos ao mercado? 🛒💧',
+      'Estou com sede, {nome}... tem que comprar aguinha no mercado! 💧'
+    ],
+    pantryMed: [
+      '{nome}, estou dodói e sem remedinho na dispensa! Farmácia do mercado? 💊',
+      'Preciso de remédio, {nome}... vamos à farmácia do mercado? 🛒💊'
+    ],
+    pantryLow: [
+      '{nome}, a dispensa está acabando! Vamos fazer missões e ir ao mercado? 📦🛒',
+      'Olha a dispensa, {nome}! Está ficando vazinha 📦'
     ]
   };
   const freeLastPhraseIndex = {};
@@ -11182,7 +11692,11 @@
     // v49: de vez em quando a chamadinha avisa da hortinha
     // (sede, murcha ou comidinha pronta), sem repetir seguida.
     const gardenNeed = gardenAttention();
-    say(pickFreePhrase(gardenNeed && Math.random() < 0.6 ? gardenNeed : 'call'), 3400);
+    const pantryNeed = pantryAttention();
+    const need = gardenNeed && pantryNeed
+      ? (Math.random() < 0.5 ? gardenNeed : pantryNeed)
+      : (gardenNeed || pantryNeed);
+    say(pickFreePhrase(need && Math.random() < 0.6 ? need : 'call'), 3400);
     scheduleFreeCall();
     return true;
   }
@@ -12062,9 +12576,12 @@
      e sincronização acontecem uma única vez nas funções
      complete*Care(), depois que a interação termina.
      ============================================================ */
+  // v52: os alimentos vêm da Dispensa 📦 (comprados no
+  // Mercado); os de sempre continuam, e a banana entrou.
   const CARE_FOODS = [
     { id: 'hamburguer', icon: '🍔', label: 'hambúrguer' },
     { id: 'maca', icon: '🍎', label: 'maçã' },
+    { id: 'banana', icon: '🍌', label: 'banana' },
     { id: 'pizza', icon: '🍕', label: 'pizza' },
     { id: 'melancia', icon: '🍉', label: 'melancia' },
     { id: 'cupcake', icon: '🧁', label: 'cupcake' }
@@ -12072,6 +12589,8 @@
   const CARE_WATERS = [
     { id: 'copinho', icon: '🥤', label: 'copinho de água' },
     { id: 'garrafinha', icon: '🧴', label: 'garrafinha de água' },
+    { id: 'suquinho', icon: '🧃', label: 'suquinho' },
+    { id: 'leitinho', icon: '🥛', label: 'leitinho' },
     { id: 'jarra', icon: '🫗', label: 'jarra de água' }
   ];
   const CARE_MEDICINES = [
@@ -12222,18 +12741,24 @@
     items.forEach((item) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'care-choice';
+      // v52: item zerado na dispensa aparece apagadinho.
+      const empty = item.count !== undefined && item.count <= 0;
+      btn.className = 'care-choice' + (empty ? ' care-choice-empty' : '');
+      btn.dataset.itemId = item.id;
       btn.textContent = item.icon;
-      if (item.count) {
+      if (item.count !== undefined) {
         const badge = document.createElement('span');
-        badge.className = 'care-choice-count';
+        badge.className = 'care-choice-count' + (empty ? ' empty-count' : '');
         badge.textContent = `×${item.count}`;
         btn.appendChild(badge);
       }
-      btn.setAttribute('aria-label', `Escolher ${item.label}`);
+      btn.setAttribute('aria-label', empty
+        ? `${item.label} acabou na dispensa`
+        : `Escolher ${item.label}`);
       btn.setAttribute('aria-pressed', String(item.id === selectedId));
       btn.addEventListener('click', () => {
         if (!careInteraction || careInteraction.completing) return;
+        if (empty) { onSelect(item); return; }
         choices.querySelectorAll('.care-choice').forEach((choice) =>
           choice.setAttribute('aria-pressed', 'false'));
         btn.setAttribute('aria-pressed', 'true');
@@ -12253,6 +12778,16 @@
     el.style.top = (y + (Math.random() * 24 - 12)) + 'px';
     layer.appendChild(el);
     setTimeout(() => el.remove(), 1000);
+  }
+
+  // Itens do cuidado com a quantidade guardada na dispensa.
+  function carePantryItems(baseItems) {
+    return baseItems.map((item) => ({ ...item, count: pantryCount(item.id) }));
+  }
+
+  function careEmptyChoice(item, where) {
+    setCareInstruction(`${item.icon} ${item.label} acabou na dispensa! Compre mais no Mercado ${where} 🛒`);
+    showRewardToast(`📦 ${item.label} acabou na dispensa — passe no Mercado 🛒`);
   }
 
   function openCareInteraction(type) {
@@ -12303,20 +12838,29 @@
       stageHeight * 0.78);
 
     if (type === 'feed') {
-      setCareInstruction('Escolha a comidinha e arraste até a boquinha! 🍔');
-      setCareTool('🍔', 'Hambúrguer');
       // v48: alimentos de sempre + comidinhas da cestinha da
       // hortinha como opção extra (nada é substituído).
-      renderCareChoices([...CARE_FOODS, ...gardenBasketItems()],
-        careInteraction.selected, (food) => {
+      // v52: quantidades vêm da Dispensa 📦; zerado fica
+      // apagadinho e avisa para ir ao Mercado.
+      const foods = [...carePantryItems(CARE_FOODS), ...gardenBasketItems()];
+      const firstFood = foods.find((food) => food.count > 0) || foods[0];
+      careInteraction.selected = firstFood.id;
+      setCareInstruction('Escolha a comidinha e arraste até a boquinha! 🍔');
+      setCareTool(firstFood.icon, firstFood.label);
+      renderCareChoices(foods, careInteraction.selected, (food) => {
+        if (food.count <= 0) { careEmptyChoice(food, '🍎 Alimentos'); return; }
         careInteraction.selected = food.id;
         setCareTool(food.icon, food.label);
         setCareInstruction(`Arraste ${food.label} até a boquinha! ${food.icon}`);
       });
     } else if (type === 'water') {
-      setCareInstruction('Escolha o copinho ou a garrafinha e arraste até a boquinha! 💧');
-      setCareTool('🥤', 'Copinho de água');
-      renderCareChoices(CARE_WATERS, careInteraction.selected, (water) => {
+      const waters = carePantryItems(CARE_WATERS);
+      const firstWater = waters.find((water) => water.count > 0) || waters[0];
+      careInteraction.selected = firstWater.id;
+      setCareInstruction('Escolha a bebidinha e arraste até a boquinha! 💧');
+      setCareTool(firstWater.icon, firstWater.label);
+      renderCareChoices(waters, careInteraction.selected, (water) => {
+        if (water.count <= 0) { careEmptyChoice(water, '💧 Bebidas'); return; }
         careInteraction.selected = water.id;
         setCareTool(water.icon, water.label);
         setCareInstruction(`Arraste ${water.label} até a boquinha! ${water.icon}`);
@@ -12325,15 +12869,19 @@
       setCareInstruction('Arraste a escova de um lado para o outro na boquinha! 🪥');
       setCareTool('🪥', 'Escova de dentes');
     } else if (type === 'bath') {
-      setCareInstruction('Esfregue a bucha no corpinho até fazer bastante espuma! 🧽🫧');
+      setCareInstruction(`Esfregue a bucha no corpinho até fazer bastante espuma! 🧽🫧 (sabonete ×${pantryCount('sabonete')}, bucha para ${pantryState(pet).bucha_usos} banhos)`);
       setCareTool('🧽', 'Bucha de banho');
     } else if (type === 'haircut') {
       setCareInstruction('Passe a tesoura pelo cabelinho para cortar os pelinhos! ✂️');
       setCareTool('✂️', 'Tesoura');
     } else if (type === 'heal') {
+      const medicines = carePantryItems(CARE_MEDICINES);
+      const firstMedicine = medicines.find((medicine) => medicine.count > 0) || medicines[0];
+      careInteraction.selected = firstMedicine.id;
       setCareInstruction('Escolha remédio, xarope ou seringa e arraste até o bichinho! 💊');
-      setCareTool('💊', 'Remédio');
-      renderCareChoices(CARE_MEDICINES, careInteraction.selected, (medicine) => {
+      setCareTool(firstMedicine.icon, firstMedicine.label);
+      renderCareChoices(medicines, careInteraction.selected, (medicine) => {
+        if (medicine.count <= 0) { careEmptyChoice(medicine, '💊 Farmácia'); return; }
         careInteraction.selected = medicine.id;
         setCareTool(medicine.icon, medicine.label);
         setCareInstruction(medicine.id === 'seringa'
@@ -12488,6 +13036,8 @@
         `Obrigado por plantar e cuidar, {nome}! Estava uma delícia! 💚`
       ]), 3800);
     } else {
+      // v52: comidinha comprada sai da dispensa.
+      consumePantryItem(food.id);
       say(pickPhrase([
         `Nham nham, {nome}! Adorei ${food.label}! 🤤`,
         `Obrigado pela comidinha, {nome}! 😋`,
@@ -12500,6 +13050,7 @@
 
   let lastWaterPhraseIndex = -1;
   function completeWaterCare(water) {
+    consumePantryItem(water.id);
     soundFX.drink();
     spawnParticles('💧', 5);
     pet.felicidade = Math.min(100, pet.felicidade + 6);
@@ -12528,6 +13079,7 @@
   }
 
   function completeBathCare() {
+    consumeBathSupplies();
     pet.higiene = 100;
     pet.saude = Math.min(100, pet.saude + 6);
     pet.felicidade = Math.min(100, pet.felicidade + 10);
@@ -12549,6 +13101,7 @@
   }
 
   function completeHealCare(medicine) {
+    consumePantryItem(medicine.id);
     pet.doente = false;
     pet.saude = 100;
     pet.felicidade = Math.min(100, pet.felicidade + 10);
@@ -12562,8 +13115,12 @@
   function evaluateCareDragTarget(x, y) {
     if (!careInteraction || careInteraction.completing) return;
     if (careInteraction.type === 'feed' && carePointInTarget(x, y)) {
-      const food = [...CARE_FOODS, ...gardenBasketItems()]
+      const food = [...carePantryItems(CARE_FOODS), ...gardenBasketItems()]
         .find((item) => item.id === careInteraction.selected) || CARE_FOODS[0];
+      if (!food.horta && pantryCount(food.id) <= 0) {
+        careEmptyChoice(food, '🍎 Alimentos');
+        return;
+      }
       setCareInstruction(`Mastigando ${food.label}... nham nham! 😋`);
       finishCareWithEffect({
         consumeTool: true, petClass: 'care-chewing',
@@ -12571,6 +13128,10 @@
       }, () => completeFeedCare(food));
     } else if (careInteraction.type === 'water' && carePointInTarget(x, y)) {
       const water = CARE_WATERS.find((item) => item.id === careInteraction.selected) || CARE_WATERS[0];
+      if (pantryCount(water.id) <= 0) {
+        careEmptyChoice(water, '💧 Bebidas');
+        return;
+      }
       setCareInstruction('Bebendo água... glup glup! 💧');
       finishCareWithEffect({
         consumeTool: true, petClass: 'care-drinking',
@@ -12578,6 +13139,10 @@
       }, () => completeWaterCare(water));
     } else if (careInteraction.type === 'heal' && carePointInTarget(x, y)) {
       const medicine = CARE_MEDICINES.find((item) => item.id === careInteraction.selected) || CARE_MEDICINES[0];
+      if (pantryCount(medicine.id) <= 0) {
+        careEmptyChoice(medicine, '💊 Farmácia');
+        return;
+      }
       setCareInstruction(medicine.id === 'seringa' ? 'Aplicando a injeção... pronto! 💉' : 'Tomando o remedinho... 💊');
       finishCareWithEffect({
         consumeTool: true, petClass: 'care-happy',
@@ -12786,16 +13351,28 @@
   function actionFeed() {
     if (!canStartCareInteraction('Acorde ele primeiro para comer!')) return;
     if (pet.fome >= 100) return say('Barriguinha cheia! Não aguento mais 😋', 2500);
+    if (pantryTotals(pet).alimentos <= 0) {
+      return say(personalizePhrase('{nome}, minha dispensa está sem comidinha! Vamos comprar no Mercado? 🛒🍎'), 3800);
+    }
     openCareInteraction('feed');
   }
 
   function actionWater() {
     if (!canStartCareInteraction('Acorde ele primeiro para beber água! 💧')) return;
+    if (pantryTotals(pet).bebidas <= 0) {
+      return say(personalizePhrase('{nome}, acabou a bebidinha da dispensa! Vamos comprar no Mercado? 🛒💧'), 3800);
+    }
     openCareInteraction('water');
   }
 
   function actionBath() {
     if (!canStartCareInteraction('Não pode dar banho dormindo!')) return;
+    if (pantryCount('sabonete') <= 0) {
+      return say(personalizePhrase('{nome}, acabou o sabonete da dispensa! Vamos comprar na Limpeza do Mercado? 🛒🧼'), 3800);
+    }
+    if (pantryState(pet).bucha_usos <= 0) {
+      return say(personalizePhrase('{nome}, a bucha acabou! Vamos comprar outra na Limpeza do Mercado? 🛒🧽'), 3800);
+    }
     openCareInteraction('bath');
   }
 
@@ -12813,6 +13390,9 @@
       return say('Já estou super saudável! 💪', 2500);
     }
     if (!canStartCareInteraction('Acorde ele primeiro para dar o remédio!')) return;
+    if (pantryTotals(pet).farmacia <= 0) {
+      return say(personalizePhrase('{nome}, não tem remedinho na dispensa! Vamos comprar na Farmácia do Mercado? 🛒💊'), 3800);
+    }
     openCareInteraction('heal');
   }
 
