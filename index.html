@@ -4423,7 +4423,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v56';
+  const APP_VERSION = 'v57';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -8525,6 +8525,83 @@
     if (p.saude >= NIGHT_RECOVERY_SICK_CLEAR_HEALTH) p.doente = false;
   }
 
+  /* ============================================================
+     v57: relógio da barriguinha. A fome cai no MESMO ritmo com
+     o jogo aberto ou fechado, calculada pelo tempo real
+     decorrido (antes: aberto caía 2 a cada 20s e zerava em
+     ~17min; fechado caía 18/hora). Acordado, a barriguinha
+     esvazia mirando as refeições: almoço 12h fome ~35, merenda
+     15h ~45, jantar 18h ~30. Ao acordar a fome fica como está;
+     no sono da noite protegido ela cai bem devagar para não
+     acordar zerado. Alimentar fora do horário só muda o ponto
+     de partida da conta; passar do horário sem comer continua
+     caindo no ritmo normal e ele pede comidinha como sempre.
+     ============================================================ */
+  const MEAL_HUNGER_TARGETS = [
+    { hour: 12, target: 35 },
+    { hour: 15, target: 45 },
+    { hour: 18, target: 30 }
+  ];
+  const HUNGER_NORMAL_RATE_PER_HOUR = 15;
+  const HUNGER_MIN_RATE_PER_HOUR = 4;
+  const HUNGER_MAX_RATE_PER_HOUR = 18;
+  const HUNGER_NIGHT_RATE_PER_HOUR = 1;
+  // Cochilo diurno: barriguinha esvazia na metade do ritmo de
+  // acordado (nem congela como no tick aberto antigo, nem cai
+  // cheio como no cálculo offline antigo).
+  const HUNGER_NAP_RATE_FACTOR = 0.5;
+
+  function nextMealHungerTarget(date) {
+    for (const meal of MEAL_HUNGER_TARGETS) {
+      const at = sleepBoundaryOn(date, meal.hour);
+      if (date.getTime() < at.getTime()) {
+        return { atMs: at.getTime(), target: meal.target };
+      }
+    }
+    return null;
+  }
+
+  // Próxima fronteira de refeição (12h/15h/18h) para o cálculo
+  // offline trocar de alvo no horário certo, mesmo com o jogo
+  // fechado atravessando o almoço/merenda/jantar.
+  function nextMealBoundaryMs(date) {
+    const meal = nextMealHungerTarget(date);
+    if (meal) return meal.atMs;
+    const tomorrow = new Date(date);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return sleepBoundaryOn(tomorrow, MEAL_HUNGER_TARGETS[0].hour).getTime();
+  }
+
+  function hungerDecayRatePerHour(p, date = new Date()) {
+    if (isProtectedNightSleep(p, date)) return HUNGER_NIGHT_RATE_PER_HOUR;
+    let rate = HUNGER_NORMAL_RATE_PER_HOUR;
+    const hour = date.getHours();
+    // Mirando refeição só no período do dia; de noite acordado
+    // (depois do jantar ou despertar manual de madrugada) vale
+    // o ritmo normal.
+    if (hour >= 5 && hour < 18) {
+      const meal = nextMealHungerTarget(date);
+      if (meal && p.fome > meal.target) {
+        const hoursToMeal = (meal.atMs - date.getTime()) / 3600000;
+        rate = Math.max(HUNGER_MIN_RATE_PER_HOUR,
+          Math.min(HUNGER_MAX_RATE_PER_HOUR,
+            (p.fome - meal.target) / hoursToMeal));
+      }
+    }
+    if (p.dormindo) rate *= HUNGER_NAP_RATE_FACTOR;
+    return rate;
+  }
+
+  // Única porta de decay da fome: o tick com o jogo aberto e o
+  // cálculo offline ao reabrir chamam esta mesma função com as
+  // horas reais decorridas, então bloquear/reabrir não conta
+  // duas vezes nem muda o ritmo.
+  function decayHungerForHours(p, startDate, hours) {
+    if (!p || !(hours > 0)) return;
+    const rate = hungerDecayRatePerHour(p, startDate);
+    p.fome = Math.max(0, Math.min(100, p.fome - rate * hours));
+  }
+
   // Item fofo do sono da noite (bebê e criança): um por noite, estável
   // durante todo o sono da noite (das 19h até acordar) e sempre diferente da noite
   // anterior. Determinístico pela data de início da noite — sem SQL,
@@ -11060,7 +11137,9 @@
       if (durationMs <= 0) return;
       const minutes = (durationMs / 60000) * TEST_SPEED_MULTIPLIER;
       const ticks = minutes / 10;
-      p.fome = clampStat(p.fome - ticks * 3);
+      // v57: fome pelo relógio da barriguinha (mesma função do
+      // tick com o jogo aberto), mirando a próxima refeição.
+      decayHungerForHours(p, new Date(segmentStartMs), minutes / 60);
       p.higiene = clampStat(p.higiene - ticks * 2);
       p.felicidade = clampStat(p.felicidade - ticks * 2);
       p.crescimento_pelo = clampStat((p.crescimento_pelo || 0) + ticks * 2);
@@ -11077,9 +11156,10 @@
         // No sono da noite (das 19:00 ate a crianca acordar): a
         // saude nao cai, ela se recupera proporcional ao tempo
         // dormido, mesmo com fome/higiene baixas e mesmo depois
-        // da hora do despertador. Fome/higiene/felicidade seguem
-        // o decay normal, mas nao anulam a recuperacao nem
-        // causam morte.
+        // da hora do despertador. A fome cai bem devagar (v57:
+        // 1/hora, ~13 pontos na noite toda) e a higiene segue o
+        // decay normal, mas nada disso anula a recuperacao nem
+        // causa morte.
         recoverHealthDuringNightSleep(p, (minutes / 60));
       } else if (p.fome === 0 || p.higiene === 0) {
         p.saude = clampStat(p.saude - ticks * 8);
@@ -11152,7 +11232,15 @@
       const nextEvening = sleepBoundaryOn(cursorDate, SLEEP_CONFIG.nightSleepStartHour);
       if (cursorMs >= nextEvening.getTime()) nextEvening.setDate(nextEvening.getDate() + 1);
       const nextAlarm = nextWakeAlarm(cursorDate, p);
-      const boundary = Math.min(nextEvening.getTime(), nextAlarm.getTime());
+      // v57: fronteiras de refeição (12h/15h/18h) também cortam
+      // o segmento, para a fome trocar de alvo no horário certo
+      // mesmo atravessando o almoço com o jogo fechado.
+      const nextMealMs = nextMealBoundaryMs(cursorDate);
+      const boundary = Math.min(nextEvening.getTime(),
+        nextAlarm.getTime(), nextMealMs);
+      const boundaryIsMeal = boundary === nextMealMs
+        && boundary !== nextEvening.getTime()
+        && boundary !== nextAlarm.getTime();
       const boundaryIsAlarm = boundary === nextAlarm.getTime()
         && boundary !== nextEvening.getTime();
       let segmentEndMs = Math.min(toMs, boundary);
@@ -11182,7 +11270,10 @@
 
       if (cursorMs === boundary) {
         const boundaryDate = new Date(cursorMs);
-        if (boundaryIsAlarm) {
+        if (boundaryIsMeal) {
+          // v57: fronteira de refeição só troca o alvo da fome
+          // no próximo segmento; sono e estado não mudam.
+        } else if (boundaryIsAlarm) {
           // Hora do despertador com o app fechado: quem esta no
           // sono da noite continua dormindo protegido (o
           // despertador aparece tocando ao abrir). Quem estava
@@ -14768,6 +14859,13 @@
 
     pet.crescimento_pelo = Math.min(100, (pet.crescimento_pelo || 0) + (2 * TEST_SPEED_MULTIPLIER));
 
+    // v57: fome pelo relógio da barriguinha — fração proporcional
+    // aos 20s do tick, mesma função do cálculo offline. Vale
+    // acordado, em cochilo (metade do ritmo) e no sono da noite
+    // protegido (bem devagar). Como o sync abaixo avança
+    // ultima_atualizacao, bloquear/reabrir não conta duas vezes.
+    decayHungerForHours(pet, now, (20 / 3600) * TEST_SPEED_MULTIPLIER);
+
     if (pet.dormindo) {
       pet.energia = Math.min(100, pet.energia + 4);
       if (isProtectedNightSleep(pet, now)) {
@@ -14775,7 +14873,6 @@
         recoverHealthDuringNightSleep(pet, 20 / 3600);
       }
     } else {
-      pet.fome = Math.max(0, pet.fome - 2);
       pet.higiene = Math.max(0, pet.higiene - 2);
       pet.energia = Math.max(0, pet.energia - 1);
       pet.felicidade = Math.max(0, pet.felicidade - 1);
