@@ -3981,7 +3981,7 @@
      botões Comer/Água/Remédio/Banho das Ações consomem de lá,
      um item por vez. Preços baixinhos de propósito: com até
      100 moedas/dia de missões dá para abastecer o essencial
-     (maçã 8, copinho 5, sabonete 6) e ainda sobrar para a
+     (maçã 8, copinho 5, sabonete 10 para 7 banhos) e ainda sobrar para a
      lojinha e os cenários; guloseima e remédio custam um
      pouquinho mais. Estado em conquistas.dispensa, sem SQL.
      ============================================================ */
@@ -4007,17 +4007,18 @@
     { id: 'comprimido', nome: 'Comprimido', icon: '💊', preco: 12, categoria: 'farmacia', label: 'remédio', descricao: 'Remedinho para quando estiver dodói.' },
     { id: 'xarope', nome: 'Xarope', icon: '🧪', preco: 15, categoria: 'farmacia', label: 'xarope', descricao: 'Xarope docinho para melhorar rapidinho.' },
     { id: 'seringa', nome: 'Injeção', icon: '💉', preco: 20, categoria: 'farmacia', label: 'seringa', descricao: 'Injeção rapidinha no bracinho.' },
-    { id: 'sabonete', nome: 'Sabonete', icon: '🧼', preco: 6, categoria: 'limpeza', label: 'sabonete', descricao: 'Um sabonete para cada banho cheiroso.' },
+    { id: 'sabonete', nome: 'Sabonete', icon: '🧼', preco: 10, categoria: 'limpeza', label: 'sabonete', descricao: 'Sabonete cheiroso que dura 7 banhos.' },
     { id: 'bucha', nome: 'Bucha de banho', icon: '🧽', preco: 15, categoria: 'limpeza', label: 'bucha de banho', descricao: 'Bucha macia que dura 5 banhos.' }
   ];
   const PANTRY_SPONGE_USES = 5; // banhos por bucha comprada
+  const PANTRY_SOAP_USES = 7; // v59: banhos por sabonete (pelo menos 7 dias)
   // Dispensa inicial (pet novo e migração de quem já joga):
   // suprimento para os primeiros dias, sem perder nada do que
   // a criança já tinha de moedas, itens, sementes e cestinha.
   const PANTRY_STARTER = {
     maca: 3, banana: 2, melancia: 1, cupcake: 1, hamburguer: 1, pizza: 1,
     copinho: 4, garrafinha: 2, suquinho: 1, leitinho: 1, jarra: 0,
-    comprimido: 2, xarope: 1, seringa: 1, sabonete: 4
+    comprimido: 2, xarope: 1, seringa: 1, sabonete: 3
   };
   const PANTRY_STARTER_SPONGE_USES = 10; // duas buchas
   let marketCategory = 'alimentos';
@@ -4423,7 +4424,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v58';
+  const APP_VERSION = 'v59';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -6213,9 +6214,11 @@
       hortinha: { canteiros: [null, null, null, null, null, null], cesta: {}, sementes: { cenoura: 2, morango: 1, milho: 1 }, at: 0 },
       // v52: dispensa de suprimentos espelhada aqui tambem.
       // itens: quantidades por item do mercado; bucha_usos:
-      // banhos restantes da bucha; ajuda_dia: cestinha de
-      // ajuda gratis ja resgatada naquele dia (recuperacao).
-      dispensa: { itens: { ...PANTRY_STARTER }, bucha_usos: PANTRY_STARTER_SPONGE_USES, ajuda_dia: null, at: 0 },
+      // banhos restantes da bucha; sabonete_usos (v59): banhos
+      // restantes do sabonete em uso (os de itens.sabonete sao
+      // os guardados); ajuda_dia: cestinha de ajuda gratis ja
+      // resgatada naquele dia (recuperacao).
+      dispensa: { itens: { ...PANTRY_STARTER }, bucha_usos: PANTRY_STARTER_SPONGE_USES, sabonete_usos: PANTRY_SOAP_USES, ajuda_dia: null, at: 0 },
       // v58: progresso (0 a <1) para o próximo cocozinho, para a
       // regra ser a mesma com o jogo aberto ou fechado, sem SQL.
       cocozinho_progresso: 0
@@ -6842,6 +6845,7 @@
     const state = {
       itens: { ...PANTRY_STARTER },
       bucha_usos: PANTRY_STARTER_SPONGE_USES,
+      sabonete_usos: PANTRY_SOAP_USES,
       ajuda_dia: null, at: 0
     };
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return state;
@@ -6856,6 +6860,12 @@
       });
       state.bucha_usos = Math.max(0, Math.min(99,
         Math.floor(Number(raw.bucha_usos) || 0)));
+      // v59: quem ja jogava nao perde sabonete — o em uso
+      // comeca cheio (7 banhos) e os guardados continuam.
+      state.sabonete_usos = raw.sabonete_usos == null
+        ? PANTRY_SOAP_USES
+        : Math.max(0, Math.min(99,
+          Math.floor(Number(raw.sabonete_usos) || 0)));
     }
     state.ajuda_dia = typeof raw.ajuda_dia === 'string'
       && /^\d{4}-\d{2}-\d{2}$/.test(raw.ajuda_dia) ? raw.ajuda_dia : null;
@@ -6902,11 +6912,20 @@
     return totals;
   }
 
+  // v59: banhos de sabonete que ainda restam no total
+  // (o em uso + 7 por cada guardado na dispensa).
+  function soapBathsRemaining(p = pet) {
+    if (!p) return 0;
+    const pantry = pantryState(p);
+    return pantry.sabonete_usos
+      + (pantry.itens.sabonete || 0) * PANTRY_SOAP_USES;
+  }
+
   function pantryLowStock(p = pet) {
     if (!p || !p.vivo) return false;
     const totals = pantryTotals(p);
     return totals.alimentos <= 2 || totals.bebidas <= 1
-      || totals.farmacia === 0 || pantryCount('sabonete', p) === 0
+      || totals.farmacia === 0 || soapBathsRemaining(p) <= 2
       || pantryState(p).bucha_usos <= 1;
   }
 
@@ -6945,21 +6964,30 @@
   }
 
   function bathSuppliesOk(p = pet) {
-    return !!p && pantryCount('sabonete', p) > 0
+    return !!p && soapBathsRemaining(p) > 0
       && pantryState(p).bucha_usos > 0;
   }
 
-  // Banho completo gasta 1 sabonete e 1 uso da bucha.
+  // Banho completo gasta 1 uso do sabonete (dura 7 banhos,
+  // v59) e 1 uso da bucha. So quando o sabonete em uso
+  // acaba e que o proximo guardado entra em uso.
   function consumeBathSupplies() {
     if (!bathSuppliesOk(pet)) return false;
     const pantry = pantryState(pet);
-    pantry.itens.sabonete -= 1;
+    if (pantry.sabonete_usos > 0) {
+      pantry.sabonete_usos -= 1;
+    } else {
+      pantry.itens.sabonete -= 1;
+      pantry.sabonete_usos = PANTRY_SOAP_USES - 1;
+    }
     pantry.bucha_usos -= 1;
     pantrySave(false);
     if (pantry.bucha_usos === 0) {
       setTimeout(() => showRewardToast('🧽 A bucha acabou! Compre outra no Mercado, na Limpeza.'), 900);
-    } else if (pantry.itens.sabonete === 0) {
+    } else if (soapBathsRemaining(pet) === 0) {
       setTimeout(() => showRewardToast('🧼 O sabonete acabou! Compre mais no Mercado, na Limpeza.'), 900);
+    } else if (pantry.sabonete_usos === 0) {
+      setTimeout(() => showRewardToast('🧼 Esse sabonete acabou, mas tem outro guardado na dispensa!'), 900);
     }
     return true;
   }
@@ -6971,7 +6999,7 @@
     normalizePetEconomy(p);
     const totals = pantryTotals(p);
     const missingEssential = totals.alimentos === 0 || totals.bebidas === 0
-      || totals.farmacia === 0 || pantryCount('sabonete', p) === 0
+      || totals.farmacia === 0 || soapBathsRemaining(p) === 0
       || pantryState(p).bucha_usos === 0;
     return missingEssential && p.moedas < 12
       && pantryState(p).ajuda_dia !== getLocalDateKey(new Date());
@@ -7049,7 +7077,9 @@
         .map((item) => {
           const have = item.id === 'bucha'
             ? `${pantryState(pet).bucha_usos} banhos`
-            : `×${pantryCount(item.id)}`;
+            : item.id === 'sabonete'
+              ? `${soapBathsRemaining(pet)} banhos`
+              : `×${pantryCount(item.id)}`;
           const missing = Math.max(0, item.preco - pet.moedas);
           return `
         <article class="shop-item">
@@ -7152,7 +7182,11 @@
       .filter((item) => item.categoria === categoria)
       .map((item) => item.id === 'bucha'
         ? row(item.icon, item.nome, `${pantry.bucha_usos} banhos`, pantry.bucha_usos)
-        : row(item.icon, item.nome, `×${pantry.itens[item.id] || 0}`, pantry.itens[item.id] || 0))
+        : item.id === 'sabonete'
+          ? row(item.icon, item.nome,
+            `${pantry.sabonete_usos} banhos${(pantry.itens.sabonete || 0) > 0 ? ` · ×${pantry.itens.sabonete} guardado${pantry.itens.sabonete > 1 ? 's' : ''}` : ''}`,
+            soapBathsRemaining(pet))
+          : row(item.icon, item.nome, `×${pantry.itens[item.id] || 0}`, pantry.itens[item.id] || 0))
       .join('');
     const cesta = gardenState(pet).cesta;
     const harvestRows = GARDEN_CROPS
@@ -13091,7 +13125,7 @@
       setCareInstruction('Arraste a escova de um lado para o outro na boquinha! 🪥');
       setCareTool('🪥', 'Escova de dentes');
     } else if (type === 'bath') {
-      setCareInstruction(`Esfregue a bucha no corpinho até fazer bastante espuma! 🧽🫧 (sabonete ×${pantryCount('sabonete')}, bucha para ${pantryState(pet).bucha_usos} banhos)`);
+      setCareInstruction(`Esfregue a bucha no corpinho até fazer bastante espuma! 🧽🫧 (sabonete para ${soapBathsRemaining(pet)} banhos${soapBathsRemaining(pet) <= 1 ? ' — último banho dele!' : ''}, bucha para ${pantryState(pet).bucha_usos} banhos)`);
       setCareTool('🧽', 'Bucha de banho');
     } else if (type === 'haircut') {
       setCareInstruction('Passe a tesoura pelo cabelinho para cortar os pelinhos! ✂️');
@@ -13601,7 +13635,7 @@
 
   function actionBath() {
     if (!canStartCareInteraction('Não pode dar banho dormindo!')) return;
-    if (pantryCount('sabonete') <= 0) {
+    if (soapBathsRemaining(pet) <= 0) {
       return say(personalizePhrase('{nome}, acabou o sabonete da dispensa! Vamos comprar na Limpeza do Mercado? 🛒🧼'), 3800);
     }
     if (pantryState(pet).bucha_usos <= 0) {
