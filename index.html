@@ -237,7 +237,13 @@
     #app[data-scene="ilha-pirata"] .scene-ilha-pirata,
     #app[data-scene="mundo-encantado"] .scene-mundo-encantado,
     #app[data-scene="cidade-herois"] .scene-cidade-herois,
-    #app[data-scene="galaxia"] .scene-galaxia { opacity: 1; }
+    #app[data-scene="galaxia"] .scene-galaxia,
+    #app[data-scene="rio-chocolate"] .scene-rio-chocolate,
+    #app[data-scene="floresta-biscoito"] .scene-floresta-biscoito,
+    #app[data-scene="montanha-sorvete"] .scene-montanha-sorvete,
+    #app[data-scene="nuvens-marshmallow"] .scene-nuvens-marshmallow,
+    #app[data-scene="jardim-pirulitos"] .scene-jardim-pirulitos,
+    #app[data-scene="bolo-aniversario"] .scene-bolo-aniversario { opacity: 1; }
     #app[data-phase="dawn"] .scene-layer svg { filter: brightness(.97) saturate(1.05); }
     #app[data-phase="dusk"] .scene-layer svg { filter: brightness(.88) saturate(1.12) sepia(.16); }
     #app[data-phase="night"] .scene-layer svg { filter: brightness(.58) saturate(.82) hue-rotate(8deg); }
@@ -272,6 +278,27 @@
     #app[data-scene="mundo-encantado"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(90,50,140,.4), rgba(90,50,140,0) 70%); }
     #app[data-scene="cidade-herois"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(25,35,70,.45), rgba(25,35,70,0) 70%); }
     #app[data-scene="galaxia"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(20,15,60,.55), rgba(20,15,60,0) 70%); }
+    /* Cenários do Mundo Doce (v61) */
+    #app[data-scene="rio-chocolate"] { --butterfly-opacity: .35; }
+    #app[data-scene="floresta-biscoito"] { --butterfly-opacity: .5; }
+    #app[data-scene="montanha-sorvete"] { --butterfly-opacity: .45; }
+    #app[data-scene="nuvens-marshmallow"] { --butterfly-opacity: .55; }
+    #app[data-scene="jardim-pirulitos"] { --butterfly-opacity: .6; }
+    #app[data-scene="bolo-aniversario"] { --butterfly-opacity: .5; }
+    #app[data-scene="rio-chocolate"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(70,35,15,.5), rgba(70,35,15,0) 70%); }
+    #app[data-scene="floresta-biscoito"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(110,65,25,.42), rgba(110,65,25,0) 70%); }
+    #app[data-scene="montanha-sorvete"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(150,70,110,.36), rgba(150,70,110,0) 70%); }
+    #app[data-scene="nuvens-marshmallow"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(170,90,130,.32), rgba(170,90,130,0) 70%); }
+    #app[data-scene="jardim-pirulitos"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(140,60,120,.36), rgba(140,60,120,0) 70%); }
+    #app[data-scene="bolo-aniversario"] .pet-shadow { background: radial-gradient(ellipse at center, rgba(150,80,60,.38), rgba(150,80,60,0) 70%); }
+    .candy-spin { transform-box: fill-box; transform-origin: center; animation: candySpin 14s linear infinite; }
+    @keyframes candySpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .candle-flicker { transform-box: fill-box; transform-origin: bottom center; animation: candleFlicker .8s ease-in-out infinite alternate; }
+    @keyframes candleFlicker { from { transform: scale(1,.92) rotate(-2deg); } to { transform: scale(.94,1.1) rotate(2deg); } }
+    .choco-drip { animation: chocoDrip 3.6s ease-in infinite; }
+    @keyframes chocoDrip { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(46px); opacity: 0; } }
+    .marsh-bob { animation: marshBob 5s ease-in-out infinite alternate; }
+    @keyframes marshBob { from { transform: translateY(0); } to { transform: translateY(-12px); } }
     .ferris-spin { transform-box: fill-box; transform-origin: center; animation: ferrisSpin 38s linear infinite; }
     @keyframes ferrisSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .balloon-float { animation: balloonFloat 5s ease-in-out infinite alternate; }
@@ -823,6 +850,12 @@
     .visit-stage.scene-mundo-encantado { background: linear-gradient(180deg,#C4B5FD 0%,#FBCFE8 48%,#A7F3D0 68%,#6EE7B7 100%); }
     .visit-stage.scene-cidade-herois { background: linear-gradient(180deg,#312E81 0%,#6366F1 45%,#475569 68%,#334155 100%); }
     .visit-stage.scene-galaxia { background: linear-gradient(180deg,#0B0620 0%,#2E1065 50%,#7C6BB5 78%,#B7A6E8 100%); }
+    .visit-stage.scene-rio-chocolate { background: linear-gradient(180deg,#FDE8D7 0%,#F5C99B 42%,#8B5A2B 62%,#5C3A1E 100%); }
+    .visit-stage.scene-floresta-biscoito { background: linear-gradient(180deg,#FFF3D6 0%,#F3D9AE 48%,#D9A05B 72%,#B87333 100%); }
+    .visit-stage.scene-montanha-sorvete { background: linear-gradient(180deg,#FFE3F1 0%,#FFC7E3 45%,#FF9EC4 68%,#F472A8 100%); }
+    .visit-stage.scene-nuvens-marshmallow { background: linear-gradient(180deg,#FFF0F6 0%,#FFD6E8 50%,#FFB6D9 78%,#FF9EC4 100%); }
+    .visit-stage.scene-jardim-pirulitos { background: linear-gradient(180deg,#E3F2FF 0%,#FFD6E8 48%,#A7F3D0 72%,#6FCF9B 100%); }
+    .visit-stage.scene-bolo-aniversario { background: linear-gradient(180deg,#FFF3D6 0%,#FFD6E8 48%,#FFC4D6 72%,#FF9EC4 100%); }
     .visit-scene-icon {
       position: absolute; top: 10px; left: 12px; font-size: 1.9rem; z-index: 3;
       filter: drop-shadow(0 4px 6px rgba(0,0,0,.2));
@@ -2032,6 +2065,18 @@
       font-size: .95rem;
     }
     .scene-card.special { border: 2px solid rgba(245,197,66,.9); box-shadow: 0 8px 20px rgba(180,120,10,.28), inset 0 1.5px 0 #fff; }
+    .scene-card.sweet { border: 2px solid rgba(244,114,168,.85); box-shadow: 0 8px 20px rgba(190,60,120,.26), inset 0 1.5px 0 #fff; }
+    .scene-sweet-badge {
+      position: absolute; left: 7px; top: 7px; padding: 3px 9px; border-radius: 999px;
+      background: linear-gradient(160deg, #FFD6E8, #FF85B3); color: #7A103F;
+      font-size: .68rem; font-weight: 900; letter-spacing: .02em;
+      box-shadow: 0 3px 8px rgba(170,40,100,.35), inset 0 1px 0 rgba(255,255,255,.85);
+    }
+    .scene-section-title {
+      grid-column: 1 / -1; margin: 8px 2px 0; text-align: left;
+      font-size: .95rem; font-weight: 900; color: #7A4A63;
+    }
+    .scene-section-title:first-child { margin-top: 0; }
     .scene-special-badge {
       position: absolute; left: 7px; top: 7px; padding: 3px 9px; border-radius: 999px;
       background: linear-gradient(160deg, #FFE58A, #FFB020); color: #7A4A00;
@@ -2217,7 +2262,7 @@
         transition-duration: 0.01ms !important;
       }
       .cloud, .butterfly, .fireflies i, .sparkle-field i, .wave-drift, .magic-glow, .snow-dot, .flag-wave,
-      .ferris-spin, .balloon-float, .carousel-bob, .dino-bob, .rocket-bob, .shooting-star, .hero-beam, .cape-wave,
+      .ferris-spin, .balloon-float, .carousel-bob, .dino-bob, .rocket-bob, .shooting-star, .hero-beam, .cape-wave, .candy-spin, .candle-flicker, .choco-drip, .marsh-bob,
       .birthday-confetti i, .birthday-balloon, .birthday-star, #birthday-pet, .birthday-banner, .candle-flame { animation: none !important; }
     }
     /* ---------- Hortinha (v48; cenário de verdade na v51) ---------- */
@@ -3074,6 +3119,213 @@
           <path d="M24,806 C24,762 58,738 92,738 C126,738 156,762 156,806 Z" fill="#E9E2FF" opacity=".92"/>
           <path d="M66,806 C66,780 114,780 114,806 Z" fill="#8B7BC7"/>
           <circle cx="90" cy="764" r="9" fill="#BFE3FF"/>
+        </g>
+      </svg>
+    </div>
+    <!-- Rio de Chocolate (Mundo Doce) -->
+    <div class="scene-layer scene-rio-chocolate">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="chocoGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8B5A2B"/><stop offset="1" stop-color="#5C3A1E"/>
+          </linearGradient>
+        </defs>
+        <path d="M-30,680 L90,430 L210,680 Z" fill="#7A4A21"/>
+        <path d="M250,680 L360,470 L470,680 Z" fill="#8B5A2B"/>
+        <path d="M62,486 q28,-26 56,0 M332,520 q28,-24 56,0" fill="none" stroke="#FFF3E0" stroke-width="14" stroke-linecap="round"/>
+        <g fill="#5C3A1E" opacity=".65">
+          <circle cx="70" cy="570" r="11"/><circle cx="120" cy="610" r="9"/><circle cx="340" cy="590" r="10"/><circle cx="392" cy="626" r="8"/>
+        </g>
+        <path d="M96,500 q10,60 0,128 M118,500 q10,60 0,128" fill="none" stroke="#A9714B" stroke-width="15" stroke-linecap="round"/>
+        <circle class="choco-drip" cx="107" cy="632" r="10" fill="#C98A54"/>
+        <circle class="choco-drip" style="animation-delay:-1.8s" cx="128" cy="626" r="8" fill="#A9714B"/>
+        <path d="M0,656 C90,618 180,652 270,634 C350,618 400,644 440,630 L440,850 L0,850 Z" fill="url(#chocoGround)"/>
+        <g fill="none" stroke="#C98A54" stroke-width="11" stroke-linecap="round" opacity=".8">
+          <path class="wave-drift" d="M-10,716 C70,692 140,724 220,704 C300,684 370,714 450,696"/>
+          <path class="wave-drift slow" d="M-10,782 C80,756 160,790 240,768 C320,748 390,778 450,762"/>
+        </g>
+        <g>
+          <rect x="330" y="560" width="12" height="96" rx="6" fill="#8A5A3B"/>
+          <circle cx="336" cy="530" r="46" fill="#C98A54"/>
+          <g fill="#5C3A1E"><circle cx="316" cy="514" r="8"/><circle cx="350" cy="504" r="8"/><circle cx="336" cy="544" r="8"/><circle cx="362" cy="534" r="7"/></g>
+        </g>
+        <g fill="#FFD6E8"><circle cx="52" cy="760" r="12"/><circle cx="392" cy="812" r="13"/><circle cx="196" cy="826" r="10"/></g>
+      </svg>
+    </div>
+    <!-- Floresta de Biscoito (Mundo Doce) -->
+    <div class="scene-layer scene-floresta-biscoito">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="cookieGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#E8B45A"/><stop offset="1" stop-color="#B87333"/>
+          </linearGradient>
+        </defs>
+        <g>
+          <rect x="44" y="540" width="16" height="130" rx="8" fill="#8A5A3B"/>
+          <circle cx="52" cy="486" r="66" fill="#C98A54"/>
+          <g fill="#5C3A1E"><circle cx="26" cy="464" r="10"/><circle cx="72" cy="452" r="10"/><circle cx="52" cy="510" r="10"/><circle cx="86" cy="492" r="8"/></g>
+          <rect x="372" y="566" width="14" height="104" rx="7" fill="#8A5A3B"/>
+          <circle cx="379" cy="520" r="52" fill="#D9A05B"/>
+          <g fill="#5C3A1E"><circle cx="358" cy="502" r="8"/><circle cx="396" cy="496" r="8"/><circle cx="379" cy="538" r="8"/></g>
+        </g>
+        <g>
+          <rect x="272" y="548" width="128" height="118" rx="10" fill="#A9714B"/>
+          <path d="M256,556 L336,472 L416,556 Z" fill="#7A4A21"/>
+          <path d="M272,522 q16,20 32,0 q16,20 32,0 q16,20 32,0 q16,20 32,0" fill="none" stroke="#FFF" stroke-width="11" stroke-linecap="round"/>
+          <rect x="318" y="592" width="38" height="74" rx="18" fill="#5C3A1E"/>
+          <circle cx="292" cy="584" r="13" fill="#FFD93D"/><circle cx="382" cy="584" r="13" fill="#FF9EC4"/>
+          <circle cx="336" cy="516" r="12" fill="#FFF"/>
+        </g>
+        <path d="M0,656 C90,618 180,652 270,634 C350,618 400,644 440,630 L440,850 L0,850 Z" fill="url(#cookieGround)"/>
+        <ellipse cx="150" cy="782" rx="86" ry="24" fill="#F3D9AE" opacity=".85"/>
+        <ellipse cx="330" cy="826" rx="70" ry="20" fill="#F3D9AE" opacity=".7"/>
+        <g fill="#8A5A3B" opacity=".8">
+          <circle cx="92" cy="724" r="7"/><circle cx="238" cy="748" r="6"/><circle cx="392" cy="726" r="7"/><circle cx="176" cy="820" r="6"/>
+        </g>
+        <g fill="#FF9EC4"><circle cx="64" cy="806" r="11"/><circle cx="416" cy="788" r="10"/></g>
+        <circle cx="120" cy="690" r="9" fill="#6FE3E6"/>
+      </svg>
+    </div>
+    <!-- Montanha de Sorvete (Mundo Doce) -->
+    <div class="scene-layer scene-montanha-sorvete">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="iceGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFB6D9"/><stop offset="1" stop-color="#F472A8"/>
+          </linearGradient>
+        </defs>
+        <path d="M-40,690 L110,420 L260,690 Z" fill="#FF9EC4"/>
+        <path d="M110,420 q-24,52 6,70 q28,-24 58,0 q16,-38 -64,-70Z" fill="#FFF"/>
+        <path d="M210,690 L336,472 L462,690 Z" fill="#A7F3D0"/>
+        <path d="M336,472 q-20,42 5,58 q24,-20 48,0 q12,-32 -53,-58Z" fill="#FFF"/>
+        <circle cx="110" cy="404" r="24" fill="#E11D48"/>
+        <path d="M110,384 q10,-26 38,-30" fill="none" stroke="#2F8F4E" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="336" cy="458" r="20" fill="#E11D48"/>
+        <g fill="#FFF" opacity=".85">
+          <circle cx="66" cy="560" r="9"/><circle cx="150" cy="600" r="8"/><circle cx="300" cy="586" r="8"/><circle cx="386" cy="616" r="9"/>
+        </g>
+        <path d="M0,656 C90,618 180,652 270,634 C350,618 400,644 440,630 L440,850 L0,850 Z" fill="url(#iceGround)"/>
+        <g fill="none" stroke="#FFD6E8" stroke-width="11" stroke-linecap="round" opacity=".85">
+          <path class="wave-drift" d="M-10,724 C70,700 140,732 220,712 C300,692 370,722 450,704"/>
+          <path class="wave-drift slow" d="M-10,792 C80,766 160,800 240,778 C320,758 390,788 450,772"/>
+        </g>
+        <g>
+          <path d="M52,760 L84,760 L68,824 Z" fill="#D9A05B"/>
+          <circle cx="68" cy="742" r="30" fill="#FFF"/>
+          <circle cx="68" cy="716" r="12" fill="#E11D48"/>
+          <path d="M356,772 L386,772 L371,828 Z" fill="#D9A05B"/>
+          <circle cx="371" cy="756" r="27" fill="#B59CFF"/>
+        </g>
+      </svg>
+    </div>
+    <!-- Nuvens de Marshmallow (Mundo Doce) -->
+    <div class="scene-layer scene-nuvens-marshmallow">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="marshGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFC7E3"/><stop offset="1" stop-color="#FF9EC4"/>
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke-linecap="round" opacity=".9">
+          <path d="M30,660 A210,210 0 0 1 410,660" stroke="#FF8FAB" stroke-width="20"/>
+          <path d="M62,660 A178,178 0 0 1 378,660" stroke="#FFD93D" stroke-width="17"/>
+          <path d="M94,660 A146,146 0 0 1 346,660" stroke="#6FE3E6" stroke-width="15"/>
+        </g>
+        <g class="marsh-bob" fill="#FFF">
+          <ellipse cx="74" cy="520" rx="76" ry="40"/><ellipse cx="118" cy="494" rx="54" ry="34"/>
+        </g>
+        <g class="marsh-bob" style="animation-delay:-2.4s" fill="#FFD6E8">
+          <ellipse cx="362" cy="556" rx="82" ry="42"/><ellipse cx="404" cy="528" rx="52" ry="32"/>
+        </g>
+        <g class="marsh-bob" style="animation-delay:-1.2s" fill="#FFF" opacity=".92">
+          <ellipse cx="220" cy="452" rx="62" ry="32"/><ellipse cx="254" cy="432" rx="42" ry="26"/>
+        </g>
+        <path d="M0,656 C90,618 180,652 270,634 C350,618 400,644 440,630 L440,850 L0,850 Z" fill="url(#marshGround)"/>
+        <g fill="#FFF">
+          <ellipse cx="86" cy="730" rx="88" ry="34"/><ellipse cx="140" cy="708" rx="58" ry="28"/>
+          <ellipse cx="348" cy="756" rx="96" ry="36"/><ellipse cx="398" cy="732" rx="56" ry="27"/>
+          <ellipse cx="214" cy="818" rx="104" ry="34"/>
+        </g>
+        <g fill="#FF9EC4"><circle cx="70" cy="646" r="9"/><circle cx="376" cy="640" r="9"/><circle cx="220" cy="600" r="8"/></g>
+        <circle cx="150" cy="590" r="7" fill="#FFD93D"/><circle cx="306" cy="584" r="7" fill="#6FE3E6"/>
+      </svg>
+    </div>
+    <!-- Jardim de Pirulitos (Mundo Doce) -->
+    <div class="scene-layer scene-jardim-pirulitos">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="candyGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#A7F3D0"/><stop offset="1" stop-color="#57B96B"/>
+          </linearGradient>
+        </defs>
+        <g>
+          <rect x="64" y="520" width="13" height="160" rx="6" fill="#FFF"/>
+          <g class="candy-spin">
+            <circle cx="70" cy="464" r="62" fill="#FF7BAC"/>
+            <path d="M70,464 m-40,0 a40,40 0 1,1 40,40 a26,26 0 1,1 -26,-26 a14,14 0 1,1 14,14" fill="none" stroke="#FFF" stroke-width="13" stroke-linecap="round"/>
+          </g>
+          <rect x="362" y="556" width="12" height="124" rx="6" fill="#FFF"/>
+          <g class="candy-spin" style="animation-direction:reverse">
+            <circle cx="368" cy="508" r="50" fill="#6FE3E6"/>
+            <path d="M368,508 m-32,0 a32,32 0 1,1 32,32 a20,20 0 1,1 -20,-20 a11,11 0 1,1 11,11" fill="none" stroke="#FFF" stroke-width="11" stroke-linecap="round"/>
+          </g>
+          <rect x="282" y="612" width="10" height="72" rx="5" fill="#FFF"/>
+          <g class="candy-spin" style="animation-duration:18s">
+            <circle cx="287" cy="576" r="38" fill="#FFD93D"/>
+            <path d="M287,576 m-24,0 a24,24 0 1,1 24,24 a15,15 0 1,1 -15,-15" fill="none" stroke="#FFF" stroke-width="9" stroke-linecap="round"/>
+          </g>
+        </g>
+        <path d="M0,656 C90,618 180,652 270,634 C350,618 400,644 440,630 L440,850 L0,850 Z" fill="url(#candyGround)"/>
+        <g>
+          <circle cx="66" cy="756" r="20" fill="#FF9EC4"/><circle cx="66" cy="756" r="8" fill="#FFF"/>
+          <circle cx="150" cy="806" r="17" fill="#B59CFF"/><circle cx="150" cy="806" r="7" fill="#FFF"/>
+          <circle cx="330" cy="790" r="19" fill="#FFD93D"/><circle cx="330" cy="790" r="8" fill="#FFF"/>
+          <circle cx="404" cy="726" r="15" fill="#FF85A1"/><circle cx="404" cy="726" r="6" fill="#FFF"/>
+        </g>
+        <g fill="#FFF" opacity=".9"><circle cx="116" cy="700" r="8"/><circle cx="262" cy="716" r="8"/><circle cx="214" cy="830" r="9"/></g>
+      </svg>
+    </div>
+    <!-- Bolo de Aniversário (Mundo Doce) -->
+    <div class="scene-layer scene-bolo-aniversario">
+      <svg viewBox="0 0 440 850" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="cakeGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFD6E8"/><stop offset="1" stop-color="#FF9EC4"/>
+          </linearGradient>
+        </defs>
+        <g class="balloon-float">
+          <ellipse cx="62" cy="470" rx="40" ry="52" fill="#FF7BAC"/>
+          <path d="M62,522 q-10,44 4,78" fill="none" stroke="#B565A7" stroke-width="4"/>
+        </g>
+        <g class="balloon-float" style="animation-delay:-2s">
+          <ellipse cx="382" cy="448" rx="38" ry="50" fill="#6FE3E6"/>
+          <path d="M382,498 q10,44 -4,78" fill="none" stroke="#2AB0B3" stroke-width="4"/>
+        </g>
+        <g>
+          <rect x="96" y="586" width="248" height="104" rx="18" fill="#FF9EC4"/>
+          <path d="M96,604 q22,34 44,0 q22,34 44,0 q22,34 44,0 q22,34 44,0 q22,34 44,0 q14,24 28,0 l0,-18 l-248,0 Z" fill="#FFF"/>
+          <rect x="132" y="494" width="176" height="96" rx="16" fill="#FFD6E8"/>
+          <path d="M132,512 q20,30 40,0 q20,30 40,0 q20,30 40,0 q20,30 40,0 q8,16 16,0 l0,-18 l-176,0 Z" fill="#FFF"/>
+          <g stroke-linecap="round">
+            <path d="M176,494 L176,448" stroke="#6FE3E6" stroke-width="13"/>
+            <path d="M220,494 L220,436" stroke="#FFD93D" stroke-width="13"/>
+            <path d="M264,494 L264,448" stroke="#B59CFF" stroke-width="13"/>
+          </g>
+          <g fill="#FF9F43">
+            <ellipse class="candle-flicker" cx="176" cy="432" rx="11" ry="19"/>
+            <ellipse class="candle-flicker" style="animation-delay:-.3s" cx="220" cy="420" rx="11" ry="19"/>
+            <ellipse class="candle-flicker" style="animation-delay:-.55s" cx="264" cy="432" rx="11" ry="19"/>
+          </g>
+          <g fill="#FFF"><circle cx="150" cy="650" r="10"/><circle cx="220" cy="664" r="10"/><circle cx="290" cy="650" r="10"/></g>
+          <circle cx="186" cy="640" r="9" fill="#FFD93D"/><circle cx="254" cy="640" r="9" fill="#6FE3E6"/>
+        </g>
+        <path d="M0,686 C90,652 180,682 270,666 C350,652 400,674 440,662 L440,850 L0,850 Z" fill="url(#cakeGround)"/>
+        <g>
+          <rect x="70" y="744" width="22" height="9" rx="4" fill="#FFD93D" transform="rotate(24 81 748)"/>
+          <rect x="150" y="796" width="22" height="9" rx="4" fill="#6FE3E6" transform="rotate(-18 161 800)"/>
+          <rect x="300" y="752" width="22" height="9" rx="4" fill="#B59CFF" transform="rotate(30 311 756)"/>
+          <rect x="376" y="812" width="22" height="9" rx="4" fill="#FF85A1" transform="rotate(-24 387 816)"/>
+          <circle cx="230" cy="820" r="8" fill="#FFF"/>
         </g>
       </svg>
     </div>
@@ -4088,6 +4340,42 @@
       descricao: 'Planetas, foguete e estrelas cadentes.',
       fraseDesbloqueio: '{nome}, decolamos para a Galáxia! Olha quanta estrela! 🚀🌟',
       fraseUso: 'Galáxia, {nome}! Vamos passear entre os planetas 🪐'
+    },
+    {
+      id: 'rio-chocolate', nome: 'Rio de Chocolate', icon: '🍫', preco: 600, doce: true,
+      descricao: 'Rio marrom brilhante, cascata de chocolate e montanhas de cacau.',
+      fraseDesbloqueio: '{nome}, chegamos ao Rio de Chocolate! Olha essa cascata deliciosa! 🍫',
+      fraseUso: 'Rio de Chocolate, {nome}! Que cheirinho bom! 🍫'
+    },
+    {
+      id: 'floresta-biscoito', nome: 'Floresta de Biscoito', icon: '🍪', preco: 700, doce: true,
+      descricao: 'Árvores de biscoito, casinha de gengibre e caminho de farelinhos.',
+      fraseDesbloqueio: '{nome}, desbloqueamos a Floresta de Biscoito! Olha a casinha de gengibre! 🍪',
+      fraseUso: 'Floresta de Biscoito, {nome}! Croc croc nas patinhas! 🍪'
+    },
+    {
+      id: 'montanha-sorvete', nome: 'Montanha de Sorvete', icon: '🍦', preco: 800, doce: true,
+      descricao: 'Picos de sorvete coloridos, rio de calda e cerejinhas.',
+      fraseDesbloqueio: '{nome}, chegamos à Montanha de Sorvete! Olha as cerejinhas no topo! 🍦🍒',
+      fraseUso: 'Montanha de Sorvete, {nome}! Geladinho e colorido! 🍦'
+    },
+    {
+      id: 'nuvens-marshmallow', nome: 'Nuvens de Marshmallow', icon: '☁️', preco: 900, doce: true,
+      descricao: 'Nuvens fofinhas rosas e brancas, com arco-íris de açúcar.',
+      fraseDesbloqueio: '{nome}, subimos às Nuvens de Marshmallow! Tudo fofinho por aqui! ☁️🍬',
+      fraseUso: 'Nuvens de Marshmallow, {nome}! Vou pular de nuvem em nuvem! ☁️'
+    },
+    {
+      id: 'jardim-pirulitos', nome: 'Jardim de Pirulitos', icon: '🍭', preco: 1000, doce: true,
+      descricao: 'Pirulitos girando, balas coloridas e flores de açúcar.',
+      fraseDesbloqueio: '{nome}, entramos no Jardim de Pirulitos! Olha eles girando! 🍭',
+      fraseUso: 'Jardim de Pirulitos, {nome}! Que jardim mais colorido! 🍭'
+    },
+    {
+      id: 'bolo-aniversario', nome: 'Bolo de Aniversário', icon: '🎂', preco: 1200, doce: true,
+      descricao: 'Bolo gigante com velinhas, balões e confetes de festa.',
+      fraseDesbloqueio: '{nome}, chegamos ao Bolo de Aniversário! Vamos apagar as velinhas? 🎂🎉',
+      fraseUso: 'Bolo de Aniversário, {nome}! Hoje é dia de festa! 🎂'
     }
   ];
 
@@ -4414,7 +4702,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v60';
+  const APP_VERSION = 'v61';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -8284,6 +8572,75 @@
         <ellipse cx="52" cy="92" rx="16" ry="5" fill="#6B5CA8"/>
         <ellipse cx="140" cy="94" rx="19" ry="6" fill="#6B5CA8"/>
       </svg>`
+,
+      'rio-chocolate': `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#FDE8D7"/>
+        <path d="M-6,78 L36,26 L78,78 Z" fill="#8B5A2B"/><path d="M104,78 L140,34 L186,78 Z" fill="#A9714B"/>
+        <path d="M28,40 q8,-10 16,0 M132,46 q8,-10 16,0" fill="none" stroke="#FFF3E0" stroke-width="5" stroke-linecap="round"/>
+        <path d="M0,72 C40,60 70,84 105,72 C135,62 160,72 180,66 L180,100 L0,100 Z" fill="#5C3A1E"/>
+        <path d="M8,82 C45,72 75,90 112,80 C140,72 162,80 176,76" fill="none" stroke="#C98A54" stroke-width="5" stroke-linecap="round"/>
+        <path d="M52,44 q6,16 0,30 M60,44 q6,16 0,30" fill="none" stroke="#7A4A21" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="152" cy="24" r="11" fill="#FFD93D"/>
+      </svg>`,
+      'floresta-biscoito': `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#FFF3D6"/>
+        <path d="M0,76 C45,66 95,78 180,70 L180,100 L0,100 Z" fill="#D9A05B"/>
+        <rect x="24" y="52" width="8" height="34" fill="#8A5A3B"/><circle cx="28" cy="40" r="24" fill="#C98A54"/>
+        <g fill="#5C3A1E"><circle cx="18" cy="34" r="3.5"/><circle cx="36" cy="30" r="3.5"/><circle cx="28" cy="48" r="3.5"/><circle cx="42" cy="44" r="3"/></g>
+        <rect x="104" y="56" width="52" height="34" rx="4" fill="#A9714B"/>
+        <path d="M98,58 L130,34 L162,58 Z" fill="#7A4A21"/>
+        <path d="M104,50 q7,8 13,0 q7,8 13,0 q7,8 13,0 q6,7 13,0" fill="none" stroke="#FFF" stroke-width="5" stroke-linecap="round"/>
+        <rect x="122" y="70" width="16" height="20" rx="7" fill="#5C3A1E"/>
+        <circle cx="112" cy="66" r="5" fill="#FFD93D"/><circle cx="148" cy="66" r="5" fill="#FF9EC4"/>
+        <ellipse cx="72" cy="92" rx="26" ry="6" fill="#F3D9AE"/>
+      </svg>`,
+      'montanha-sorvete': `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#FFE3F1"/>
+        <path d="M-8,92 L44,26 L96,92 Z" fill="#FF9EC4"/>
+        <path d="M44,26 q-8,16 2,22 q10,-8 20,0 q6,-12 -22,-22Z" fill="#FFF"/>
+        <path d="M78,92 L124,38 L176,92 Z" fill="#A7F3D0"/>
+        <path d="M124,38 q-7,13 2,18 q8,-7 16,0 q5,-10 -18,-18Z" fill="#FFF"/>
+        <circle cx="44" cy="20" r="8" fill="#E11D48"/><path d="M44,13 q4,-8 12,-9" fill="none" stroke="#2F8F4E" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="124" cy="32" r="7" fill="#E11D48"/>
+        <path d="M0,86 C40,76 80,94 120,84 C145,78 165,84 180,80 L180,100 L0,100 Z" fill="#F472A8"/>
+        <path d="M14,92 C50,84 85,98 122,90" fill="none" stroke="#FFD6E8" stroke-width="5" stroke-linecap="round"/>
+      </svg>`,
+      'nuvens-marshmallow': `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#FFF0F6"/>
+        <g fill="none" stroke-linecap="round">
+          <path d="M18,78 A72,72 0 0 1 162,78" stroke="#FF8FAB" stroke-width="7"/>
+          <path d="M32,78 A58,58 0 0 1 148,78" stroke="#FFD93D" stroke-width="6"/>
+          <path d="M46,78 A44,44 0 0 1 134,78" stroke="#6FE3E6" stroke-width="5"/>
+        </g>
+        <g fill="#FFF"><ellipse cx="38" cy="80" rx="34" ry="17"/><ellipse cx="62" cy="70" rx="26" ry="15"/></g>
+        <g fill="#FFD6E8"><ellipse cx="128" cy="82" rx="38" ry="18"/><ellipse cx="154" cy="72" rx="25" ry="14"/></g>
+        <ellipse cx="90" cy="92" rx="46" ry="16" fill="#FFF"/>
+        <circle cx="52" cy="30" r="4" fill="#FF9EC4"/><circle cx="128" cy="24" r="4" fill="#FFD93D"/><circle cx="92" cy="16" r="3.5" fill="#6FE3E6"/>
+      </svg>`,
+      'jardim-pirulitos': `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#E3F2FF"/>
+        <path d="M0,78 C45,68 95,80 180,72 L180,100 L0,100 Z" fill="#6FCF9B"/>
+        <rect x="37" y="48" width="6" height="42" rx="3" fill="#FFF"/>
+        <circle cx="40" cy="34" r="22" fill="#FF7BAC"/>
+        <path d="M40,34 m-14,0 a14,14 0 1,1 14,14 a9,9 0 1,1 -9,-9 a5,5 0 1,1 5,5" fill="none" stroke="#FFF" stroke-width="5" stroke-linecap="round"/>
+        <rect x="127" y="56" width="6" height="36" rx="3" fill="#FFF"/>
+        <circle cx="130" cy="42" r="18" fill="#6FE3E6"/>
+        <path d="M130,42 m-11,0 a11,11 0 1,1 11,11 a7,7 0 1,1 -7,-7" fill="none" stroke="#FFF" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="86" cy="84" r="7" fill="#FFD93D"/><circle cx="104" cy="90" r="6" fill="#FF9EC4"/><circle cx="68" cy="90" r="6" fill="#B59CFF"/>
+        <ellipse cx="160" cy="24" rx="9" ry="12" fill="#FFD93D"/>
+      </svg>`,
+      'bolo-aniversario': `<svg viewBox="0 0 180 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="180" height="100" fill="#FFF3D6"/>
+        <ellipse cx="28" cy="28" rx="13" ry="17" fill="#FF7BAC"/><ellipse cx="154" cy="24" rx="12" ry="16" fill="#6FE3E6"/>
+        <path d="M28,45 q-4,14 2,24 M154,40 q4,14 -2,24" fill="none" stroke="#B565A7" stroke-width="2.5"/>
+        <rect x="42" y="66" width="96" height="28" rx="7" fill="#FF9EC4"/>
+        <path d="M42,72 q10,12 20,0 q10,12 20,0 q10,12 20,0 q10,12 20,0 q8,10 16,0 l0,-6 l-96,0 Z" fill="#FFF"/>
+        <rect x="58" y="42" width="64" height="26" rx="7" fill="#FFD6E8"/>
+        <path d="M58,48 q9,11 18,0 q9,11 18,0 q9,11 18,0 q5,7 10,0 l0,-6 l-64,0 Z" fill="#FFF"/>
+        <g stroke-linecap="round"><path d="M74,42 L74,28" stroke="#6FE3E6" stroke-width="5"/><path d="M90,42 L90,24" stroke="#FFD93D" stroke-width="5"/><path d="M106,42 L106,28" stroke="#B59CFF" stroke-width="5"/></g>
+        <g fill="#FF9F43"><ellipse cx="74" cy="22" rx="4" ry="7"/><ellipse cx="90" cy="18" rx="4" ry="7"/><ellipse cx="106" cy="22" rx="4" ry="7"/></g>
+        <circle cx="62" cy="82" r="4" fill="#FFD93D"/><circle cx="90" cy="86" r="4" fill="#6FE3E6"/><circle cx="118" cy="82" r="4" fill="#FFF"/>
+      </svg>`
     };
     return previews[sceneId] || previews.campinho;
   }
@@ -8294,7 +8651,8 @@
     normalizePetEconomy(pet);
     normalizePetScenes(pet);
 
-    grid.innerHTML = SCENES.map((scene) => {
+    const sceneCategory = (scene) => scene.doce ? 'doce' : scene.especial ? 'especial' : 'comum';
+    const renderSceneCard = (scene) => {
       const unlocked = pet.cenarios_desbloqueados.includes(scene.id);
       const selected = pet.cenario_atual === scene.id;
       const missing = Math.max(0, scene.preco - pet.moedas);
@@ -8321,10 +8679,11 @@
       }
 
       return `
-        <article class="scene-card ${scene.especial ? 'special' : ''} ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}">
+        <article class="scene-card ${scene.especial ? 'special' : ''} ${scene.doce ? 'sweet' : ''} ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}">
           <div class="scene-preview" aria-hidden="true">
             ${scenePreviewSVG(scene.id)}
             ${scene.especial ? '<span class="scene-special-badge">⭐ Especial</span>' : ''}
+            ${scene.doce ? '<span class="scene-sweet-badge">🍭 Doce</span>' : ''}
             ${unlocked ? '' : '<span class="scene-lock">🔒</span>'}
           </div>
           <div class="scene-card-body">
@@ -8338,7 +8697,17 @@
             </button>
           </div>
         </article>`;
-    }).join('');
+    };
+    const sceneSections = [
+      ['comum', '🌳 Comuns'],
+      ['especial', '⭐ Especiais'],
+      ['doce', '🍭 Mundo Doce']
+    ];
+    grid.innerHTML = sceneSections.map(([category, title]) =>
+      `<h3 class="scene-section-title">${title}</h3>`
+      + SCENES.filter((scene) => sceneCategory(scene) === category)
+        .map(renderSceneCard).join('')
+    ).join('');
   }
 
   function openScenesModal() {
@@ -12426,7 +12795,13 @@
     'ilha-pirata': { sky: ['#8ED8FF', '#FFF3D6'], ground: ['#FFE7B3', '#E8B45A'], deco: 'mar', sol: '#FFD93D' },
     'mundo-encantado': { sky: ['#D8B4FE', '#FFE3F1'], ground: ['#C4B5FD', '#8B7BD8'], deco: 'vagalumes', sol: '#FFF3A3' },
     'cidade-herois': { sky: ['#7FC4EC', '#EAF7FF'], ground: ['#A8BEDD', '#6E87AC'], deco: 'predios', sol: '#FFD93D' },
-    'galaxia': { sky: ['#141A45', '#3B2A6D'], ground: ['#55488F', '#33265E'], deco: 'estrelas', sol: '#F5F3FF' }
+    'galaxia': { sky: ['#141A45', '#3B2A6D'], ground: ['#55488F', '#33265E'], deco: 'estrelas', sol: '#F5F3FF' },
+    'rio-chocolate': { sky: ['#FDE8D7', '#FFF7ED'], ground: ['#A9714B', '#5C3A1E'], deco: 'doces', sol: '#FFD93D' },
+    'floresta-biscoito': { sky: ['#FFF3D6', '#FFFBEB'], ground: ['#E8B45A', '#B87333'], deco: 'doces', sol: '#FFD93D' },
+    'montanha-sorvete': { sky: ['#FFE3F1', '#FFF0F6'], ground: ['#FFB6D9', '#F472A8'], deco: 'doces', sol: '#FFD93D' },
+    'nuvens-marshmallow': { sky: ['#FFD6E8', '#FFF0F6'], ground: ['#FFC7E3', '#FF9EC4'], deco: 'doces', sol: '#FFF3A3' },
+    'jardim-pirulitos': { sky: ['#BDEBFF', '#FFE3F1'], ground: ['#A7F3D0', '#57B96B'], deco: 'doces', sol: '#FFD93D' },
+    'bolo-aniversario': { sky: ['#FFF3D6', '#FFE3F1'], ground: ['#FFD6E8', '#FF9EC4'], deco: 'baloes', sol: '#FFD93D' }
   };
   const photoState = { frame: 'rosa', blob: null, renderToken: 0, open: false };
 
@@ -12648,6 +13023,9 @@
               : art.deco === 'predios'
                 ? `<g fill="${isNight ? '#1C2B4A' : '#5B7BA8'}" opacity="${isNight ? '0.9' : '0.55'}"><rect x="90" y="560" width="130" height="470" rx="14"/><rect x="855" y="500" width="140" height="530" rx="14"/><rect x="235" y="660" width="95" height="370" rx="12"/><rect x="750" y="680" width="90" height="350" rx="12"/></g>`
                   + photoDots(sceneId, 60, 540, 980, ['#FFE9A8'], 5, 8)
+                : art.deco === 'doces'
+                ? `<g opacity="${isNight ? '0.55' : '1'}">`
+                  + photoDots(sceneId, 40, 180, 1150, ['#FF85A1', '#FFD93D', '#6FE3E6', '#B59CFF', '#FFFFFF'], 8, 18) + '</g>'
                 : `<path d="M0,900 Q180,855 360,900 T720,900 T1080,900 L1080,1350 L0,1350 Z" fill="${isNight ? '#14506B' : '#35B6C9'}" opacity="0.55"/>`;
     const decoArt = celestialArt + cloudsArt + sceneDecoArt;
     const stageLine = `${life.label} · ${scene.icon} ${scene.nome}`;
