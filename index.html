@@ -3739,7 +3739,7 @@
         <button type="button" class="primary-btn" id="btn-alerts-test" onclick="testPushAlert()" hidden>Enviar alerta de teste</button>
         <button type="button" class="primary-btn" id="btn-alerts-disable" onclick="disablePushAlerts()" style="background:#718096; box-shadow:0 6px 0 #4A5568;" hidden>Desativar alertas</button>
       </div>
-      <p class="feature-note">O aviso usa o som padrão do celular e respeita o modo silencioso/não perturbe. Das 19h às 7h, enquanto ele dorme e se recupera, não enviamos alerta. No máximo um aviso a cada 3 horas.</p>
+      <p class="feature-note">O aviso usa o som padrão do celular e respeita o modo silencioso/não perturbe. Das 19h até acordar pelo despertador, enquanto ele dorme protegido e se recupera, não enviamos alerta. No máximo um aviso a cada 3 horas.</p>
     </section>
   </div>
 
@@ -4404,27 +4404,17 @@
     if (activeBottomPanel) setBottomPanel(null);
   }
 
-  // Ajustes > Alertas: se já está inscrito, desliga; se não, liga.
-  // Em erro de servidor/bloqueio, abre o modal de alertas atual.
-  async function toggleAlertsFromSettings() {
-    closeBottomPanel();
-    if (pushAlertState === 'subscribed' || pushSubscriptionCache) {
-      await disablePushAlerts();
-      return;
-    }
-    if (pushAlertState === 'backend-error' ||
-        pushAlertState === 'denied' ||
-        pushAlertState === 'unsupported') {
-      openAlertsModal();
-      return;
-    }
-    await enablePushAlerts();
+  // v60: Ajustes > Alertas abre a telinha de alertas (estado atual,
+  // teste, ativar/desativar). Antes ligava/desligava direto e o
+  // botão de teste do modal ficava inalcançável no uso normal.
+  function toggleAlertsFromSettings() {
+    openAlertsModal();
   }
 
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v59';
+  const APP_VERSION = 'v60';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
