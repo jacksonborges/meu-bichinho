@@ -1759,6 +1759,236 @@
       .memory-card { min-height: 48px; }
     }
 
+
+    /* ---------- Joguinhos novos v62: quebra-cabeça, musical,
+       separar objetos, labirinto e pintar ---------- */
+    .minigame-shell.has-mini-exit .minigame-head {
+      padding-right: 96px; text-align: left;
+    }
+    .minigame-shell.has-mini-exit .minigame-hud { justify-content: flex-start; }
+    .mini-exit-btn {
+      position: absolute; top: 10px; right: 10px; z-index: 20;
+      min-width: 86px; min-height: 44px; padding: 8px 13px;
+      border: 2px solid rgba(255,255,255,.95); border-radius: 999px;
+      background: linear-gradient(160deg, #FF8FA3, #F43F5E); color: #fff;
+      font: inherit; font-weight: 800; font-size: .92rem; cursor: pointer;
+      box-shadow: 0 5px 0 #BE123C, 0 10px 18px rgba(190,18,60,.28);
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .mini-exit-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #BE123C; }
+    .mini-game-col {
+      flex: 1; min-height: 0; width: 100%;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 12px;
+    }
+    .mini-status {
+      min-height: 28px; text-align: center; font-weight: 800;
+      color: #31546E; font-size: .98rem; line-height: 1.3; padding: 0 6px;
+    }
+    .mini-big-btn {
+      min-height: 48px; padding: 10px 22px; border-radius: 999px;
+      border: 2px solid rgba(255,255,255,.95); cursor: pointer;
+      background: linear-gradient(160deg, #7EE8A2, #22C55E); color: #fff;
+      font: inherit; font-weight: 800; font-size: 1rem;
+      box-shadow: 0 5px 0 #15803D, 0 10px 18px rgba(21,128,61,.25);
+      touch-action: manipulation;
+    }
+    .mini-big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #15803D; }
+    .mini-big-btn.secondary {
+      background: linear-gradient(160deg, #fff, #EAF2FA); color: #31546E;
+      box-shadow: 0 5px 0 #B9CFE4, 0 10px 18px rgba(70,110,150,.18);
+    }
+
+    /* Quebra-cabeça */
+    .puzzle-board {
+      position: relative; width: min(68vw, 264px); aspect-ratio: 1;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr); gap: 4px; padding: 6px;
+      border-radius: 22px; background: linear-gradient(160deg, #FFF7ED, #FFE4E6);
+      border: 2px solid rgba(255,255,255,.95);
+      box-shadow: inset 0 2px 0 #fff, 0 12px 24px rgba(120,70,90,.18);
+    }
+    .puzzle-ghost {
+      position: absolute; inset: 6px; opacity: .16; pointer-events: none;
+      filter: saturate(.7);
+    }
+    .puzzle-ghost svg { width: 100%; height: 100%; }
+    .puzzle-slot {
+      position: relative; z-index: 1; border-radius: 12px; padding: 0;
+      border: 2px dashed rgba(190,120,150,.55);
+      background: rgba(255,255,255,.45); cursor: pointer; overflow: hidden;
+      touch-action: none;
+    }
+    .puzzle-slot.filled { border-style: solid; border-color: rgba(74,222,128,.8); }
+    .puzzle-slot.hint { outline: 4px solid rgba(74,222,128,.75); outline-offset: -2px; }
+    .puzzle-tray {
+      display: grid; grid-template-columns: repeat(5, 52px); gap: 7px;
+      justify-content: center; min-height: 52px;
+    }
+    .puzzle-piece {
+      position: relative; width: 52px; height: 52px; padding: 0;
+      border-radius: 12px; overflow: hidden; cursor: grab;
+      border: 2px solid rgba(255,255,255,.95); background: #FFF7ED;
+      box-shadow: 0 5px 0 rgba(190,120,150,.4), 0 9px 16px rgba(120,70,90,.2);
+      touch-action: none; user-select: none; -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .puzzle-piece.selected { outline: 4px solid rgba(54,197,200,.8); outline-offset: 1px; }
+    .puzzle-piece.dragging {
+      position: fixed; z-index: 90; cursor: grabbing; pointer-events: none;
+      box-shadow: 0 16px 30px rgba(80,40,70,.35);
+    }
+    .puzzle-piece.placed {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      border: 0; border-radius: 10px; box-shadow: none; cursor: default;
+    }
+    .puzzle-piece-inner { position: absolute; width: 300%; height: 300%; pointer-events: none; }
+    .puzzle-piece-inner svg { width: 100%; height: 100%; display: block; }
+
+    /* Jogo musical */
+    .music-pads {
+      display: grid; grid-template-columns: repeat(2, minmax(104px, 132px));
+      gap: 14px; justify-content: center;
+    }
+    .music-pad {
+      aspect-ratio: 1; border-radius: 30px; cursor: pointer; padding: 0;
+      border: 3px solid rgba(255,255,255,.95); font-size: 2.7rem;
+      display: grid; place-items: center; color: #fff;
+      box-shadow: 0 8px 0 rgba(60,50,90,.3), 0 14px 24px rgba(60,50,90,.22), inset 0 3px 0 rgba(255,255,255,.55);
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      transition: transform .12s ease, filter .12s ease;
+    }
+    .music-pad:active { transform: translateY(4px) scale(.98); }
+    .music-pad.lit { filter: brightness(1.45) saturate(1.25); transform: scale(1.07); }
+    .music-pad:disabled { opacity: .92; color: #fff; -webkit-text-fill-color: currentColor; }
+
+    /* Separar objetos */
+    .sort-items {
+      display: grid; grid-template-columns: repeat(5, 54px); gap: 8px;
+      justify-content: center; min-height: 116px; align-content: start;
+    }
+    .sort-item {
+      width: 54px; height: 54px; padding: 0; border-radius: 16px;
+      border: 2px solid rgba(255,255,255,.95); cursor: grab;
+      background: linear-gradient(160deg, #fff, #FFF4F8);
+      font-size: 1.9rem; display: grid; place-items: center;
+      box-shadow: 0 5px 0 rgba(190,120,150,.35), 0 9px 16px rgba(120,70,90,.18);
+      touch-action: none; user-select: none; -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sort-item.selected { outline: 4px solid rgba(54,197,200,.8); outline-offset: 1px; }
+    .sort-item.dragging {
+      position: fixed; z-index: 90; cursor: grabbing; pointer-events: none;
+      box-shadow: 0 16px 30px rgba(80,40,70,.35);
+    }
+    .sort-item.sorted { opacity: .28; cursor: default; box-shadow: none; }
+    .sort-baskets {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px;
+      width: 100%; max-width: 360px;
+    }
+    .sort-basket {
+      min-height: 104px; padding: 8px 4px; border-radius: 20px; cursor: pointer;
+      border: 3px dashed rgba(255,255,255,.95); color: #2D3748;
+      font: inherit; font-weight: 800; font-size: .86rem; line-height: 1.25;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.8), 0 10px 20px rgba(70,90,120,.16);
+      touch-action: manipulation;
+    }
+    .sort-basket .basket-icon { font-size: 2rem; line-height: 1.1; }
+    .sort-basket.hint { outline: 4px solid rgba(74,222,128,.8); outline-offset: 1px; }
+    .sort-basket.wrong { animation: miniShake .4s ease; }
+    @keyframes miniShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* Labirinto */
+    .maze-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(7, 1fr); gap: 3px;
+      width: min(82vw, 322px); aspect-ratio: 1; padding: 8px;
+      border-radius: 24px; background: linear-gradient(160deg, #E0FFF4, #CFF7DC);
+      border: 2px solid rgba(255,255,255,.95);
+      box-shadow: inset 0 2px 0 #fff, 0 12px 24px rgba(40,110,80,.2);
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .maze-cell {
+      position: relative; border: 0; border-radius: 10px; padding: 0;
+      background: rgba(255,255,255,.78); cursor: pointer;
+      display: grid; place-items: center; font-size: 1.45rem; line-height: 1;
+      touch-action: none; -webkit-tap-highlight-color: transparent;
+    }
+    .maze-cell.wall {
+      background: linear-gradient(160deg, #7FB069, #4C956C);
+      box-shadow: inset 0 -4px 0 rgba(30,80,50,.35); cursor: default;
+    }
+    .maze-cell.trail::after {
+      content: '•'; color: rgba(76,149,108,.65); font-size: 1.5rem; font-weight: 900;
+    }
+    .maze-cell.goal { background: linear-gradient(160deg, #FFF7CC, #FFE58A); }
+    .maze-pet {
+      width: 92%; height: 92%; pointer-events: none; z-index: 2;
+      filter: drop-shadow(0 4px 5px rgba(30,70,50,.3));
+    }
+    .maze-pet svg { width: 100%; height: 100%; display: block; }
+
+    /* Pintar */
+    .paint-wrap {
+      position: relative; flex: 1; min-height: 240px; width: 100%;
+      border-radius: 24px; overflow: hidden;
+      background: linear-gradient(180deg, #FFFDF5, #FFF4F8);
+      border: 2px solid rgba(255,255,255,.95);
+      box-shadow: inset 0 2px 0 #fff, 0 12px 24px rgba(120,80,90,.16);
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .paint-ghost {
+      position: absolute; inset: 4% 12%; opacity: .34; pointer-events: none;
+      filter: grayscale(.85) contrast(1.05);
+    }
+    .paint-ghost svg { width: 100%; height: 100%; }
+    .paint-canvas { position: absolute; inset: 0; z-index: 2; touch-action: none; }
+    .paint-stamps { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+    .paint-stamp {
+      position: absolute; transform: translate(-50%, -50%);
+      font-size: 2rem; line-height: 1; pointer-events: none;
+      filter: drop-shadow(0 4px 5px rgba(90,50,80,.3));
+    }
+    .paint-tools {
+      display: flex; flex-wrap: wrap; gap: 7px; justify-content: center;
+      align-items: center; width: 100%;
+    }
+    .paint-color {
+      width: 40px; height: 40px; border-radius: 50%; padding: 0; cursor: pointer;
+      border: 3px solid rgba(255,255,255,.95);
+      box-shadow: 0 4px 0 rgba(90,70,90,.3), 0 8px 14px rgba(90,70,90,.2);
+      touch-action: manipulation;
+    }
+    .paint-color.selected { outline: 4px solid rgba(54,197,200,.85); outline-offset: 1px; }
+    .paint-tool-btn {
+      min-height: 44px; padding: 7px 13px; border-radius: 999px; cursor: pointer;
+      border: 2px solid rgba(255,255,255,.95); background: linear-gradient(160deg, #fff, #EAF2FA);
+      color: #31546E; font: inherit; font-weight: 800; font-size: .9rem;
+      box-shadow: 0 4px 0 #B9CFE4; touch-action: manipulation;
+    }
+    .paint-tool-btn.selected { outline: 4px solid rgba(54,197,200,.85); outline-offset: 1px; }
+    .paint-actions { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }
+
+    @media (max-width: 380px) {
+      .puzzle-board { width: min(64vw, 240px); }
+      .puzzle-tray { grid-template-columns: repeat(5, 48px); }
+      .puzzle-piece { width: 48px; height: 48px; }
+      .music-pads { grid-template-columns: repeat(2, minmax(96px, 118px)); gap: 11px; }
+      .sort-items { grid-template-columns: repeat(5, 50px); }
+      .sort-item { width: 50px; height: 50px; }
+      .maze-grid { width: min(86vw, 300px); }
+      .mini-exit-btn { min-width: 78px; min-height: 42px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .music-pad, .mini-exit-btn, .mini-big-btn { transition: none; }
+      .sort-basket.wrong { animation: none; }
+    }
+
     /* ---------- Moedas, missões e lojinha ---------- */
     .economy-bar {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4619,6 +4849,11 @@
       gameMove() {
         playTone({ freq: 480, endFreq: 560, duration: 0.07, type: 'triangle', gain: 0.1 });
       },
+      note(freq) {
+        // Notinha do Jogo Musical (v62); mudo dos Ajustes vale igual.
+        playTone({ freq, duration: 0.34, type: 'triangle', gain: 0.13 });
+        playTone({ freq: freq * 2, duration: 0.2, type: 'sine', gain: 0.04 });
+      },
       win() {
         [587.33, 783.99, 987.77, 1174.66].forEach((note, i) => {
           playTone({ freq: note, duration: 0.15, type: 'triangle', gain: 0.12, delay: i * 0.08 });
@@ -4702,7 +4937,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v61';
+  const APP_VERSION = 'v62';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -14134,7 +14369,8 @@
     if (eduQuestionActive) closeEduQuestion(true);
 
     soundFX.gameMove();
-    const games = ['baloes', 'velha', 'alvo', 'jokenpo', 'memoria', 'comidinhas', 'corridinha'];
+    const games = ['baloes', 'velha', 'alvo', 'jokenpo', 'memoria', 'comidinhas', 'corridinha',
+      'quebra-cabeca', 'musical', 'separar', 'labirinto', 'pintar'];
     const candidates = games.filter(g => g !== lastGameType);
     const chosenGame = candidates[Math.floor(Math.random() * candidates.length)];
     lastGameType = chosenGame;
@@ -14153,6 +14389,16 @@
       playFallingFoodGame();
     } else if (chosenGame === 'corridinha') {
       playRunnerGame();
+    } else if (chosenGame === 'quebra-cabeca') {
+      playPuzzleGame();
+    } else if (chosenGame === 'musical') {
+      playMusicGame();
+    } else if (chosenGame === 'separar') {
+      playSortGame();
+    } else if (chosenGame === 'labirinto') {
+      playMazeGame();
+    } else if (chosenGame === 'pintar') {
+      playPaintGame();
     } else {
       playRockPaperScissorsGame();
     }
@@ -15053,6 +15299,985 @@
       window.removeEventListener('keydown', onKeyDown);
       entities.forEach(entity => entity.el.remove());
       entities.length = 0;
+    };
+  }
+
+
+  /* ============================================================
+     Joguinhos novos v62: quebra-cabeça, jogo musical, separar
+     objetos, labirinto fofinho e pintar o bichinho. Todos
+     educativos, concluem por finishMiniGame (felicidade +
+     missão de brincar + conquistas) e têm saída clara ✕ Sair
+     sem punir. Sem voz; sons só via Web Audio (soundFX).
+     ============================================================ */
+  function miniGamePetSVG() {
+    try {
+      return renderPetSVG(pet.dna, petRenderState(pet, {
+        dormindo: false,
+        doente: false,
+        estagio: pet.estagio || 'adulto',
+        felicidade: 92,
+        hairLength: getEffectiveHairLength(pet, pet.dna),
+        mood: { dirtLevel: 0, hungerLevel: 0, tiredLevel: 0, sickLevel: 0, hairLevel: 0 }
+      }));
+    } catch (error) {
+      return '<div style="font-size:5rem;text-align:center">🐾</div>';
+    }
+  }
+
+  // Botão de saída grande e sempre por cima, igual ao espírito
+  // do ✕ Sair dos cuidados (v53): sair nunca pune.
+  function addMiniGameExit(shell, onExit) {
+    shell.classList.add('has-mini-exit');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mini-exit-btn';
+    btn.textContent = '✕ Sair';
+    btn.setAttribute('aria-label', 'Sair do joguinho');
+    btn.addEventListener('click', () => { if (miniGameActive) onExit(); });
+    shell.appendChild(btn);
+    return btn;
+  }
+
+  // Arrastar genérico com o dedo/mouse: o elemento segue o dedo
+  // (position fixed) e ao soltar informa o ponto para o jogo
+  // decidir o encaixe. Toque curto sem arrastar vira seleção.
+  function makeMiniDraggable(el, { onDrop, onTap, onDragMove } = {}) {
+    let drag = null;
+    let suppressClick = false;
+    el.addEventListener('pointerdown', (event) => {
+      if (el.disabled || el.classList.contains('sorted') || el.classList.contains('placed')) return;
+      const rect = el.getBoundingClientRect();
+      drag = {
+        id: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        dx: event.clientX - rect.left,
+        dy: event.clientY - rect.top,
+        width: rect.width,
+        height: rect.height,
+        moved: false
+      };
+      try { el.setPointerCapture(event.pointerId); } catch (error) {}
+      event.preventDefault();
+    });
+    el.addEventListener('pointermove', (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 8) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        el.classList.add('dragging');
+        el.style.width = `${drag.width}px`;
+        el.style.height = `${drag.height}px`;
+      }
+      el.style.left = `${event.clientX - drag.dx}px`;
+      el.style.top = `${event.clientY - drag.dy}px`;
+      if (onDragMove) onDragMove(event.clientX, event.clientY);
+      event.preventDefault();
+    });
+    const endDrag = (event, cancelled) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const wasMoved = drag.moved;
+      drag = null;
+      el.classList.remove('dragging');
+      el.style.left = '';
+      el.style.top = '';
+      el.style.width = '';
+      el.style.height = '';
+      if (wasMoved) {
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 350);
+        if (!cancelled && onDrop) onDrop(event.clientX, event.clientY);
+        else if (onDragMove) onDragMove(-1, -1);
+      }
+    };
+    el.addEventListener('pointerup', (event) => endDrag(event, false));
+    el.addEventListener('pointercancel', (event) => endDrag(event, true));
+    el.addEventListener('click', (event) => {
+      if (suppressClick) { event.preventDefault(); return; }
+      if (onTap) onTap();
+    });
+  }
+
+  function elementAtPointCenter(el, x, y) {
+    const rect = el.getBoundingClientRect();
+    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  }
+
+  /* ---------- 🧩 Quebra-cabeça ---------- */
+  function playPuzzleGame() {
+    say('Monte o quebra-cabeça do bichinho! 🧩', 90000);
+    const { shell, hud, body } = createMiniGameShell(
+      '🧩 Quebra-cabeça',
+      'Arraste cada pecinha para o lugar certo da imagem.'
+    );
+    const col = document.createElement('div');
+    col.className = 'mini-game-col';
+    body.appendChild(col);
+
+    const board = document.createElement('div');
+    board.className = 'puzzle-board';
+    board.setAttribute('aria-label', 'Tabuleiro do quebra-cabeça, 9 lugares');
+    const ghost = document.createElement('div');
+    ghost.className = 'puzzle-ghost';
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.innerHTML = miniGamePetSVG();
+    board.appendChild(ghost);
+    col.appendChild(board);
+
+    const status = document.createElement('div');
+    status.className = 'mini-status';
+    status.setAttribute('aria-live', 'polite');
+    status.textContent = 'Arraste uma pecinha até o lugar dela! 🧩';
+    col.appendChild(status);
+
+    const tray = document.createElement('div');
+    tray.className = 'puzzle-tray';
+    tray.setAttribute('aria-label', 'Pecinhas para encaixar');
+    col.appendChild(tray);
+
+    let placed = 0;
+    let selected = null;
+    let done = false;
+    const timers = new Set();
+    const later = (fn, delay) => {
+      const timer = setTimeout(() => { timers.delete(timer); fn(); }, delay);
+      timers.add(timer);
+    };
+    const svg = miniGamePetSVG();
+
+    function renderHUD() {
+      setMiniGameHUD(hud, [`🧩 Pecinhas: ${placed}/9`]);
+    }
+
+    const slots = [];
+    for (let i = 0; i < 9; i++) {
+      const slot = document.createElement('button');
+      slot.type = 'button';
+      slot.className = 'puzzle-slot';
+      slot.dataset.slot = String(i);
+      slot.setAttribute('aria-label', `Lugar ${i + 1} do quebra-cabeça`);
+      slot.addEventListener('click', () => {
+        if (done || !selected) return;
+        tryPlace(selected, i);
+      });
+      board.appendChild(slot);
+      slots.push(slot);
+    }
+
+    function finishPuzzle(completed) {
+      if (done) return;
+      done = true;
+      if (completed) {
+        soundFX.win();
+        spawnParticles('🎉', 6);
+      }
+      finishMiniGame(
+        completed ? 22 : 14,
+        completed
+          ? 'Quebra-cabeça montadinho! Você é craque! 🧩🏆'
+          : `Você encaixou ${placed} ${placed === 1 ? 'pecinha' : 'pecinhas'}! Bom trabalho! 🧩💖`
+      );
+    }
+
+    function tryPlace(piece, slotIndex) {
+      if (done || piece.classList.contains('placed')) return false;
+      const pieceIndex = Number(piece.dataset.piece);
+      if (pieceIndex !== slotIndex) {
+        soundFX.gameMove();
+        status.textContent = 'Quase! Essa pecinha mora em outro lugar. Tenta de novo! 💪';
+        slots[slotIndex].classList.add('hint');
+        later(() => slots[slotIndex].classList.remove('hint'), 450);
+        return false;
+      }
+      piece.classList.remove('selected');
+      piece.classList.add('placed');
+      piece.disabled = true;
+      piece.setAttribute('aria-label', `Pecinha ${pieceIndex + 1} encaixada`);
+      slots[slotIndex].appendChild(piece);
+      slots[slotIndex].classList.add('filled');
+      if (selected === piece) selected = null;
+      placed++;
+      soundFX.starCatch();
+      spawnParticles('✨', 2);
+      status.textContent = placed >= 9
+        ? 'Montou tudo! 🎉'
+        : `Encaixou! Faltam ${9 - placed} ${9 - placed === 1 ? 'pecinha' : 'pecinhas'}.`;
+      renderHUD();
+      if (placed >= 9) later(() => finishPuzzle(true), 800);
+      return true;
+    }
+
+    const order = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort(() => Math.random() - 0.5);
+    order.forEach((pieceIndex) => {
+      const row = Math.floor(pieceIndex / 3);
+      const colIndex = pieceIndex % 3;
+      const piece = document.createElement('button');
+      piece.type = 'button';
+      piece.className = 'puzzle-piece';
+      piece.dataset.piece = String(pieceIndex);
+      piece.setAttribute('aria-label', `Pecinha ${pieceIndex + 1}. Arraste ou toque para selecionar.`);
+      const inner = document.createElement('span');
+      inner.className = 'puzzle-piece-inner';
+      inner.style.left = `${-100 * colIndex}%`;
+      inner.style.top = `${-100 * row}%`;
+      inner.innerHTML = svg;
+      piece.appendChild(inner);
+      makeMiniDraggable(piece, {
+        onTap: () => {
+          if (done || piece.classList.contains('placed')) return;
+          if (selected === piece) {
+            piece.classList.remove('selected');
+            selected = null;
+            status.textContent = 'Arraste uma pecinha até o lugar dela! 🧩';
+            return;
+          }
+          if (selected) selected.classList.remove('selected');
+          selected = piece;
+          piece.classList.add('selected');
+          soundFX.gameMove();
+          status.textContent = 'Agora toque no lugar certo da pecinha! 👆';
+        },
+        onDragMove: (x, y) => {
+          slots.forEach((slot, i) => {
+            slot.classList.toggle('hint', x >= 0 && elementAtPointCenter(slot, x, y));
+          });
+        },
+        onDrop: (x, y) => {
+          slots.forEach((slot) => slot.classList.remove('hint'));
+          const slotIndex = slots.findIndex((slot) => elementAtPointCenter(slot, x, y));
+          if (slotIndex >= 0) tryPlace(piece, slotIndex);
+          else status.textContent = 'Arraste a pecinha até um lugar do tabuleiro! 🧩';
+        }
+      });
+      tray.appendChild(piece);
+    });
+
+    addMiniGameExit(shell, () => finishPuzzle(false));
+    renderHUD();
+    activeMiniGameCleanup = () => {
+      done = true;
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+    };
+  }
+
+  /* ---------- 🎵 Jogo Musical ---------- */
+  function playMusicGame() {
+    say('Ouça as notinhas e repita a sequência! 🎵', 90000);
+    const { shell, hud, body } = createMiniGameShell(
+      '🎵 Jogo Musical',
+      'Preste atenção nas cores e sons, depois repita igualzinho.'
+    );
+    shell.dataset.game = 'musical';
+    const col = document.createElement('div');
+    col.className = 'mini-game-col';
+    body.appendChild(col);
+
+    const status = document.createElement('div');
+    status.className = 'mini-status';
+    status.setAttribute('aria-live', 'polite');
+    col.appendChild(status);
+
+    const padsWrap = document.createElement('div');
+    padsWrap.className = 'music-pads';
+    col.appendChild(padsWrap);
+
+    const notes = [
+      { icon: '🔴', name: 'vermelha', freq: 523.25, bg: 'linear-gradient(160deg,#FF8FA3,#F43F5E)' },
+      { icon: '🟡', name: 'amarela', freq: 659.25, bg: 'linear-gradient(160deg,#FFE58A,#F59E0B)' },
+      { icon: '🟢', name: 'verde', freq: 783.99, bg: 'linear-gradient(160deg,#7EE8A2,#16A34A)' },
+      { icon: '🔵', name: 'azul', freq: 1046.5, bg: 'linear-gradient(160deg,#7DD3FC,#2563EB)' }
+    ];
+    const totalRounds = 4;
+    let sequence = [];
+    let round = 0;
+    let inputIndex = 0;
+    let playing = true;
+    let mistakes = 0;
+    let done = false;
+    const timers = new Set();
+    const later = (fn, delay) => {
+      const timer = setTimeout(() => { timers.delete(timer); fn(); }, delay);
+      timers.add(timer);
+      return timer;
+    };
+
+    const pads = notes.map((note, index) => {
+      const pad = document.createElement('button');
+      pad.type = 'button';
+      pad.className = 'music-pad';
+      pad.dataset.note = String(index);
+      pad.style.background = note.bg;
+      pad.textContent = '🎵';
+      pad.setAttribute('aria-label', `Notinha ${note.name}`);
+      pad.addEventListener('click', () => pressPad(index, true));
+      padsWrap.appendChild(pad);
+      return pad;
+    });
+
+    function renderHUD() {
+      setMiniGameHUD(hud, [
+        `🎵 Rodada: ${Math.min(round + 1, totalRounds)}/${totalRounds}`,
+        `🎶 Notas: ${sequence.length}`
+      ]);
+      shell.dataset.sequence = sequence.join(',');
+      shell.dataset.round = String(round);
+      shell.dataset.playing = playing ? '1' : '0';
+    }
+
+    function lightPad(index) {
+      const pad = pads[index];
+      pad.classList.add('lit');
+      if (typeof soundFX.note === 'function') soundFX.note(notes[index].freq);
+      else soundFX.gameMove();
+      later(() => pad.classList.remove('lit'), 380);
+    }
+
+    function playSequence() {
+      playing = true;
+      inputIndex = 0;
+      pads.forEach((pad) => { pad.disabled = true; });
+      status.textContent = '👂 Escute e olhe as notinhas...';
+      renderHUD();
+      sequence.forEach((noteIndex, i) => {
+        later(() => lightPad(noteIndex), 550 + i * 620);
+      });
+      later(() => {
+        if (done) return;
+        playing = false;
+        pads.forEach((pad) => { pad.disabled = false; });
+        status.textContent = '👆 Sua vez! Repita a sequência.';
+        renderHUD();
+      }, 550 + sequence.length * 620 + 250);
+    }
+
+    function finishMusic(completed) {
+      if (done) return;
+      done = true;
+      if (completed) soundFX.win();
+      finishMiniGame(
+        completed ? (mistakes === 0 ? 24 : 21) : 14 + round * 2,
+        completed
+          ? 'Você repetiu todas as sequências! Ouvido de músico! 🎵🏆'
+          : `Que som bonito! Você chegou à rodada ${round + 1}! 🎵💖`
+      );
+    }
+
+    function pressPad(index, fromChild) {
+      if (done || playing) return;
+      lightPad(index);
+      if (!fromChild) return;
+      if (index === sequence[inputIndex]) {
+        inputIndex++;
+        if (inputIndex >= sequence.length) {
+          round++;
+          if (round >= totalRounds) {
+            status.textContent = 'Acertou tudo! 🎉';
+            later(() => finishMusic(true), 750);
+            return;
+          }
+          status.textContent = 'Isso! Mais uma notinha entrou... 🎶';
+          playing = true;
+          pads.forEach((pad) => { pad.disabled = true; });
+          sequence.push(Math.floor(Math.random() * notes.length));
+          renderHUD();
+          later(playSequence, 950);
+        }
+        return;
+      }
+      mistakes++;
+      playing = true;
+      pads.forEach((pad) => { pad.disabled = true; });
+      status.textContent = 'Ops! Vamos ouvir de novo, sem pressa. 💖';
+      renderHUD();
+      later(playSequence, 900);
+    }
+
+    sequence = [
+      Math.floor(Math.random() * notes.length),
+      Math.floor(Math.random() * notes.length)
+    ];
+    addMiniGameExit(shell, () => finishMusic(false));
+    renderHUD();
+    later(playSequence, 450);
+    activeMiniGameCleanup = () => {
+      done = true;
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+    };
+  }
+
+  /* ---------- 🧺 Separar Objetos ---------- */
+  function playSortGame() {
+    say('Separe cada objeto na cestinha certa! 🧺', 90000);
+    const { shell, hud, body } = createMiniGameShell(
+      '🧺 Separar Objetos',
+      'Arraste frutas, brinquedos e roupinhas para a cestinha certa.'
+    );
+    const col = document.createElement('div');
+    col.className = 'mini-game-col';
+    body.appendChild(col);
+
+    const itemsWrap = document.createElement('div');
+    itemsWrap.className = 'sort-items';
+    itemsWrap.setAttribute('aria-label', 'Objetos para separar');
+    col.appendChild(itemsWrap);
+
+    const status = document.createElement('div');
+    status.className = 'mini-status';
+    status.setAttribute('aria-live', 'polite');
+    status.textContent = 'Arraste um objeto até a cestinha dele! 🧺';
+    col.appendChild(status);
+
+    const basketsWrap = document.createElement('div');
+    basketsWrap.className = 'sort-baskets';
+    col.appendChild(basketsWrap);
+
+    const categories = [
+      { id: 'frutas', icon: '🍎', label: 'Frutas', bg: 'linear-gradient(160deg,#FFE4E6,#FECDD3)' },
+      { id: 'brinquedos', icon: '🧸', label: 'Brinquedos', bg: 'linear-gradient(160deg,#DBEAFE,#BFDBFE)' },
+      { id: 'roupinhas', icon: '👕', label: 'Roupinhas', bg: 'linear-gradient(160deg,#FEF3C7,#FDE68A)' }
+    ];
+    const objects = [
+      { icon: '🍎', name: 'maçã', cat: 'frutas' },
+      { icon: '🍌', name: 'banana', cat: 'frutas' },
+      { icon: '🍓', name: 'morango', cat: 'frutas' },
+      { icon: '⚽', name: 'bola', cat: 'brinquedos' },
+      { icon: '🧸', name: 'ursinho', cat: 'brinquedos' },
+      { icon: '🪁', name: 'pipa', cat: 'brinquedos' },
+      { icon: '👕', name: 'camiseta', cat: 'roupinhas' },
+      { icon: '🧦', name: 'meia', cat: 'roupinhas' },
+      { icon: '🧢', name: 'boné', cat: 'roupinhas' }
+    ];
+    let sorted = 0;
+    let selected = null;
+    let done = false;
+    const timers = new Set();
+    const later = (fn, delay) => {
+      const timer = setTimeout(() => { timers.delete(timer); fn(); }, delay);
+      timers.add(timer);
+    };
+    const counts = { frutas: 0, brinquedos: 0, roupinhas: 0 };
+
+    function renderHUD() {
+      setMiniGameHUD(hud, [`🧺 Separados: ${sorted}/9`]);
+    }
+
+    function finishSort(completed) {
+      if (done) return;
+      done = true;
+      if (completed) {
+        soundFX.win();
+        spawnParticles('🎉', 6);
+      }
+      finishMiniGame(
+        completed ? 22 : 14,
+        completed
+          ? 'Tudo separadinho nas cestinhas! Que organização! 🧺🏆'
+          : `Você separou ${sorted} ${sorted === 1 ? 'objeto' : 'objetos'}! Muito bem! 🧺💖`
+      );
+    }
+
+    const baskets = categories.map((cat) => {
+      const basket = document.createElement('button');
+      basket.type = 'button';
+      basket.className = 'sort-basket';
+      basket.dataset.basket = cat.id;
+      basket.style.background = cat.bg;
+      basket.setAttribute('aria-label', `Cestinha de ${cat.label}`);
+      basket.innerHTML = `<span class="basket-icon" aria-hidden="true">🧺</span><span>${cat.icon} ${cat.label}</span><span class="basket-count">0/3</span>`;
+      basket.addEventListener('click', () => {
+        if (done || !selected) return;
+        trySort(selected, cat.id, basket);
+      });
+      basketsWrap.appendChild(basket);
+      return basket;
+    });
+
+    function trySort(item, basketId, basketEl) {
+      if (done || item.classList.contains('sorted')) return false;
+      if (item.dataset.cat !== basketId) {
+        soundFX.gameMove();
+        status.textContent = `Hmm, ${item.dataset.name} não mora aí. Tenta outra cestinha! 💪`;
+        if (basketEl) {
+          basketEl.classList.add('wrong');
+          later(() => basketEl.classList.remove('wrong'), 450);
+        }
+        return false;
+      }
+      item.classList.remove('selected');
+      item.classList.add('sorted');
+      item.disabled = true;
+      item.setAttribute('aria-label', `${item.dataset.name} guardado na cestinha certa`);
+      if (selected === item) selected = null;
+      sorted++;
+      counts[basketId]++;
+      const basket = baskets.find((b) => b.dataset.basket === basketId);
+      if (basket) basket.querySelector('.basket-count').textContent = `${counts[basketId]}/3`;
+      soundFX.starCatch();
+      spawnParticles('✨', 2);
+      status.textContent = sorted >= 9
+        ? 'Tudo no lugar! 🎉'
+        : `Isso! Faltam ${9 - sorted} ${9 - sorted === 1 ? 'objeto' : 'objetos'}.`;
+      renderHUD();
+      if (sorted >= 9) later(() => finishSort(true), 800);
+      return true;
+    }
+
+    [...objects].sort(() => Math.random() - 0.5).forEach((obj) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'sort-item';
+      item.dataset.cat = obj.cat;
+      item.dataset.name = obj.name;
+      item.textContent = obj.icon;
+      item.setAttribute('aria-label', `${obj.name}. Arraste ou toque para selecionar.`);
+      makeMiniDraggable(item, {
+        onTap: () => {
+          if (done || item.classList.contains('sorted')) return;
+          if (selected === item) {
+            item.classList.remove('selected');
+            selected = null;
+            status.textContent = 'Arraste um objeto até a cestinha dele! 🧺';
+            return;
+          }
+          if (selected) selected.classList.remove('selected');
+          selected = item;
+          item.classList.add('selected');
+          soundFX.gameMove();
+          status.textContent = `Onde mora ${obj.name}? Toque na cestinha certa! 👆`;
+        },
+        onDragMove: (x, y) => {
+          baskets.forEach((basket) => {
+            basket.classList.toggle('hint', x >= 0 && elementAtPointCenter(basket, x, y));
+          });
+        },
+        onDrop: (x, y) => {
+          baskets.forEach((basket) => basket.classList.remove('hint'));
+          const basket = baskets.find((b) => elementAtPointCenter(b, x, y));
+          if (basket) trySort(item, basket.dataset.basket, basket);
+          else status.textContent = 'Arraste o objeto até uma cestinha! 🧺';
+        }
+      });
+      itemsWrap.appendChild(item);
+    });
+
+    addMiniGameExit(shell, () => finishSort(false));
+    renderHUD();
+    activeMiniGameCleanup = () => {
+      done = true;
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+    };
+  }
+
+  /* ---------- 🌀 Labirinto Fofinho ---------- */
+  function playMazeGame() {
+    say('Guie o bichinho até a comidinha! 🌀🍎', 90000);
+    const { shell, hud, body } = createMiniGameShell(
+      '🌀 Labirinto Fofinho',
+      'Toque ou arraste o dedo pelo caminho, sem pressa.'
+    );
+    const col = document.createElement('div');
+    col.className = 'mini-game-col';
+    body.appendChild(col);
+
+    const grid = document.createElement('div');
+    grid.className = 'maze-grid';
+    grid.tabIndex = 0;
+    grid.setAttribute('role', 'application');
+    grid.setAttribute('aria-label', 'Labirinto. Toque nas casinhas vizinhas, arraste o dedo ou use as setas do teclado.');
+    col.appendChild(grid);
+
+    const status = document.createElement('div');
+    status.className = 'mini-status';
+    status.setAttribute('aria-live', 'polite');
+    status.textContent = 'Leve o bichinho até a maçã! 🍎';
+    col.appendChild(status);
+
+    const map = [
+      '......G',
+      '.####.#',
+      '....#.#',
+      '##.#.#.',
+      '....#..',
+      '.####.#',
+      'S......'
+    ];
+    let pos = { row: 6, col: 0 };
+    const goal = { row: 0, col: 6 };
+    let steps = 0;
+    let done = false;
+    const timers = new Set();
+    const later = (fn, delay) => {
+      const timer = setTimeout(() => { timers.delete(timer); fn(); }, delay);
+      timers.add(timer);
+    };
+    const svg = miniGamePetSVG();
+
+    function renderHUD() {
+      setMiniGameHUD(hud, [`👣 Passinhos: ${steps}`, '🍎 Chegue na maçã']);
+      shell.dataset.mazePos = `${pos.row},${pos.col}`;
+    }
+
+    const cells = [];
+    map.forEach((rowText, row) => {
+      [...rowText].forEach((ch, colIndex) => {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'maze-cell' + (ch === '#' ? ' wall' : '') + (ch === 'G' ? ' goal' : '');
+        cell.dataset.row = String(row);
+        cell.dataset.col = String(colIndex);
+        cell.setAttribute('aria-label',
+          ch === '#' ? 'Arbusto do labirinto'
+            : ch === 'G' ? 'Maçã, o objetivo do labirinto'
+              : `Caminho do labirinto, linha ${row + 1}, coluna ${colIndex + 1}`);
+        if (ch === 'G') cell.textContent = '🍎';
+        if (ch === '#') cell.textContent = '🌿';
+        cell.addEventListener('click', () => tryMove(row, colIndex));
+        grid.appendChild(cell);
+        cells.push(cell);
+      });
+    });
+
+    function cellAt(row, colIndex) {
+      return cells[row * 7 + colIndex];
+    }
+
+    function renderPet() {
+      cells.forEach((cell) => {
+        const petEl = cell.querySelector('.maze-pet');
+        if (petEl) petEl.remove();
+      });
+      const holder = document.createElement('span');
+      holder.className = 'maze-pet';
+      holder.setAttribute('aria-hidden', 'true');
+      holder.innerHTML = svg;
+      const cell = cellAt(pos.row, pos.col);
+      cell.classList.add('trail');
+      cell.appendChild(holder);
+      renderHUD();
+    }
+
+    function finishMaze(completed) {
+      if (done) return;
+      done = true;
+      if (completed) {
+        soundFX.win();
+        spawnParticles('🎉', 6);
+      }
+      finishMiniGame(
+        completed ? 22 : 14,
+        completed
+          ? `Você guiou o bichinho até a maçã em ${steps} passinhos! 🌀🍎🏆`
+          : `Que passeio gostoso pelo labirinto! ${steps} passinhos! 🌀💖`
+      );
+    }
+
+    function tryMove(row, colIndex) {
+      if (done) return false;
+      if (row < 0 || row > 6 || colIndex < 0 || colIndex > 6) return false;
+      if (map[row][colIndex] === '#') {
+        status.textContent = 'Ops, arbusto! Procure outro caminho. 🌿';
+        return false;
+      }
+      const distance = Math.abs(row - pos.row) + Math.abs(colIndex - pos.col);
+      if (distance !== 1) {
+        if (distance > 0) status.textContent = 'Um passinho de cada vez, pertinho do bichinho! 👣';
+        return false;
+      }
+      pos = { row, col: colIndex };
+      steps++;
+      soundFX.gameMove();
+      renderPet();
+      if (row === goal.row && colIndex === goal.col) {
+        status.textContent = 'Chegou na maçã! 🍎🎉';
+        later(() => finishMaze(true), 800);
+      } else {
+        status.textContent = 'Isso, continua pelo caminho! 👣';
+      }
+      return true;
+    }
+
+    let dragging = false;
+    const moveFromPoint = (x, y) => {
+      const rect = grid.getBoundingClientRect();
+      if (!rect.width) return;
+      const colIndex = Math.floor(((x - rect.left) / rect.width) * 7);
+      const row = Math.floor(((y - rect.top) / rect.height) * 7);
+      tryMove(row, colIndex);
+    };
+    const onPointerDown = (event) => {
+      dragging = true;
+      try { grid.setPointerCapture(event.pointerId); } catch (error) {}
+      moveFromPoint(event.clientX, event.clientY);
+      event.preventDefault();
+    };
+    const onPointerMove = (event) => {
+      if (!dragging) return;
+      moveFromPoint(event.clientX, event.clientY);
+      event.preventDefault();
+    };
+    const onPointerUp = () => { dragging = false; };
+    const onKeyDown = (event) => {
+      const moves = {
+        ArrowUp: [-1, 0], ArrowDown: [1, 0],
+        ArrowLeft: [0, -1], ArrowRight: [0, 1]
+      };
+      const move = moves[event.key];
+      if (!move) return;
+      tryMove(pos.row + move[0], pos.col + move[1]);
+      event.preventDefault();
+    };
+    grid.addEventListener('pointerdown', onPointerDown);
+    grid.addEventListener('pointermove', onPointerMove);
+    grid.addEventListener('pointerup', onPointerUp);
+    grid.addEventListener('pointercancel', onPointerUp);
+    window.addEventListener('keydown', onKeyDown);
+
+    addMiniGameExit(shell, () => finishMaze(false));
+    renderPet();
+    try { grid.focus({ preventScroll: true }); } catch (error) {}
+    activeMiniGameCleanup = () => {
+      done = true;
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+      grid.removeEventListener('pointerdown', onPointerDown);
+      grid.removeEventListener('pointermove', onPointerMove);
+      grid.removeEventListener('pointerup', onPointerUp);
+      grid.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }
+
+  /* ---------- 🎨 Pintar o Bichinho ---------- */
+  function playPaintGame() {
+    say('Pinte o bichinho do seu jeitinho! 🎨', 90000);
+    const { shell, hud, body } = createMiniGameShell(
+      '🎨 Pintar o Bichinho',
+      'Desenhe com o dedo, escolha cores e carimbinhos.'
+    );
+    const col = document.createElement('div');
+    col.className = 'mini-game-col';
+    col.style.justifyContent = 'flex-start';
+    body.appendChild(col);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'paint-wrap';
+    const ghost = document.createElement('div');
+    ghost.className = 'paint-ghost';
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.innerHTML = miniGamePetSVG();
+    wrap.appendChild(ghost);
+    const canvas = document.createElement('canvas');
+    canvas.className = 'paint-canvas';
+    canvas.setAttribute('aria-label', 'Tela de pintura. Arraste o dedo ou o mouse para desenhar.');
+    wrap.appendChild(canvas);
+    const stampsLayer = document.createElement('div');
+    stampsLayer.className = 'paint-stamps';
+    wrap.appendChild(stampsLayer);
+    col.appendChild(wrap);
+
+    const tools = document.createElement('div');
+    tools.className = 'paint-tools';
+    col.appendChild(tools);
+
+    const actions = document.createElement('div');
+    actions.className = 'paint-actions';
+    col.appendChild(actions);
+
+    const colors = [
+      { color: '#F43F5E', name: 'vermelho' },
+      { color: '#F59E0B', name: 'laranja' },
+      { color: '#EAB308', name: 'amarelo' },
+      { color: '#22C55E', name: 'verde' },
+      { color: '#2563EB', name: 'azul' },
+      { color: '#9333EA', name: 'roxo' },
+      { color: '#EC4899', name: 'rosa' },
+      { color: '#92400E', name: 'marrom' }
+    ];
+    const stamps = [
+      { icon: '⭐', name: 'estrela' },
+      { icon: '💖', name: 'coração' },
+      { icon: '🌸', name: 'florzinha' }
+    ];
+    let currentColor = colors[6].color;
+    let tool = 'pincel';
+    let currentStamp = stamps[0].icon;
+    let strokes = 0;
+    let stampCount = 0;
+    let drawing = false;
+    let lastPoint = null;
+    let done = false;
+
+    function renderHUD() {
+      setMiniGameHUD(hud, [`🎨 Traços: ${strokes}`, `⭐ Carimbos: ${stampCount}`]);
+      shell.dataset.strokes = String(strokes);
+      shell.dataset.stamps = String(stampCount);
+    }
+
+    function sizeCanvas() {
+      const rect = wrap.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const width = Math.max(200, Math.round(rect.width));
+      const height = Math.max(200, Math.round(rect.height));
+      if (canvas.width === width * dpr && canvas.height === height * dpr) return;
+      // Redimensionar apaga o desenho: guarda e restaura.
+      let snapshot = null;
+      if (canvas.width && strokes > 0) {
+        snapshot = document.createElement('canvas');
+        snapshot.width = canvas.width;
+        snapshot.height = canvas.height;
+        snapshot.getContext('2d').drawImage(canvas, 0, 0);
+      }
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (snapshot) ctx.drawImage(snapshot, 0, 0, width, height);
+    }
+
+    function pointFromEvent(event) {
+      const rect = wrap.getBoundingClientRect();
+      return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    }
+
+    function drawLine(from, to) {
+      const ctx = canvas.getContext('2d');
+      ctx.strokeStyle = currentColor;
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(to.x, to.y);
+      ctx.stroke();
+    }
+
+    const onPointerDown = (event) => {
+      if (done) return;
+      sizeCanvas();
+      const point = pointFromEvent(event);
+      if (tool === 'carimbo') {
+        const stamp = document.createElement('span');
+        stamp.className = 'paint-stamp';
+        stamp.textContent = currentStamp;
+        stamp.style.left = `${point.x}px`;
+        stamp.style.top = `${point.y}px`;
+        stampsLayer.appendChild(stamp);
+        stampCount++;
+        soundFX.pop();
+        renderHUD();
+        event.preventDefault();
+        return;
+      }
+      drawing = true;
+      lastPoint = point;
+      strokes++;
+      drawLine(point, { x: point.x + 0.1, y: point.y + 0.1 });
+      renderHUD();
+      try { canvas.setPointerCapture(event.pointerId); } catch (error) {}
+      event.preventDefault();
+    };
+    const onPointerMove = (event) => {
+      if (!drawing || done) return;
+      const point = pointFromEvent(event);
+      drawLine(lastPoint, point);
+      lastPoint = point;
+      event.preventDefault();
+    };
+    const onPointerUp = () => { drawing = false; lastPoint = null; };
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerUp);
+
+    const colorButtons = colors.map((entry) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'paint-color' + (entry.color === currentColor ? ' selected' : '');
+      btn.style.background = entry.color;
+      btn.dataset.color = entry.color;
+      btn.setAttribute('aria-label', `Cor ${entry.name}`);
+      btn.addEventListener('click', () => {
+        currentColor = entry.color;
+        tool = 'pincel';
+        colorButtons.forEach((b) => b.classList.toggle('selected', b === btn));
+        stampButtons.forEach((b) => b.classList.remove('selected'));
+        soundFX.gameMove();
+      });
+      tools.appendChild(btn);
+      return btn;
+    });
+
+    const stampButtons = stamps.map((entry) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'paint-tool-btn';
+      btn.textContent = entry.icon;
+      btn.dataset.stamp = entry.icon;
+      btn.setAttribute('aria-label', `Carimbo de ${entry.name}`);
+      btn.addEventListener('click', () => {
+        tool = 'carimbo';
+        currentStamp = entry.icon;
+        stampButtons.forEach((b) => b.classList.toggle('selected', b === btn));
+        soundFX.gameMove();
+      });
+      tools.appendChild(btn);
+      return btn;
+    });
+
+    function finishPaint() {
+      if (done) return;
+      done = true;
+      soundFX.win();
+      spawnParticles('🎨', 5);
+      finishMiniGame(
+        strokes + stampCount >= 6 ? 22 : 17,
+        `Que pintura linda! ${strokes} ${strokes === 1 ? 'traço' : 'traços'} e ${stampCount} ${stampCount === 1 ? 'carimbo' : 'carimbos'}! 🎨💖`
+      );
+    }
+
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'mini-big-btn secondary';
+    clearBtn.textContent = '🧽 Limpar';
+    clearBtn.addEventListener('click', () => {
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+      stampsLayer.innerHTML = '';
+      strokes = 0;
+      stampCount = 0;
+      soundFX.gameMove();
+      renderHUD();
+    });
+    actions.appendChild(clearBtn);
+
+    const doneBtn = document.createElement('button');
+    doneBtn.type = 'button';
+    doneBtn.className = 'mini-big-btn';
+    doneBtn.textContent = '✅ Pronto!';
+    doneBtn.addEventListener('click', finishPaint);
+    actions.appendChild(doneBtn);
+
+    addMiniGameExit(shell, finishPaint);
+    renderHUD();
+    requestAnimationFrame(sizeCanvas);
+    const onResize = () => sizeCanvas();
+    window.addEventListener('resize', onResize);
+    activeMiniGameCleanup = () => {
+      done = true;
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('resize', onResize);
     };
   }
 
