@@ -2315,13 +2315,21 @@
       to { opacity: 0; transform: translateY(26px); }
     }
     .garden-seeds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    /* v56: touch-action none — com manipulation o navegador
+       roubava o arrastar para rolar a tela da hortinha e a
+       sementinha não saía do lugar no celular. */
     .garden-seed {
-      padding: 9px 2px 7px; border-radius: 16px; cursor: pointer; font: inherit;
+      padding: 9px 2px 7px; border-radius: 16px; cursor: grab; font: inherit;
       display: flex; flex-direction: column; align-items: center; gap: 1px;
       background: linear-gradient(160deg, rgba(255,255,255,.97), #EAFBF0);
       border: 2px solid #BDE9CB; color: #276749;
       box-shadow: 0 4px 0 #9AD8AE, inset 0 1.5px 0 #fff;
-      touch-action: manipulation;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .garden-plot.drop-target {
+      outline: 4px solid #57A83E; outline-offset: 2px;
+      box-shadow: inset 0 3px 0 rgba(255,255,255,.25), 0 0 18px 4px rgba(87,168,62,.8);
     }
     .garden-seed:active { transform: translateY(2px); box-shadow: 0 2px 0 #9AD8AE; }
     .garden-seed .garden-seed-icon { font-size: 1.55rem; line-height: 1.1; }
@@ -4415,7 +4423,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v55';
+  const APP_VERSION = 'v56';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -7646,6 +7654,8 @@
   function gardenEndDrag() {
     if (gardenDrag && gardenDrag.ghost) gardenDrag.ghost.remove();
     gardenDrag = null;
+    document.querySelectorAll('.garden-plot.drop-target')
+      .forEach((el) => el.classList.remove('drop-target'));
   }
 
   function gardenStartDrag(event, tool, seedId = null) {
@@ -7684,7 +7694,17 @@
     }
     // Sementinha planta onde SOLTAR (não no canteiro do
     // caminho); regador e cestinha aplicam passando por cima.
-    if (gardenDrag.tool === 'seed') return;
+    // v56: destaca o canteiro vazio sob o dedo.
+    if (gardenDrag.tool === 'seed') {
+      const el = document.elementFromPoint(event.clientX, event.clientY);
+      const plotEl = el && el.closest ? el.closest('.garden-plot') : null;
+      document.querySelectorAll('.garden-plot.drop-target')
+        .forEach((p) => { if (p !== plotEl) p.classList.remove('drop-target'); });
+      if (plotEl && !gardenState(pet).canteiros[Number(plotEl.dataset.plotIndex)]) {
+        plotEl.classList.add('drop-target');
+      }
+      return;
+    }
     const el = document.elementFromPoint(event.clientX, event.clientY);
     const plotEl = el && el.closest ? el.closest('.garden-plot') : null;
     if (!plotEl) return;
@@ -7706,6 +7726,14 @@
     }
   }
 
+  // v56: gesto cancelado pelo sistema não planta nem aplica
+  // ferramenta — só limpa o arrastar.
+  function gardenDragCancel(event) {
+    if (!gardenDrag || event.pointerId !== gardenDrag.id) return;
+    if (gardenDrag.moved) gardenSuppressClickUntil = performance.now() + 450;
+    gardenEndDrag();
+  }
+
   function initGardenTools() {
     ['water', 'harvest', 'seed'].forEach((tool) => {
       const btn = document.getElementById(`garden-tool-${tool}`);
@@ -7724,7 +7752,7 @@
       });
       btn.addEventListener('pointermove', gardenDragMove);
       btn.addEventListener('pointerup', gardenDragEnd);
-      btn.addEventListener('pointercancel', gardenDragEnd);
+      btn.addEventListener('pointercancel', gardenDragCancel);
     });
     const seeds = document.getElementById('garden-seeds');
     if (seeds && !seeds.dataset.gardenDragReady) {
@@ -7734,12 +7762,14 @@
         if (!btn) return;
         const cropId = btn.dataset.seedId;
         if ((gardenState(pet).sementes[cropId] || 0) <= 0) return;
-        gardenSeedSel = cropId;
+        // v56: não pré-selecionar aqui — o clique do toque
+        // simples desmarcaria a semente (tocar+tocar quebrava);
+        // o arrastar seleciona ao mover (gardenDragMove).
         gardenStartDrag(event, 'seed', cropId);
       });
       seeds.addEventListener('pointermove', gardenDragMove);
       seeds.addEventListener('pointerup', gardenDragEnd);
-      seeds.addEventListener('pointercancel', gardenDragEnd);
+      seeds.addEventListener('pointercancel', gardenDragCancel);
     }
   }
 
