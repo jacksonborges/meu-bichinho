@@ -4937,7 +4937,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v62';
+  const APP_VERSION = 'v63';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -4991,6 +4991,25 @@
   let sleepStartedAt = 0;
   let nightGrumpyUntil = 0;
   let manualNightWakeAt = 0;
+  // v63: expressão passageira (surpresa/medo/muito-feliz) por
+  // alguns segundos, sem virar estado salvo.
+  let temporaryExpression = '';
+  let temporaryExpressionUntil = 0;
+  let temporaryExpressionTimer = null;
+  function showTemporaryExpression(name, durationMs = 3600) {
+    temporaryExpression = name;
+    temporaryExpressionUntil = Date.now() + durationMs;
+    if (temporaryExpressionTimer) clearTimeout(temporaryExpressionTimer);
+    temporaryExpressionTimer = setTimeout(() => {
+      temporaryExpression = '';
+      temporaryExpressionUntil = 0;
+      if (typeof pet !== 'undefined' && pet && pet.vivo !== false) updateUI();
+    }, durationMs + 30);
+  }
+  function currentTemporaryExpression() {
+    return temporaryExpression && Date.now() < temporaryExpressionUntil
+      ? temporaryExpression : '';
+  }
   let lastSleepTransitionEvent = '';
   // v33: despertador. lastAlarmWakeDateKey marca o dia em que o
   // bichinho ja acordou pelo despertador (o dia comecou), para nao
@@ -5853,6 +5872,14 @@
         '{nome}, preciso comer agora... minha barriga fez barulho! 🍔'
       ], now);
     }
+    if (mood.isNearNight && mood.tiredLevel >= 1) {
+      return pickStablePhrase('sono-antes-de-dormir', [
+        '{nome}, estou ficando com soninho... quase hora de dormir 🥱🌙',
+        'Bocejo... {nome}, meus olhinhos estão pesando. Daqui a pouco eu durmo 😴',
+        '{nome}, o dia foi tão bom... agora bateu um soninho 💤',
+        'Estou cansadinho, {nome}. Quando der 19h eu vou dormir 🌙'
+      ], now);
+    }
     if (mood.hairLevel === 2) {
       return pickStablePhrase('cabelo-grande', [
         '{nome}, meu cabelo tá gigante e caindo nos olhos! Corta pra mim? ✂️',
@@ -6164,7 +6191,10 @@
       aparencia: extra.aparencia !== undefined ? extra.aparencia : (p?.aparencia || null),
       formaEspecial: p ? (ensureConquests(p).forma_ativa || null) : null,
       acessoriosEquipados: p?.acessorios_equipados || {},
-      acessorioEquipado: p?.acessorio_equipado || null
+      acessorioEquipado: p?.acessorio_equipado || null,
+      expressaoTemporaria: extra.expressaoTemporaria !== undefined
+        ? extra.expressaoTemporaria
+        : (p && p === pet ? currentTemporaryExpression() : '')
     };
   }
 
@@ -6946,6 +6976,7 @@
       renderEconomyUI();
       newlyUnlocked.forEach((form) => {
         showRewardToast(`🎉 Nova forma especial: ${form.nome}!`);
+        showTemporaryExpression('surpresa', 4500);
         say(`Uau! Desbloqueei a forma ${form.nome}! 🎉`, 5000);
         showConquestCelebration(form);
       });
@@ -8661,6 +8692,7 @@
     closeCustomizationModal();
     soundFX.win();
     spawnParticles(wasSurprise ? '🎁' : '🎨', 6);
+    if (wasSurprise) showTemporaryExpression('surpresa', 4500);
     updateUI();
     showRewardToast(wasSurprise
       ? `🎁 Surpresa revelada! Visual de ${pet.nome} salvo!`
@@ -9252,9 +9284,10 @@
     // Carinho/brincadeira de manhã -> fim do dia querendo atenção;
     // dormindo à noite ele descansa e não perde felicidade.
     felicidade: { acordado: -6, cochilo: -2, noite: 0 },
-    // Acordado cansa ao longo do dia; dormindo enche em ~2h de
-    // cochilo (e a noite toda mantém cheio).
-    energia: { acordado: -8, dormindo: 50 },
+    // Dormindo enche em ~2h de cochilo (e a noite toda mantém
+    // cheio). Acordado, a v63 usa a curva progressiva abaixo,
+    // mirando chegar sonolento perto das 19h.
+    energia: { dormindo: 50 },
     // Pelo cresce devagar: cortar a cada poucos dias, não por hora.
     pelo: 0.5,
     // Saúde só cai com fome/higiene baixas, devagar; zeradas, mais
@@ -9266,6 +9299,32 @@
     cocozinho: { acordado: 1 / 6, cochilo: 1 / 12, noite: 1 / 24 },
     cocozinhoAoComer: 0.35
   };
+
+  // v63: energia progressiva mirando o sono das 19h, igual à
+  // fome mirando as refeições. Acordado durante o dia, a taxa é
+  // (energia - alvo) / horas até as 19h, limitada a 2..16/h:
+  // acordando às 8h cheio, cai ~7/h e chega a ~25 às 18h e ~18
+  // às 19h, sonolento de verdade. Cochilo recarrega e a conta se
+  // reajusta da energia atual; já abaixo do alvo, cai devagar
+  // (3/h) para não zerar antes da hora. Fora do dia (madrugada
+  // acordado à força), ritmo normal de 8/h.
+  const ENERGY_SLEEP_TARGET = 18;
+  const ENERGY_MIN_RATE_PER_HOUR = 2;
+  const ENERGY_MAX_RATE_PER_HOUR = 16;
+  const ENERGY_BELOW_TARGET_RATE_PER_HOUR = 3;
+  const ENERGY_NIGHT_AWAKE_RATE_PER_HOUR = 8;
+  function energyDecayRatePerHour(p, date = new Date()) {
+    const hour = date.getHours() + date.getMinutes() / 60;
+    if (hour < 5 || hour >= 19) return ENERGY_NIGHT_AWAKE_RATE_PER_HOUR;
+    if (p.energia <= ENERGY_SLEEP_TARGET) {
+      return ENERGY_BELOW_TARGET_RATE_PER_HOUR;
+    }
+    const sleepAtMs = sleepBoundaryOn(date, 19).getTime();
+    const hoursToSleep = Math.max(0.05, (sleepAtMs - date.getTime()) / 3600000);
+    return Math.max(ENERGY_MIN_RATE_PER_HOUR,
+      Math.min(ENERGY_MAX_RATE_PER_HOUR,
+        (p.energia - ENERGY_SLEEP_TARGET) / hoursToSleep));
+  }
 
   function addPoopProgress(p, amount) {
     if (!p || !(amount > 0)) return;
@@ -9298,7 +9357,7 @@
       p.felicidade + STATUS_RATES_PER_HOUR.felicidade[mode] * hours);
     p.energia = clampStat(p.energia + (p.dormindo
       ? STATUS_RATES_PER_HOUR.energia.dormindo
-      : STATUS_RATES_PER_HOUR.energia.acordado) * hours);
+      : -energyDecayRatePerHour(p, startDate)) * hours);
     p.crescimento_pelo = clampStat(
       (p.crescimento_pelo || 0) + STATUS_RATES_PER_HOUR.pelo * hours);
     addPoopProgress(p, STATUS_RATES_PER_HOUR.cocozinho[mode] * hours);
@@ -10098,7 +10157,7 @@
 
   function getMoodState(p, now = new Date()) {
     const exactHour = now.getHours() + now.getMinutes() / 60;
-    const isNearNight = exactHour >= 17.5 && exactHour <= 18.5;
+    const isNearNight = exactHour >= 17.5 && exactHour < 19;
     const isLateNight = exactHour >= 19
       || (now.getTime() < wakeAlarmDateOn(now, p).getTime() && !alarmDayStarted(now));
 
@@ -10118,7 +10177,8 @@
     if (!p.dormindo) {
       // Acordado manualmente à noite: cansado/mau humorado mesmo
       // com a energia cheia.
-      if (nightGrumpy || p.energia < 18 || (isLateNight && p.energia < 40)) tiredLevel = 2;
+      if (nightGrumpy || p.energia < 18 || (isLateNight && p.energia < 40) ||
+          (isNearNight && exactHour >= 18 && p.energia < 40)) tiredLevel = 2;
       else if (p.energia < 40 || isNearNight) tiredLevel = 1;
     }
 
@@ -10183,17 +10243,23 @@
     const isKid = stage === 'crianca';
     const isTeen = stage === 'adolescente';
 
-    /* Expressão única com prioridade coerente com as falas:
-       dormindo > doente > nervoso (despertar noturno / sujeira
-       grave) > triste (fome grave, saúde baixa, felicidade
-       baixa) > cansado > alegre / muito feliz. */
+    /* v63: expressão única com prioridade coerente:
+       dormindo > doente 🤒 > passageira (surpresa/medo/muito
+       feliz) > sono perto das 19h > nervoso (raiva/mau humor)
+       > triste grave > cansado > triste leve > muito feliz >
+       alegre. Antes, a fome do jantar (~30 às 18h) gerava
+       "triste" antes do "cansado" e escondia o soninho. */
     const felicidade = Number.isFinite(Number(state.felicidade))
       ? Number(state.felicidade) : 90;
     const isSickFace = mood.sickLevel === 2 || state.doente === true;
     const isNightGrumpyFace = !state.dormindo && mood.nightGrumpy === true;
     let expression = 'alegre';
+    const forcedExpression = ['surpresa', 'medo', 'muito-feliz', 'alegre']
+      .includes(state.expressaoTemporaria) ? state.expressaoTemporaria : '';
     if (state.dormindo) expression = 'dormindo';
     else if (isSickFace) expression = 'doente';
+    else if (forcedExpression) expression = forcedExpression;
+    else if (mood.isNearNight && mood.tiredLevel >= 1) expression = 'cansado';
     else if (isNightGrumpyFace || mood.dirtLevel >= 3 ||
              (mood.hungerLevel >= 2 && mood.dirtLevel >= 2)) expression = 'nervoso';
     else if (mood.hungerLevel >= 3 || mood.sickLevel === 1 ||
@@ -10588,6 +10654,15 @@
           <path d="M${e.x - e.r + 1},${e.y - e.r + 5} Q${e.x},${e.y - 1} ${e.x + e.r - 1},${e.y - e.r + 5}" stroke="#2D3748" stroke-width="3.6" fill="none" stroke-linecap="round"/>
           <path d="M${e.x - e.r + 3},${e.y + e.r + 2} Q${e.x},${e.y + e.r + 8} ${e.x + e.r - 3},${e.y + e.r + 2}" stroke="#7C5AA6" stroke-width="3.4" fill="none" stroke-linecap="round" opacity="0.8"/>
         `;
+      } else if (expression === 'medo' || expression === 'surpresa') {
+        const wide = expression === 'medo' ? 1.18 : 1.1;
+        eyesSVG += `
+          <path d="M${e.x - e.r},${e.y - e.r - 10} Q${e.x},${e.y - e.r - 17} ${e.x + e.r},${e.y - e.r - 10}" stroke="#2D3748" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+          <ellipse cx="${e.x}" cy="${e.y}" rx="${(e.r * wide).toFixed(1)}" ry="${(e.r * wide + 2).toFixed(1)}" fill="#FFFFFF" stroke="#2D3748" stroke-width="2.6"/>
+          <g class="pet-pupils"><circle cx="${e.x}" cy="${e.y + 2}" r="${(e.r * (expression === 'medo' ? 0.34 : 0.5)).toFixed(1)}" fill="url(#${uid}_iris)"/>
+          <circle cx="${e.x}" cy="${e.y + 2}" r="${(e.r * 0.18).toFixed(1)}" fill="${eyeColor.pupil}"/>
+          <circle cx="${e.x - 4}" cy="${e.y - 4}" r="4.4" fill="#FFFFFF"/></g>
+        `;
       } else if (expression === 'triste') {
         eyesSVG += `
           <path d="M${e.x - side * (e.r - 1)},${e.y - e.r - 10} Q${e.x},${e.y - e.r - 13} ${e.x + side * (e.r - 1)},${e.y - e.r - 4}" stroke="#2D3748" stroke-width="3.6" fill="none" stroke-linecap="round"/>
@@ -10635,6 +10710,15 @@
       noseAndMouthSVG = `${noseSVG}
         <ellipse cx="110" cy="141" rx="8" ry="9.5" fill="#8E3B54" stroke="#2D3748" stroke-width="2.2"/>
         <ellipse cx="110" cy="145" rx="4.6" ry="3.8" fill="#FF85A1"/>
+      `;
+    } else if (expression === 'medo') {
+      noseAndMouthSVG = `${noseSVG}
+        <path d="M98,144 q4,-5 8,0 q4,5 8,0 q4,-5 8,0" stroke="#2D3748" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+      `;
+    } else if (expression === 'surpresa') {
+      noseAndMouthSVG = `${noseSVG}
+        <ellipse cx="110" cy="141" rx="7" ry="9" fill="#8E3B54" stroke="#2D3748" stroke-width="2.2"/>
+        <ellipse cx="110" cy="145" rx="3.8" ry="3" fill="#FF85A1"/>
       `;
     } else if (expression === 'muito-feliz') {
       noseAndMouthSVG = `${noseSVG}
@@ -10684,6 +10768,17 @@
       expressionMarksSVG = `
         <path d="M176,66 l9,9 M185,66 l-9,9 M180.5,58 v25 M168,70.5 h25" stroke="#E85D75" stroke-width="4" stroke-linecap="round"/>
       `;
+    } else if (expression === 'surpresa') {
+      expressionMarksSVG = `
+        <text x="172" y="62" font-size="24" fill="#FFD93D" font-weight="bold">!</text>
+        <polygon points="42,70 45,78 53,78 47,83 49,91 42,86 35,91 37,83 31,78 39,78" fill="#FFD93D"/>
+        <polygon points="182,104 184,110 190,110 185,114 187,120 182,116 177,120 179,114 174,110 180,110" fill="#FFB7D5"/>
+      `;
+    } else if (expression === 'medo') {
+      expressionMarksSVG = `
+        <path d="M44,70 C38,82 38,90 44,93 C50,90 50,82 44,70 Z" fill="#BDEFFF" stroke="#38BDF8" stroke-width="1.8"/>
+        <path d="M178,62 C173,72 173,79 178,82 C183,79 183,72 178,62 Z" fill="#BDEFFF" stroke="#38BDF8" stroke-width="1.8"/>
+      `;
     } else if (expression === 'cansado') {
       expressionMarksSVG = `
         <text x="166" y="66" font-size="19" fill="#FFFFFF" font-weight="bold" opacity="0.95">Z</text>
@@ -10712,10 +10807,11 @@
 
     const cheekColor = expression === 'doente' ? '#9AE6A0'
       : expression === 'nervoso' ? '#FF7B72'
+      : expression === 'medo' ? '#CBD5E1'
       : expression === 'triste' || expression === 'cansado' ? '#FFC2D9'
       : (palette.cheek || '#FF8FAB');
     const cheekOpacity = expression === 'muito-feliz' ? 0.9
-      : expression === 'triste' || expression === 'cansado' ? 0.45 : 0.72;
+      : expression === 'triste' || expression === 'cansado' || expression === 'medo' ? 0.45 : 0.72;
     const blushSVG = `
       <ellipse cx="70" cy="126" rx="${(11.5 * growth.cheek).toFixed(1)}" ry="${(7 * growth.cheek).toFixed(1)}" fill="${cheekColor}" opacity="${cheekOpacity}"/>
       <ellipse cx="150" cy="126" rx="${(11.5 * growth.cheek).toFixed(1)}" ry="${(7 * growth.cheek).toFixed(1)}" fill="${cheekColor}" opacity="${cheekOpacity}"/>
@@ -12311,6 +12407,12 @@
       'Adoro seu carinho, {nome}! 💖',
       'Mais carinho, {nome}! Hihihi! 😄'
     ],
+    sleepy: [
+      '{nome}, estou ficando com soninho... 🥱🌙',
+      'Bocejo... {nome}, quase hora de dormir 😴',
+      '{nome}, meus olhinhos estão pesando... 💤',
+      'O dia foi tão bom, {nome}... agora bateu o sono 🌙'
+    ],
     call: [
       '{nome}! Olha eu aqui! 🙋',
       'Ei, {nome}! Vem brincar comigo? 🎈',
@@ -12541,6 +12643,12 @@
     spawnParticles('✨', 3);
     // v49: de vez em quando a chamadinha avisa da hortinha
     // (sede, murcha ou comidinha pronta), sem repetir seguida.
+    const moodNow = getMoodState(pet);
+    if (moodNow.isNearNight && moodNow.tiredLevel >= 1) {
+      say(pickFreePhrase('sleepy'), 3400);
+      scheduleFreeCall();
+      return true;
+    }
     const gardenNeed = gardenAttention();
     const pantryNeed = pantryAttention();
     const need = gardenNeed && pantryNeed
@@ -12989,6 +13097,7 @@
     soundFX.win();
     spawnParticles('🪙', 6);
     spawnParticles(ev.icon, 4);
+    showTemporaryExpression('surpresa', 4000);
     popCoinPill();
     showRewardToast(`${ev.surpresaIcon} ${ev.surpresaNome}: +🪙 5`);
     say(personalizePhrase(`{nome}, abri o ${ev.surpresaNome} e ganhei 5 moedinhas! ${ev.icon}`), 3800);
@@ -14323,6 +14432,7 @@
         // mau humorado ate dormir de novo ou dar a hora dele.
         manualNightWakeAt = nowMs;
         nightGrumpyUntil = nextWakeAlarm(now, pet).getTime();
+        showTemporaryExpression('medo', 3200);
         sayGreeting('night-manual-wake', 4500);
       } else {
         clearNightGrumpy();
@@ -14353,6 +14463,7 @@
     pet.felicidade = Math.min(100, pet.felicidade + bonusHappiness);
     pet.energia = Math.max(0, pet.energia - 12);
     pet.fome = Math.max(0, pet.fome - 8);
+    showTemporaryExpression('muito-feliz', 3200);
     say(speechText, 4000);
     registerMissionProgress('minigame');
     recordMiniGamePlayed(lastGameType);
