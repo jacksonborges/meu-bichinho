@@ -1473,16 +1473,30 @@
       font-weight: 900; color: #7A4A00;
     }
     .desafios-rank-row {
-      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
       border-radius: 16px; margin: 7px 0; background: #FFF8E1;
       font-weight: 800; color: #40243A;
     }
     .desafios-rank-row.is-me {
       outline: 3px solid #FF8FBF; background: #FFF0F7;
     }
-    .desafios-rank-pos { font-size: 1.25rem; min-width: 42px; text-align: center; }
+    .desafios-rank-pos { font-size: 1.2rem; min-width: 30px; text-align: center; }
+    /* v66: carinha + etiquetinha diferenciam nomes iguais. */
+    .desafios-rank-cara {
+      flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+      overflow: hidden; background: rgba(255,255,255,.75);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.95), 0 3px 8px rgba(120,60,100,.14);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .desafios-rank-cara svg { width: 50px; height: 50px; flex: 0 0 auto; display: block; }
+    .desafios-rank-etiqueta {
+      flex: 0 0 auto; background: #F3E8FF; color: #5B3FA8;
+      border-radius: 999px; padding: 2px 7px;
+      font-size: .74rem; font-weight: 900; white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
     .desafios-rank-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .desafios-rank-pts { color: #6A4C00; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .desafios-rank-pts { color: #6A4C00; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: .94rem; }
     .desafios-confirm {
       margin-top: 14px; padding: 14px; border-radius: 20px; text-align: center;
       background: linear-gradient(160deg, #FFF4E5, #FFE3C2); color: #7A4A00;
@@ -1501,6 +1515,12 @@
       .desafios-alt { font-size: .94rem; min-height: 54px; }
       .desafios-pergunta { font-size: 1.14rem; }
       .desafios-close { min-width: 82px; padding-inline: 10px; }
+      .desafios-rank-row { gap: 6px; padding: 7px 8px; }
+      .desafios-rank-pos { min-width: 26px; font-size: 1.05rem; }
+      .desafios-rank-cara { width: 38px; height: 38px; }
+      .desafios-rank-cara svg { width: 44px; height: 44px; }
+      .desafios-rank-etiqueta { padding: 2px 5px; font-size: .68rem; }
+      .desafios-rank-pts { font-size: .86rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       .desafios-timer-fill { transition: none; }
@@ -5102,7 +5122,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v65';
+  const APP_VERSION = 'v66';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -8624,6 +8644,11 @@
      jogar e ganhar moedas de participação. Estado no servidor
      (RPC bichinho_desafio_visibilidade); sem o SQL da v65, aviso
      gentil e nada quebra.
+     v66: cada linha do ranking mostra carinha (aparência real,
+     forma especial vestida se houver) + nome + etiquetinha curta
+     #XXXX (últimos 4 do código de amizade público), para
+     diferenciar nomes iguais. Sem fase/título. Sem o SQL da v66,
+     ranking segue só com nome.
      ============================================================ */
   const DESAFIOS_CATEGORIAS = {
     gerais: '🌍 Conhecimentos gerais',
@@ -9148,6 +9173,32 @@
          <button type="button" class="primary-btn desafios-start" onclick="desafiosStart()">Começar o desafio ▶</button>`;
   }
 
+  // v66: carinha miniatura com a aparência real do bichinho da
+  // linha (mesmo desenho da lista de amigos), só quando o servidor
+  // já manda dna/aparência (SQL da v66). Sem isso, linha só com
+  // nome, como na v65. Etiqueta validada: # + 4 caracteres do
+  // código de amizade público — nunca código de acesso.
+  function desafiosRankCaraHtml(row) {
+    if (!row || (!row.dna && !row.aparencia && !row.forma_especial)) return '';
+    try {
+      const svg = friendPetSvg({
+        dna: row.dna || null,
+        aparencia: row.aparencia || null,
+        forma_especial: row.forma_especial || null,
+        estagio: 'adulto'
+      });
+      return `<span class="desafios-rank-cara" aria-hidden="true">${svg}</span>`;
+    } catch (error) {
+      return '';
+    }
+  }
+
+  function desafiosRankEtiquetaHtml(row) {
+    const etiqueta = String(row?.etiqueta || '').toUpperCase();
+    if (!/^#[A-HJ-KM-NP-Z2-9]{4}$/.test(etiqueta)) return '';
+    return `<span class="desafios-rank-etiqueta">${etiqueta}</span>`;
+  }
+
   function desafiosRankRowHtml(row, comPremio = false) {
     const medalha = row.posicao === 1 ? '🥇' : row.posicao === 2 ? '🥈'
       : row.posicao === 3 ? '🥉' : `${row.posicao}º`;
@@ -9155,7 +9206,9 @@
       ? ` · +${row.premio_moedas} 🪙` : '';
     return `<div class="desafios-rank-row${row.eu ? ' is-me' : ''}">
       <span class="desafios-rank-pos">${medalha}</span>
+      ${desafiosRankCaraHtml(row)}
       <span class="desafios-rank-nome">${desafiosEscape(row.nome)}${row.eu ? ' ⭐' : ''}</span>
+      ${desafiosRankEtiquetaHtml(row)}
       <span class="desafios-rank-pts">${row.pontos} pts${premio}</span>
     </div>`;
   }
@@ -9194,7 +9247,9 @@
       if (minha && !euNoTop) {
         html += desafiosRankRowHtml({
           posicao: minha.posicao, nome: pet?.nome || 'Seu bichinho',
-          pontos: minha.pontos, eu: true
+          pontos: minha.pontos, eu: true,
+          etiqueta: minha.etiqueta, dna: minha.dna,
+          aparencia: minha.aparencia, forma_especial: minha.forma_especial
         });
       }
     }
