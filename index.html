@@ -1273,7 +1273,9 @@
     .actions-bar[hidden] { display: none !important; }
     .action-btn[hidden] { display: none !important; }
     .bottom-panel { margin-bottom: 8px; }
-    .bottom-panel.panel-ajustes { grid-template-columns: repeat(3, 1fr); }
+    /* v65: Ajustes ganha o 🏆 Aparecer no ranking (4 botões, 2x2). */
+    .bottom-panel.panel-ajustes { grid-template-columns: repeat(2, 1fr); }
+    .panel-ajustes .action-btn.is-off { opacity: .62; filter: grayscale(.55); }
     /* v52: painel Loja ganha o Mercado (Lojinha, Mercado,
        Cenários, Visual) em 4 colunas. */
     .bottom-panel.panel-loja { grid-template-columns: repeat(4, 1fr); }
@@ -3882,6 +3884,10 @@
       <span class="icon">📲</span>
       <span class="label">Instalar app</span>
     </button>
+    <button type="button" class="action-btn" id="btn-ranking-visibilidade" onclick="toggleRankingVisibility()" aria-pressed="true" aria-label="Aparecer no ranking dos desafios diários: ligado. Toque para esconder este bichinho do ranking">
+      <span class="icon" id="ranking-visibilidade-icon">🏆</span>
+      <span class="label" id="ranking-visibilidade-label">Aparecer no ranking: ligado</span>
+    </button>
   </div>
 
   <div class="actions-bar bottom-nav">
@@ -3908,7 +3914,7 @@
       <span class="label">Dispensa</span>
       <span class="pantry-badge" id="pantry-badge" hidden aria-hidden="true">⚠️</span>
     </button>
-    <button type="button" class="action-btn" id="btn-nav-ajustes" onclick="toggleBottomPanel('ajustes')" aria-expanded="false" aria-controls="panel-ajustes" aria-label="Abrir ajustes: som, alertas e instalar app">
+    <button type="button" class="action-btn" id="btn-nav-ajustes" onclick="toggleBottomPanel('ajustes')" aria-expanded="false" aria-controls="panel-ajustes" aria-label="Abrir ajustes: som, alertas, instalar app e aparecer no ranking">
       <span class="icon">⚙️</span>
       <span class="label">Ajustes</span>
     </button>
@@ -5073,7 +5079,13 @@
   }
 
   function toggleBottomPanel(name) {
-    setBottomPanel(activeBottomPanel === name ? null : name);
+    const opening = activeBottomPanel !== name ? name : null;
+    setBottomPanel(opening);
+    // v65: abrir os Ajustes reflete o estado do servidor no botão
+    // 🏆 Aparecer no ranking (sem mudar nada só de abrir).
+    if (opening === 'ajustes' && typeof refreshRankingVisibility === 'function') {
+      refreshRankingVisibility();
+    }
   }
 
   function closeBottomPanel() {
@@ -5090,7 +5102,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v64';
+  const APP_VERSION = 'v65';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -8607,6 +8619,11 @@
      para o aparelho antes de responder). Ranking de segunda a
      domingo, prêmios 🥇300 🥈200 🥉100 creditados uma única vez
      ao abrir o jogo na semana nova. Sem o SQL novo, aviso gentil.
+     v65: Ajustes > 🏆 Aparecer no ranking esconde o bichinho do
+     ranking/pódio/prêmio (ex.: bichinho de teste), sem impedir de
+     jogar e ganhar moedas de participação. Estado no servidor
+     (RPC bichinho_desafio_visibilidade); sem o SQL da v65, aviso
+     gentil e nada quebra.
      ============================================================ */
   const DESAFIOS_CATEGORIAS = {
     gerais: '🌍 Conhecimentos gerais',
@@ -8618,7 +8635,8 @@
     estado: null, ranking: null, backendMissing: false, loadError: false,
     playing: false, pergunta: null, pontos: 0, acertos: 0,
     answered: false, feedback: null, confirmExit: false,
-    timerId: null, deadline: 0, prizeCheckedCode: null
+    timerId: null, deadline: 0, prizeCheckedCode: null,
+    aparecerRanking: null, visibilidadeBackendMissing: false, visibilidadeBusy: false
   };
 
   function desafiosEscape(value) {
@@ -8654,11 +8672,93 @@
     syncPetToDB();
   }
 
+  // v65: botão 🏆 Aparecer no ranking dos Ajustes. O estado vive no
+  // servidor (desafios_oculto); aqui só refletimos e alternamos.
+  function updateRankingVisibilityUI() {
+    const btn = document.getElementById('btn-ranking-visibilidade');
+    if (!btn) return;
+    const label = document.getElementById('ranking-visibilidade-label');
+    const icon = document.getElementById('ranking-visibilidade-icon');
+    if (desafiosState.visibilidadeBackendMissing) {
+      btn.classList.add('is-off');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label',
+        'Aparecer no ranking: ainda não ligado no servidor');
+      if (icon) icon.textContent = '🏆';
+      if (label) label.textContent = 'Aparecer no ranking: em breve';
+      return;
+    }
+    const aparecer = desafiosState.aparecerRanking !== false;
+    btn.classList.toggle('is-off', !aparecer);
+    btn.setAttribute('aria-pressed', String(aparecer));
+    btn.setAttribute('aria-label', aparecer
+      ? 'Aparecer no ranking dos desafios diários: ligado. Toque para esconder este bichinho do ranking'
+      : 'Aparecer no ranking dos desafios diários: desligado, este bichinho está escondido do ranking. Toque para voltar a aparecer');
+    if (icon) icon.textContent = aparecer ? '🏆' : '🙈';
+    if (label) label.textContent = aparecer
+      ? 'Aparecer no ranking: ligado'
+      : 'Aparecer no ranking: desligado';
+  }
+
+  async function refreshRankingVisibility() {
+    if (!pet) return;
+    const code = pet.codigo_acesso;
+    const { data, error, backendMissing } = await desafiosRpc(
+      'bichinho_desafio_visibilidade',
+      { p_codigo_acesso: code, p_aparecer: null });
+    if (!pet || pet.codigo_acesso !== code) return;
+    if (backendMissing) {
+      desafiosState.visibilidadeBackendMissing = true;
+      updateRankingVisibilityUI();
+      return;
+    }
+    if (error || !data || data.ok !== true) return;
+    desafiosState.visibilidadeBackendMissing = false;
+    desafiosState.aparecerRanking = data.aparecer_no_ranking !== false;
+    updateRankingVisibilityUI();
+  }
+
+  async function toggleRankingVisibility() {
+    if (!pet || desafiosState.visibilidadeBusy) return;
+    if (desafiosState.visibilidadeBackendMissing) {
+      showRewardToast('🏆 Essa opção ainda não foi ligada no servidor. Assim que ligarem, dá para esconder o bichinho do ranking!');
+      return;
+    }
+    const aparecer = desafiosState.aparecerRanking === false;
+    desafiosState.visibilidadeBusy = true;
+    const code = pet.codigo_acesso;
+    const { data, error, backendMissing } = await desafiosRpc(
+      'bichinho_desafio_visibilidade',
+      { p_codigo_acesso: code, p_aparecer: aparecer });
+    desafiosState.visibilidadeBusy = false;
+    if (backendMissing) {
+      desafiosState.visibilidadeBackendMissing = true;
+      updateRankingVisibilityUI();
+      showRewardToast('🏆 Essa opção ainda não foi ligada no servidor. Assim que ligarem, dá para esconder o bichinho do ranking!');
+      return;
+    }
+    if (error || !data || data.ok !== true || !pet || pet.codigo_acesso !== code) {
+      showRewardToast('🏆 Não consegui salvar agora. Confira a internet e tente de novo!');
+      return;
+    }
+    desafiosState.aparecerRanking = data.aparecer_no_ranking !== false;
+    // Ranking/estado em cache ficam velhos: recarrega na próxima abertura.
+    desafiosState.ranking = null;
+    desafiosState.estado = null;
+    updateRankingVisibilityUI();
+    showRewardToast(desafiosState.aparecerRanking
+      ? '🏆 Pronto! Este bichinho voltou a aparecer no ranking.'
+      : '🙈 Pronto! Este bichinho ficou escondidinho do ranking. Ele continua jogando e ganhando moedas de participação.');
+  }
+
   // Prêmio da semana passada: liquida ao abrir o jogo (idempotente
   // no servidor; aberturas simultâneas não duplicam).
   async function checkDesafiosPrize(code) {
     if (!code || desafiosState.prizeCheckedCode === code) return;
     desafiosState.prizeCheckedCode = code;
+    desafiosState.aparecerRanking = null;
+    updateRankingVisibilityUI();
+    refreshRankingVisibility();
     const { data, error } = await desafiosRpc('bichinho_desafio_liquidar', {
       p_codigo_acesso: code
     });
@@ -8770,8 +8870,17 @@
       return;
     }
     desafiosState.estado = estadoRes.data;
+    if (typeof estadoRes.data.aparecer_no_ranking === 'boolean') {
+      desafiosState.aparecerRanking = estadoRes.data.aparecer_no_ranking;
+      desafiosState.visibilidadeBackendMissing = false;
+      updateRankingVisibilityUI();
+    }
     if (rankingRes.data && rankingRes.data.ok === true) {
       desafiosState.ranking = rankingRes.data;
+      if (typeof rankingRes.data.aparecer_no_ranking === 'boolean') {
+        desafiosState.aparecerRanking = rankingRes.data.aparecer_no_ranking;
+        updateRankingVisibilityUI();
+      }
     }
     // Prêmio creditado nesta abertura (se a liquidação do load ainda
     // não tinha rodado): moedas locais acompanham o servidor.
@@ -9017,7 +9126,8 @@
         + `<div class="desafios-card">
              ⭐ <strong>${hoje.pontos} pontos</strong> hoje · ✅ ${hoje.acertos} de 5 acertos<br>
              🪙 Moedas de participação: <strong>+${hoje.moedas_participacao}</strong>
-             ${semana ? `<br>🏆 Na semana: <strong>${semana.pontos} pontos</strong> · posição <strong>${semana.posicao}º</strong>` : ''}
+             ${semana ? `<br>🏆 Na semana: <strong>${semana.pontos} pontos</strong> · posição <strong>${semana.posicao}º</strong>`
+               : desafiosState.aparecerRanking === false ? '<br>🙈 Escondidinho do ranking (Ajustes > 🏆 Aparecer no ranking)' : ''}
            </div>
            <button type="button" class="primary-btn desafios-start" onclick="desafiosSetTab('ranking')">Ver o ranking 🏆</button>`;
     }
@@ -9066,9 +9176,13 @@
     const top = Array.isArray(r.top) ? r.top : [];
     const minha = r.minha_semana;
     const euNoTop = top.some((row) => row.eu);
-    let html = desafiosFala(minha
-      ? `Olha a gente no ranking, ${nome}! Cada dia de desafio soma pontinhos para a semana. 🏆`
-      : `Ainda não jogamos o desafio desta semana, ${nome}. Vamos entrar no ranking? 🏆`);
+    const escondido = r.aparecer_no_ranking === false
+      || desafiosState.aparecerRanking === false;
+    let html = desafiosFala(escondido
+      ? `A gente está escondidinho do ranking, ${nome} 🙈 Jogamos o desafio e ganhamos moedinhas, mas nosso nome não aparece aqui. Para voltar, é só ligar em Ajustes > 🏆 Aparecer no ranking.`
+      : minha
+        ? `Olha a gente no ranking, ${nome}! Cada dia de desafio soma pontinhos para a semana. 🏆`
+        : `Ainda não jogamos o desafio desta semana, ${nome}. Vamos entrar no ranking? 🏆`);
     html += `<div class="desafios-card">
       <strong>🏆 Semana de ${desafiosDataBR(r.semana_inicio)} a ${desafiosDataBR(r.semana_fim)}</strong><br>
       Prêmios no fim da semana: 🥇 300 · 🥈 200 · 🥉 100 moedas
