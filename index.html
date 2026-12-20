@@ -1351,8 +1351,10 @@
          na mesma linha, mesma altura de 34px. v64: entra o
          🏆 Desafios (moedas, Missões, Álbum, Desafios, ⏰), com
          colunas proporcionais para caber em 320px sem quebrar a
-         linha nem mudar o visual geral. */
-      display: grid; grid-template-columns: .55fr 1.32fr 1.06fr 1.32fr .85fr;
+         linha nem mudar o visual geral. v67: moedas ganham respiro
+         (estavam espremidas) e Missões fica um pouco mais estreito,
+         sem truncar nenhum nome nem selinho. */
+      display: grid; grid-template-columns: .84fr 1.08fr .98fr 1.24fr .82fr;
       align-items: center; gap: 5px;
       margin: 2px 0 9px;
     }
@@ -1361,7 +1363,10 @@
       height: 34px; min-height: 34px; min-width: 0;
       padding-inline: 3px; gap: 2px; font-size: .70rem;
     }
-    .economy-bar.top-menu-v19 .coin-pill { font-size: .80rem; padding-inline: 4px; gap: 2px; }
+    .economy-bar.top-menu-v19 .coin-pill {
+      font-size: .80rem; padding-inline: 7px; gap: 4px;
+      font-variant-numeric: tabular-nums;
+    }
     /* v64: com 5 botões na linha, o selinho (0/6, 0/11) vira bolinha
        no canto do botão para o nome caber inteiro sem truncar. */
     .economy-bar.top-menu-v19 .feature-btn { position: relative; }
@@ -1529,14 +1534,14 @@
     @media (max-width: 380px) {
       .economy-bar.top-menu-v19 { gap: 4px; }
       .economy-bar.top-menu-v19 .feature-btn { font-size: .62rem; }
-      .economy-bar.top-menu-v19 .coin-pill { font-size: .74rem; }
+      .economy-bar.top-menu-v19 .coin-pill { font-size: .74rem; padding-inline: 6px; gap: 3px; }
       .economy-bar.top-menu-v19 .feature-badge { min-width: 17px; font-size: .52rem; }
     }
     @media (max-width: 340px) {
       .top-bar { padding-inline: 10px; }
       .economy-bar.top-menu-v19 { gap: 3px; }
       .economy-bar.top-menu-v19 .feature-btn { font-size: .56rem; padding-inline: 2px; gap: 1px; }
-      .economy-bar.top-menu-v19 .coin-pill { font-size: .68rem; padding-inline: 3px; gap: 1px; }
+      .economy-bar.top-menu-v19 .coin-pill { font-size: .68rem; padding-inline: 4px; gap: 2px; }
       .economy-bar.top-menu-v19 .feature-badge { min-width: 16px; padding-inline: 1px; font-size: .50rem; }
     }
 
@@ -5122,7 +5127,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v66';
+  const APP_VERSION = 'v67';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
