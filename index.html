@@ -1346,21 +1346,27 @@
     }
     .economy-bar.top-menu-v19 {
       /* v21: moedas e Missões à esquerda. v33: o despertador entra
-         na mesma linha (moedas, Missões, Álbum, ⏰), mesma altura
-         de 34px, com colunas proporcionais para caber em 320px
-         sem quebrar a linha nem mudar o visual geral. */
-      display: grid; grid-template-columns: .72fr 1.42fr 1.30fr .88fr;
+         na mesma linha, mesma altura de 34px. v64: entra o
+         🏆 Desafios (moedas, Missões, Álbum, Desafios, ⏰), com
+         colunas proporcionais para caber em 320px sem quebrar a
+         linha nem mudar o visual geral. */
+      display: grid; grid-template-columns: .55fr 1.32fr 1.06fr 1.32fr .85fr;
       align-items: center; gap: 5px;
       margin: 2px 0 9px;
     }
     .economy-bar.top-menu-v19 .coin-pill,
     .economy-bar.top-menu-v19 .feature-btn {
       height: 34px; min-height: 34px; min-width: 0;
-      padding-inline: 4px; gap: 3px; font-size: .74rem;
+      padding-inline: 3px; gap: 2px; font-size: .70rem;
     }
-    .economy-bar.top-menu-v19 .coin-pill { font-size: .88rem; padding-inline: 6px; gap: 3px; }
+    .economy-bar.top-menu-v19 .coin-pill { font-size: .80rem; padding-inline: 4px; gap: 2px; }
+    /* v64: com 5 botões na linha, o selinho (0/6, 0/11) vira bolinha
+       no canto do botão para o nome caber inteiro sem truncar. */
+    .economy-bar.top-menu-v19 .feature-btn { position: relative; }
     .economy-bar.top-menu-v19 .feature-badge {
-      min-width: 22px; padding: 1px 3px; font-size: .60rem;
+      position: absolute; top: -8px; right: -4px; z-index: 2;
+      min-width: 20px; padding: 1px 4px; font-size: .56rem;
+      box-shadow: 0 2px 6px rgba(120,80,10,.25), inset 0 0 0 1px rgba(190,140,20,.25);
     }
     .economy-bar.top-menu-v19 .feature-btn > span:first-child,
     .economy-bar.top-menu-v19 .coin-pill > span:first-child { font-size: .88em; }
@@ -1372,18 +1378,144 @@
       box-shadow: 0 5px 0 #F2C078, 0 9px 16px rgba(180,110,40,.16), inset 0 1.5px 0 #fff;
       font-variant-numeric: tabular-nums;
     }
+    .feature-btn.desafios {
+      background: linear-gradient(160deg, #FFFFFF, #FFE58A); color: #7A4A00;
+      box-shadow: 0 5px 0 #E8C84A, 0 9px 16px rgba(190,140,20,.18), inset 0 1.5px 0 #fff;
+    }
+
+    /* ---------- Desafios Diários + Ranking (v64) ---------- */
+    .desafios-close {
+      flex: 0 0 auto; min-width: 92px; min-height: 48px; padding: 8px 16px;
+      border-radius: 999px; cursor: pointer; touch-action: manipulation;
+      border: 1.5px solid rgba(255,255,255,.95);
+      background: linear-gradient(160deg, #FF8A8A, #E03131); color: #fff;
+      font: inherit; font-size: 1rem; font-weight: 900;
+      box-shadow: 0 5px 0 #B02A2A, 0 9px 16px rgba(190,40,40,.22), inset 0 1.5px 0 rgba(255,255,255,.6);
+    }
+    .desafios-close:active { transform: translateY(3px); box-shadow: 0 2px 0 #B02A2A; }
+    .desafios-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 12px; }
+    .desafios-tab {
+      min-height: 46px; border-radius: 999px; cursor: pointer; touch-action: manipulation;
+      border: 1.5px solid rgba(255,255,255,.95);
+      background: linear-gradient(160deg, #FFFFFF, #F1E9FF); color: #5B3FA8;
+      font: inherit; font-size: .92rem; font-weight: 900;
+      box-shadow: 0 4px 0 #C9B8F2, inset 0 1.5px 0 #fff;
+    }
+    .desafios-tab.is-on {
+      background: linear-gradient(160deg, #FFE58A, #FFC93C); color: #7A4A00;
+      box-shadow: 0 4px 0 #D9A91F, inset 0 1.5px 0 #fff;
+    }
+    .desafios-tab[aria-disabled="true"] { opacity: .55; }
+    .desafios-fala {
+      margin: 0 0 12px; padding: 11px 14px; border-radius: 18px; line-height: 1.45;
+      background: linear-gradient(160deg, rgba(255,248,214,.97), rgba(255,229,138,.92));
+      border: 1.5px solid rgba(255,255,255,.95); color: #7A4A00; font-weight: 700;
+    }
+    .desafios-card {
+      padding: 14px; border-radius: 20px; margin-bottom: 12px; line-height: 1.5;
+      background: rgba(255,255,255,.92); color: #334155; font-weight: 600;
+      box-shadow: 0 6px 14px rgba(120,60,100,.10), inset 0 1.5px 0 #fff;
+    }
+    .desafios-card strong { color: #7A4A00; }
+    .desafios-start { width: 100%; margin: 4px 0 0; min-height: 54px; font-size: 1.05rem; }
+    .desafios-q-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-weight: 900; color: #5B3FA8; font-size: .9rem;
+    }
+    .desafios-timer {
+      background: #FFE3F0; color: #B8326E; border-radius: 999px; padding: 4px 12px;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .desafios-timer.is-low { background: #E03131; color: #fff; }
+    .desafios-timer-bar {
+      height: 12px; border-radius: 999px; margin: 10px 0 4px; overflow: hidden;
+      background: #EDE9FE; box-shadow: inset 0 2px 4px rgba(90,60,160,.18);
+    }
+    .desafios-timer-fill {
+      height: 100%; width: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #8B5CF6, #EC4899);
+      transition: width .12s linear;
+    }
+    .desafios-pergunta {
+      font-size: 1.28rem; font-weight: 900; line-height: 1.35; color: #2D3748;
+      margin: 12px 0 14px;
+    }
+    .desafios-alts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .desafios-alt {
+      min-height: 58px; padding: 10px 8px; border-radius: 18px; cursor: pointer;
+      touch-action: manipulation; border: 1.5px solid rgba(255,255,255,.95);
+      background: linear-gradient(160deg, #FFFFFF, #EDE9FE); color: #40243A;
+      font: inherit; font-size: 1.02rem; font-weight: 900; line-height: 1.25;
+      box-shadow: 0 5px 0 #C9B8F2, inset 0 1.5px 0 #fff;
+      overflow-wrap: anywhere;
+    }
+    .desafios-alt:active { transform: translateY(3px); box-shadow: 0 2px 0 #C9B8F2; }
+    .desafios-alt:disabled { cursor: default; opacity: .85; }
+    .desafios-alt.is-certa {
+      background: linear-gradient(160deg, #D8F7E5, #86E3AE); color: #14532D;
+      box-shadow: 0 5px 0 #4CAF7D, inset 0 1.5px 0 #fff; opacity: 1;
+    }
+    .desafios-alt.is-errada {
+      background: linear-gradient(160deg, #FFE0E0, #FFAAAA); color: #7F1D1D;
+      box-shadow: 0 5px 0 #E57373, inset 0 1.5px 0 #fff; opacity: 1;
+    }
+    .desafios-feedback {
+      margin: 14px 0 0; padding: 12px 14px; border-radius: 18px; line-height: 1.5;
+      font-weight: 800; text-align: center;
+    }
+    .desafios-feedback.ok { background: #E7F9EE; color: #14532D; }
+    .desafios-feedback.miss { background: #FFF4E5; color: #7A4A00; }
+    .desafios-next { width: 100%; margin: 12px 0 0; min-height: 52px; font-size: 1.02rem; }
+    .desafios-score {
+      display: flex; justify-content: space-between; gap: 8px; margin-top: 12px;
+      font-weight: 900; color: #7A4A00;
+    }
+    .desafios-rank-row {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: 16px; margin: 7px 0; background: #FFF8E1;
+      font-weight: 800; color: #40243A;
+    }
+    .desafios-rank-row.is-me {
+      outline: 3px solid #FF8FBF; background: #FFF0F7;
+    }
+    .desafios-rank-pos { font-size: 1.25rem; min-width: 42px; text-align: center; }
+    .desafios-rank-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .desafios-rank-pts { color: #6A4C00; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .desafios-confirm {
+      margin-top: 14px; padding: 14px; border-radius: 20px; text-align: center;
+      background: linear-gradient(160deg, #FFF4E5, #FFE3C2); color: #7A4A00;
+      font-weight: 800; line-height: 1.5;
+      box-shadow: 0 6px 14px rgba(190,120,40,.16), inset 0 1.5px 0 #fff;
+    }
+    .desafios-confirm .desafios-next { margin-top: 10px; }
+    .desafios-quit {
+      width: 100%; margin-top: 9px; min-height: 48px; border-radius: 999px; cursor: pointer;
+      border: 1.5px solid rgba(255,255,255,.95); touch-action: manipulation;
+      background: linear-gradient(160deg, #FF8A8A, #E03131); color: #fff;
+      font: inherit; font-weight: 900; box-shadow: 0 5px 0 #B02A2A;
+    }
+    @media (max-width: 340px) {
+      .desafios-alts { gap: 8px; }
+      .desafios-alt { font-size: .94rem; min-height: 54px; }
+      .desafios-pergunta { font-size: 1.14rem; }
+      .desafios-close { min-width: 82px; padding-inline: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .desafios-timer-fill { transition: none; }
+      .desafios-alt:active, .desafios-close:active { transform: none; }
+    }
     @media (max-width: 380px) {
       .economy-bar.top-menu-v19 { gap: 4px; }
-      .economy-bar.top-menu-v19 .feature-btn { font-size: .64rem; }
-      .economy-bar.top-menu-v19 .coin-pill { font-size: .78rem; }
-      .economy-bar.top-menu-v19 .feature-badge { min-width: 20px; font-size: .56rem; }
+      .economy-bar.top-menu-v19 .feature-btn { font-size: .62rem; }
+      .economy-bar.top-menu-v19 .coin-pill { font-size: .74rem; }
+      .economy-bar.top-menu-v19 .feature-badge { min-width: 17px; font-size: .52rem; }
     }
     @media (max-width: 340px) {
       .top-bar { padding-inline: 10px; }
       .economy-bar.top-menu-v19 { gap: 3px; }
-      .economy-bar.top-menu-v19 .feature-btn { font-size: .60rem; padding-inline: 3px; gap: 2px; }
-      .economy-bar.top-menu-v19 .coin-pill { font-size: .74rem; padding-inline: 4px; gap: 2px; }
-      .economy-bar.top-menu-v19 .feature-badge { min-width: 19px; padding-inline: 2px; font-size: .54rem; }
+      .economy-bar.top-menu-v19 .feature-btn { font-size: .56rem; padding-inline: 2px; gap: 1px; }
+      .economy-bar.top-menu-v19 .coin-pill { font-size: .68rem; padding-inline: 3px; gap: 1px; }
+      .economy-bar.top-menu-v19 .feature-badge { min-width: 16px; padding-inline: 1px; font-size: .50rem; }
     }
 
     /* ---------- Despertador tocando (v33) ---------- */
@@ -3599,6 +3731,9 @@
         <span aria-hidden="true">📖</span><span class="top-label">Álbum</span>
         <span class="feature-badge" id="ui-album-badge">0/11</span>
       </button>
+      <button type="button" class="feature-btn desafios" id="btn-desafios" onclick="openDesafiosModal()" aria-label="Abrir desafios diários e ranking da semana">
+        <span aria-hidden="true">🏆</span><span class="top-label">Desafios</span>
+      </button>
       <button type="button" class="feature-btn alarm" id="btn-alarm" onclick="openAlarmModal()" aria-label="Despertador: escolher a hora de acordar">
         <span aria-hidden="true">⏰</span><span class="top-label" id="ui-alarm-time">08:00</span>
       </button>
@@ -3892,6 +4027,24 @@
       <h3 class="album-section-title">🏅 Meus títulos</h3>
       <div id="album-titles"></div>
       <p class="feature-note">Toque numa forma desbloqueada para vestir ou tirar. O título ativo aparece junto ao nome do bichinho.</p>
+    </section>
+  </div>
+
+  <!-- TELA 5C: DESAFIOS DIÁRIOS + RANKING SEMANAL (v64) -->
+  <div id="screen-desafios" class="overlay feature-overlay hidden">
+    <section class="feature-card" role="dialog" aria-modal="true" aria-labelledby="desafios-title">
+      <div class="feature-header">
+        <div>
+          <h2 id="desafios-title">🏆 Desafios Diários</h2>
+          <p class="feature-subtitle">5 perguntinhas por dia para todos os bichinhos. Acerte rápido e suba no ranking da semana!</p>
+        </div>
+        <button type="button" class="desafios-close" id="desafios-close" onclick="closeDesafiosModal()" aria-label="Sair dos desafios">✕ Sair</button>
+      </div>
+      <div class="desafios-tabs" role="tablist" aria-label="Desafio de hoje ou ranking">
+        <button type="button" class="desafios-tab is-on" id="desafios-tab-hoje" role="tab" aria-selected="true" onclick="desafiosSetTab('hoje')">🎯 Desafio de hoje</button>
+        <button type="button" class="desafios-tab" id="desafios-tab-ranking" role="tab" aria-selected="false" onclick="desafiosSetTab('ranking')">🏆 Ranking</button>
+      </div>
+      <div id="desafios-content"></div>
     </section>
   </div>
 
@@ -4937,7 +5090,7 @@
   document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v63';
+  const APP_VERSION = 'v64';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -8443,6 +8596,504 @@
 
   function closeMissionsModal() {
     document.getElementById('screen-missions')?.classList.add('hidden');
+  }
+
+  /* ============================================================
+     Desafios Diários + Ranking semanal (v64)
+     Mesmo conjunto de 5 perguntas por dia para todos os bichinhos
+     (conhecimentos gerais, charadas, matemática/lógica), 30s por
+     pergunta, pontos por acerto + velocidade conferidos no
+     servidor (RPCs bichinho_desafio_*; respostas certas nunca vêm
+     para o aparelho antes de responder). Ranking de segunda a
+     domingo, prêmios 🥇300 🥈200 🥉100 creditados uma única vez
+     ao abrir o jogo na semana nova. Sem o SQL novo, aviso gentil.
+     ============================================================ */
+  const DESAFIOS_CATEGORIAS = {
+    gerais: '🌍 Conhecimentos gerais',
+    charadas: '🤔 Charada',
+    logica: '🧠 Matemática e lógica'
+  };
+  const desafiosState = {
+    open: false, tab: 'hoje', loading: false,
+    estado: null, ranking: null, backendMissing: false, loadError: false,
+    playing: false, pergunta: null, pontos: 0, acertos: 0,
+    answered: false, feedback: null, confirmExit: false,
+    timerId: null, deadline: 0, prizeCheckedCode: null
+  };
+
+  function desafiosEscape(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function desafiosOwner() {
+    return ownerName(pet) || 'amiguinho';
+  }
+
+  function desafiosFala(texto) {
+    return `<p class="desafios-fala">🐾 ${desafiosEscape(texto)}</p>`;
+  }
+
+  function desafiosDataBR(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    return m ? `${m[3]}/${m[2]}` : '';
+  }
+
+  async function desafiosRpc(name, params) {
+    // Mesmo padrão da amizade: detecta SQL ainda não rodado.
+    return friendsRpc(name, params);
+  }
+
+  function desafiosCreditCoins(amount) {
+    const moedas = Math.max(0, Math.floor(Number(amount) || 0));
+    if (!pet || moedas <= 0) return;
+    normalizePetEconomy(pet);
+    pet.moedas += moedas;
+    renderEconomyUI();
+    syncPetToDB();
+  }
+
+  // Prêmio da semana passada: liquida ao abrir o jogo (idempotente
+  // no servidor; aberturas simultâneas não duplicam).
+  async function checkDesafiosPrize(code) {
+    if (!code || desafiosState.prizeCheckedCode === code) return;
+    desafiosState.prizeCheckedCode = code;
+    const { data, error } = await desafiosRpc('bichinho_desafio_liquidar', {
+      p_codigo_acesso: code
+    });
+    if (error || !data || data.ok !== true) return;
+    const premio = data.premio_agora;
+    if (premio && Number(premio.moedas) > 0 && pet && pet.codigo_acesso === code) {
+      desafiosCreditCoins(premio.moedas);
+      const posicao = premio.ultimo?.posicao;
+      const medalha = posicao === 1 ? '🥇' : posicao === 2 ? '🥈' : posicao === 3 ? '🥉' : '🏆';
+      showRewardToast(`${medalha} Prêmio do ranking: +${premio.moedas} moedas!`);
+      soundFX.win();
+      spawnParticles('🏆', 6);
+      setTimeout(() => {
+        if (pet && !pet.dormindo && pet.vivo !== false) {
+          say(`${medalha} ${desafiosOwner()}, a gente ficou no pódio do ranking da semana passada e ganhou ${premio.moedas} moedas!`, 5200);
+        }
+      }, 3600);
+    }
+  }
+
+  function openDesafiosModal() {
+    if (!pet) return;
+    if (careInteraction || miniGameActive) {
+      showRewardToast('🏆 Termine a brincadeira primeiro, depois a gente joga o desafio!');
+      return;
+    }
+    closeBottomPanel();
+    ['screen-missions', 'screen-shop', 'screen-market', 'screen-pantry',
+     'screen-scenes', 'screen-custom', 'screen-album'].forEach((id) =>
+      document.getElementById(id)?.classList.add('hidden'));
+    desafiosState.open = true;
+    desafiosState.tab = 'hoje';
+    desafiosState.confirmExit = false;
+    document.getElementById('screen-desafios')?.classList.remove('hidden');
+    desafiosRender();
+    desafiosLoad();
+  }
+
+  function desafiosStopTimer() {
+    if (desafiosState.timerId) {
+      clearInterval(desafiosState.timerId);
+      desafiosState.timerId = null;
+    }
+  }
+
+  function closeDesafiosModal() {
+    // Sair antes de começar não consome nada. Depois de começar,
+    // sair encerra o desafio de hoje com os pontos já feitos —
+    // por isso a confirmação aqui no meio da tentativa.
+    if (desafiosState.playing && !desafiosState.confirmExit) {
+      desafiosState.confirmExit = true;
+      desafiosRender();
+      return;
+    }
+    desafiosStopTimer();
+    desafiosState.open = false;
+    desafiosState.playing = false;
+    desafiosState.confirmExit = false;
+    document.getElementById('screen-desafios')?.classList.add('hidden');
+  }
+
+  async function desafiosQuitMidway() {
+    desafiosStopTimer();
+    const { data } = await desafiosRpc('bichinho_desafio_encerrar', {
+      p_codigo_acesso: pet.codigo_acesso
+    });
+    if (data && data.ok === true) {
+      desafiosCreditCoins(data.moedas_creditadas_agora);
+      desafiosState.estado = null;
+      showRewardToast(`🏆 Desafio encerrado com ${data.pontos} pontos. Amanhã tem outro!`);
+    }
+    desafiosState.playing = false;
+    desafiosState.confirmExit = false;
+    desafiosState.open = false;
+    document.getElementById('screen-desafios')?.classList.add('hidden');
+  }
+
+  function desafiosSetTab(tab) {
+    if (desafiosState.playing) {
+      showRewardToast('🏆 Termine o desafio de hoje primeiro — o relógio está correndo!');
+      return;
+    }
+    desafiosState.tab = tab === 'ranking' ? 'ranking' : 'hoje';
+    desafiosRender();
+    if (desafiosState.tab === 'ranking' && !desafiosState.ranking) desafiosLoad();
+  }
+
+  async function desafiosLoad() {
+    if (!pet || desafiosState.loading) return;
+    desafiosState.loading = true;
+    desafiosState.loadError = false;
+    desafiosRender();
+    const code = pet.codigo_acesso;
+    const [estadoRes, rankingRes] = await Promise.all([
+      desafiosRpc('bichinho_desafio_estado', { p_codigo_acesso: code }),
+      desafiosRpc('bichinho_desafio_ranking', { p_codigo_acesso: code })
+    ]);
+    desafiosState.loading = false;
+    if (!desafiosState.open || !pet || pet.codigo_acesso !== code) return;
+    if (estadoRes.backendMissing || rankingRes.backendMissing) {
+      desafiosState.backendMissing = true;
+      desafiosRender();
+      return;
+    }
+    desafiosState.backendMissing = false;
+    if (estadoRes.error || !estadoRes.data || estadoRes.data.ok !== true) {
+      desafiosState.loadError = true;
+      desafiosRender();
+      return;
+    }
+    desafiosState.estado = estadoRes.data;
+    if (rankingRes.data && rankingRes.data.ok === true) {
+      desafiosState.ranking = rankingRes.data;
+    }
+    // Prêmio creditado nesta abertura (se a liquidação do load ainda
+    // não tinha rodado): moedas locais acompanham o servidor.
+    const premio = estadoRes.data.premio_agora || rankingRes.data?.premio_agora;
+    if (premio && Number(premio.moedas) > 0) {
+      desafiosCreditCoins(premio.moedas);
+      showRewardToast(`🏆 Prêmio do ranking: +${premio.moedas} moedas!`);
+      soundFX.win();
+    }
+    desafiosRender();
+  }
+
+  async function desafiosStart() {
+    if (!pet || desafiosState.playing) return;
+    if (pet.vivo === false) return;
+    if (pet.dormindo) {
+      showRewardToast('😴 Shhh... o bichinho está dormindo. O desafio espera ele acordar!');
+      return;
+    }
+    const { data, error, backendMissing } = await desafiosRpc('bichinho_desafio_comecar', {
+      p_codigo_acesso: pet.codigo_acesso
+    });
+    if (backendMissing) {
+      desafiosState.backendMissing = true;
+      desafiosRender();
+      return;
+    }
+    if (error || !data || data.ok !== true) {
+      showRewardToast('🏆 Não consegui começar agora. Confira a internet e tente de novo!');
+      return;
+    }
+    if (data.ja_jogou) {
+      desafiosState.estado = null;
+      desafiosLoad();
+      return;
+    }
+    desafiosState.playing = true;
+    desafiosState.confirmExit = false;
+    desafiosState.pontos = Number(data.pontos) || 0;
+    desafiosState.acertos = Number(data.acertos) || 0;
+    desafiosShowQuestion(data.pergunta);
+  }
+
+  function desafiosShowQuestion(pergunta) {
+    desafiosState.pergunta = pergunta;
+    desafiosState.answered = false;
+    desafiosState.feedback = null;
+    desafiosState.deadline = Date.now() + (Number(pergunta?.segundos) || 30) * 1000;
+    desafiosRender();
+    desafiosStopTimer();
+    desafiosState.timerId = setInterval(desafiosTickTimer, 100);
+    desafiosTickTimer();
+  }
+
+  function desafiosTickTimer() {
+    const leftMs = desafiosState.deadline - Date.now();
+    const left = Math.max(0, Math.ceil(leftMs / 1000));
+    const timerEl = document.getElementById('desafios-timer');
+    const fillEl = document.getElementById('desafios-timer-fill');
+    if (timerEl) {
+      timerEl.textContent = `⏱️ ${left}s`;
+      timerEl.classList.toggle('is-low', left <= 5);
+    }
+    if (fillEl) {
+      const total = (Number(desafiosState.pergunta?.segundos) || 30) * 1000;
+      fillEl.style.width = `${Math.max(0, Math.min(100, (leftMs / total) * 100))}%`;
+    }
+    if (leftMs <= 0 && desafiosState.playing && !desafiosState.answered) {
+      desafiosAnswer(null);
+    }
+  }
+
+  async function desafiosAnswer(resposta) {
+    if (!desafiosState.playing || desafiosState.answered) return;
+    desafiosState.answered = true;
+    desafiosStopTimer();
+    document.querySelectorAll('.desafios-alt').forEach((btn) => { btn.disabled = true; });
+    const { data, error } = await desafiosRpc('bichinho_desafio_responder', {
+      p_codigo_acesso: pet.codigo_acesso,
+      p_resposta: resposta
+    });
+    if (error || !data || data.ok !== true) {
+      // Sem resposta do servidor, a pergunta continua aberta lá:
+      // deixa tentar de novo sem perder a tentativa.
+      desafiosState.answered = false;
+      showRewardToast('🏆 A internet falhou. Toque na resposta de novo!');
+      desafiosState.deadline = Date.now() + 10000;
+      desafiosRender();
+      desafiosState.timerId = setInterval(desafiosTickTimer, 100);
+      return;
+    }
+    desafiosState.feedback = { ...data, escolhida: resposta };
+    desafiosState.pontos = Number(data.pontos_total) || 0;
+    desafiosState.acertos = Number(data.acertos) || 0;
+    if (data.acertou) {
+      soundFX.win();
+      spawnParticles('⭐', 5);
+    } else {
+      soundFX.pop();
+    }
+    if (data.terminou) {
+      desafiosCreditCoins(data.moedas_creditadas_agora);
+    }
+    desafiosRender();
+  }
+
+  async function desafiosNext() {
+    const feedback = desafiosState.feedback;
+    if (feedback?.terminou) {
+      desafiosState.playing = false;
+      desafiosState.pergunta = null;
+      desafiosState.feedback = null;
+      desafiosState.estado = null;
+      desafiosState.ranking = null;
+      desafiosRender();
+      desafiosLoad();
+      return;
+    }
+    const { data, error } = await desafiosRpc('bichinho_desafio_proxima', {
+      p_codigo_acesso: pet.codigo_acesso
+    });
+    if (error || !data || data.ok !== true) {
+      showRewardToast('🏆 A internet falhou. Toque em Próxima de novo!');
+      return;
+    }
+    if (data.terminou) {
+      desafiosState.playing = false;
+      desafiosState.estado = null;
+      desafiosLoad();
+      return;
+    }
+    desafiosState.pontos = Number(data.pontos) || desafiosState.pontos;
+    desafiosState.acertos = Number(data.acertos) || desafiosState.acertos;
+    desafiosShowQuestion(data.pergunta);
+  }
+
+  function desafiosRender() {
+    const content = document.getElementById('desafios-content');
+    if (!content || !desafiosState.open) return;
+    const tabHoje = document.getElementById('desafios-tab-hoje');
+    const tabRanking = document.getElementById('desafios-tab-ranking');
+    if (tabHoje && tabRanking) {
+      tabHoje.classList.toggle('is-on', desafiosState.tab === 'hoje');
+      tabRanking.classList.toggle('is-on', desafiosState.tab === 'ranking');
+      tabHoje.setAttribute('aria-selected', String(desafiosState.tab === 'hoje'));
+      tabRanking.setAttribute('aria-selected', String(desafiosState.tab === 'ranking'));
+      tabRanking.setAttribute('aria-disabled', String(desafiosState.playing));
+    }
+    if (desafiosState.playing) {
+      content.innerHTML = desafiosQuestionHtml();
+      return;
+    }
+    content.innerHTML = desafiosState.tab === 'ranking'
+      ? desafiosRankingHtml()
+      : desafiosHojeHtml();
+  }
+
+  function desafiosQuestionHtml() {
+    const q = desafiosState.pergunta || {};
+    const fb = desafiosState.feedback;
+    const categoria = DESAFIOS_CATEGORIAS[q.categoria] || '🏆 Desafio';
+    const alts = (Array.isArray(q.alternativas) ? q.alternativas : []).map((alt, i) => {
+      let cls = 'desafios-alt';
+      if (fb) {
+        if (i === fb.correta) cls += ' is-certa';
+        else if (i === fb.escolhida) cls += ' is-errada';
+      }
+      return `<button type="button" class="${cls}" ${fb ? 'disabled' : ''}
+        onclick="desafiosAnswer(${i})">${desafiosEscape(alt)}</button>`;
+    }).join('');
+    let feedbackHtml = '';
+    if (fb) {
+      const nome = desafiosOwner();
+      if (fb.acertou) {
+        feedbackHtml = `<p class="desafios-feedback ok">🎉 Isso aí, ${desafiosEscape(nome)}! Você acertou e ganhou <strong>+${fb.pontos_pergunta} pontos</strong>!</p>`;
+      } else if (fb.tempo_esgotado && fb.escolhida === null) {
+        feedbackHtml = `<p class="desafios-feedback miss">⏰ O tempo acabou, ${desafiosEscape(nome)}! A resposta certa era <strong>${desafiosEscape(fb.alternativa_certa)}</strong>. Sem problema, a próxima é sua!</p>`;
+      } else {
+        feedbackHtml = `<p class="desafios-feedback miss">💪 Quase, ${desafiosEscape(nome)}! A resposta certa era <strong>${desafiosEscape(fb.alternativa_certa)}</strong>. Você consegue na próxima!</p>`;
+      }
+      feedbackHtml += fb.terminou
+        ? `<button type="button" class="primary-btn desafios-next" onclick="desafiosNext()">Ver meu resultado 🏆</button>`
+        : `<button type="button" class="primary-btn desafios-next" onclick="desafiosNext()">Próxima pergunta ▶</button>`;
+    }
+    const confirmHtml = desafiosState.confirmExit ? `
+      <div class="desafios-confirm" role="alertdialog" aria-label="Confirmar saída do desafio">
+        Sair agora encerra o desafio de hoje com <strong>${desafiosState.pontos} pontos</strong> e não dá para refazer hoje. Quer continuar jogando?
+        <button type="button" class="primary-btn desafios-next" onclick="desafiosCancelExit()">Continuar jogando 🎯</button>
+        <button type="button" class="desafios-quit" onclick="desafiosQuitMidway()">Sair e encerrar</button>
+      </div>` : '';
+    return `
+      ${desafiosFala(`Você consegue, ${desafiosOwner()}! Pensa rapidinho e toca na resposta! 💪`)}
+      <div class="desafios-card">
+        <div class="desafios-q-meta">
+          <span>${categoria} · Pergunta ${q.numero || 1} de ${q.total || 5}</span>
+          <span class="desafios-timer" id="desafios-timer">⏱️ ${q.segundos || 30}s</span>
+        </div>
+        <div class="desafios-timer-bar"><div class="desafios-timer-fill" id="desafios-timer-fill"></div></div>
+        <p class="desafios-pergunta">${desafiosEscape(q.pergunta)}</p>
+        <div class="desafios-alts">${alts}</div>
+        ${feedbackHtml}
+        <div class="desafios-score">
+          <span>⭐ ${desafiosState.pontos} pontos</span>
+          <span>✅ ${desafiosState.acertos} acertos</span>
+        </div>
+        ${confirmHtml}
+      </div>`;
+  }
+
+  function desafiosCancelExit() {
+    desafiosState.confirmExit = false;
+    desafiosRender();
+    if (!desafiosState.answered) {
+      desafiosStopTimer();
+      desafiosState.timerId = setInterval(desafiosTickTimer, 100);
+    }
+  }
+
+  function desafiosHojeHtml() {
+    const nome = desafiosOwner();
+    if (desafiosState.backendMissing) {
+      return desafiosFala(`Os Desafios ainda não foram ligados no servidor, ${nome}. Assim que ligarem, a gente joga juntinho! 🏆`)
+        + `<div class="desafios-card">🏆 Os desafios diários chegam em breve. Continue cuidando do seu bichinho e fazendo as missões do dia!</div>`;
+    }
+    if (desafiosState.loading && !desafiosState.estado) {
+      return desafiosFala(`Só um instantinho, ${nome}, estou buscando o desafio de hoje... 🏆`);
+    }
+    if (desafiosState.loadError) {
+      return desafiosFala(`Não consegui buscar o desafio agora, ${nome}. Confira a internet e tente de novo! 📶`)
+        + `<button type="button" class="primary-btn desafios-start" onclick="desafiosLoad()">Tentar de novo 🏆</button>`;
+    }
+    if (pet && pet.vivo === false) {
+      return desafiosFala('O desafio espera um bichinho novo para brincar juntinho. 💖');
+    }
+    if (pet && pet.dormindo) {
+      return desafiosFala(`Shhh... estou dormindo, ${nome}. 😴 O desafio de hoje espera eu acordar, tá?`)
+        + `<div class="desafios-card">🌙 Quando o despertador tocar e eu acordar, a gente joga o desafio juntinho!</div>`;
+    }
+    const hoje = desafiosState.estado?.hoje;
+    if (hoje?.ja_jogou && hoje.concluido) {
+      const semana = desafiosState.estado?.minha_semana;
+      return desafiosFala(`Você já jogou o desafio de hoje, ${nome}! Amanhã tem perguntinhas novas. 🌈`)
+        + `<div class="desafios-card">
+             ⭐ <strong>${hoje.pontos} pontos</strong> hoje · ✅ ${hoje.acertos} de 5 acertos<br>
+             🪙 Moedas de participação: <strong>+${hoje.moedas_participacao}</strong>
+             ${semana ? `<br>🏆 Na semana: <strong>${semana.pontos} pontos</strong> · posição <strong>${semana.posicao}º</strong>` : ''}
+           </div>
+           <button type="button" class="primary-btn desafios-start" onclick="desafiosSetTab('ranking')">Ver o ranking 🏆</button>`;
+    }
+    if (hoje?.ja_jogou && !hoje.concluido) {
+      return desafiosFala(`A gente começou o desafio de hoje e parou no meio, ${nome}. Vamos continuar de onde paramos? 💪`)
+        + `<div class="desafios-card">⭐ Você já tem <strong>${hoje.pontos} pontos</strong> e ✅ ${hoje.acertos} acertos hoje.</div>
+           <button type="button" class="primary-btn desafios-start" onclick="desafiosStart()">Continuar o desafio ▶</button>`;
+    }
+    return desafiosFala(`Vamos jogar, ${nome}? São 5 perguntinhas iguais para todos os bichinhos hoje! 🏆`)
+      + `<div class="desafios-card">
+           🎯 <strong>5 perguntas</strong>: conhecimentos gerais, charadas e matemática/lógica<br>
+           ⏱️ <strong>30 segundos</strong> para cada uma — acertar rápido vale mais pontos!<br>
+           ⭐ Acerto vale <strong>100 pontos + bônus de velocidade</strong> de até 100<br>
+           🪙 Cada acerto também rende <strong>+5 moedas</strong> de participação<br>
+           🏆 Os pontos somam no <strong>ranking da semana</strong> (🥇 300 · 🥈 200 · 🥉 100 moedas)<br>
+           ⚠️ É <strong>uma tentativa por dia</strong>: sair no meio encerra com os pontos já feitos.
+         </div>
+         <button type="button" class="primary-btn desafios-start" onclick="desafiosStart()">Começar o desafio ▶</button>`;
+  }
+
+  function desafiosRankRowHtml(row, comPremio = false) {
+    const medalha = row.posicao === 1 ? '🥇' : row.posicao === 2 ? '🥈'
+      : row.posicao === 3 ? '🥉' : `${row.posicao}º`;
+    const premio = comPremio && row.premio_moedas
+      ? ` · +${row.premio_moedas} 🪙` : '';
+    return `<div class="desafios-rank-row${row.eu ? ' is-me' : ''}">
+      <span class="desafios-rank-pos">${medalha}</span>
+      <span class="desafios-rank-nome">${desafiosEscape(row.nome)}${row.eu ? ' ⭐' : ''}</span>
+      <span class="desafios-rank-pts">${row.pontos} pts${premio}</span>
+    </div>`;
+  }
+
+  function desafiosRankingHtml() {
+    const nome = desafiosOwner();
+    if (desafiosState.backendMissing) {
+      return desafiosFala(`O ranking ainda não foi ligado no servidor, ${nome}. Assim que ligarem, a gente aparece aqui! 🏆`);
+    }
+    if (desafiosState.loading && !desafiosState.ranking) {
+      return desafiosFala(`Só um instantinho, ${nome}, estou buscando o ranking... 🏆`);
+    }
+    if (desafiosState.loadError || !desafiosState.ranking) {
+      return desafiosFala(`Não consegui buscar o ranking agora, ${nome}. Confira a internet e tente de novo! 📶`)
+        + `<button type="button" class="primary-btn desafios-start" onclick="desafiosLoad()">Tentar de novo 🏆</button>`;
+    }
+    const r = desafiosState.ranking;
+    const top = Array.isArray(r.top) ? r.top : [];
+    const minha = r.minha_semana;
+    const euNoTop = top.some((row) => row.eu);
+    let html = desafiosFala(minha
+      ? `Olha a gente no ranking, ${nome}! Cada dia de desafio soma pontinhos para a semana. 🏆`
+      : `Ainda não jogamos o desafio desta semana, ${nome}. Vamos entrar no ranking? 🏆`);
+    html += `<div class="desafios-card">
+      <strong>🏆 Semana de ${desafiosDataBR(r.semana_inicio)} a ${desafiosDataBR(r.semana_fim)}</strong><br>
+      Prêmios no fim da semana: 🥇 300 · 🥈 200 · 🥉 100 moedas
+    </div>`;
+    if (!top.length) {
+      html += `<div class="desafios-card">🌱 Nenhum bichinho jogou ainda nesta semana. Seja o primeiro a entrar no ranking!</div>`;
+    } else {
+      html += top.map((row) => desafiosRankRowHtml(row)).join('');
+      if (minha && !euNoTop) {
+        html += desafiosRankRowHtml({
+          posicao: minha.posicao, nome: pet?.nome || 'Seu bichinho',
+          pontos: minha.pontos, eu: true
+        });
+      }
+    }
+    const podio = Array.isArray(r.podio_semana_passada) ? r.podio_semana_passada : [];
+    if (podio.length) {
+      html += `<div class="desafios-card" style="margin-top:12px"><strong>🎉 Pódio da semana passada</strong></div>`
+        + podio.map((row) => desafiosRankRowHtml(row, true)).join('');
+      const meuPassado = r.meu_resultado_passado;
+      if (meuPassado && meuPassado.posicao > 3) {
+        html += `<div class="desafios-card">⭐ Semana passada a gente ficou em <strong>${meuPassado.posicao}º</strong> com ${meuPassado.pontos} pontos. Esta semana a gente tenta o pódio!</div>`;
+      }
+    }
+    return html;
   }
 
   function openShopModal() {
@@ -17953,7 +18604,7 @@
       resetSocialState();
       if (friendsState.open) closeFriendsModal();
       if (friendsState.visitOpen) closeVisitFriend();
-      if (code) refreshFriends({ silent: true });
+      if (code) { refreshFriends({ silent: true }); checkDesafiosPrize(code); }
     }
     const badge = document.getElementById('friends-badge');
     if (badge) {
