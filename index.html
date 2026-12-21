@@ -1275,6 +1275,9 @@
     .bottom-panel { margin-bottom: 8px; }
     /* v65: Ajustes ganha o 🏆 Aparecer no ranking (4 botões, 2x2). */
     .bottom-panel.panel-ajustes { grid-template-columns: repeat(2, 1fr); }
+    /* v68: entra o 🎵 Música; o último botão (Instalar app, quando
+       aparece) ocupa a linha toda e o resto fica 2x2. */
+    .panel-ajustes .action-btn:last-child { grid-column: span 2; }
     .panel-ajustes .action-btn.is-off { opacity: .62; filter: grayscale(.55); }
     /* v52: painel Loja ganha o Mercado (Lojinha, Mercado,
        Cenários, Visual) em 4 colunas. */
@@ -3897,21 +3900,25 @@
   </div>
 
   <div class="actions-bar bottom-panel panel-ajustes" id="panel-ajustes" hidden>
-    <button type="button" class="action-btn" id="btn-sound" onclick="toggleSoundMute()" aria-label="Ativar ou silenciar sons">
+    <button type="button" class="action-btn" id="btn-sound" onclick="toggleSoundMute()" aria-label="Ativar ou silenciar os sons dos cuidados (não mexe na música)">
       <span class="icon" id="sound-icon">🔊</span>
-      <span class="label" id="sound-label">Som ligado</span>
+      <span class="label" id="sound-label">Sons: ligados</span>
+    </button>
+    <button type="button" class="action-btn is-off" id="btn-music" onclick="toggleBackgroundMusic()" aria-pressed="false" aria-label="Musiquinha de fundo: desligada. Toque para ligar (não mexe nos sons)">
+      <span class="icon" id="music-icon">🎵</span>
+      <span class="label" id="music-label">Música: desligada</span>
     </button>
     <button type="button" class="action-btn" id="btn-alerts" onclick="toggleAlertsFromSettings()" aria-label="Configurar alertas quando o bichinho estiver em estado crítico">
       <span class="icon">🔔</span>
       <span class="label" id="btn-alerts-label">Alertas</span>
     </button>
-    <button type="button" class="action-btn" id="btn-install-app" onclick="installApp()" aria-label="Instalar o jogo como aplicativo no celular">
-      <span class="icon">📲</span>
-      <span class="label">Instalar app</span>
-    </button>
     <button type="button" class="action-btn" id="btn-ranking-visibilidade" onclick="toggleRankingVisibility()" aria-pressed="true" aria-label="Aparecer no ranking dos desafios diários: ligado. Toque para esconder este bichinho do ranking">
       <span class="icon" id="ranking-visibilidade-icon">🏆</span>
       <span class="label" id="ranking-visibilidade-label">Aparecer no ranking: ligado</span>
+    </button>
+    <button type="button" class="action-btn" id="btn-install-app" onclick="installApp()" aria-label="Instalar o jogo como aplicativo no celular">
+      <span class="icon">📲</span>
+      <span class="label">Instalar app</span>
     </button>
   </div>
 
@@ -3939,7 +3946,7 @@
       <span class="label">Dispensa</span>
       <span class="pantry-badge" id="pantry-badge" hidden aria-hidden="true">⚠️</span>
     </button>
-    <button type="button" class="action-btn" id="btn-nav-ajustes" onclick="toggleBottomPanel('ajustes')" aria-expanded="false" aria-controls="panel-ajustes" aria-label="Abrir ajustes: som, alertas, instalar app e aparecer no ranking">
+    <button type="button" class="action-btn" id="btn-nav-ajustes" onclick="toggleBottomPanel('ajustes')" aria-expanded="false" aria-controls="panel-ajustes" aria-label="Abrir ajustes: sons, música, alertas, instalar app e aparecer no ranking">
       <span class="icon">⚙️</span>
       <span class="label">Ajustes</span>
     </button>
@@ -5080,13 +5087,149 @@
     const label = document.getElementById('sound-label');
     if (icon) icon.textContent = muted ? '🔇' : '🔊';
     else btn.innerText = muted ? '🔇' : '🔊';
-    if (label) label.textContent = muted ? 'Som desligado' : 'Som ligado';
-    btn.title = muted ? 'Som desligado (clique para ativar)' : 'Som ligado (clique para silenciar)';
+    if (label) label.textContent = muted ? 'Sons: desligados' : 'Sons: ligados';
+    btn.title = muted ? 'Sons desligados (toque para ativar; a música não muda)' : 'Sons ligados (toque para silenciar; a música não muda)';
   }
 
   function toggleSoundMute() {
     soundFX.setMuted(!soundFX.isMuted());
     updateSoundButtonUI();
+  }
+
+  /* v68: musiquinha de fundo (pedido de Jackson, melodia ouvida e
+     aprovada na prévia). Gerada via Web Audio, sem arquivo, loop
+     calminho com baixo suave e volume baixinho. Independente do
+     botão 🔊 Sons: contexto de áudio próprio, então desligar um
+     não desliga o outro. Desligada por padrão; a escolha fica
+     salva no aparelho (localStorage, preferência do aparelho, não
+     do bichinho). Ligada, só começa depois do primeiro toque na
+     tela (exigência dos navegadores) e pausa sozinha com o
+     bichinho dormindo (noite e cochilo), app em segundo plano,
+     joguinho aberto e despertador tocando; retoma ao voltar. */
+  const backgroundMusic = (() => {
+    const MELODY = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33,
+      523.25, 587.33, 440, 523.25, 587.33, 659.25, 587.33, 523.25,
+      440, 392];
+    const BASS = [261.63, 196, 220, 196];
+    const STEP_MS = 430;
+    let ctx = null;
+    let master = null;
+    let timer = null;
+    let step = 0;
+    let playing = false;
+    let unlocked = false;
+    let enabled = false;
+    try { enabled = localStorage.getItem('tamagotchi_musica') === '1'; } catch (e) {}
+
+    function getCtx() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!ctx) {
+        ctx = new AudioContextClass();
+        master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, ctx.currentTime);
+        master.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function note(freq, duration, vol, type) {
+      const audioCtx = getCtx();
+      if (!audioCtx || !master) return;
+      const start = audioCtx.currentTime + 0.05;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(vol, start + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(start);
+      osc.stop(start + duration + 0.05);
+    }
+
+    function tick() {
+      note(MELODY[step % MELODY.length], 0.42, 0.1, 'sine');
+      if (step % 4 === 0) note(BASS[(step / 4) % BASS.length], 1.5, 0.045, 'triangle');
+      step++;
+    }
+
+    function shouldPlay() {
+      return enabled && unlocked && !document.hidden &&
+        !(pet && pet.dormindo) && !miniGameActive && !alarmRinging;
+    }
+
+    function start() {
+      if (playing) return;
+      if (!getCtx()) return;
+      playing = true;
+      const now = ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), now);
+      master.gain.linearRampToValueAtTime(1, now + 0.4);
+      tick();
+      timer = setInterval(tick, STEP_MS);
+    }
+
+    function stop() {
+      if (!playing) return;
+      playing = false;
+      if (timer) { clearInterval(timer); timer = null; }
+      if (ctx && master) {
+        const now = ctx.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), now);
+        master.gain.linearRampToValueAtTime(0.0001, now + 0.3);
+      }
+    }
+
+    function refresh() {
+      if (shouldPlay()) start(); else stop();
+    }
+
+    // Vigia as pausas (sono, joguinho, despertador) sem espalhar
+    // chamadas pelo jogo inteiro.
+    setInterval(refresh, 500);
+    document.addEventListener('visibilitychange', refresh);
+
+    return {
+      isEnabled() { return enabled; },
+      isPlaying() { return playing; },
+      unlock() {
+        if (unlocked) return;
+        unlocked = true;
+        refresh();
+      },
+      setEnabled(value) {
+        enabled = Boolean(value);
+        try { localStorage.setItem('tamagotchi_musica', enabled ? '1' : '0'); } catch (e) {}
+        if (enabled) unlocked = true; // o toque no botão é o gesto
+        refresh();
+      },
+      refresh
+    };
+  })();
+
+  function updateMusicButtonUI() {
+    const btn = document.getElementById('btn-music');
+    if (!btn) return;
+    const on = backgroundMusic.isEnabled();
+    const label = document.getElementById('music-label');
+    if (label) label.textContent = on ? 'Música: ligada' : 'Música: desligada';
+    btn.classList.toggle('is-off', !on);
+    btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', on
+      ? 'Musiquinha de fundo: ligada. Toque para desligar (não mexe nos sons)'
+      : 'Musiquinha de fundo: desligada. Toque para ligar (não mexe nos sons)');
+    btn.title = on ? 'Música ligada (toque para desligar)' : 'Música desligada (toque para ligar)';
+  }
+
+  function toggleBackgroundMusic() {
+    backgroundMusic.setEnabled(!backgroundMusic.isEnabled());
+    updateMusicButtonUI();
   }
 
   // v19: painéis Loja / Ações / Ajustes. Só layout: os handlers dos
@@ -5124,10 +5267,10 @@
     openAlertsModal();
   }
 
-  document.addEventListener('pointerdown', () => soundFX.unlock(), { once: true });
+  document.addEventListener('pointerdown', () => { soundFX.unlock(); backgroundMusic.unlock(); }, { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v67';
+  const APP_VERSION = 'v68';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -12634,6 +12777,7 @@
 
   async function init() {
     updateSoundButtonUI();
+    updateMusicButtonUI();
     updateSkyByTime();
     // Céu e fase já estão certos: solta as marcas de boot (v16).
     delete document.documentElement.dataset.bootPhase;
