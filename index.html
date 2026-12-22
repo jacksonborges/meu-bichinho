@@ -1278,6 +1278,9 @@
     /* v68: entra o 🎵 Música; o último botão (Instalar app, quando
        aparece) ocupa a linha toda e o resto fica 2x2. */
     .panel-ajustes .action-btn:last-child { grid-column: span 2; }
+    /* v69: 🎼 Estilo da música em linha toda, logo abaixo do
+       🎵 Música; Alertas/Ranking seguem lado a lado. */
+    .panel-ajustes #btn-music-style { grid-column: span 2; }
     .panel-ajustes .action-btn.is-off { opacity: .62; filter: grayscale(.55); }
     /* v52: painel Loja ganha o Mercado (Lojinha, Mercado,
        Cenários, Visual) em 4 colunas. */
@@ -3904,9 +3907,13 @@
       <span class="icon" id="sound-icon">🔊</span>
       <span class="label" id="sound-label">Sons: ligados</span>
     </button>
-    <button type="button" class="action-btn is-off" id="btn-music" onclick="toggleBackgroundMusic()" aria-pressed="false" aria-label="Musiquinha de fundo: desligada. Toque para ligar (não mexe nos sons)">
+    <button type="button" class="action-btn" id="btn-music" onclick="toggleBackgroundMusic()" aria-pressed="true" aria-label="Musiquinha de fundo: ligada. Toque para desligar (não mexe nos sons)">
       <span class="icon" id="music-icon">🎵</span>
-      <span class="label" id="music-label">Música: desligada</span>
+      <span class="label" id="music-label">Música: ligada</span>
+    </button>
+    <button type="button" class="action-btn" id="btn-music-style" onclick="cycleBackgroundMusicStyle()" aria-label="Estilo da música: Calminha. Toque para trocar o estilo da musiquinha">
+      <span class="icon" id="music-style-icon">🎼</span>
+      <span class="label" id="music-style-label">Estilo da música: 🌸 Calminha</span>
     </button>
     <button type="button" class="action-btn" id="btn-alerts" onclick="toggleAlertsFromSettings()" aria-label="Configurar alertas quando o bichinho estiver em estado crítico">
       <span class="icon">🔔</span>
@@ -5097,29 +5104,88 @@
   }
 
   /* v68: musiquinha de fundo (pedido de Jackson, melodia ouvida e
-     aprovada na prévia). Gerada via Web Audio, sem arquivo, loop
-     calminho com baixo suave e volume baixinho. Independente do
-     botão 🔊 Sons: contexto de áudio próprio, então desligar um
-     não desliga o outro. Desligada por padrão; a escolha fica
-     salva no aparelho (localStorage, preferência do aparelho, não
-     do bichinho). Ligada, só começa depois do primeiro toque na
-     tela (exigência dos navegadores) e pausa sozinha com o
+     aprovada na prévia). Gerada via Web Audio, sem arquivo.
+     Independente do botão 🔊 Sons: contexto de áudio próprio,
+     então desligar um não desliga o outro. Pausa sozinha com o
      bichinho dormindo (noite e cochilo), app em segundo plano,
-     joguinho aberto e despertador tocando; retoma ao voltar. */
+     joguinho aberto e despertador tocando; retoma ao voltar.
+     v69 (pedidos de Jackson em 22/12/2026):
+     1) Escolha de estilo nos Ajustes: 🌸 Calminha (a da v68,
+        padrão), ☀️ Alegre, 🎠 Caixinha de música e 🌙 Soninho,
+        melodias ouvidas e aprovadas na conversa. A escolha fica
+        salva no aparelho.
+     2) Correção do corte/fora do tempo durante ações: na v68 cada
+        nota era agendada no tick de um setInterval de 430ms, então
+        qualquer travadinha da tela (arrastar no cuidado, sons da
+        ação, render) atrasava o tick e a nota saía tarde ou
+        embolada. Agora um agendador antecipado (lookahead) programa
+        as notas no relógio do próprio áudio (AudioContext.
+        currentTime), então a melodia segue no tempo mesmo com a
+        tela ocupada, e os sons das ações tocam por cima sem
+        dessincronizar. Cuidados/ações comuns NÃO pausam a música.
+     3) Ligada por padrão: quem nunca mexeu no botão (sem escolha
+        salva) passa a ter a musiquinha ligada nesta versão, para
+        ninguém deixar de saber que ela existe. Quem já tinha
+        desligado de propósito continua desligado, e depois da
+        migração o liga/desliga escolhido é respeitado para sempre
+        (marcador tamagotchi_musica_padrao_v69). Como o navegador
+        exige um gesto, ela começa no primeiro toque na tela, sem
+        precisar abrir os Ajustes. */
   const backgroundMusic = (() => {
-    const MELODY = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33,
-      523.25, 587.33, 440, 523.25, 587.33, 659.25, 587.33, 523.25,
-      440, 392];
-    const BASS = [261.63, 196, 220, 196];
-    const STEP_MS = 430;
+    const STYLES = [
+      { id: 'calminha', icon: '🌸', name: 'Calminha', stepMs: 430,
+        type: 'sine', vol: 0.1, noteDur: 0.42, bassDur: 1.5, bassVol: 0.045,
+        melody: [523.25, 587.33, 659.25, 783.99, 659.25, 587.33,
+          523.25, 587.33, 440, 523.25, 587.33, 659.25, 587.33, 523.25,
+          440, 392],
+        bass: [261.63, 196, 220, 196] },
+      { id: 'alegre', icon: '☀️', name: 'Alegre', stepMs: 300,
+        type: 'triangle', vol: 0.13,
+        melody: [523, 659, 784, 659, 587, 698, 880, 698,
+          523, 659, 784, 1047, 880, 784, 659, 587],
+        bass: [262, 262, 294, 294] },
+      { id: 'caixinha', icon: '🎠', name: 'Caixinha de música', stepMs: 380,
+        type: 'sine', vol: 0.11,
+        melody: [1047, 784, 880, 784, 698, 880, 784, 659,
+          587, 698, 784, 698, 659, 587, 523, 587],
+        bass: [523, 392, 440, 392] },
+      { id: 'soninho', icon: '🌙', name: 'Soninho', stepMs: 620,
+        type: 'sine', vol: 0.1,
+        melody: [392, 330, 262, 330, 392, 440, 392, 330,
+          349, 294, 262, 294, 330, 262, 196, 262],
+        bass: [131, 98, 110, 98] }
+    ];
+    const KEY_ENABLED = 'tamagotchi_musica';
+    const KEY_STYLE = 'tamagotchi_musica_estilo';
+    const KEY_MIGRATED = 'tamagotchi_musica_padrao_v69';
     let ctx = null;
     let master = null;
     let timer = null;
     let step = 0;
+    let nextNoteTime = 0;
     let playing = false;
     let unlocked = false;
-    let enabled = false;
-    try { enabled = localStorage.getItem('tamagotchi_musica') === '1'; } catch (e) {}
+    let enabled = true;
+    let styleIndex = 0;
+    const activeOscs = new Set();
+    try {
+      const savedEnabled = localStorage.getItem(KEY_ENABLED);
+      const migrated = localStorage.getItem(KEY_MIGRATED) === '1';
+      if (migrated) {
+        enabled = savedEnabled !== '0';
+      } else {
+        // Migração única v69: sem escolha salva (nunca mexeu) liga;
+        // '0' salvo era desligamento de propósito e é respeitado.
+        enabled = savedEnabled !== '0';
+        localStorage.setItem(KEY_ENABLED, enabled ? '1' : '0');
+        localStorage.setItem(KEY_MIGRATED, '1');
+      }
+      const savedStyle = localStorage.getItem(KEY_STYLE);
+      const found = STYLES.findIndex((s) => s.id === savedStyle);
+      if (found >= 0) styleIndex = found;
+    } catch (e) {}
+
+    function style() { return STYLES[styleIndex]; }
 
     function getCtx() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -5134,12 +5200,9 @@
       return ctx;
     }
 
-    function note(freq, duration, vol, type) {
-      const audioCtx = getCtx();
-      if (!audioCtx || !master) return;
-      const start = audioCtx.currentTime + 0.05;
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
+    function scheduleNote(freq, start, duration, vol, type) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, start);
       g.gain.setValueAtTime(0.0001, start);
@@ -5147,14 +5210,41 @@
       g.gain.exponentialRampToValueAtTime(0.0001, start + duration);
       osc.connect(g);
       g.connect(master);
+      activeOscs.add(osc);
+      osc.onended = () => activeOscs.delete(osc);
       osc.start(start);
       osc.stop(start + duration + 0.05);
     }
 
-    function tick() {
-      note(MELODY[step % MELODY.length], 0.42, 0.1, 'sine');
-      if (step % 4 === 0) note(BASS[(step / 4) % BASS.length], 1.5, 0.045, 'triangle');
-      step++;
+    function stopScheduledNotes(when) {
+      activeOscs.forEach((osc) => {
+        try { osc.stop(when); } catch (e) {}
+      });
+      activeOscs.clear();
+    }
+
+    // Agendador antecipado: a cada 25ms programa as notas dos
+    // próximos 120ms no relógio do áudio. Se a tela travar por
+    // mais que isso (cuidado pesado, troca de app), o relógio é
+    // realinhado em vez de disparar as notas atrasadas emboladas.
+    function scheduler() {
+      if (!playing || !ctx) return;
+      const s = style();
+      const stepSec = s.stepMs / 1000;
+      if (nextNoteTime < ctx.currentTime) {
+        nextNoteTime = ctx.currentTime + 0.05;
+      }
+      while (nextNoteTime < ctx.currentTime + 0.12) {
+        const noteDur = s.noteDur || stepSec * 0.95;
+        scheduleNote(s.melody[step % s.melody.length], nextNoteTime,
+          noteDur, s.vol, s.type);
+        if (step % 4 === 0) {
+          scheduleNote(s.bass[(step / 4) % s.bass.length], nextNoteTime,
+            s.bassDur || stepSec * 3.4, s.bassVol || s.vol * 0.45, 'triangle');
+        }
+        step++;
+        nextNoteTime += stepSec;
+      }
     }
 
     function shouldPlay() {
@@ -5170,8 +5260,9 @@
       master.gain.cancelScheduledValues(now);
       master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), now);
       master.gain.linearRampToValueAtTime(1, now + 0.4);
-      tick();
-      timer = setInterval(tick, STEP_MS);
+      nextNoteTime = now + 0.06;
+      scheduler();
+      timer = setInterval(scheduler, 25);
     }
 
     function stop() {
@@ -5183,6 +5274,7 @@
         master.gain.cancelScheduledValues(now);
         master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), now);
         master.gain.linearRampToValueAtTime(0.0001, now + 0.3);
+        stopScheduledNotes(now + 0.32);
       }
     }
 
@@ -5191,13 +5283,16 @@
     }
 
     // Vigia as pausas (sono, joguinho, despertador) sem espalhar
-    // chamadas pelo jogo inteiro.
+    // chamadas pelo jogo inteiro. Cuidados/ações não entram aqui:
+    // a música continua tocando durante Comer, Água, Banho etc.
     setInterval(refresh, 500);
     document.addEventListener('visibilitychange', refresh);
 
     return {
       isEnabled() { return enabled; },
       isPlaying() { return playing; },
+      style() { return style(); },
+      styles() { return STYLES.slice(); },
       unlock() {
         if (unlocked) return;
         unlocked = true;
@@ -5205,9 +5300,29 @@
       },
       setEnabled(value) {
         enabled = Boolean(value);
-        try { localStorage.setItem('tamagotchi_musica', enabled ? '1' : '0'); } catch (e) {}
+        try {
+          localStorage.setItem(KEY_ENABLED, enabled ? '1' : '0');
+          localStorage.setItem(KEY_MIGRATED, '1');
+        } catch (e) {}
         if (enabled) unlocked = true; // o toque no botão é o gesto
         refresh();
+      },
+      cycleStyle() {
+        styleIndex = (styleIndex + 1) % STYLES.length;
+        try { localStorage.setItem(KEY_STYLE, style().id); } catch (e) {}
+        unlocked = true; // o toque no botão é o gesto
+        if (playing && ctx) {
+          // Novo estilo começa na hora, do início da melodia, sem
+          // nota do estilo anterior por cima.
+          stopScheduledNotes(ctx.currentTime + 0.03);
+          step = 0;
+          nextNoteTime = ctx.currentTime + 0.06;
+          scheduler();
+        } else {
+          step = 0;
+          refresh();
+        }
+        return style();
       },
       refresh
     };
@@ -5225,10 +5340,25 @@
       ? 'Musiquinha de fundo: ligada. Toque para desligar (não mexe nos sons)'
       : 'Musiquinha de fundo: desligada. Toque para ligar (não mexe nos sons)');
     btn.title = on ? 'Música ligada (toque para desligar)' : 'Música desligada (toque para ligar)';
+    const styleBtn = document.getElementById('btn-music-style');
+    if (styleBtn) {
+      const s = backgroundMusic.style();
+      const styleLabel = document.getElementById('music-style-label');
+      if (styleLabel) styleLabel.textContent = `Estilo da música: ${s.icon} ${s.name}`;
+      styleBtn.classList.toggle('is-off', !on);
+      styleBtn.setAttribute('aria-label',
+        `Estilo da música: ${s.name}. Toque para trocar o estilo da musiquinha`);
+      styleBtn.title = `Estilo atual: ${s.name} (toque para trocar)`;
+    }
   }
 
   function toggleBackgroundMusic() {
     backgroundMusic.setEnabled(!backgroundMusic.isEnabled());
+    updateMusicButtonUI();
+  }
+
+  function cycleBackgroundMusicStyle() {
+    backgroundMusic.cycleStyle();
     updateMusicButtonUI();
   }
 
@@ -5270,7 +5400,7 @@
   document.addEventListener('pointerdown', () => { soundFX.unlock(); backgroundMusic.unlock(); }, { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v68';
+  const APP_VERSION = 'v69';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
