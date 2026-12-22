@@ -1282,6 +1282,27 @@
        🎵 Música; Alertas/Ranking seguem lado a lado. */
     .panel-ajustes #btn-music-style { grid-column: span 2; }
     .panel-ajustes .action-btn.is-off { opacity: .62; filter: grayscale(.55); }
+    /* v70: botões dos Ajustes no tamanho dos botões de dentro da
+       Loja (pedido de Jackson com prints em 22/12/2026). Só o
+       tamanho muda: mesmas cores, ícones, textos, ordem e
+       disposição (Sons+Música, Estilo em linha toda,
+       Alertas+Ranking, Instalar em linha toda). Botão mais
+       baixinho e compacto, como os da Loja, sem truncar os
+       textos longos e mantendo área de toque confortável. */
+    .bottom-panel.panel-ajustes { padding: 7px; gap: 5px; }
+    .panel-ajustes .action-btn {
+      min-height: 46px; padding: 4px 6px 3px; gap: 1px;
+      border-radius: 15px; justify-content: center;
+      box-shadow: 0 4px 0 var(--btn-edge), 0 7px 12px rgba(50,90,120,.16), inset 0 1.5px 0 #fff;
+    }
+    .panel-ajustes .action-btn span.icon { font-size: 1.12rem; line-height: 1.05; }
+    .panel-ajustes .action-btn span.label {
+      font-size: .62rem; line-height: 1.15; text-align: center;
+    }
+    @media (max-width: 380px) {
+      .panel-ajustes .action-btn span.icon { font-size: 1.05rem; }
+      .panel-ajustes .action-btn span.label { font-size: .58rem; }
+    }
     /* v52: painel Loja ganha o Mercado (Lojinha, Mercado,
        Cenários, Visual) em 4 colunas. */
     .bottom-panel.panel-loja { grid-template-columns: repeat(4, 1fr); }
@@ -5400,7 +5421,7 @@
   document.addEventListener('pointerdown', () => { soundFX.unlock(); backgroundMusic.unlock(); }, { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v69';
+  const APP_VERSION = 'v70';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
