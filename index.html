@@ -1273,35 +1273,42 @@
     .actions-bar[hidden] { display: none !important; }
     .action-btn[hidden] { display: none !important; }
     .bottom-panel { margin-bottom: 8px; }
-    /* v65: Ajustes ganha o 🏆 Aparecer no ranking (4 botões, 2x2). */
-    .bottom-panel.panel-ajustes { grid-template-columns: repeat(2, 1fr); }
-    /* v68: entra o 🎵 Música; o último botão (Instalar app, quando
-       aparece) ocupa a linha toda e o resto fica 2x2. */
-    .panel-ajustes .action-btn:last-child { grid-column: span 2; }
-    /* v69: 🎼 Estilo da música em linha toda, logo abaixo do
-       🎵 Música; Alertas/Ranking seguem lado a lado. */
-    .panel-ajustes #btn-music-style { grid-column: span 2; }
     .panel-ajustes .action-btn.is-off { opacity: .62; filter: grayscale(.55); }
-    /* v70: botões dos Ajustes no tamanho dos botões de dentro da
-       Loja (pedido de Jackson com prints em 22/12/2026). Só o
-       tamanho muda: mesmas cores, ícones, textos, ordem e
-       disposição (Sons+Música, Estilo em linha toda,
-       Alertas+Ranking, Instalar em linha toda). Botão mais
-       baixinho e compacto, como os da Loja, sem truncar os
-       textos longos e mantendo área de toque confortável. */
-    .bottom-panel.panel-ajustes { padding: 7px; gap: 5px; }
+    /* v71: Ajustes em grade de botões pequenos, iguais aos de
+       dentro da Loja (pedido de Jackson com print em 22/12/2026:
+       "continuam grandes, não dava pra diminuir os nomes ai assim
+       eles ficam menores iguais na lojinha"). Nomes curtos (Sons,
+       Música, Estilo, Alertas, Ranking, Instalar) com uma
+       linhazinha pequena de estado embaixo (ligados, 🎠 Caixinha,
+       bloqueados...), 3 por fileira em 2 fileiras. Mesmas cores,
+       ícones, ordem e funcionalidades; só o tamanho e os nomes
+       mudam. Sem o Instalar (já instalado), o Ranking estica e
+       fecha a segunda fileira, sem buraco. */
+    .bottom-panel.panel-ajustes {
+      grid-template-columns: repeat(3, 1fr); padding: 7px; gap: 5px;
+    }
+    .panel-ajustes:has(#btn-install-app[hidden]) #btn-ranking-visibilidade {
+      grid-column: span 2;
+    }
     .panel-ajustes .action-btn {
-      min-height: 46px; padding: 4px 6px 3px; gap: 1px;
-      border-radius: 15px; justify-content: center;
+      min-height: 54px; padding: 5px 2px 4px; gap: 1px; min-width: 0;
+      border-radius: 16px; justify-content: center;
       box-shadow: 0 4px 0 var(--btn-edge), 0 7px 12px rgba(50,90,120,.16), inset 0 1.5px 0 #fff;
     }
-    .panel-ajustes .action-btn span.icon { font-size: 1.12rem; line-height: 1.05; }
+    .panel-ajustes .action-btn span.icon { font-size: 1.15rem; line-height: 1.05; }
     .panel-ajustes .action-btn span.label {
       font-size: .62rem; line-height: 1.15; text-align: center;
+      white-space: nowrap;
+    }
+    .panel-ajustes .action-btn span.sublabel {
+      font-size: .54rem; font-weight: 600; color: #718096;
+      line-height: 1.1; min-height: .62rem; text-align: center;
+      white-space: nowrap;
     }
     @media (max-width: 380px) {
       .panel-ajustes .action-btn span.icon { font-size: 1.05rem; }
       .panel-ajustes .action-btn span.label { font-size: .58rem; }
+      .panel-ajustes .action-btn span.sublabel { font-size: .5rem; }
     }
     /* v52: painel Loja ganha o Mercado (Lojinha, Mercado,
        Cenários, Visual) em 4 colunas. */
@@ -3926,27 +3933,33 @@
   <div class="actions-bar bottom-panel panel-ajustes" id="panel-ajustes" hidden>
     <button type="button" class="action-btn" id="btn-sound" onclick="toggleSoundMute()" aria-label="Ativar ou silenciar os sons dos cuidados (não mexe na música)">
       <span class="icon" id="sound-icon">🔊</span>
-      <span class="label" id="sound-label">Sons: ligados</span>
+      <span class="label">Sons</span>
+      <span class="sublabel" id="sound-label">ligados</span>
     </button>
     <button type="button" class="action-btn" id="btn-music" onclick="toggleBackgroundMusic()" aria-pressed="true" aria-label="Musiquinha de fundo: ligada. Toque para desligar (não mexe nos sons)">
       <span class="icon" id="music-icon">🎵</span>
-      <span class="label" id="music-label">Música: ligada</span>
+      <span class="label">Música</span>
+      <span class="sublabel" id="music-label">ligada</span>
     </button>
     <button type="button" class="action-btn" id="btn-music-style" onclick="cycleBackgroundMusicStyle()" aria-label="Estilo da música: Calminha. Toque para trocar o estilo da musiquinha">
       <span class="icon" id="music-style-icon">🎼</span>
-      <span class="label" id="music-style-label">Estilo da música: 🌸 Calminha</span>
+      <span class="label">Estilo</span>
+      <span class="sublabel" id="music-style-label">🌸 Calminha</span>
     </button>
     <button type="button" class="action-btn" id="btn-alerts" onclick="toggleAlertsFromSettings()" aria-label="Configurar alertas quando o bichinho estiver em estado crítico">
       <span class="icon">🔔</span>
-      <span class="label" id="btn-alerts-label">Alertas</span>
+      <span class="label">Alertas</span>
+      <span class="sublabel" id="btn-alerts-label"></span>
     </button>
     <button type="button" class="action-btn" id="btn-ranking-visibilidade" onclick="toggleRankingVisibility()" aria-pressed="true" aria-label="Aparecer no ranking dos desafios diários: ligado. Toque para esconder este bichinho do ranking">
       <span class="icon" id="ranking-visibilidade-icon">🏆</span>
-      <span class="label" id="ranking-visibilidade-label">Aparecer no ranking: ligado</span>
+      <span class="label">Ranking</span>
+      <span class="sublabel" id="ranking-visibilidade-label">ligado</span>
     </button>
     <button type="button" class="action-btn" id="btn-install-app" onclick="installApp()" aria-label="Instalar o jogo como aplicativo no celular">
       <span class="icon">📲</span>
-      <span class="label">Instalar app</span>
+      <span class="label">Instalar</span>
+      <span class="sublabel">app</span>
     </button>
   </div>
 
@@ -5115,7 +5128,7 @@
     const label = document.getElementById('sound-label');
     if (icon) icon.textContent = muted ? '🔇' : '🔊';
     else btn.innerText = muted ? '🔇' : '🔊';
-    if (label) label.textContent = muted ? 'Sons: desligados' : 'Sons: ligados';
+    if (label) label.textContent = muted ? 'desligados' : 'ligados';
     btn.title = muted ? 'Sons desligados (toque para ativar; a música não muda)' : 'Sons ligados (toque para silenciar; a música não muda)';
   }
 
@@ -5354,7 +5367,7 @@
     if (!btn) return;
     const on = backgroundMusic.isEnabled();
     const label = document.getElementById('music-label');
-    if (label) label.textContent = on ? 'Música: ligada' : 'Música: desligada';
+    if (label) label.textContent = on ? 'ligada' : 'desligada';
     btn.classList.toggle('is-off', !on);
     btn.setAttribute('aria-pressed', String(on));
     btn.setAttribute('aria-label', on
@@ -5365,7 +5378,7 @@
     if (styleBtn) {
       const s = backgroundMusic.style();
       const styleLabel = document.getElementById('music-style-label');
-      if (styleLabel) styleLabel.textContent = `Estilo da música: ${s.icon} ${s.name}`;
+      if (styleLabel) styleLabel.textContent = `${s.icon} ${s.name.replace(' de música', '')}`;
       styleBtn.classList.toggle('is-off', !on);
       styleBtn.setAttribute('aria-label',
         `Estilo da música: ${s.name}. Toque para trocar o estilo da musiquinha`);
@@ -5421,7 +5434,7 @@
   document.addEventListener('pointerdown', () => { soundFX.unlock(); backgroundMusic.unlock(); }, { once: true });
 
   // Versão da página; acompanhar CACHE_VERSION do sw.js a cada entrega.
-  const APP_VERSION = 'v70';
+  const APP_VERSION = 'v71';
   let pet = null;
   let generatedDNA = null;
   let generatedAppearance = null;
@@ -8938,7 +8951,7 @@
      para o aparelho antes de responder). Ranking de segunda a
      domingo, prêmios 🥇300 🥈200 🥉100 creditados uma única vez
      ao abrir o jogo na semana nova. Sem o SQL novo, aviso gentil.
-     v65: Ajustes > 🏆 Aparecer no ranking esconde o bichinho do
+     v65: Ajustes > 🏆 Ranking esconde o bichinho do
      ranking/pódio/prêmio (ex.: bichinho de teste), sem impedir de
      jogar e ganhar moedas de participação. Estado no servidor
      (RPC bichinho_desafio_visibilidade); sem o SQL da v65, aviso
@@ -9009,7 +9022,7 @@
       btn.setAttribute('aria-label',
         'Aparecer no ranking: ainda não ligado no servidor');
       if (icon) icon.textContent = '🏆';
-      if (label) label.textContent = 'Aparecer no ranking: em breve';
+      if (label) label.textContent = 'em breve';
       return;
     }
     const aparecer = desafiosState.aparecerRanking !== false;
@@ -9019,9 +9032,7 @@
       ? 'Aparecer no ranking dos desafios diários: ligado. Toque para esconder este bichinho do ranking'
       : 'Aparecer no ranking dos desafios diários: desligado, este bichinho está escondido do ranking. Toque para voltar a aparecer');
     if (icon) icon.textContent = aparecer ? '🏆' : '🙈';
-    if (label) label.textContent = aparecer
-      ? 'Aparecer no ranking: ligado'
-      : 'Aparecer no ranking: desligado';
+    if (label) label.textContent = aparecer ? 'ligado' : 'desligado';
   }
 
   async function refreshRankingVisibility() {
@@ -9451,7 +9462,7 @@
              ⭐ <strong>${hoje.pontos} pontos</strong> hoje · ✅ ${hoje.acertos} de 5 acertos<br>
              🪙 Moedas de participação: <strong>+${hoje.moedas_participacao}</strong>
              ${semana ? `<br>🏆 Na semana: <strong>${semana.pontos} pontos</strong> · posição <strong>${semana.posicao}º</strong>`
-               : desafiosState.aparecerRanking === false ? '<br>🙈 Escondidinho do ranking (Ajustes > 🏆 Aparecer no ranking)' : ''}
+               : desafiosState.aparecerRanking === false ? '<br>🙈 Escondidinho do ranking (Ajustes > 🏆 Ranking)' : ''}
            </div>
            <button type="button" class="primary-btn desafios-start" onclick="desafiosSetTab('ranking')">Ver o ranking 🏆</button>`;
     }
@@ -9531,7 +9542,7 @@
     const escondido = r.aparecer_no_ranking === false
       || desafiosState.aparecerRanking === false;
     let html = desafiosFala(escondido
-      ? `A gente está escondidinho do ranking, ${nome} 🙈 Jogamos o desafio e ganhamos moedinhas, mas nosso nome não aparece aqui. Para voltar, é só ligar em Ajustes > 🏆 Aparecer no ranking.`
+      ? `A gente está escondidinho do ranking, ${nome} 🙈 Jogamos o desafio e ganhamos moedinhas, mas nosso nome não aparece aqui. Para voltar, é só ligar em Ajustes > 🏆 Ranking.`
       : minha
         ? `Olha a gente no ranking, ${nome}! Cada dia de desafio soma pontinhos para a semana. 🏆`
         : `Ainda não jogamos o desafio desta semana, ${nome}. Vamos entrar no ranking? 🏆`);
@@ -17885,7 +17896,7 @@
     if (!button || !label || !status) return;
 
     const petName = pet?.nome || 'seu bichinho';
-    let buttonLabel = 'Alertas';
+    let buttonLabel = pushAlertState === 'unknown' ? '' : 'desligados';
     let title = 'Alertas desligados';
     let text = `Ative para receber um aviso quando ${petName} estiver com fome, higiene ou saúde em estado crítico.`;
     let showEnable = true;
@@ -17896,31 +17907,33 @@
       title = 'Um instante…';
       text = 'Estou falando com o servidor de alertas.';
     } else if (pushAlertState === 'unsupported') {
-      buttonLabel = 'Indisponível';
+      buttonLabel = 'indisponível';
       title = 'Alertas indisponíveis neste aparelho';
       text = pushIsIOS()
-        ? 'No iPhone/iPad, primeiro instale o jogo na Tela de Início (botão 📲 Instalar app) e abra pelo ícone. Os alertas precisam do iOS 16.4 ou mais novo.'
+        ? 'No iPhone/iPad, primeiro instale o jogo na Tela de Início (botão 📲 Instalar) e abra pelo ícone. Os alertas precisam do iOS 16.4 ou mais novo.'
         : 'Este navegador não oferece alertas push para o jogo. Tente o Chrome atualizado ou instale o app na tela inicial.';
       showEnable = false;
     } else if (pushAlertState === 'denied') {
-      buttonLabel = 'Bloqueados';
+      buttonLabel = 'bloqueados';
       title = 'Alertas bloqueados';
       text = 'O celular bloqueou as notificações deste app. Libere nas configurações de notificações do aparelho e volte aqui.';
       showEnable = false;
     } else if (pushAlertState === 'subscribed') {
-      buttonLabel = 'Ativados';
+      buttonLabel = 'ativados';
       title = 'Alertas ativados ✅';
       text = `Se ${petName} entrar em estado crítico, você recebe um aviso neste aparelho — mesmo com o app fechado.`;
       showEnable = false;
       showTest = true;
       showDisable = true;
     } else if (pushAlertState === 'backend-error') {
+      buttonLabel = '';
       title = 'Alertas ainda não ligados no servidor';
       text = pushLastError ||
         'O servidor de alertas ainda não foi configurado. O jogo continua normal; tente de novo depois da instalação dos alertas.';
       showTest = !!pushSubscriptionCache;
       showDisable = !!pushSubscriptionCache;
     } else if (!pet) {
+      buttonLabel = '';
       title = 'Primeiro, seu bichinho';
       text = 'Faça seu bichinho nascer ou carregue pelo código para ativar os alertas dele.';
       showEnable = false;
@@ -17929,7 +17942,7 @@
     label.textContent = buttonLabel;
     button.classList.toggle('is-on', pushAlertState === 'subscribed');
     button.setAttribute('aria-label',
-      `Alertas do bichinho: ${buttonLabel.toLowerCase()}. Toque para configurar.`);
+      `Alertas do bichinho${buttonLabel ? ': ' + buttonLabel : ''}. Toque para configurar.`);
     status.innerHTML = '';
     const strong = document.createElement('strong');
     strong.textContent = title;
